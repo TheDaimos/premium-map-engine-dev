@@ -128,6 +128,43 @@ export function renderSoft(field, { radius = 10 } = {}) {
   return out;
 }
 
+const LOG = PRECIP_SCALE.map((c) => Math.log(c.min));
+/** Farbe und Deckung mit weichen Klassenübergängen (nur in den äußeren 22 % jeder Klasse) und auslaufender schwächster Klasse. */
+export function blendColor(v) {
+  if (!(v >= PRECIP_SCALE[0].min)) return null;
+  let i = PRECIP_SCALE.length - 1;
+  while (v < PRECIP_SCALE[i].min) i--;
+  const c = PRECIP_SCALE[i], next = PRECIP_SCALE[i + 1], before = PRECIP_SCALE[i - 1];
+  const t = next ? (Math.log(v) - LOG[i]) / (LOG[i + 1] - LOG[i]) : 0.5, edge = 0.22;
+  const ease = (x) => x * x * (3 - 2 * x);
+  let other = c, k = 0;
+  if (next && t > 1 - edge) { other = next; k = 0.5 * ease((t - 1 + edge) / edge); } else if (before && t < edge) { other = before; k = 0.5 * ease((edge - t) / edge); }
+  const alpha = i === 0 ? 22 + (c.alpha - 22) * Math.min(1, t * 1.15) ** 0.85 : c.alpha + (other.alpha - c.alpha) * k;
+  return [...c.color.map((x, n) => x + (other.color[n] - x) * k), alpha];
+}
+
+/** Geglättete Darstellung: weiche Klassenkanten, schwache Ränder laufen aus. Nie in Gebiete ohne Abdeckung. */
+export function renderSmooth({ width: w, height: h, values, mask }, { radius = 3 } = {}) {
+  const planes = [0, 1, 2, 3, 4].map(() => new Float32Array(w * h));
+  for (let i = 0; i < w * h; i++) {
+    if (!mask[i]) continue;
+    planes[4][i] = 1;
+    const c = blendColor(values[i]);
+    if (!c) continue;
+    const a = c[3] / 255;
+    for (let k = 0; k < 3; k++) planes[k][i] = c[k] * a;
+    planes[3][i] = a;
+  }
+  // Gewichtet mit der Abdeckung: am Rand einer Datenlücke wird nicht ins Leere gemittelt.
+  const b = planes.map((p) => boxBlur(boxBlur(p, w, h, radius), w, h, radius)), out = new Uint8ClampedArray(w * h * 4);
+  for (let i = 0; i < w * h; i++) {
+    if (!mask[i] || b[3][i] < 0.004) continue;
+    for (let k = 0; k < 3; k++) out[i * 4 + k] = b[k][i] / b[3][i];
+    out[i * 4 + 3] = (b[3][i] / b[4][i]) * 255;
+  }
+  return out;
+}
+
 /** Schraffur über Bereichen ohne Abdeckung, damit „keine Daten“ nicht wie „trocken“ aussieht. */
 export function renderNoData({ width, height, mask }) {
   const out = new Uint8ClampedArray(width * height * 4);
@@ -167,10 +204,9 @@ export const precipitationLayer = {
     let opacity = 1, visible = true, dim = 1;
     const render = (grid, opts) => {
       validateGrid(grid);
-      const scale = opts.scale ?? 8;
+      const scale = opts.scale ?? Math.min(8, Math.max(2, Math.floor(1100 / Math.max(grid.width, grid.height))));
       const field = opts.mode === 'smooth' ? toMercatorSmooth(grid, scale) : toMercator(grid, scale);
-      // Geglättet erhält zusätzlich einen schmalen Saum, damit der Außenrand nicht treppenförmig abbricht.
-      const rgba = opts.mode === 'precise' ? renderPrecise(field) : renderSoft(field, { radius: opts.radius ?? (opts.mode === 'smooth' ? 6 : 9) });
+      const rgba = opts.mode === 'precise' ? renderPrecise(field) : opts.mode === 'smooth' ? renderSmooth(field, { radius: Math.max(2, Math.round(scale * 0.6)) }) : renderSoft(field, { radius: opts.radius ?? 9 });
       const gaps = renderNoData(field);
       for (let i = 3; i < rgba.length; i += 4) if (!field.mask[(i - 3) / 4]) rgba.set(gaps.subarray(i - 3, i + 1), i - 3);
       return { url: toDataUrl(rgba, field.width, field.height), coordinates: corners(grid) };

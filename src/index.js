@@ -8,9 +8,13 @@ export { THEMES, THEME_IDS, FAMILIES, FUTURE_THEMES, THEMES_VERSION } from './st
 export { buildStyle, ATTRIBUTION } from './styles/build-style.js';
 export { LAYER_TYPES } from './layers/index.js';
 export { createCloudsLayerType } from './layers/clouds.js';
-export { CLOUD_STYLES, CLOUD_TIERS } from './layers/cloud-model.js';
+export { CLOUD_STYLES, CLOUD_TIERS, QUALITY_LEVELS, LIGHT_PROFILES } from './layers/cloud-model.js';
+export { LIGHTNING_MODES } from './layers/lightning.js';
+export { RESOLUTION_PROFILES, CLUSTER_COLORS, STRIKE_COLORS, clusterZoom } from './lightning/cluster-profiles.js';
+export { createClusterEngine, readStrikes, groupStrikes, styleStrikes } from './lightning/cluster-engine.js';
+export { describe } from './core/details.js';
 export { PRECIP_SCALE } from './layers/raster-field.js';
-export { conditionIcon, boltIcon, gaugeIcon } from './layers/icons.js';
+export { conditionIcon, boltIcon, gaugeIcon, clusterSwatch } from './layers/icons.js';
 export { POINT_KINDS } from './layers/points.js';
 export { LIGHTNING_COLORS, FRESH_MINUTES } from './layers/lightning.js';
 export { SECTION_STATUS } from './layers/hydrology.js';

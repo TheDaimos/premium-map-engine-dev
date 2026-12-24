@@ -4,7 +4,7 @@ import assert from 'node:assert/strict';
 import { prepareWarnings } from '../../src/layers/warnings.js';
 import { prepareSections, prepareGauges } from '../../src/layers/hydrology.js';
 import { preparePoints } from '../../src/layers/points.js';
-import { toMercator, toMercatorSmooth, noDataPoints, renderPrecise, renderSoft, validateGrid } from '../../src/layers/raster-field.js';
+import { toMercator, toMercatorSmooth, noDataPoints, renderPrecise, renderSoft, renderSmooth, blendColor, validateGrid } from '../../src/layers/raster-field.js';
 import { validateCloudAreas } from '../../src/layers/cloud-model.js';
 import { prepareStrikes } from '../../src/layers/lightning.js';
 import { frameAt } from '../../src/core/timeline.js';
@@ -107,4 +107,15 @@ test('„Keine Daten“ wird nur in Gebieten ohne Abdeckung beschriftet', () => 
   const points = noDataPoints(grid, 0.1, 0.1).features;
   assert.ok(points.length > 0);
   for (const p of points) assert.ok(p.geometry.coordinates[0] >= 8.75);
+});
+
+test('Geglättete Ausgabe: nichts ohne Abdeckung, belegter Niederschlag bleibt sichtbar, schwacher Rand läuft aus', () => {
+  const field = toMercatorSmooth(grid, 5), out = renderSmooth(field, { radius: 3 });
+  for (let i = 0; i < field.values.length; i++) {
+    if (!field.mask[i]) assert.equal(out[i * 4 + 3], 0);
+    else if (field.values[i] >= 5) assert.ok(out[i * 4 + 3] > 100);
+  }
+  assert.ok(blendColor(0.12)[3] < 60 && blendColor(0.49)[3] > 130);
+  assert.deepEqual(blendColor(3).slice(0, 3), [30, 105, 215], 'Klassenmitte behält die Legendenfarbe');
+  assert.equal(blendColor(0.05), null);
 });

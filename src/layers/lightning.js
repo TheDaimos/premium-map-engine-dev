@@ -1,12 +1,24 @@
-// Blitze: Farbe nach Alter, Gefahrenblitze rot. Klassifikation kommt aus der Anwendung (properties.danger).
-// Ohne Angabe wird nur nach Alter gefärbt – die Engine bewertet keine Gefahr.
-import { featureCollection } from '../core/geo.js';
+// Blitze: Cluster, Einzelblitze und räumlicher Lichteffekt aus denselben gelieferten Ereignissen.
+// Farbe folgt dem Alter; Rot nur bei aktueller Gefahr nach Vorgabe der Anwendung (danger je Blitz oder Gefahrenradius).
+import { distanceKm, featureCollection } from '../core/geo.js';
+import { anchorId } from '../core/layer-manager.js';
 import { bind, geojson, setData } from './base.js';
-import { ensureImage, boltIcon, zoomSize } from './icons.js';
 import { createBoltLayer } from '../fx/bolt.js';
+import { createClusterEngine, readStrikes, styleStrikes } from '../lightning/cluster-engine.js';
+import { ACTIVE_MINUTES, CLUSTER_COLORS, clusterZoom, mapZoomOf, profileOf } from '../lightning/cluster-profiles.js';
+import { createMarkerLayer } from '../lightning/marker-layer.js';
+import { glyphOf, SHAPES } from '../lightning/strike-renderer.js';
 
-export const LIGHTNING_COLORS = Object.freeze({ fresh: '#ffcf4a', older: '#4aa3ff', danger: '#ff3b4e' });
-export const FRESH_MINUTES = 10;
+export const LIGHTNING_COLORS = Object.freeze({ fresh: CLUSTER_COLORS.active, older: CLUSTER_COLORS.older, danger: CLUSTER_COLORS.danger, extreme: CLUSTER_COLORS.extreme });
+export const FRESH_MINUTES = ACTIVE_MINUTES;
+export const LIGHTNING_MODES = Object.freeze({
+  cluster: { label: 'Cluster', grouped: true, markers: true, effects: false },
+  single: { label: 'Einzelblitze', grouped: false, markers: true, effects: false },
+  combined: { label: 'Kombiniert', grouped: true, markers: true, effects: true },
+  atmosphere: { label: 'Atmosphäre', grouped: false, markers: false, effects: true },
+});
+/** Ältere Angabe grouped:true|false bleibt gültig. */
+export const modeOf = (o = {}) => (LIGHTNING_MODES[o.mode] ? o.mode : o.grouped === false ? 'single' : 'combined');
 
 export function prepareStrikes(fc, { now = Date.now() } = {}) {
   const t = new Date(now).getTime();
@@ -15,57 +27,120 @@ export function prepareStrikes(fc, { now = Date.now() } = {}) {
     const age = (t - new Date(f.properties?.time).getTime()) / 60000;
     if (!(age >= 0)) continue; // Zukunft oder ohne Zeit: nicht darstellen
     const danger = f.properties.danger === true;
-    out.push({ type: 'Feature', geometry: f.geometry, properties: { ...f.properties, kind: 'strike', age: Math.round(age), danger: danger ? 1 : 0, fresh: age <= FRESH_MINUTES ? 1 : 0, color: danger ? LIGHTNING_COLORS.danger : age <= FRESH_MINUTES ? LIGHTNING_COLORS.fresh : LIGHTNING_COLORS.older } });
+    out.push({ type: 'Feature', geometry: f.geometry, properties: { ...f.properties, kind: 'strike', age: Math.round(age), danger: danger ? 1 : 0, fresh: age <= FRESH_MINUTES ? 1 : 0, color: danger && age <= FRESH_MINUTES ? LIGHTNING_COLORS.danger : age <= FRESH_MINUTES ? LIGHTNING_COLORS.fresh : LIGHTNING_COLORS.older } });
   }
   return featureCollection(out);
 }
 
-const TINTS = { fresh: [0.55, 0.62, 1], danger: [1, 0.35, 0.45] };
+const TINTS = { fresh: [0.58, 0.66, 1], danger: [1, 0.42, 0.5] };
 const seedOf = (text) => [...String(text)].reduce((a, c) => (Math.imul(a, 31) + c.charCodeAt(0)) | 0, 7) >>> 0;
 
 /** Frische Einschläge für den Blitzeffekt, neueste zuerst. */
 export function effectStrikes(prepared) {
   return prepared.features.filter((f) => f.properties.fresh === 1)
     .sort((a, b) => a.properties.age - b.properties.age)
-    .map((f) => ({ lngLat: f.geometry.coordinates, color: f.properties.danger ? TINTS.danger : TINTS.fresh, seed: seedOf(f.properties.id ?? f.geometry.coordinates.join()) }));
+    .map((f) => { const id = String(f.properties.id ?? f.geometry.coordinates.join()); return { id, lngLat: f.geometry.coordinates, color: f.properties.danger ? TINTS.danger : TINTS.fresh, seed: seedOf(id) }; });
 }
 
+/**
+ * Lichteffekte im Live-Betrieb nur nahe an der echten Uhrzeit. Historie blitzt nur im ausdrücklichen
+ * Wiedergabemodus (phase 'replay'), erfundene Daten nur als 'simulation'.
+ */
+export const effectsAllowed = ({ phase = 'live', now }, wallClock = Date.now()) => phase === 'replay' || phase === 'simulation' || Math.abs(wallClock - new Date(now ?? wallClock).getTime()) <= 2 * 60000;
+
 export const lightningLayer = {
-  slot: 'point',
-  mount({ map, id, before, data, options }) {
-    const grouped = options.grouped !== false;
-    for (const [key, color] of Object.entries(LIGHTNING_COLORS)) ensureImage(map, `pme-bolt-${key}`, () => boltIcon(color));
-    const clusterColor = ['case', ['>', ['get', 'danger'], 0], LIGHTNING_COLORS.danger, ['>', ['get', 'fresh'], 0], LIGHTNING_COLORS.fresh, LIGHTNING_COLORS.older];
-    const clusterIcon = ['case', ['>', ['get', 'danger'], 0], 'pme-bolt-danger', ['>', ['get', 'fresh'], 0], 'pme-bolt-fresh', 'pme-bolt-older'];
-    const icon = ['case', ['==', ['get', 'danger'], 1], 'pme-bolt-danger', ['==', ['get', 'fresh'], 1], 'pme-bolt-fresh', 'pme-bolt-older'];
-    // Ältere Blitze werden kleiner und blasser.
-    const byAge = (young, old) => ['interpolate', ['linear'], ['get', 'age'], 0, young, 60, old];
-    const single = ['!', ['has', 'point_count']], cluster = ['has', 'point_count'];
-    const always = { 'icon-allow-overlap': true, 'icon-ignore-placement': true };
-    let prepared = prepareStrikes(data, options), strikes = effectStrikes(prepared), effect = null;
-    const handle = bind(map, {
-      before, selectable: [`${id}-dot`, `${id}-cluster`],
-      sources: { [id]: geojson(prepared, grouped ? { cluster: true, clusterRadius: 38, clusterMaxZoom: 9, clusterProperties: { danger: ['+', ['get', 'danger']], fresh: ['+', ['get', 'fresh']] } } : {}) },
+  slot: 'cluster',
+  mount({ map, id, before, data, options, context, emit }) {
+    let opts = { ...options }, ctx = context ?? {}, source = data, read = readStrikes(data), visible = true, zoom = clusterZoom(map.getZoom()), view = { clusters: [], items: [] };
+    const engine = createClusterEngine(), marker = createMarkerLayer(map, id);
+    const nowOf = () => new Date(opts.now ?? Date.now()).getTime();
+    const mode = () => LIGHTNING_MODES[modeOf(opts)];
+    const radii = () => opts.radii ?? ctx.radii ?? {};
+    const reference = () => opts.reference ?? ctx.reference ?? null;
+    marker.setLight(ctx.dark === false);
+
+    // Entfernung nur ergänzen, wenn die Anwendung keine liefert.
+    const located = () => {
+      const home = reference();
+      return home ? read.strikes.map((s) => (s.distance === null ? { ...s, distance: distanceKm(home, [s.lon, s.lat]) } : s)) : read.strikes;
+    };
+    const effect = createBoltLayer(map, `${id}-fx`, () => {
+      if (!mode().effects || opts.effects === false || !effectsAllowed({ phase: opts.phase, now: nowOf() })) return [];
+      return effectStrikes(prepareStrikes({ features: source?.features ?? [] }, { now: nowOf() }));
+    }, { phase: opts.effectPhase, loop: opts.effectLoop === true });
+
+    const clusterPoints = () => featureCollection(view.clusters.map((c) => ({ type: 'Feature', geometry: { type: 'Point', coordinates: [c.lon, c.lat] }, properties: { kind: 'cluster', id: c.id, count: c.count, state: c.state, fresh: c.fresh, distance: c.distance, scale: c.size / 64 } })));
+    const strikePoints = () => featureCollection(view.items.map((i) => ({ type: 'Feature', geometry: { type: 'Point', coordinates: [i.lon, i.lat] }, properties: { kind: 'strike', id: i.id, age: Math.round(i.age), danger: i.danger ? 1 : 0, color: i.color } })));
+
+    let grouped = false; // Navigation nur, solange Cluster sichtbar sind
+    function recompute() {
+      grouped = false;
+      const now = nowOf(), m = mode();
+      const strikes = m.markers ? located() : [];
+      if (m.markers && m.grouped) {
+        const result = engine.compute({ strikes, now, zoom, radii: radii(), profile: opts.profile, reference: reference(), replay: opts.phase === 'replay' });
+        view = { clusters: result.clusters, items: result.individual.map(glyphOf) };
+        grouped = true;
+      } else if (m.markers) view = { clusters: [], items: styleStrikes({ strikes, now, zoom, radii: radii() }).map((s) => ({ ...s, shape: SHAPES.cross })) };
+      else view = { clusters: [], items: [] };
+      marker.setData({ clusters: view.clusters, strikes: view.items, selectedId: engine.selectedId });
+      emit?.('clusters', api.clusters());
+    }
+
+    if (!map.hasImage('pme-hit')) map.addImage('pme-hit', { width: 64, height: 64, data: new Uint8ClampedArray(64 * 64 * 4) });
+    // Unsichtbare Trefferflächen: machen Cluster anklickbar und halten Ortsnamen von ihnen fern.
+    const hits = bind(map, {
+      before, selectable: [`${id}-hit`, `${id}-hit-strike`],
+      sources: { [`${id}-c`]: geojson(featureCollection()), [`${id}-s`]: geojson(featureCollection()) },
       layers: [
-        { id: `${id}-cluster-aura`, type: 'circle', source: id, filter: cluster, paint: { 'circle-radius': ['step', ['get', 'point_count'], 16, 10, 22, 40, 30], 'circle-color': clusterColor, 'circle-blur': 1, 'circle-opacity': 0.55 } },
-        { id: `${id}-dot`, type: 'symbol', source: id, filter: single, layout: { ...always, 'icon-image': icon, 'icon-size': ['interpolate', ['linear'], ['zoom'], 5, ['*', 0.65, byAge(0.85, 0.45)], 7.5, byAge(0.85, 0.45)] }, paint: { 'icon-opacity': byAge(1, 0.45) } },
-        { id: `${id}-cluster`, type: 'symbol', source: id, filter: cluster, layout: { ...always, 'icon-image': clusterIcon, 'icon-size': zoomSize(['step', ['get', 'point_count'], 0.8, 10, 0.95, 40, 1.1]) } },
+        { id: `${id}-hit-strike`, type: 'circle', source: `${id}-s`, paint: { 'circle-radius': 7, 'circle-opacity': 0 } },
+        { id: `${id}-hit`, type: 'symbol', source: `${id}-c`, layout: { 'icon-image': 'pme-hit', 'icon-size': ['get', 'scale'], 'icon-allow-overlap': true }, paint: { 'icon-opacity': 0 } },
       ],
-      apply: (m, d, o) => { prepared = prepareStrikes(d, o); strikes = effectStrikes(prepared); setData(m, id, prepared); },
     });
-    // Effektebene nur auf echten Karten (WebGL); Symbole bleiben die verlässliche Information.
-    if (options.effects === false || typeof map.triggerRepaint !== 'function' || typeof document === 'undefined') return handle;
-    effect = createBoltLayer(map, `${id}-fx`, () => strikes, { phase: options.effectPhase });
-    map.addLayer(effect.layer, `${id}-cluster-aura`);
-    effect.refresh();
+    const publish = () => { setData(map, `${id}-c`, clusterPoints()); setData(map, `${id}-s`, strikePoints()); };
+    const refresh = () => { recompute(); publish(); };
+    const redraw = () => marker.setData({ clusters: view.clusters, strikes: view.items, selectedId: engine.selectedId });
+    map.addLayer(marker.layer, before);
+    const flashSlot = anchorId('flash');
+    map.addLayer(effect.layer, map.getLayer(flashSlot) ? flashSlot : before);
+
+    const onZoom = () => { const z = clusterZoom(map.getZoom()); if (z !== zoom) { zoom = z; if (visible) refresh(); } };
+    map.on('zoom', onZoom);
+    const detail = ({ memberIds, bounds, id: cid, order, count, lon, lat, distance, active, extreme, state, fresh, recent }) => ({ id: cid, order, count, center: [lon, lat], bounds, distance, active, extreme, state, fresh, recent, memberIds: [...memberIds] });
+    const api = {
+      clusters: () => (grouped ? engine.ordered().map(detail) : []),
+      selected: () => { const c = grouped && engine.selectedId && engine.get(engine.selectedId); return c ? detail(c) : null; },
+      select(cid) { const c = engine.select(cid); redraw(); emit?.('cluster-select', c ? detail(c) : null); return c ? detail(c) : null; },
+      step(delta) { const hit = grouped ? engine.step(delta) : null; if (!hit) return null; redraw(); const out = { ...detail(hit.cluster), index: hit.index, total: hit.total }; emit?.('cluster-select', out); return out; },
+      endBrowse: () => engine.endBrowse(),
+      /** Übersichtsebene: nie hineinzoomen, höchstens bis zur Fokusstufe des Profils. */
+      focus(cid, { duration = 1220 } = {}) {
+        const c = engine.get(cid ?? engine.selectedId);
+        if (!c) return false;
+        const maxZoom = mapZoomOf(Math.max(2, Math.min(map.getZoom() + 1, profileOf(opts.profile).focusMaxZoom)));
+        map.fitBounds(c.bounds, { padding: Math.min(64, map.getContainer().clientWidth / 6), maxZoom, duration, pitch: map.getPitch(), bearing: map.getBearing() });
+        return true;
+      },
+      counts: () => ({ delivered: source?.features?.length ?? 0, invalid: read.invalid, duplicates: read.duplicates, clustered: view.clusters.reduce((n, c) => n + c.count, 0), individual: view.items.length }),
+      stats: () => ({ ...marker.stats(), effectRunning: effect.running, zoom }),
+    };
+    refresh(); effect.refresh();
+
+    const release = () => map.off('zoom', onZoom);
     return {
-      ...handle,
-      layerIds: [`${id}-fx`, ...handle.layerIds],
-      setVisible(v) { handle.setVisible(v); effect.setVisible(v); },
-      setOpacity(k) { handle.setOpacity(k); effect.setOpacity(k); },
-      update(d, o) { handle.update(d, o); effect.refresh(); },
-      detach() { effect.detach(); },
-      remove() { effect.remove(); handle.remove(); },
+      lightning: api,
+      layerIds: [`${id}-fx`, `${id}-hit-strike`, `${id}-hit`, id], slotOf: { [`${id}-fx`]: 'flash' }, selectable: hits.selectable,
+      setVisible(v) { visible = v; hits.setVisible(v); marker.setVisible(v); effect.setVisible(v); if (v) { zoom = clusterZoom(map.getZoom()); refresh(); } },
+      setOpacity(k) { marker.setOpacity(k); effect.setOpacity(k); },
+      context(next) {
+        const changed = JSON.stringify([next.radii, next.reference]) !== JSON.stringify([ctx.radii, ctx.reference]);
+        ctx = next; marker.setLight(ctx.dark === false);
+        if (changed) refresh();
+      },
+      highlight(ids) { const c = ids.find((x) => engine.clusters.some((k) => k.id === x)); if (c !== engine.selectedId && (c || !engine.selectedId)) { engine.select(c ?? null); redraw(); } },
+      update(d, o) { source = d; read = readStrikes(d); opts = { ...o }; refresh(); effect.refresh(); },
+      detach() { release(); effect.detach(); },
+      remove() { release(); effect.remove(); if (map.getLayer(id)) map.removeLayer(id); hits.remove(); },
     };
   },
 };

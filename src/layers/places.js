@@ -19,11 +19,17 @@ export function createPlaces(maplibre, map, state) {
     map.addSource(ID, { type: 'geojson', data: { type: 'FeatureCollection', features } });
     map.addLayer({
       id: ID, type: 'symbol', source: ID,
-      filter: ['<=', ['get', 'rank'], ['step', ['zoom'], 3, 5.5, 5, 6.5, 6, 7.5, MAX_RANK]],
+      filter: ['<=', ['get', 'rank'], ['step', ['zoom'], 2, 3.5, 3, 5.5, 5, 6.5, 6, 7.5, MAX_RANK]],
       layout: { 'icon-image': ['get', 'image'], 'symbol-sort-key': ['get', 'rank'], 'icon-padding': 8 },
     }, anchorId('boundary'));
   }
-  fetch(`${state.geoBase ?? './fixtures/geo/'}places.geojson`).then((r) => (r.ok ? r.json() : null))
-    .then((d) => { places = d?.features.filter((f) => f.properties.rank <= MAX_RANK) ?? null; draw(); }).catch(() => {});
-  return { remount: draw, destroy() { gone = true; } };
+  const load = (name) => fetch(`${state.geoBase ?? './fixtures/geo/'}${name}.geojson`).then((r) => (r.ok ? r.json() : null)).then((d) => d?.features ?? []).catch(() => []);
+  let loading = false;
+  const start = () => {
+    if (loading || state.base !== 'offline') return;
+    loading = true;
+    Promise.all(['places', 'world-places'].map(load)).then((lists) => { places = lists.flat().filter((f) => f.properties.rank <= MAX_RANK); draw(); });
+  };
+  start();
+  return { remount: () => (places ? draw() : start()), destroy() { gone = true; } };
 }

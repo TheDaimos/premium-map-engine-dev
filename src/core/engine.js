@@ -9,6 +9,9 @@ import { LAYER_TYPES } from '../layers/index.js';
 import { createPlaces } from '../layers/places.js';
 import { createObservation } from '../layers/observation.js';
 import { createCloudsLayerType } from '../layers/clouds.js';
+import { LIGHT_PROFILES } from '../layers/cloud-model.js';
+import { describe } from './details.js';
+import { reducedMotion } from '../fx/gl.js';
 
 export const VIEW_MODES = Object.freeze({
   flat: { label: 'Classic 2D', pitch: 0 },
@@ -18,14 +21,16 @@ export const VIEW_MODES = Object.freeze({
 });
 export const MAX_PITCH = 70;
 
-export function createPremiumMap({ maplibre, container, themeId = 'mitternacht', base = 'offline', geoBase, center = [8.48, 53.33], zoom = 7, radiusKm = 50, interactive = true }) {
+export function createPremiumMap({ maplibre, container, themeId = 'mitternacht', base = 'offline', geoBase, center = [8.48, 53.33], zoom = 7, radiusKm = 50, interactive = true, lighting = 'day' }) {
   if (!maplibre?.Map) throw new Error('MapLibre GL fehlt');
   assertLngLat(center, 'center');
-  const state = { themeId, base, geoBase, reference: [...center], radiusKm, ready: false, destroyed: false };
+  const state = { radii: { storm: null, danger: null }, aura: null, lighting, sun: null, themeId, base, geoBase, reference: [...center], radiusKm, ready: false, destroyed: false };
   const listeners = new Map();
   const emit = (name, detail) => { for (const fn of listeners.get(name) ?? []) fn(detail); };
   const styleOf = () => buildStyle(state.themeId, { base: state.base, ...(state.geoBase ? { geoBase: state.geoBase } : {}) });
-  const reduced = () => globalThis.matchMedia?.('(prefers-reduced-motion: reduce)').matches === true;
+  const reduced = reducedMotion;
+  /** Von der Anwendung vorgegebene Radien; PME leitet daraus keine Gefahrenstufe ab. */
+  const contextOf = () => ({ dark: theme(state.themeId).dark, lighting: state.lighting, sun: state.sun, reference: [...state.reference], radii: { observation: state.radiusKm, ...state.radii } });
 
   const map = new maplibre.Map({
     container, style: styleOf(), center, zoom, pitch: 0, bearing: 0,
@@ -41,16 +46,18 @@ export function createPremiumMap({ maplibre, container, themeId = 'mitternacht',
   const onStyle = () => {
     if (state.destroyed || !map.getLayer('pme-anchor-label')) return;
     if (!layers) {
-      layers = new LayerManager(map, { ...LAYER_TYPES, clouds: createCloudsLayerType(maplibre) });
+      layers = new LayerManager(map, { ...LAYER_TYPES, clouds: createCloudsLayerType() }, (name, info) => emit(name, info));
       layers.onChange((list) => emit('layers', list));
-      layers.setContext({ dark: theme(state.themeId).dark });
+      layers.setContext(contextOf());
+      applyLighting();
       observation = createObservation(maplibre, map, state);
       places = createPlaces(maplibre, map, state);
       state.ready = true;
       queue.splice(0).forEach((fn) => fn());
       emit('ready');
     } else {
-      layers.setContext({ dark: theme(state.themeId).dark });
+      applyLighting();
+      layers.setContext(contextOf());
       layers.remountAll();
       observation.remount();
       places.remount();
@@ -61,6 +68,21 @@ export function createPremiumMap({ maplibre, container, themeId = 'mitternacht',
   };
   map.once('load', onStyle);
 
+  /** Nachtstimmung: Schleier über der Grundkarte, unter allen Wetterdaten. Fachfarben bleiben unverändert. */
+  function applyLighting() {
+    const veil = { night: 0.42, dusk: 0.16, storm: 0.12 }[state.lighting] ?? 0, dark = theme(state.themeId).dark;
+    if (map.getLayer('pme-night')) map.setPaintProperty('pme-night', 'background-opacity', veil * (dark ? 1 : 0.8));
+    if (map.getLayer('built-lights')) map.setPaintProperty('built-lights', 'fill-opacity', state.lighting === 'night' ? 0.34 : 0);
+  }
+
+  // MapLibre kann eigene Ebenen nach einem Kontextverlust nicht selbst wiederherstellen: alles aus dem Speicher neu aufbauen.
+  map.on('webglcontextlost', () => { if (!layers || state.destroyed) return; state.ready = false; layers.detachAll(); emit('context', 'lost'); });
+  map.on('webglcontextrestored', () => {
+    if (!layers || state.destroyed) return;
+    map.once('style.load', () => { onStyle(); emit('context', 'restored'); });
+    map.setStyle(styleOf(), { diff: false });
+  });
+
   map.on('click', (e) => {
     if (!layers) return;
     const ids = layers.selectableIds().filter((id) => map.getLayer(id));
@@ -68,7 +90,7 @@ export function createPremiumMap({ maplibre, container, themeId = 'mitternacht',
     const seen = new Set(), hits = [];
     for (const f of ids.length ? map.queryRenderedFeatures(box, { layers: ids }) : []) {
       const key = `${f.source}|${f.properties.id ?? JSON.stringify(f.properties)}`;
-      if (!seen.has(key)) { seen.add(key); hits.push({ layer: f.source.replace(/^pme-/, ''), properties: f.properties }); }
+      if (!seen.has(key)) { seen.add(key); hits.push({ layer: layers.ownerOf(f.layer.id), properties: f.properties, detail: describe(f.properties) }); }
     }
     layers.highlight(hits.map((h) => h.properties.id).filter(Boolean));
     emit('select', { lngLat: [e.lngLat.lng, e.lngLat.lat], hits });
@@ -95,13 +117,44 @@ export function createPremiumMap({ maplibre, container, themeId = 'mitternacht',
     fitRadius() { api.fitBounds(boundsOfRing(circleRing(state.reference, state.radiusKm))); },
 
     /** Bezugsstandort ändern. Die Kamera bleibt, wo sie ist. */
-    setReference(lngLat) { state.reference = [...assertLngLat(lngLat, 'Referenzstandort')]; whenReady(() => observation.refresh()); },
+    setReference(lngLat) { state.reference = [...assertLngLat(lngLat, 'Referenzstandort')]; whenReady(() => { observation.refresh(); layers.setContext(contextOf()); }); },
     /** Fachlicher Radius. Ändert weder Kamera noch sichtbare Wetterdaten. */
     setObservationRadius(km) {
       if (!(km > 0 && km <= 2000)) throw new RangeError(`Radius außerhalb 0–2000 km: ${km}`);
       state.radiusKm = km;
-      whenReady(() => observation.refresh());
+      whenReady(() => { observation.refresh(); layers.setContext(contextOf()); });
     },
+    /** Zusätzlich Gewitter- und Gefahrenradius (km oder null). Reihenfolge Gefahr ≤ Gewitter ≤ Beobachtung wird eingehalten. */
+    setRadii({ observation: km = state.radiusKm, storm = state.radii.storm, danger = state.radii.danger, aura = state.aura } = {}) {
+      for (const v of [storm, danger]) if (v !== null && !(v > 0)) throw new RangeError(`Radius ungültig: ${v}`);
+      const s = storm === null ? null : Math.min(storm, km);
+      state.radii = { storm: s, danger: danger === null ? null : Math.min(danger, s ?? km) };
+      state.aura = aura;
+      api.setObservationRadius(km);
+    },
+    get radii() { return { observation: state.radiusKm, ...state.radii }; },
+
+    /** Lichtstimmung der Darstellung; sun = optional { altitudeDeg, azimuthDeg } der Anwendung. */
+    setLighting(profile, sun = null) {
+      if (!LIGHT_PROFILES[profile]) throw new Error(`Unbekannte Lichtstimmung: ${profile}`);
+      state.lighting = profile; state.sun = sun;
+      whenReady(() => { applyLighting(); layers.setContext(contextOf()); });
+    },
+    get lighting() { return state.lighting; },
+
+    // Blitz-Cluster: Daten und Aktionen für die Navigation der Anwendung. id = Layername, Vorgabe „lightning“.
+    getClusters(id = 'lightning') { return layers?.handle(id)?.lightning?.clusters() ?? []; },
+    getSelectedCluster(id = 'lightning') { return layers?.handle(id)?.lightning?.selected() ?? null; },
+    selectCluster(clusterId, id = 'lightning') { return layers?.handle(id)?.lightning?.select(clusterId) ?? null; },
+    stepCluster(delta = 1, { focus = true, id = 'lightning' } = {}) {
+      const l = layers?.handle(id)?.lightning, hit = l?.step(delta) ?? null;
+      if (hit && focus) l.focus(hit.id, { duration: reduced() ? 0 : 1220 });
+      return hit;
+    },
+    endClusterBrowse(id = 'lightning') { layers?.handle(id)?.lightning?.endBrowse(); },
+    focusCluster(clusterId, id = 'lightning') { return layers?.handle(id)?.lightning?.focus(clusterId, { duration: reduced() ? 0 : 1220 }) ?? false; },
+    getLightningCounts(id = 'lightning') { return layers?.handle(id)?.lightning?.counts() ?? null; },
+    getDiagnostics() { const c = map.getCanvas(); return { canvas: [c.width, c.height], pixelRatio: map.getPixelRatio?.() ?? null, layers: layers?.stats() ?? {} }; },
 
     addLayer(id, spec) { whenReady(() => layers.add(id, spec)); },
     updateLayer(id, patch) { whenReady(() => layers.update(id, patch)); },

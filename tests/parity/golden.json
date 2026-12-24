@@ -1,0 +1,768 @@
+{
+ "reference": {
+  "repository": "TheDaimos/gewitterradar",
+  "branch": "feature/v4.14-monitored-areas",
+  "commit": "27b3996",
+  "module": "map.clusters-recent 1.0.85"
+ },
+ "cases": {
+  "einzelne Blitze": [
+   {
+    "clusters": 3,
+    "individual": 0,
+    "points": 3,
+    "digest": "d5a4fd7a537bba9b"
+   }
+  ],
+  "wenige Gruppen": [
+   {
+    "clusters": 6,
+    "individual": 0,
+    "points": 24,
+    "digest": "09caa09c3f432051"
+   }
+  ],
+  "mehrere hundert": [
+   {
+    "clusters": 28,
+    "individual": 17,
+    "points": 579,
+    "digest": "3ebb8b983dae4e73"
+   }
+  ],
+  "mehrere tausend": [
+   {
+    "clusters": 124,
+    "individual": 19,
+    "points": 5000,
+    "digest": "e09f5118e848f6e2"
+   }
+  ],
+  "hohe örtliche Dichte": [
+   {
+    "clusters": 2,
+    "individual": 0,
+    "points": 900,
+    "digest": "7261520bad6e3cfe"
+   },
+   {
+    "clusters": 7,
+    "individual": 0,
+    "points": 900,
+    "digest": "f052e30a4c31bf91"
+   },
+   {
+    "clusters": 21,
+    "individual": 0,
+    "points": 900,
+    "digest": "9c331505baa9c6a5"
+   },
+   {
+    "clusters": 104,
+    "individual": 4,
+    "points": 900,
+    "digest": "f7a69247362b3eff"
+   },
+   {
+    "clusters": 0,
+    "individual": 900,
+    "points": 900,
+    "digest": "0149226c2bdc8e19"
+   }
+  ],
+  "extreme Aktivität je Zoomstufe": [
+   {
+    "clusters": 1,
+    "individual": 0,
+    "points": 260,
+    "digest": "398f54ae71f35529"
+   },
+   {
+    "clusters": 1,
+    "individual": 0,
+    "points": 260,
+    "digest": "398f54ae71f35529"
+   },
+   {
+    "clusters": 1,
+    "individual": 0,
+    "points": 260,
+    "digest": "bfbc1584d9d490f6"
+   },
+   {
+    "clusters": 1,
+    "individual": 0,
+    "points": 260,
+    "digest": "f6fa539d2ddd6502"
+   },
+   {
+    "clusters": 2,
+    "individual": 0,
+    "points": 260,
+    "digest": "ebe17255f28a485d"
+   },
+   {
+    "clusters": 4,
+    "individual": 0,
+    "points": 260,
+    "digest": "017dd4733b04f73f"
+   },
+   {
+    "clusters": 4,
+    "individual": 0,
+    "points": 260,
+    "digest": "33ee8b0be4f3b58f"
+   },
+   {
+    "clusters": 21,
+    "individual": 2,
+    "points": 260,
+    "digest": "f1ad5119c87c158e"
+   }
+  ],
+  "Gefahrenblitze": [
+   {
+    "clusters": 1,
+    "individual": 61,
+    "points": 140,
+    "digest": "d6e150496d434e2e"
+   },
+   {
+    "clusters": 2,
+    "individual": 61,
+    "points": 140,
+    "digest": "4f5ea606cfb1382a"
+   },
+   {
+    "clusters": 0,
+    "individual": 140,
+    "points": 140,
+    "digest": "c1890b8b8bffe8a3"
+   }
+  ],
+  "Alterungsübergänge": [
+   {
+    "clusters": 18,
+    "individual": 7,
+    "points": 200,
+    "digest": "dc7d5bb93ee7ce2c"
+   },
+   {
+    "clusters": 18,
+    "individual": 7,
+    "points": 200,
+    "digest": "dc7d5bb93ee7ce2c"
+   },
+   {
+    "clusters": 18,
+    "individual": 7,
+    "points": 200,
+    "digest": "d5634e1d2883a546"
+   },
+   {
+    "clusters": 18,
+    "individual": 7,
+    "points": 200,
+    "digest": "3296eaba18eb4894"
+   },
+   {
+    "clusters": 18,
+    "individual": 7,
+    "points": 200,
+    "digest": "3296eaba18eb4894"
+   },
+   {
+    "clusters": 18,
+    "individual": 7,
+    "points": 200,
+    "digest": "113c525caf3d0748"
+   },
+   {
+    "clusters": 18,
+    "individual": 7,
+    "points": 200,
+    "digest": "92b7fa23adfc140c"
+   },
+   {
+    "clusters": 16,
+    "individual": 1,
+    "points": 98,
+    "digest": "7119d84607080def"
+   },
+   {
+    "clusters": 0,
+    "individual": 0,
+    "points": 0,
+    "digest": "294da51324afe191"
+   }
+  ],
+  "verschiedene Beobachtungsradien": [
+   {
+    "clusters": 17,
+    "individual": 2,
+    "points": 579,
+    "digest": "007734a03797b606"
+   },
+   {
+    "clusters": 21,
+    "individual": 8,
+    "points": 579,
+    "digest": "1ab3c50fcdcf7775"
+   },
+   {
+    "clusters": 24,
+    "individual": 50,
+    "points": 579,
+    "digest": "e3bd7bd6e39e0a82"
+   },
+   {
+    "clusters": 24,
+    "individual": 50,
+    "points": 579,
+    "digest": "2137190318af4d72"
+   }
+  ],
+  "Profil classic, alle Zoomstufen": [
+   {
+    "clusters": 3,
+    "individual": 17,
+    "points": 579,
+    "digest": "8dbd53a303beade6"
+   },
+   {
+    "clusters": 3,
+    "individual": 17,
+    "points": 579,
+    "digest": "8dbd53a303beade6"
+   },
+   {
+    "clusters": 5,
+    "individual": 17,
+    "points": 579,
+    "digest": "d69dd7859e9abd09"
+   },
+   {
+    "clusters": 10,
+    "individual": 17,
+    "points": 579,
+    "digest": "4ef34433eca7c16d"
+   },
+   {
+    "clusters": 28,
+    "individual": 17,
+    "points": 579,
+    "digest": "052c28a392b30b2f"
+   },
+   {
+    "clusters": 21,
+    "individual": 407,
+    "points": 579,
+    "digest": "18599b5d7579f96e"
+   },
+   {
+    "clusters": 71,
+    "individual": 407,
+    "points": 579,
+    "digest": "c9886c49043bc226"
+   },
+   {
+    "clusters": 21,
+    "individual": 533,
+    "points": 579,
+    "digest": "22ff429bceae7083"
+   },
+   {
+    "clusters": 1,
+    "individual": 577,
+    "points": 579,
+    "digest": "942d1ed590b82d40"
+   },
+   {
+    "clusters": 0,
+    "individual": 579,
+    "points": 579,
+    "digest": "206d7b71c1de1f73"
+   },
+   {
+    "clusters": 0,
+    "individual": 579,
+    "points": 579,
+    "digest": "b5b5d9704807f85a"
+   },
+   {
+    "clusters": 0,
+    "individual": 579,
+    "points": 579,
+    "digest": "b5b5d9704807f85a"
+   }
+  ],
+  "Profil early, alle Zoomstufen": [
+   {
+    "clusters": 3,
+    "individual": 17,
+    "points": 579,
+    "digest": "8dbd53a303beade6"
+   },
+   {
+    "clusters": 3,
+    "individual": 17,
+    "points": 579,
+    "digest": "8dbd53a303beade6"
+   },
+   {
+    "clusters": 5,
+    "individual": 17,
+    "points": 579,
+    "digest": "d69dd7859e9abd09"
+   },
+   {
+    "clusters": 10,
+    "individual": 17,
+    "points": 579,
+    "digest": "4ef34433eca7c16d"
+   },
+   {
+    "clusters": 28,
+    "individual": 17,
+    "points": 579,
+    "digest": "052c28a392b30b2f"
+   },
+   {
+    "clusters": 95,
+    "individual": 17,
+    "points": 579,
+    "digest": "c1757f111ebcfa32"
+   },
+   {
+    "clusters": 272,
+    "individual": 84,
+    "points": 579,
+    "digest": "8aeddd160b22e07c"
+   },
+   {
+    "clusters": 45,
+    "individual": 482,
+    "points": 579,
+    "digest": "2a4397628408c970"
+   },
+   {
+    "clusters": 0,
+    "individual": 579,
+    "points": 579,
+    "digest": "206d7b71c1de1f73"
+   },
+   {
+    "clusters": 0,
+    "individual": 579,
+    "points": 579,
+    "digest": "206d7b71c1de1f73"
+   },
+   {
+    "clusters": 0,
+    "individual": 579,
+    "points": 579,
+    "digest": "b5b5d9704807f85a"
+   },
+   {
+    "clusters": 0,
+    "individual": 579,
+    "points": 579,
+    "digest": "b5b5d9704807f85a"
+   }
+  ],
+  "Profil balanced, alle Zoomstufen": [
+   {
+    "clusters": 3,
+    "individual": 17,
+    "points": 579,
+    "digest": "8dbd53a303beade6"
+   },
+   {
+    "clusters": 3,
+    "individual": 17,
+    "points": 579,
+    "digest": "8dbd53a303beade6"
+   },
+   {
+    "clusters": 5,
+    "individual": 17,
+    "points": 579,
+    "digest": "d69dd7859e9abd09"
+   },
+   {
+    "clusters": 10,
+    "individual": 17,
+    "points": 579,
+    "digest": "4ef34433eca7c16d"
+   },
+   {
+    "clusters": 28,
+    "individual": 17,
+    "points": 579,
+    "digest": "052c28a392b30b2f"
+   },
+   {
+    "clusters": 95,
+    "individual": 17,
+    "points": 579,
+    "digest": "c1757f111ebcfa32"
+   },
+   {
+    "clusters": 316,
+    "individual": 17,
+    "points": 579,
+    "digest": "953df204688b26c0"
+   },
+   {
+    "clusters": 45,
+    "individual": 482,
+    "points": 579,
+    "digest": "b92012de7813b5b4"
+   },
+   {
+    "clusters": 8,
+    "individual": 563,
+    "points": 579,
+    "digest": "c88092ffd4ee20c7"
+   },
+   {
+    "clusters": 0,
+    "individual": 579,
+    "points": 579,
+    "digest": "206d7b71c1de1f73"
+   },
+   {
+    "clusters": 0,
+    "individual": 579,
+    "points": 579,
+    "digest": "b5b5d9704807f85a"
+   },
+   {
+    "clusters": 0,
+    "individual": 579,
+    "points": 579,
+    "digest": "b5b5d9704807f85a"
+   }
+  ],
+  "Profil late, alle Zoomstufen": [
+   {
+    "clusters": 3,
+    "individual": 17,
+    "points": 579,
+    "digest": "8dbd53a303beade6"
+   },
+   {
+    "clusters": 3,
+    "individual": 17,
+    "points": 579,
+    "digest": "8dbd53a303beade6"
+   },
+   {
+    "clusters": 5,
+    "individual": 17,
+    "points": 579,
+    "digest": "d69dd7859e9abd09"
+   },
+   {
+    "clusters": 10,
+    "individual": 17,
+    "points": 579,
+    "digest": "4ef34433eca7c16d"
+   },
+   {
+    "clusters": 28,
+    "individual": 17,
+    "points": 579,
+    "digest": "052c28a392b30b2f"
+   },
+   {
+    "clusters": 95,
+    "individual": 17,
+    "points": 579,
+    "digest": "c1757f111ebcfa32"
+   },
+   {
+    "clusters": 316,
+    "individual": 17,
+    "points": 579,
+    "digest": "953df204688b26c0"
+   },
+   {
+    "clusters": 49,
+    "individual": 474,
+    "points": 579,
+    "digest": "997b1bd1b8e07611"
+   },
+   {
+    "clusters": 8,
+    "individual": 563,
+    "points": 579,
+    "digest": "c88092ffd4ee20c7"
+   },
+   {
+    "clusters": 3,
+    "individual": 573,
+    "points": 579,
+    "digest": "2d91d908f081214e"
+   },
+   {
+    "clusters": 0,
+    "individual": 579,
+    "points": 579,
+    "digest": "b5b5d9704807f85a"
+   },
+   {
+    "clusters": 0,
+    "individual": 579,
+    "points": 579,
+    "digest": "b5b5d9704807f85a"
+   }
+  ],
+  "neue Treffer laufend": [
+   {
+    "clusters": 26,
+    "individual": 5,
+    "points": 192,
+    "digest": "a99483da0b5e2f4a"
+   },
+   {
+    "clusters": 26,
+    "individual": 8,
+    "points": 216,
+    "digest": "36fbda26e2c3c0cb"
+   },
+   {
+    "clusters": 26,
+    "individual": 9,
+    "points": 236,
+    "digest": "9fbfc4bbac07616f"
+   },
+   {
+    "clusters": 26,
+    "individual": 10,
+    "points": 259,
+    "digest": "be39b6adbfa3ab2e"
+   },
+   {
+    "clusters": 26,
+    "individual": 11,
+    "points": 280,
+    "digest": "a60e5442d980b917"
+   },
+   {
+    "clusters": 26,
+    "individual": 10,
+    "points": 301,
+    "digest": "b8955d7b275006ee"
+   },
+   {
+    "clusters": 27,
+    "individual": 10,
+    "points": 324,
+    "digest": "7e32399fbd9b4873"
+   },
+   {
+    "clusters": 27,
+    "individual": 10,
+    "points": 348,
+    "digest": "09cccc55adaa5827"
+   },
+   {
+    "clusters": 27,
+    "individual": 11,
+    "points": 370,
+    "digest": "22b7570727acec46"
+   },
+   {
+    "clusters": 27,
+    "individual": 11,
+    "points": 388,
+    "digest": "e79b15cdeb1fd21b"
+   },
+   {
+    "clusters": 27,
+    "individual": 11,
+    "points": 407,
+    "digest": "ac75c97cfd7d800d"
+   },
+   {
+    "clusters": 27,
+    "individual": 12,
+    "points": 425,
+    "digest": "138a73dff693e120"
+   }
+  ],
+  "Verschmelzen und Aufteilen": [
+   {
+    "clusters": 124,
+    "individual": 19,
+    "points": 5000,
+    "digest": "e09f5118e848f6e2"
+   },
+   {
+    "clusters": 36,
+    "individual": 19,
+    "points": 5000,
+    "digest": "839beaf37f4023dd"
+   },
+   {
+    "clusters": 11,
+    "individual": 19,
+    "points": 5000,
+    "digest": "a5344ff407ce334a"
+   },
+   {
+    "clusters": 36,
+    "individual": 19,
+    "points": 5000,
+    "digest": "bc3278a3d73d34dc"
+   },
+   {
+    "clusters": 124,
+    "individual": 19,
+    "points": 5000,
+    "digest": "5f39e4d371487392"
+   },
+   {
+    "clusters": 419,
+    "individual": 1204,
+    "points": 5000,
+    "digest": "23ac5f5f9ddf8622"
+   },
+   {
+    "clusters": 124,
+    "individual": 19,
+    "points": 5000,
+    "digest": "2affd382f9d92a92"
+   }
+  ],
+  "stabile Auswahl": [
+   {
+    "clusters": 26,
+    "individual": 11,
+    "points": 291,
+    "digest": "51ff4df75d180420"
+   },
+   {
+    "clusters": 27,
+    "individual": 11,
+    "points": 319,
+    "digest": "2630cc3e1cc75e32"
+   },
+   {
+    "clusters": 27,
+    "individual": 11,
+    "points": 343,
+    "digest": "b7a3d670e870c470"
+   },
+   {
+    "clusters": 27,
+    "individual": 12,
+    "points": 368,
+    "digest": "105d101ee1a331d5"
+   },
+   {
+    "clusters": 27,
+    "individual": 12,
+    "points": 393,
+    "digest": "9e55749eec23229a"
+   },
+   {
+    "clusters": 27,
+    "individual": 11,
+    "points": 420,
+    "digest": "9b5bc414906516ae"
+   },
+   {
+    "clusters": 27,
+    "individual": 12,
+    "points": 443,
+    "digest": "139f62f4e225b3a7"
+   },
+   {
+    "clusters": 27,
+    "individual": 12,
+    "points": 469,
+    "digest": "287a292f3942a892"
+   }
+  ],
+  "Aufbewahrung endet nach 15 s": [
+   {
+    "clusters": 28,
+    "individual": 17,
+    "points": 579,
+    "digest": "3ebb8b983dae4e73"
+   },
+   {
+    "clusters": 0,
+    "individual": 0,
+    "points": 0,
+    "digest": "294da51324afe191"
+   },
+   {
+    "clusters": 28,
+    "individual": 17,
+    "points": 579,
+    "digest": "3ebb8b983dae4e73"
+   },
+   {
+    "clusters": 0,
+    "individual": 0,
+    "points": 0,
+    "digest": "294da51324afe191"
+   },
+   {
+    "clusters": 28,
+    "individual": 17,
+    "points": 579,
+    "digest": "df3497e195be3576"
+   }
+  ],
+  "Weltkarte": [
+   {
+    "clusters": 10,
+    "individual": 0,
+    "points": 4000,
+    "digest": "3f3ce021242f4582"
+   },
+   {
+    "clusters": 16,
+    "individual": 0,
+    "points": 4000,
+    "digest": "49ac889c0f44cbae"
+   },
+   {
+    "clusters": 22,
+    "individual": 0,
+    "points": 4000,
+    "digest": "32c9a0aad0ed1da8"
+   },
+   {
+    "clusters": 49,
+    "individual": 0,
+    "points": 4000,
+    "digest": "8984e5dd7adbf4c1"
+   }
+  ],
+  "Datumsgrenze und Polnähe": [
+   {
+    "clusters": 4,
+    "individual": 0,
+    "points": 202,
+    "digest": "a3e1fe3fdd738a66"
+   },
+   {
+    "clusters": 4,
+    "individual": 0,
+    "points": 202,
+    "digest": "a3e1fe3fdd738a66"
+   },
+   {
+    "clusters": 7,
+    "individual": 0,
+    "points": 202,
+    "digest": "6836ea89649b7d2e"
+   }
+  ]
+ }
+}

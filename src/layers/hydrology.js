@@ -27,17 +27,22 @@ export const sectionsLayer = {
     const w = (a, b) => ['interpolate', ['linear'], ['zoom'], 5, a, 11, b];
     const layout = { 'line-cap': 'round', 'line-join': 'round' };
     const forecast = ['==', ['get', 'status'], 'forecast'];
-    return bind(map, {
+    const none = ['in', ['get', 'id'], ['literal', []]];
+    const handle = bind(map, {
       before, selectable: [`${id}-core`, `${id}-core-forecast`],
       sources: { [id]: geojson(prepareSections(data)) },
       layers: [
-        { id: `${id}-aura`, type: 'line', source: id, layout, paint: { 'line-color': ['get', 'color'], 'line-width': w(8, 18), 'line-blur': w(6, 12), 'line-opacity': 0.45 } },
+        { id: `${id}-aura`, type: 'line', source: id, layout, paint: { 'line-color': ['get', 'color'], 'line-width': w(9, 22), 'line-blur': w(7, 16), 'line-opacity': 0.5 } },
         { id: `${id}-casing`, type: 'line', source: id, layout, paint: { 'line-color': '#2a070c', 'line-width': w(4.2, 7.4), 'line-opacity': 0.7 } },
         { id: `${id}-core`, type: 'line', source: id, layout, filter: ['!', forecast], paint: { 'line-color': ['get', 'color'], 'line-width': w(2.6, 5) } },
         { id: `${id}-core-forecast`, type: 'line', source: id, filter: forecast, paint: { 'line-color': ['get', 'color'], 'line-width': w(2.6, 5), 'line-dasharray': [1.8, 1.1] } },
+        { id: `${id}-selected`, slot: 'selected', type: 'line', source: id, layout, filter: none, paint: { 'line-color': '#ffffff', 'line-width': w(7, 13), 'line-blur': w(2, 4), 'line-opacity': 0.75 } },
+        { id: `${id}-selected-core`, slot: 'selected', type: 'line', source: id, layout, filter: none, paint: { 'line-color': ['get', 'color'], 'line-width': w(3.4, 6.5) } },
       ],
       apply: (m, d) => setData(m, id, prepareSections(d)),
     });
+    handle.highlight = (ids) => { if (map.getLayer(`${id}-selected`)) for (const l of [`${id}-selected`, `${id}-selected-core`]) map.setFilter(l, ['in', ['get', 'id'], ['literal', ids]]); };
+    return handle;
   },
 };
 

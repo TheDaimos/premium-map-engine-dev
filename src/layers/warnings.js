@@ -75,13 +75,14 @@ export const warningsLayer = {
   mount({ map, id, before, data, options, context }) {
     for (const kind of Object.keys(PHENOMENA)) if (!map.hasImage(`pme-pattern-${kind}`)) map.addImage(`pme-pattern-${kind}`, patternPixels(kind, 128, context?.dark ? [235, 240, 248, 130] : [20, 24, 34, 120]), { pixelRatio: 4 });
     const layout = { 'line-join': 'miter' };
-    const announced = ['==', ['get', 'status'], 'announced'];
+    const announced = ['==', ['get', 'status'], 'announced'], expired = ['==', ['get', 'status'], 'expired'], active = ['==', ['get', 'status'], 'active'];
+    const byLevel = (a, b) => ['interpolate', ['linear'], ['get', 'level'], 1, a, 4, b]; // höhere Stufe = kräftigere Kontur
     const always = options.patterns === 'always';
     const labels = (m, fc) => {
       const out = warningAnchors(fc);
       for (const f of out.features) {
         const p = f.properties;
-        p.chip = chipImage(m, [p.label, `Stufe ${p.level}${p.status === 'announced' ? ' · angekündigt' : ''}`], p.color);
+        p.chip = chipImage(m, [p.label, `Stufe ${p.level}${p.status === 'announced' ? ' · angekündigt' : p.status === 'expired' ? ' · abgelaufen' : ''}`], p.status === 'expired' ? '#8d98a5' : p.color, p.phenomenon);
       }
       return out;
     };
@@ -90,17 +91,24 @@ export const warningsLayer = {
       before, selectable: [`${id}-fill`],
       sources: { [id]: geojson(first), [`${id}-anchors`]: geojson(labels(map, first)) },
       layers: [
-        { id: `${id}-fill`, type: 'fill', source: id, paint: { 'fill-color': ['get', 'color'], 'fill-opacity': ['case', announced, 0.05, 0.11] } },
-        { id: `${id}-pattern`, type: 'fill', source: id, ...(always ? {} : { filter: ['in', ['get', 'id'], ['literal', []]] }), paint: { 'fill-pattern': ['concat', 'pme-pattern-', ['get', 'phenomenon']], 'fill-opacity': 0.5 } },
-        { id: `${id}-glow`, type: 'line', source: id, layout, filter: ['!', announced], paint: { 'line-color': ['get', 'color'], 'line-width': 7, 'line-blur': 5, 'line-opacity': 0.45 } },
-        { id: `${id}-line`, type: 'line', source: id, layout, filter: ['!', announced], paint: { 'line-color': ['get', 'color'], 'line-width': 2.2 } },
+        { id: `${id}-fill`, slot: 'tint', type: 'fill', source: id, filter: ['!', expired], paint: { 'fill-color': ['get', 'color'], 'fill-opacity': ['case', announced, 0.06, ['interpolate', ['linear'], ['get', 'level'], 1, 0.11, 4, 0.20]] } },
+        { id: `${id}-pattern`, slot: 'tint', type: 'fill', source: id, ...(always ? {} : { filter: ['in', ['get', 'id'], ['literal', []]] }), paint: { 'fill-pattern': ['concat', 'pme-pattern-', ['get', 'phenomenon']], 'fill-opacity': 0.5 } },
+        { id: `${id}-glow`, type: 'line', source: id, layout, filter: active, paint: { 'line-color': ['get', 'color'], 'line-width': byLevel(6, 11), 'line-blur': byLevel(5, 8), 'line-opacity': 0.42 } },
+        { id: `${id}-case`, type: 'line', source: id, layout, filter: active, paint: { 'line-color': context?.dark === false ? '#ffffff' : '#0a1119', 'line-width': byLevel(3.8, 5.6), 'line-opacity': 0.55 } },
+        { id: `${id}-line`, type: 'line', source: id, layout, filter: active, paint: { 'line-color': ['get', 'color'], 'line-width': byLevel(1.8, 3.2) } },
+        { id: `${id}-line-expired`, type: 'line', source: id, layout, filter: expired, paint: { 'line-color': '#8d98a5', 'line-width': 1.4, 'line-dasharray': [1, 2.2] } },
         { id: `${id}-line-back`, type: 'line', source: id, layout, filter: announced, paint: { 'line-color': '#1b2733', 'line-width': 4, 'line-opacity': 0.55 } },
         { id: `${id}-line-announced`, type: 'line', source: id, layout, filter: announced, paint: { 'line-color': ['get', 'color'], 'line-width': 2, 'line-dasharray': [2.5, 2] } },
+        { id: `${id}-selected`, slot: 'selected', type: 'line', source: id, layout, filter: ['in', ['get', 'id'], ['literal', []]], paint: { 'line-color': '#ffffff', 'line-width': 5.5, 'line-blur': 2.5, 'line-opacity': 0.8 } },
+        { id: `${id}-selected-line`, slot: 'selected', type: 'line', source: id, layout, filter: ['in', ['get', 'id'], ['literal', []]], paint: { 'line-color': ['get', 'color'], 'line-width': 3.2 } },
         { id: `${id}-label`, slot: 'label', type: 'symbol', source: `${id}-anchors`, layout: { 'icon-image': ['get', 'chip'], 'icon-anchor': 'top', 'icon-offset': [0, 5], 'symbol-sort-key': ['-', 5, ['get', 'level']] } },
       ],
       apply: (m, d, o) => { const next = prepareWarnings(d, o); setData(m, id, next); setData(m, `${id}-anchors`, labels(m, next)); },
     });
-    handle.highlight = (ids) => { if (!always && map.getLayer(`${id}-pattern`)) map.setFilter(`${id}-pattern`, ['in', ['get', 'id'], ['literal', ids]]); };
+    handle.highlight = (ids) => {
+      const chosen = ['in', ['get', 'id'], ['literal', ids]];
+      for (const l of [...(always ? [] : [`${id}-pattern`]), `${id}-selected`, `${id}-selected-line`]) if (map.getLayer(l)) map.setFilter(l, chosen);
+    };
     return handle;
   },
 };

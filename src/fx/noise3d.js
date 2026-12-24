@@ -1,7 +1,7 @@
-// Kachelbares 3D-Rauschen für die Wolken (einmal erzeugt, dann im Speicher).
+// Kachelbares 3D-Rauschen für die Wolken. Eine einzige Fassung (512 kB) je Seite, möglichst im Worker berechnet.
 // R: Perlin-Worley (Grundform), G: feines Worley-Rauschen (Randauflösung).
 export const NOISE_SIZE = 64;
-let cache;
+let pending = null;
 
 const hash = (x, y, z, s) => {
   let h = (Math.imul(x, 374761393) + Math.imul(y, 668265263) + Math.imul(z, 1440662683) + Math.imul(s, 1274126177)) | 0;
@@ -48,7 +48,6 @@ function worley(period, seed) {
 }
 
 export function noiseVolume(size = NOISE_SIZE) {
-  if (cache?.size === size) return cache.data;
   const p = [valueNoise(4, 11), valueNoise(8, 23), valueNoise(16, 37)];
   const w = [worley(4, 41), worley(8, 53), worley(16, 67)];
   const data = new Uint8Array(size * size * size * 2);
@@ -62,6 +61,18 @@ export function noiseVolume(size = NOISE_SIZE) {
     data[n++] = Math.round(Math.min(1, Math.max(0, (base - 0.28) * 1.75)) * 255);
     data[n++] = Math.round((b * 0.6 + c * 0.4) * 255);
   }
-  cache = { size, data };
   return data;
+}
+
+/** Liefert das Volumen; der Hauptthread rechnet nur, wenn kein Worker erlaubt ist (z. B. strenge CSP). */
+export function loadNoise() {
+  pending ??= new Promise((resolve) => {
+    const local = () => setTimeout(() => resolve(noiseVolume()), 0);
+    try {
+      const worker = new Worker(new URL('./noise-worker.js', import.meta.url), { type: 'module' });
+      worker.onmessage = (e) => { worker.terminate(); resolve(e.data); };
+      worker.onerror = (e) => { e.preventDefault?.(); worker.terminate(); local(); };
+    } catch { local(); }
+  });
+  return pending;
 }

@@ -3,6 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#07121f">
 <title>Premium Map Laboratory</title>
 <link rel="icon" href="data:,">
 <link rel="stylesheet" href="../vendor/maplibre/maplibre-gl.css">
@@ -16,53 +17,78 @@
 </header>
 <main>
   <aside id="panel" aria-label="Steuerung">
+    <button id="panelClose" aria-label="Steuerung schließen">✕</button>
     <details open><summary>Szenario</summary>
       <select id="scenario" aria-label="Szenario"></select><p id="scenarioText" class="hint"></p>
+    </details>
+    <details open id="lightningPanel"><summary>Blitze</summary>
+      <label>Cluster-Auflösung <select id="profile"></select></label>
+      <label class="check"><input type="checkbox" id="effects" checked> Räumlicher Lichteffekt (illustrativ)</label>
+      <label>Beobachtungsradius <output></output><input type="range" id="radius" min="10" max="500" step="5" value="50"></label>
+      <label>Gewitterradius <output></output><input type="range" id="stormRadius" min="0" max="250" step="5" value="0"></label>
+      <label>Gefahrenradius <output></output><input type="range" id="dangerRadius" min="0" max="100" step="5" value="0"></label>
+      <label>Aura-Intensität <output></output><input type="range" id="aura" min="0" max="70" step="5" value="40"></label>
+      <div class="row"><button id="recenter">Zum Standort</button><button id="fit">Radius einpassen</button></div>
     </details>
     <details open><summary>Kartenstil</summary>
       <div id="themes"></div>
       <button id="gallery" class="wide">Live-Vorschauen erzeugen</button>
       <label>Grundkarte <select id="base"><option value="offline">Offline (Natural Earth)</option><option value="openfreemap">OpenFreeMap (Netz, Straßen + Landkreise)</option></select></label>
     </details>
-    <details open><summary>Perspektive</summary>
+    <details open><summary>Perspektive &amp; Licht</summary>
       <div class="seg" id="modes"></div>
       <label>Neigung <output></output><input type="range" id="pitch" min="0" max="70" step="1"></label>
       <label>Ausrichtung <output></output><input type="range" id="bearing" min="-180" max="180" step="1"></label>
-      <label>Zoom <output></output><input type="range" id="zoom" min="4" max="12" step="0.1"></label>
+      <label>Zoom <output></output><input type="range" id="zoom" min="1" max="13" step="0.1"></label>
+      <label>Lichtstimmung <select id="lighting"></select></label>
     </details>
-    <details open><summary>Beobachtung</summary>
-      <label>Radius <output></output><input type="range" id="radius" min="10" max="300" step="5" value="50"></label>
-      <div class="row"><button id="recenter">Zum Standort</button><button id="fit">Radius einpassen</button></div>
+    <details open><summary>Atmosphäre</summary>
+      <label>Wolkenart <select id="cloudStyle"></select></label>
+      <label>Qualität <select id="cloudQuality"></select></label>
+      <label class="check"><input type="checkbox" id="cloudAnim" checked> Wolkenbewegung</label>
+      <label class="check"><input type="checkbox" id="curtains" checked> Niederschlagsvorhänge (nur aus Raster)</label>
     </details>
     <details open><summary>Wetterebenen</summary><ul id="layers"></ul>
-      <label>Niederschlag <select id="precipMode"><option value="smooth">Geglättet (interpoliert)</option><option value="soft">Weich</option><option value="precise">Präzise (Rohraster)</option></select></label>
-      <label>Wolkenstil <select id="cloudStyle"></select></label>
-      <label>Wolkenqualität <select id="cloudQuality"><option value="auto">Automatisch</option><option value="low">Sparsam</option><option value="medium">Mittel</option><option value="high">Hochwertig</option></select></label>
-      <label class="check"><input type="checkbox" id="cloudAnim" checked> Bewegung (Wolken, Blitze)</label>
-      <label class="check"><input type="checkbox" id="grouped" checked> Blitze gruppieren</label>
+      <label>Niederschlag <select id="precipMode"><option value="smooth">Interpoliert</option><option value="soft">Weich</option><option value="precise">Präzise (Rohraster)</option></select></label>
+      <label>Warnmuster <select id="patterns"><option value="selected">Beim Antippen</option><option value="always">Immer</option></select></label>
     </details>
-    <details><summary>Vergleich</summary>
+    <details><summary>Vergleich &amp; Vorschau</summary>
       <label class="check"><input type="checkbox" id="compare"> Zweite Karte daneben</label>
       <label>Stil rechts <select id="compareTheme"></select></label>
-      <label>Niederschlag rechts <select id="compareMode"><option value="precise">Präzise</option><option value="smooth">Geglättet</option><option value="soft">Weich</option></select></label>
+      <label>Niederschlag rechts <select id="compareMode"><option value="precise">Präzise</option><option value="smooth">Interpoliert</option><option value="soft">Weich</option></select></label>
+      <div class="row"><button id="phonePortrait">Handy hoch</button><button id="phoneLandscape">Handy quer</button></div>
     </details>
+    <details id="perf"><summary>Leistung</summary><dl id="perfBody"></dl><p class="hint">Werte dieses Geräts. Reguliert werden nur Effekte, nie Fachinformationen.</p></details>
   </aside>
   <section id="stage">
-    <div id="maps"><div id="map" class="map"></div><div id="mapB" class="map" hidden></div></div>
-    <div id="sim" role="note">SIMULATION<span class="long"> · keine echten Wetterdaten oder Warnungen</span></div>
-    <div id="note" hidden></div>
-    <ul id="status" hidden aria-label="Datenstand"></ul>
+    <div id="maps"><div id="map" class="map" tabindex="-1"></div><div id="mapB" class="map" hidden></div></div>
+    <div id="topleft">
+      <div id="sim" role="note">SIMULATION<span class="long"> · keine echten Wetterdaten oder Warnungen</span></div>
+      <div id="replay" role="note" hidden>WIEDERGABE</div>
+      <div id="note" hidden></div>
+      <ul id="status" hidden aria-label="Datenstand"></ul>
+    </div>
+    <div id="tools">
+      <button id="full" aria-label="Vollbild" title="Vollbild">⛶</button>
+      <button id="home" aria-label="Zum Standort" title="Zum Standort">◎</button>
+      <button id="tilt" aria-label="2D oder 3D" title="2D / 3D">3D</button>
+    </div>
+    <div id="dock">
+      <div id="clusterNav" hidden><button id="clusterPrev" aria-label="Vorheriger Cluster">‹</button><button id="clusterText" aria-live="polite">Cluster</button><button id="clusterNext" aria-label="Nächster Cluster">›</button></div>
+      <div id="lightningModes" class="seg" role="group" aria-label="Darstellung der Blitze" hidden></div>
+    </div>
     <div id="info" hidden><button id="infoClose" aria-label="Schließen">✕</button><div id="infoBody"></div></div>
     <details id="legend"><summary>Legende<span class="long"> &amp; Quellen</span></summary><div id="legendBody"></div></details>
-    <div id="timeline">
-      <button id="prev" aria-label="Schritt zurück">⏮</button><button id="play" aria-label="Wiedergabe">▶</button><button id="next" aria-label="Schritt vor">⏭</button>
-      <div id="track"><div id="gap" hidden title="Zeitlücke"></div><input type="range" id="time" min="0" step="1" aria-label="Zeitpunkt"><div id="ticks" aria-hidden="true"></div></div>
-      <output id="timeLabel"></output>
-      <select id="speed" aria-label="Geschwindigkeit"><option value="0.5">0,5×</option><option value="1" selected>1×</option><option value="2">2×</option><option value="4">4×</option></select>
-      <button id="live">Live</button>
-    </div>
   </section>
 </main>
+<div id="timeline">
+  <button id="prev" aria-label="Schritt zurück">⏮</button><button id="play" aria-label="Wiedergabe">▶</button><button id="next" aria-label="Schritt vor">⏭</button>
+  <div id="track"><div id="gap" hidden title="Zeitlücke"></div><input type="range" id="time" min="0" step="1" aria-label="Zeitpunkt"><div id="ticks" aria-hidden="true"></div></div>
+  <output id="timeLabel"></output>
+  <select id="speed" aria-label="Geschwindigkeit"><option value="0.5">0,5×</option><option value="1" selected>1×</option><option value="2">2×</option><option value="4">4×</option><option value="-1">Rückwärts</option></select>
+  <button id="live">Live</button>
+</div>
+<dialog id="phone"><button id="phoneClose" aria-label="Vorschau schließen">✕</button><div id="phoneFrame"></div></dialog>
 <script type="module" src="lab.js"></script>
 </body>
 </html>

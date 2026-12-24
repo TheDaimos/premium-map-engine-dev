@@ -3,13 +3,25 @@
 import { normalizeMeta } from './contract.js';
 
 /** Zeichenreihenfolge von unten nach oben. Grenzen und Orientierung liegen über den Wetterflächen. */
-export const SLOTS = Object.freeze(['field', 'area', 'hydro', 'boundary', 'ring', 'hazard', 'point', 'label']);
+export const SLOTS = Object.freeze([
+  'field',      // Niederschlag und weitere Rasterfelder
+  'tint',       // Füllungen der Warnflächen: unter den Wolken, damit eine Wolke nie eine Warnfarbe annimmt
+  'atmosphere', // Wolken, Niederschlagsvorhänge (Darstellung)
+  'flash',      // räumliche Blitze (Darstellung)
+  'area',       // Konturen der Warnflächen
+  'hydro', 'boundary', 'ring',
+  'hazard',     // bestätigte Gewässer- und Küstenabschnitte
+  'point',      // Messpunkte, Pegel, Wind
+  'cluster',    // Blitz-Cluster, darüber relevante Einzelblitze
+  'selected',   // Hervorhebung ausgewählter Warnungen und Abschnitte
+  'label',      // Fachbeschriftungen
+]);
 export const anchorId = (slot) => `pme-anchor-${slot}`;
 
 export class LayerManager {
-  #map; #types; #layers = new Map(); #order = 0; #listeners = new Set(); #context = { dark: true }; #highlight = [];
+  #map; #types; #layers = new Map(); #order = 0; #listeners = new Set(); #context = { dark: true }; #highlight = []; #notify;
 
-  constructor(map, types = {}) { this.#map = map; this.#types = types; }
+  constructor(map, types = {}, notify = null) { this.#map = map; this.#types = types; this.#notify = notify; }
 
   register(name, type) { this.#types[name] = type; }
   onChange(fn) { this.#listeners.add(fn); return () => this.#listeners.delete(fn); }
@@ -91,6 +103,11 @@ export class LayerManager {
   list() {
     return this.#sorted().map(({ id, type, meta, visible, opacity, def }) => ({ id, type, slot: def.slot, meta, visible, opacity }));
   }
+  handle(id) { return this.#layers.get(id)?.handle ?? null; }
+  /** Laufzeitwerte der Ebenen für die Leistungsdiagnose. */
+  stats() { return Object.fromEntries([...this.#layers.values()].map((r) => [r.id, r.handle?.stats?.() ?? r.handle?.lightning?.stats() ?? null]).filter(([, v]) => v)); }
+  /** Fachlayer zu einer MapLibre-Ebene. */
+  ownerOf(layerId) { for (const r of this.#layers.values()) if (r.handle?.selectable?.includes(layerId)) return r.id; return null; }
   has(id) { return this.#layers.has(id); }
   /** MapLibre-Ebenen-IDs, die der Nutzer anklicken kann. */
   selectableIds() { return [...this.#layers.values()].filter((r) => r.visible).flatMap((r) => r.handle?.selectable ?? []); }
@@ -100,7 +117,7 @@ export class LayerManager {
 
   #mount(rec) {
     if (!this.#map) return;
-    rec.handle = rec.def.mount({ map: this.#map, id: `pme-${rec.id}`, before: anchorId(rec.def.slot), data: rec.data, options: rec.options, context: this.#context });
+    rec.handle = rec.def.mount({ map: this.#map, id: `pme-${rec.id}`, before: anchorId(rec.def.slot), data: rec.data, options: rec.options, context: this.#context, emit: (name, detail) => this.#notify?.(name, { layer: rec.id, detail }) });
     rec.handle.setOpacity(rec.opacity);
     rec.handle.setVisible(rec.visible);
     rec.handle.highlight?.(this.#highlight);

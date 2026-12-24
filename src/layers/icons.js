@@ -17,21 +17,48 @@ export function ensureImage(map, id, make) {
   return id;
 }
 
-/** Beschriftungsplakette: erste Zeile fett, weitere klein; Akzentstreifen links. */
-export function chip(lines, accent = '#d9b76a') {
-  const font = (i) => `${i ? 500 : 700} ${i ? 10 : 11}px system-ui, sans-serif`;
+/** Gefahrenzeichen, 16×16, Strichzeichnung. */
+const HAZARDS = {
+  thunderstorm(g) { g.moveTo(9.5, 1.5); g.lineTo(4.5, 9); g.lineTo(8, 9); g.lineTo(6.5, 14.5); g.lineTo(11.8, 6.6); g.lineTo(8.3, 6.6); g.closePath(); },
+  rain(g) { cloud(g); for (const x of [5, 8, 11]) { g.moveTo(x + 0.6, 10.8); g.lineTo(x - 0.6, 14); } },
+  wind(g) { g.moveTo(1.5, 6); g.lineTo(9.5, 6); g.arc(9.5, 4, 2, Math.PI / 2, -Math.PI, true); g.moveTo(1.5, 9); g.lineTo(12.5, 9); g.arc(12.5, 11, 2, -Math.PI / 2, Math.PI, false); g.moveTo(1.5, 12); g.lineTo(7, 12); },
+  snow(g) { for (let i = 0; i < 3; i++) { const a = (i * Math.PI) / 3 + Math.PI / 2; g.moveTo(8 - 6 * Math.cos(a), 8 - 6 * Math.sin(a)); g.lineTo(8 + 6 * Math.cos(a), 8 + 6 * Math.sin(a)); } g.moveTo(6, 3.6); g.lineTo(8, 5); g.lineTo(10, 3.6); g.moveTo(6, 12.4); g.lineTo(8, 11); g.lineTo(10, 12.4); },
+  ice(g) { for (const y of [6, 11]) { g.moveTo(2, y); g.quadraticCurveTo(5, y - 3.6, 8, y); g.quadraticCurveTo(11, y + 3.6, 14, y); } },
+  black_ice(g) { g.moveTo(8, 1.8); g.lineTo(14.4, 13.5); g.lineTo(1.6, 13.5); g.closePath(); g.moveTo(8, 6); g.lineTo(8, 9.4); g.moveTo(8, 11.4); g.lineTo(8, 11.5); },
+  freezing_rain(g) { cloud(g); g.moveTo(5.4, 10.8); g.lineTo(4.4, 14); g.moveTo(10.5, 10.6); g.lineTo(10.5, 14.4); g.moveTo(8.9, 11.6); g.lineTo(12.1, 13.4); g.moveTo(12.1, 11.6); g.lineTo(8.9, 13.4); },
+  fog(g) { for (const [y, a, b] of [[4, 4, 13], [7, 2, 12], [10, 4, 14], [13, 3, 11]]) { g.moveTo(a, y); g.lineTo(b, y); } },
+  frost(g) { g.moveTo(6, 9.4); g.lineTo(6, 3.4); g.arc(7.6, 3.4, 1.6, Math.PI, 0); g.lineTo(9.2, 9.4); g.arc(7.6, 11.6, 2.7, -0.9, Math.PI + 0.9); g.moveTo(11.5, 4); g.lineTo(14, 4); g.moveTo(12.7, 2.7); g.lineTo(12.7, 5.3); },
+  heat(g) { g.arc(8, 8, 3, 0, Math.PI * 2); for (let i = 0; i < 8; i++) { const a = (i * Math.PI) / 4; g.moveTo(8 + 4.7 * Math.cos(a), 8 + 4.7 * Math.sin(a)); g.lineTo(8 + 6.5 * Math.cos(a), 8 + 6.5 * Math.sin(a)); } },
+  flood(g) { g.moveTo(3, 7); g.lineTo(8, 2.4); g.lineTo(13, 7); g.moveTo(4.6, 5.8); g.lineTo(4.6, 8.6); g.moveTo(11.4, 5.8); g.lineTo(11.4, 8.6); waves(g, 11); waves(g, 14); },
+  storm_surge(g) { g.moveTo(1.5, 12); g.bezierCurveTo(5, 12, 5, 3, 10.5, 3); g.bezierCurveTo(14, 3, 14.5, 7, 11.5, 7.4); g.bezierCurveTo(9.6, 7.6, 9.4, 5.8, 10.6, 5.6); g.moveTo(10, 7.2); g.bezierCurveTo(10, 11, 13, 12, 14.8, 12); waves(g, 14.6); },
+  other(g) { g.arc(8, 8, 6, 0, Math.PI * 2); g.moveTo(8, 4.8); g.lineTo(8, 8.8); g.moveTo(8, 11); g.lineTo(8, 11.1); },
+};
+function cloud(g) { g.moveTo(4.6, 8.6); g.arc(4.6, 6.4, 2.2, Math.PI / 2, -Math.PI / 2); g.arc(8, 4.7, 2.9, -2.6, -0.4); g.arc(11.4, 6.5, 2.1, -1.4, Math.PI / 2); g.closePath(); }
+function waves(g, y) { g.moveTo(1.5, y); for (const x of [1.5, 5.8, 10.1]) { g.quadraticCurveTo(x + 1.1, y - 1.7, x + 2.15, y); g.quadraticCurveTo(x + 3.2, y + 1.7, x + 4.3, y); } }
+
+/** Beschriftungsplakette: erste Zeile fett, weitere klein; Akzentstreifen links, wahlweise mit Gefahrenzeichen. */
+export function chip(lines, accent = '#d9b76a', hazard = null) {
+  const font = (i) => `${i ? 500 : 700} ${i ? 10 : 11}px system-ui, sans-serif`, left = hazard ? 29 : 11;
   const probe = document.createElement('canvas').getContext('2d');
-  const width = Math.max(...lines.map((t, i) => { probe.font = font(i); return probe.measureText(t).width; })) + 17;
+  const width = Math.max(...lines.map((t, i) => { probe.font = font(i); return probe.measureText(t).width; })) + left + 7;
   const height = lines.length * 13 + 7;
   const [c, g] = canvas(width, height);
-  g.beginPath(); g.roundRect(0.5, 0.5, width - 1, height - 1, 6);
-  g.fillStyle = 'rgba(8,19,31,0.88)'; g.fill(); g.strokeStyle = 'rgba(223,230,238,0.22)'; g.stroke();
+  g.beginPath(); g.roundRect(0.5, 0.5, width - 1, height - 1, 7);
+  const glass = g.createLinearGradient(0, 0, 0, height);
+  glass.addColorStop(0, 'rgba(17,32,50,0.92)'); glass.addColorStop(1, 'rgba(6,14,24,0.94)');
+  g.fillStyle = glass; g.fill(); g.strokeStyle = 'rgba(223,230,238,0.24)'; g.stroke();
   g.fillStyle = accent; g.beginPath(); g.roundRect(3, 4, 3, height - 8, 1.5); g.fill();
+  if (hazard) {
+    g.save(); g.translate(9.5, height / 2 - 8); g.beginPath(); (HAZARDS[hazard] ?? HAZARDS.other)(g);
+    g.strokeStyle = accent; g.lineWidth = 1.5; g.lineCap = g.lineJoin = 'round'; g.stroke();
+    if (hazard === 'thunderstorm') { g.fillStyle = accent; g.fill(); }
+    g.restore();
+  }
   g.textBaseline = 'middle';
-  lines.forEach((t, i) => { g.font = font(i); g.fillStyle = i ? '#b7c6d8' : '#f1f5f9'; g.fillText(t, 11, 10.5 + i * 13); });
+  lines.forEach((t, i) => { g.font = font(i); g.fillStyle = i ? '#b7c6d8' : '#f1f5f9'; g.fillText(t, left, 10.5 + i * 13); });
   return c;
 }
-export const chipImage = (map, lines, accent) => ensureImage(map, `pme-chip|${accent}|${lines.join('|')}`, () => chip(lines, accent));
+export const chipImage = (map, lines, accent, hazard = null) => ensureImage(map, `pme-chip|${accent}|${hazard ?? ''}|${lines.join('|')}`, () => chip(lines, accent, hazard));
 
 /** Freistehender Name mit Saum (Ortsnamen, Ringzahlen). */
 export function textImage(text, color, halo, size = 12) {
@@ -101,5 +128,16 @@ export function windIcon() {
   const path = () => { g.beginPath(); g.moveTo(12, 3); g.lineTo(16.5, 11); g.lineTo(12.9, 9.6); g.lineTo(12.9, 20); g.lineTo(11.1, 20); g.lineTo(11.1, 9.6); g.lineTo(7.5, 11); g.closePath(); };
   path(); g.lineJoin = 'round'; g.lineWidth = 2.6; g.strokeStyle = 'rgba(8,19,31,0.85)'; g.stroke();
   path(); g.fillStyle = '#eef8ff'; g.fill();
+  return c;
+}
+
+/** Legendenbild eines Clusters (gleicher Aufbau wie auf der Karte, vereinfacht). */
+export function clusterSwatch(color) {
+  const [c, g] = canvas(24, 24);
+  g.beginPath(); g.arc(12, 12, 7.5, 0, Math.PI * 2);
+  const fill = g.createRadialGradient(10, 9, 1, 12, 12, 9);
+  fill.addColorStop(0, `${color}88`); fill.addColorStop(0.7, '#0a0d12'); fill.addColorStop(1, '#06080c');
+  g.shadowColor = color; g.shadowBlur = 16; g.fillStyle = fill; g.fill(); g.shadowBlur = 0;
+  g.lineWidth = 1.2; g.strokeStyle = color; g.stroke();
   return c;
 }
