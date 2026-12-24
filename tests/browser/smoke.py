@@ -69,6 +69,10 @@ with sync_playwright() as p:
         errors.clear()
         if args.shots:
             page.screenshot(path=f"{args.shots}/theme-{theme}.png")
+    page.evaluate("pmeLab.setTheme('platin'); pmeLab.loadScenario('rain'); pmeLab.timeline.step(-1); pmeLab.setTheme('graphit')")
+    settle(2500)
+    check(ids() == ["motion", "precip"] and page.evaluate("!!pmeLab.map.map.getSource('pme-precip')") and not errors, f"Datenwechsel während Stilwechsel {errors[:2]}")
+    errors.clear()
     page.evaluate("pmeLab.timeline.seek(0)")
     settle()
     check(page.inner_text("#timeLabel").startswith("Historie"), "Zeitachse zeigt Historie")

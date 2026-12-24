@@ -52,7 +52,9 @@ export function createPremiumMap({ maplibre, container, themeId = 'mitternacht',
       layers.remountAll();
       observation.remount();
       places.remount();
+      state.ready = true;
       emit('theme', state.themeId);
+      while (state.ready && queue.length) queue.shift()();
     }
   };
   map.once('load', onStyle);
@@ -112,7 +114,13 @@ export function createPremiumMap({ maplibre, container, themeId = 'mitternacht',
       theme(id);
       if (id === state.themeId && newBase === state.base) return;
       state.themeId = id; state.base = newBase;
-      whenReady(() => { map.once('styledata', onStyle); map.setStyle(styleOf(), { diff: false }); });
+      // Während des Wechsels werden Layer-Aufrufe eingereiht und danach ausgeführt.
+      whenReady(() => {
+        state.ready = false;
+        layers.detachAll();
+        map.once('style.load', onStyle);
+        map.setStyle(styleOf(), { diff: false });
+      });
     },
 
     resize() { map.resize(); },

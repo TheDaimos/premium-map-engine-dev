@@ -62,9 +62,14 @@ export class LayerManager {
     this.#emit();
   }
 
+  /** Vor einem Stilwechsel: Handles lösen. Daten und Zustand bleiben im Speicher. */
+  detachAll() {
+    for (const rec of this.#layers.values()) { rec.handle?.detach?.(); rec.handle = null; }
+  }
+
   /** Nach einem Stilwechsel: Ebenen neu anlegen, Daten und Zustand bleiben im Speicher. */
   remountAll() {
-    for (const rec of this.#layers.values()) { rec.handle?.detach?.(); rec.handle = null; }
+    this.detachAll();
     for (const rec of this.#sorted()) this.#mount(rec);
   }
 
