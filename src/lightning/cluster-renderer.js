@@ -54,7 +54,7 @@ void main(){
   float k=distance(v_p,vec2(-0.14,-0.20)*S)/(0.9487*S);
   vec4 A=pm((36.0*c+7.0*w)/43.0,0.43), B=pm(vec3(10.0,13.0,18.0)/255.0,0.88), C=pm(vec3(6.0,8.0,12.0)/255.0,0.96);
   vec4 core=k<0.58?mix(A,B,k/0.58):mix(B,C,(k-0.58)/0.42);
-  core=over(core, pm(mix(vec3(0.045,0.055,0.08),c*0.30,0.35), 0.55+0.40*u_light));      // ruhiger Untergrund für die Zahl
+  core=over(core, pm(mix(vec3(0.045,0.055,0.08),c*0.30,0.35), 0.86+0.10*u_light));      // ruhiger Untergrund für die Zahl
   col=over(core*inside, col*(1.0-inside*0.0));
   // Farbaura über dem Kern, nach außen verlaufend
   float t=r/(1.4142*(R+12.0));

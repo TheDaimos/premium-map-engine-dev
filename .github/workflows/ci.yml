@@ -6,8 +6,11 @@ on:
   workflow_dispatch:
 permissions:
   contents: read
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
 jobs:
-  test:
+  unit:
     runs-on: ubuntu-24.04
     steps:
       - uses: actions/checkout@v4
@@ -19,16 +22,46 @@ jobs:
         run: for f in $(git ls-files 'src/*.js' 'lab/*.js'); do node --check "$f"; done
       - name: Unit-Tests
         run: node --test tests/unit/*.test.mjs
-      - name: Browser-Prüfung
-        run: |
-          pip install playwright==1.63.0
-          playwright install --with-deps chromium
-          mkdir -p shots && python tests/browser/smoke.py --shots shots
+      - name: Cluster-Parität (aufgezeichnete Referenz)
+        run: node --test tests/parity/golden.test.mjs
+      - name: Rechenzeiten (nur Protokoll)
+        run: node tests/bench/cluster-bench.mjs
       - name: Paket
         run: python scripts/build.py
       - uses: actions/upload-artifact@v4
-        with:
-          name: pme-package-and-previews
-          path: |
-            dist/
-            shots/
+        with: { name: pme-package, path: dist/ }
+  browser:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        suite: [smoke, engine, visual]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: '3.12' }
+      - run: |
+          pip install playwright==1.63.0 pillow
+          playwright install --with-deps chromium
+          mkdir -p shots
+      - name: Browser-Prüfung ${{ matrix.suite }}
+        run: python tests/browser/${{ matrix.suite }}.py ${{ matrix.suite == 'smoke' && '--shots shots' || '' }}
+      - if: matrix.suite == 'smoke' && always()
+        uses: actions/upload-artifact@v4
+        with: { name: pme-previews, path: shots/ }
+  # Netzprüfung der Live-Grundkarte. Meldet nur, blockiert nicht: Ein Ausfall des Kacheldienstes ist kein Codefehler.
+  openfreemap:
+    runs-on: ubuntu-24.04
+    continue-on-error: true
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: '3.12' }
+      - run: |
+          pip install playwright==1.63.0 pillow
+          playwright install --with-deps chromium
+          mkdir -p shots && python tests/browser/openfreemap.py --shots shots
+      - if: always()
+        uses: actions/upload-artifact@v4
+        with: { name: pme-openfreemap, path: shots/ }

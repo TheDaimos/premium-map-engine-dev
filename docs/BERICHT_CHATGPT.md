@@ -1,214 +1,268 @@
-# Ausarbeitungsbericht für ChatGPT · PME 0.5.0-dev · 24.12.2026
+# Ausarbeitungsbericht für ChatGPT · PME 0.6.0-dev · 24.12.2026
 
-Christian Köhler ist Schöpfer und Projektgründer. Verfasst von Claude für eine Zweitbewertung durch ChatGPT. Nichts ist abgenommen (ACCEPTED vergibt nur Christian).
+Christian Köhler ist Schöpfer und Projektgründer. Verfasst von Claude für die Zweitbewertung durch ChatGPT. Nichts ist abgenommen (ACCEPTED vergibt nur Christian).
 
 ## 0. So liest du diesen Bericht
-1. Diesen Text, dann die Bilder in Abschnitt 8. Jedes Bild hat einen direkten Link; falls du Bilder nicht selbst laden kannst, bitte Christian, sie in den Chat zu ziehen.
-2. Regeln: [AGENTS.md](../AGENTS.md). Stand: [DEVELOPMENT_STATUS.md](../DEVELOPMENT_STATUS.md), [ROADMAP.md](../ROADMAP.md), [DECISIONS.md](../DECISIONS.md), [CHANGELOG.md](../CHANGELOG.md).
-3. Code: <https://github.com/TheDaimos/premium-map-engine-dev> · Labor: <https://thedaimos.github.io/premium-map-engine-dev/> (`?scenario=storm&base=openfreemap&theme=platin`)
-4. Du liest und bewertest. Geschrieben wird nur nach Christians Auftrag.
+1. Diesen Text, dann die Bilder in Abschnitt 9. Vollständige Galerie mit Aufnahmedaten: [bilder/GALERIE.md](bilder/GALERIE.md). Falls du Bilder nicht selbst laden kannst, bitte Christian, sie in den Chat zu ziehen.
+2. Regeln: [AGENTS.md](../AGENTS.md) · Stand: [DEVELOPMENT_STATUS.md](../DEVELOPMENT_STATUS.md), [ROADMAP.md](../ROADMAP.md) · [DECISIONS.md](../DECISIONS.md) · [CHANGELOG.md](../CHANGELOG.md)
+3. Technik: [Architektur](ARCHITEKTUR.md) · [API](API.md) · [Cluster-Parität](CLUSTER_PARITAET.md) · [Leistung](PERFORMANCE.md) · [Adapter](ADAPTER.md)
+4. Labor: <https://thedaimos.github.io/premium-map-engine-dev/lab/?scenario=storm> (`&theme=platin`, `&base=openfreemap`, `&quality=high`)
+5. Du liest und bewertest. Geschrieben wird nur nach Christians Auftrag.
 
-## 1. Auftrag
-Premium Map Engine ist eine gemeinsame Karten- und Wetterdarstellung für Weather Station Premium (WSP) und GewitterRadar, als reine Frontend-Bibliothek auf MapLibre GL JS 6.6.0.
-
-Verbindlich: keine zusätzliche Home-Assistant-Integration, kein Add-on, kein Hintergrunddienst, kein CDN-Zwang, keine Provider-Abrufe, keine erfundenen Warnungen, Simulation dauerhaft gekennzeichnet, nichts Privates ins öffentliche Repo. Christians Anspruch an die Darstellung: mindestens „AA bis AAA“.
-
-Rollen: WeatherRouter beschafft Daten, die Anwendung bewertet, PME zeichnet.
+## 1. Das Wichtigste
+- Die GewitterRadar-Cluster laufen auf der neuen Karte. Ein direkter Vergleich mit dem Originalmodul ergab in 120 Schritten **keine Abweichung**.
+- Cluster liegen immer über Wolken und Wetterflächen; Gefahrenblitze bleiben in jeder Zoomstufe einzeln.
+- Die Wolken haben Türme, Amboss, dunkle Basis und örtliches Aufleuchten.
+- Deine Codebefunde sind geprüft; dabei kam ein weiterer echter Fehler zutage (Abschnitt 5).
+- **Nicht bewiesen:** Bildrate, Wärme und Akku auf echten Geräten, Safari und Firefox, OpenFreeMap mit den neuen Stilen.
 
 ## 2. Verlauf
-| Version | Anlass | Ergebnis |
-|---|---|---|
-| 0.1.0 | Masterauftrag | Core, Renderervertrag, neun Stile, zwei Grundkarten, alle Layertypen als erste Fassung, Labor mit Szenarien A–J, Tests, CI, Pages |
-| 0.2.0 | Christians Sichtprüfung am Desktop | Rangfolge, beschriftete Warnflächen, gezeichnete Symbole, Datenhinweise, Zeitskala, geglätteter Niederschlag |
-| 0.3.0 | Handybilder (Android) | mehr Kartenfläche, Namen und Ringzahlen als kollidierende Symbole, zoomabhängige Größen |
-| 0.4.0 | Handybilder mit OpenFreeMap | Ortsnamen weichen Fachsymbolen, Straßen unter dem Niederschlag, Pegel verdeckt den Standort nicht |
-| 0.5.0 | Wunsch nach AA/AAA | Volumenwolken, 3D-Blitze, natürlicherer Simulationsregen, überarbeitete Oberfläche |
-
-## 3. Aufbau
-```
-Anwendung → src/adapters → src/core → src/layers + src/styles + src/fx → MapLibre (injiziert)
-```
-| Teil | Inhalt |
+| Version | Ergebnis |
 |---|---|
-| `src/core` | Vertrag (`contract.js`), Engine, Layer-Manager mit Slots, Zeitmaschine, Geodäsie |
-| `src/layers` | Niederschlag, Warnflächen, Gewässerabschnitte, Pegel, Blitze, Messpunkte, Zugrichtung, Windpfeile und -strömung, Wolken, Standort/Ringe, Ortsnamen |
-| `src/styles` | neun Themen, Stilerzeugung für `openfreemap` und `offline` (Natural Earth) |
-| `src/fx` | 3D-Rauschen, WebGL-Helfer, Blitzeffekt, Kopplung Blitz→Wolke |
-| `lab` | Prüfoberfläche und Szenarien (alle Werte erfunden) |
+| 0.1.0–0.4.0 | Grundlage, Stile, Labor A–J, Überarbeitung nach Christians Desktop- und Handybildern |
+| 0.5.0 | erste Volumenwolken und 3D-Blitze |
+| 0.6.0 | Cluster-Engine, Atmosphäre, Zeichenhierarchie, neun eigenständige Stile, GPU-Härtung, Adapter, Labor K–V |
 
-Schnittstelle: [API.md](API.md). Zeichenreihenfolge: [ARCHITEKTUR.md](ARCHITEKTUR.md). Einbindung später: [INTEGRATION.md](INTEGRATION.md), [ADAPTER.md](ADAPTER.md).
+## 3. Umsetzung je Arbeitspaket
+| Paket | Umgesetzt | Offen |
+|---|---|---|
+| 4 Cluster | Profile, Identität, Navigation, vier Modi, helle Fassung, bis 50.000 Blitze | Sichtabnahme gegen das Original |
+| 5 Atmosphäre | 8 Wolkenarten, 5 Lichtstimmungen, Vorhänge aus dem Raster | Wolkenzug aus Winddaten |
+| 6 Blitze | feiner Kanal, örtliches Licht, höchstens einmal je Ereignis | |
+| 7 Zeichenhierarchie | 13 feste Plätze, per Test gesperrt | |
+| 8 Niederschlag | weiche Klassenkanten, auslaufender Rand, Kern in „Weich“ unverändert | echte Radarkacheln und ihre Grenzen |
+| 9 Stile | Uferlinien, Gradnetz, Küstenleuchten, Himmel, eigene Paletten | OpenFreeMap ansehen |
+| 10 Geografie | Staatsgrenze mit Farbband, Weltübersicht offline | Geländerelief |
+| 11/12 Warnungen, Gewässer | 13 Gefahrenzeichen, Kontur nach Stufe, Auswahl, Detaildaten | echte Quellen, Pegel-Ganglinie |
+| 13 Historie | vorwärts/rückwärts, abgelaufene Warnungen, deterministische Cluster | Temperatur, Fronten |
+| 14 GPU | siehe Abschnitt 5 | echte Geräte |
+| 15 Mobile | Karte füllt den Schirm, Steuerung als Blatt, 15 Größen | echte Geräte |
+| 16 Adapter | GewitterRadar, WSP, WSP PRO, WeatherRouter (neutrale Form), PEGELONLINE | echte Antworten |
 
-## 4. Darstellungstechnik
-### Niederschlag
-Drei Modi: `precise` (Rohraster), `soft` (weicher Saum, Kern unverändert, per Test gesperrt), `smooth` (zwischen Zellmitten interpoliert, gleiche Abdeckung; Laborstandard). Fehlende Abdeckung (`null`) wird schraffiert und mit „Keine Daten“ beschriftet. Unter Warnflächen tritt der Regen zurück.
+## 4. Entscheidungen zum Prüfen
+- **Wiedergabe:** Live gilt die gedämpfte Identität des Originals. In der Historie folgt die Cluster-ID aus dem ältesten Blitz, damit jeder Zeitpunkt immer gleich aussieht.
+- **Warnfüllung unter den Wolken, Kontur darüber:** Eine Wolke nimmt keine Warnfarbe an, die Warnung bleibt erkennbar.
+- **Dichtehinweis der Einzelansicht** rechnet in Weltpixeln statt ab Bildschirmecke (bewusste Abweichung, begründet in der Paritätsdoku).
+- **PEGELONLINE-Zustand „high“** ist keine Warnung und färbt keinen Fluss.
 
-### Volumenwolken (`layers/clouds.js`)
-- Raymarching je Wolkengebiet in einem eigenen, verkleinerten Bildpuffer; nur der betroffene Bildausschnitt wird gerechnet, unveränderte Bilder werden wiederverwendet.
-- Dichte: Perlin-Worley-Grundform, Worley-Randauflösung, eigene Höhe je Säule (Türme), Amboss beim Stil `storm`.
-- Licht: kurzer Marsch zur Sonne (Selbstschatten), Vorwärtsstreuung, Bodenschatten.
-- Stufen `low/medium/high`: Auflösung 0,4/0,6/0,9×, Blickschritte 28/44/72, Lichtschritte 3/4/6. `auto` wählt nach Gerät und schaltet bei Ruckeln zurück. Bewegung höchstens 15 Bilder/s.
-- In der Draufsicht und beim Hineinzoomen zurückgenommen, damit Daten lesbar bleiben.
-- Höhe und Form sind Gestaltung; Höhenangaben in den Daten werden abgelehnt.
+## 5. Deine Codebefunde
+| Befund | Ergebnis |
+|---|---|
+| GL-Zustand nicht vollständig wiederhergestellt | bestätigt. MapLibre 6.6.0 verfolgt Scissor, 3D-Texturen und Pufferbindung nicht. `guard()` sichert alles; Browsertest vergleicht 27 Zustände vor und nach jedem Aufruf. |
+| Cache ohne Blitzposition | bestätigt und behoben |
+| Aufwand bei mehreren großen Wolken | begrenzt: Bildpuffer, Zahl der Gebiete, gemeinsames Schrittbudget |
+| Aufräumen nach Shaderfehlern | bestätigt und behoben, Test mit fünf Fehlerarten |
+| Dauerschleife im Blitzeffekt | bestätigt. Zwischen Impulsen nur noch ein Zeitgeber, im Test rund 7 % der Zeit aktiv |
+| **Zusätzlich gefunden** | Bei jedem Stilwechsel blieben GPU-Objekte liegen, weil MapLibre `onRemove` eigener Ebenen dabei nicht aufruft. Behoben. |
+| **Zusätzlich gefunden** | Nach einem Kontextverlust fehlten Wolken und Blitze dauerhaft. Die Engine baut sie jetzt selbst wieder auf. |
 
-### 3D-Blitze (`fx/bolt.js`)
-Nur an gelieferten Einschlägen, die höchstens 10 Minuten alt sind und im Bildausschnitt liegen. Verzweigte Bahn aus reproduzierbarem Zufall, Bodenschein, Aufleuchten der Wolke. Höchstens zwei Lichtimpulse je 2,4 s; aus bei „Bewegung reduzieren“. Die flachen Symbole (gelb frisch, blau älter, rot Gefahr laut Anwendung) bleiben die Information.
+## 6. Prüfungen
+50 Unit-Tests, 19 Paritätsfälle, Browsertests für 15 Fenstergrößen, 22 Szenarien, 9 Stile, Cluster-Bedienung, Zeitreise, Kontextverlust, achtmaliges Öffnen und Schließen, Pausen, Touch sowie 20 visuelle Vergleiche: 0 Fehler. Alles mit Chromium und Software-WebGL.
 
-### Weitere Ebenen
-Warnflächen: Originalgeometrie, Farbe = Stufe, Muster = Gefahrenart (erst beim Antippen), angekündigt = gestrichelt. Gewässerlinien nur mit amtlicher Grundlage (`basis`), Prognose gestrichelt. Keine Flächen aus Einzelmesswerten.
+## 7. Leistung
+Clusterberechnung für 50.000 Blitze: 43 ms je Aktualisierung (Node, 2 Kerne). Wolken kosten hier zwischen 60 ms (Eco) und 2,7 s (Ultra) – **ohne Grafikkarte**, also keine Aussage über echte Geräte. Details und Budgets: [PERFORMANCE.md](PERFORMANCE.md).
 
-## 5. Prüfungen
-- `node --test tests/unit/*.test.mjs`: 23/23, darunter fachliche Sperren.
-- `python3 tests/browser/smoke.py`: 8 Fenstergrößen, 10 Szenarien, 9 Stilwechsel, Antippen, Zeitverlauf, Vergleich, Abbau, nachgestelltes Handy: 0 Fehler. CI auf GitHub erfolgreich.
-- Alles mit **Software-WebGL ohne Grafikkarte**. Nicht geprüft: Bildrate, Akku, Wärme, echte Touch-Bedienung, iPad.
-- Christian hat bis 0.3.0 auf Android geprüft; 0.4.0 und 0.5.0 sind dort noch nicht bestätigt.
+## 8. Bekannte Schwächen
+1. Die Wolkenoberseiten wirken aus steilem Winkel noch flächig.
+2. Vorhänge sind in den meisten Blickwinkeln nur ein Schleier; deutlich werden sie erst ab etwa 60° Neigung.
+3. Räumliche Blitze sind in der Übersicht klein, weil die Kartenansicht über 100 km zeigt.
+4. Verwaltungsgrenzen liegen über den Wolken. Das folgt der Vorgabe, wirkt in 3D aber wie auf die Wolke gezeichnet.
+5. Bei sehr vielen kleinen Clustern (Profil „Late“) überlappen sich die Bubbles wie im Original.
+6. Simulierte Regenzellen sind glatter als echtes Radar.
+7. Marker und Symbole außerhalb der Cluster sind vorläufig; Christians Premiumgrafiken fehlen.
 
-## 6. Bekannte Schwächen
-1. Niederschlagsränder zeigen noch Treppenstufen, vor allem an schwachen Außenkanten.
-2. Nah herangezoomt wirken die Wolken flach und weich; unter der roten Warnfüllung rötlich.
-3. Geneigt verdecken Wolken den Niederschlag darunter teilweise; flache Symbole liegen über den Wolken, ohne Tiefenbezug.
-4. Leichtes Korn durch die Schrittstreuung in kleinen Stufen.
-5. Helle Stile: Grenzen, Küsten und Flächen kontrastarm.
-6. Winterwetter und „Mehrere Lagen“ sind auf dem Handy dicht; Warnbeschriftungen können durch Kollision entfallen oder am Rand abgeschnitten sein.
-7. Simulierte Küstenabschnitte (Natural Earth) liegen nah herangezoomt sichtbar neben der OpenStreetMap-Küste.
-8. Die Bilder unten zeigen nur die Offline-Grundkarte; OpenFreeMap ist in der Entwicklungsumgebung gesperrt.
-9. Schreibweise, Symbole und Marker sind vorläufig; Christians Original-Premiumgrafiken sind nicht übernommen.
+## 9. Bilder
+Aufgenommen mit Software-WebGL auf der Offline-Grundkarte. Alle Wetterdaten sind erfunden.
 
-## 7. Offen
-Echtes Radar (DWD/OPERA-Kacheln) und WeatherRouter-Adapter; GewitterRadar-Funktionen (drei Radien, Eye-Hub, Aura-Bänder, Kompass, zweistufiges Blitzziel); Temperatur, Isobaren, Fronten; Pegel-Detailansicht und Historie; Modelllauf/Unsicherheit; Tastaturauswahl; Leistungsmessung; Shadow DOM und Grafikpaket; Lizenz D-06 bestätigen.
+### Cluster
+**Klassische Premium-Cluster, Europa, Mitternachtsblau**  
+![Klassische Premium-Cluster, Europa, Mitternachtsblau](bilder/lightning-clusters/01-klassisch-mitternacht.jpg)  
+<https://raw.githubusercontent.com/TheDaimos/premium-map-engine-dev/main/docs/bilder/lightning-clusters/01-klassisch-mitternacht.jpg>
 
-## 8. Bilder
-Aus dem Labor, Stand 0.5.0-dev, Software-Rendering. Blitzbilder sind in einem festen Moment angehalten.
+**Cluster auf Platin: dunkler Kern, Kontaktschatten**  
+![Cluster auf Platin: dunkler Kern, Kontaktschatten](bilder/lightning-clusters/02-platin.jpg)  
+<https://raw.githubusercontent.com/TheDaimos/premium-map-engine-dev/main/docs/bilder/lightning-clusters/02-platin.jpg>
 
-### Gewitter
-**3D-Ansicht, Desktop**  
-![3D-Ansicht, Desktop](bilder/01-gewitter-3d-desktop.jpg)  
-<https://raw.githubusercontent.com/TheDaimos/premium-map-engine-dev/main/docs/bilder/01-gewitter-3d-desktop.jpg>
+**Cluster auf Aurora Dark**  
+![Cluster auf Aurora Dark](bilder/lightning-clusters/03-aurora-dark.jpg)  
+<https://raw.githubusercontent.com/TheDaimos/premium-map-engine-dev/main/docs/bilder/lightning-clusters/03-aurora-dark.jpg>
 
-**Nahansicht**  
-![Nahansicht](bilder/02-gewitter-nah-desktop.jpg)  
-<https://raw.githubusercontent.com/TheDaimos/premium-map-engine-dev/main/docs/bilder/02-gewitter-nah-desktop.jpg>
+**Weltweite Cluster, rund 13.000 Blitze**  
+![Weltweite Cluster, rund 13.000 Blitze](bilder/lightning-clusters/05-weltweit.jpg)  
+<https://raw.githubusercontent.com/TheDaimos/premium-map-engine-dev/main/docs/bilder/lightning-clusters/05-weltweit.jpg>
 
-**Draufsicht**  
-![Draufsicht](bilder/03-gewitter-draufsicht-desktop.jpg)  
-<https://raw.githubusercontent.com/TheDaimos/premium-map-engine-dev/main/docs/bilder/03-gewitter-draufsicht-desktop.jpg>
+**Lokale Gewittercluster mit drei Radien**  
+![Lokale Gewittercluster mit drei Radien](bilder/lightning-clusters/06-lokal.jpg)  
+<https://raw.githubusercontent.com/TheDaimos/premium-map-engine-dev/main/docs/bilder/lightning-clusters/06-lokal.jpg>
 
-**3D-Ansicht, Handyformat**  
-![3D-Ansicht, Handyformat](bilder/04-gewitter-3d-handy.jpg)  
-<https://raw.githubusercontent.com/TheDaimos/premium-map-engine-dev/main/docs/bilder/04-gewitter-3d-handy.jpg>
+**Extreme örtliche Aktivität (violett)**  
+![Extreme örtliche Aktivität (violett)](bilder/lightning-clusters/07-extreme-aktivitaet.jpg)  
+<https://raw.githubusercontent.com/TheDaimos/premium-map-engine-dev/main/docs/bilder/lightning-clusters/07-extreme-aktivitaet.jpg>
 
-### Szenarien A–J
-**Übersicht aller Szenarien**  
-![Übersicht aller Szenarien](bilder/00-uebersicht-szenarien.jpg)  
-<https://raw.githubusercontent.com/TheDaimos/premium-map-engine-dev/main/docs/bilder/00-uebersicht-szenarien.jpg>
+**Aktuelle Blitze im Gefahrenradius bleiben einzeln und rot**  
+![Aktuelle Blitze im Gefahrenradius bleiben einzeln und rot](bilder/lightning-clusters/08-gefahrenblitze.jpg)  
+<https://raw.githubusercontent.com/TheDaimos/premium-map-engine-dev/main/docs/bilder/lightning-clusters/08-gefahrenblitze.jpg>
 
-**A Ruhige Wetterlage**  
-![A Ruhige Wetterlage](bilder/10-a-ruhig.jpg)  
-<https://raw.githubusercontent.com/TheDaimos/premium-map-engine-dev/main/docs/bilder/10-a-ruhig.jpg>
+**Cluster bei 4-facher Pixeldichte (Ausschnitt)**  
+![Cluster bei 4-facher Pixeldichte (Ausschnitt)](bilder/lightning-clusters/11-detail-4x.jpg)  
+<https://raw.githubusercontent.com/TheDaimos/premium-map-engine-dev/main/docs/bilder/lightning-clusters/11-detail-4x.jpg>
 
-**B Niederschlag nähert sich**  
-![B Niederschlag nähert sich](bilder/11-b-niederschlag.jpg)  
-<https://raw.githubusercontent.com/TheDaimos/premium-map-engine-dev/main/docs/bilder/11-b-niederschlag.jpg>
+**Einzelblitz-Ansicht: Zeitfarben und violetter Dichtehinweis**  
+![Einzelblitz-Ansicht: Zeitfarben und violetter Dichtehinweis](bilder/lightning-individual/01-einzelblitze.jpg)  
+<https://raw.githubusercontent.com/TheDaimos/premium-map-engine-dev/main/docs/bilder/lightning-individual/01-einzelblitze.jpg>
 
-**C Winterwetter**  
-![C Winterwetter](bilder/12-c-winter.jpg)  
-<https://raw.githubusercontent.com/TheDaimos/premium-map-engine-dev/main/docs/bilder/12-c-winter.jpg>
+### Atmosphäre
+**Cluster, Wolken, Niederschlag und Warnung gemeinsam**  
+![Cluster, Wolken, Niederschlag und Warnung gemeinsam](bilder/atmospheric/01-kombiniert.jpg)  
+<https://raw.githubusercontent.com/TheDaimos/premium-map-engine-dev/main/docs/bilder/atmospheric/01-kombiniert.jpg>
 
-**D Gewitter (Startansicht)**  
-![D Gewitter (Startansicht)](bilder/13-d-gewitter.jpg)  
-<https://raw.githubusercontent.com/TheDaimos/premium-map-engine-dev/main/docs/bilder/13-d-gewitter.jpg>
+**Cumulonimbus mit Amboss, flacher Blick**  
+![Cumulonimbus mit Amboss, flacher Blick](bilder/atmospheric/02-gewitter-3d.jpg)  
+<https://raw.githubusercontent.com/TheDaimos/premium-map-engine-dev/main/docs/bilder/atmospheric/02-gewitter-3d.jpg>
 
-**E Sturm**  
-![E Sturm](bilder/14-e-sturm.jpg)  
-<https://raw.githubusercontent.com/TheDaimos/premium-map-engine-dev/main/docs/bilder/14-e-sturm.jpg>
+**Gewitterwolke in Nahansicht**  
+![Gewitterwolke in Nahansicht](bilder/atmospheric/03-gewitter-nah.jpg)  
+<https://raw.githubusercontent.com/TheDaimos/premium-map-engine-dev/main/docs/bilder/atmospheric/03-gewitter-nah.jpg>
 
-**F Sturmflut**  
-![F Sturmflut](bilder/15-f-sturmflut.jpg)  
-<https://raw.githubusercontent.com/TheDaimos/premium-map-engine-dev/main/docs/bilder/15-f-sturmflut.jpg>
+**Draufsicht: Wolken zurückgenommen, Radar lesbar**  
+![Draufsicht: Wolken zurückgenommen, Radar lesbar](bilder/atmospheric/04-gewitter-draufsicht.jpg)  
+<https://raw.githubusercontent.com/TheDaimos/premium-map-engine-dev/main/docs/bilder/atmospheric/04-gewitter-draufsicht.jpg>
 
-**G Flusshochwasser**  
-![G Flusshochwasser](bilder/16-g-hochwasser.jpg)  
-<https://raw.githubusercontent.com/TheDaimos/premium-map-engine-dev/main/docs/bilder/16-g-hochwasser.jpg>
+**Nachtgewitter, Wolke leuchtet örtlich auf**  
+![Nachtgewitter, Wolke leuchtet örtlich auf](bilder/night/01-nachtgewitter.jpg)  
+<https://raw.githubusercontent.com/TheDaimos/premium-map-engine-dev/main/docs/bilder/night/01-nachtgewitter.jpg>
 
-**H Mehrere Lagen**  
-![H Mehrere Lagen](bilder/17-h-mehrere-lagen.jpg)  
-<https://raw.githubusercontent.com/TheDaimos/premium-map-engine-dev/main/docs/bilder/17-h-mehrere-lagen.jpg>
+**Niederschlagsvorhänge unter der Front, belegt durch das Raster**  
+![Niederschlagsvorhänge unter der Front, belegt durch das Raster](bilder/precipitation/01-vorhaenge.jpg)  
+<https://raw.githubusercontent.com/TheDaimos/premium-map-engine-dev/main/docs/bilder/precipitation/01-vorhaenge.jpg>
 
-**I Historie**  
-![I Historie](bilder/18-i-historie.jpg)  
-<https://raw.githubusercontent.com/TheDaimos/premium-map-engine-dev/main/docs/bilder/18-i-historie.jpg>
+### Vergleiche
+**Vorher/Nachher: gewitter**  
+![Vorher/Nachher: gewitter](bilder/comparison/10-vorher-nachher-gewitter.jpg)  
+<https://raw.githubusercontent.com/TheDaimos/premium-map-engine-dev/main/docs/bilder/comparison/10-vorher-nachher-gewitter.jpg>
 
-**J Datenlücken**  
-![J Datenlücken](bilder/19-j-datenluecken.jpg)  
-<https://raw.githubusercontent.com/TheDaimos/premium-map-engine-dev/main/docs/bilder/19-j-datenluecken.jpg>
+**Vorher/Nachher: draufsicht**  
+![Vorher/Nachher: draufsicht](bilder/comparison/11-vorher-nachher-draufsicht.jpg)  
+<https://raw.githubusercontent.com/TheDaimos/premium-map-engine-dev/main/docs/bilder/comparison/11-vorher-nachher-draufsicht.jpg>
 
-### Handy und Bedienung
-**Handy: Niederschlag**  
-![Handy: Niederschlag](bilder/20-handy-niederschlag.jpg)  
-<https://raw.githubusercontent.com/TheDaimos/premium-map-engine-dev/main/docs/bilder/20-handy-niederschlag.jpg>
+**Vorher/Nachher: mehrere-lagen**  
+![Vorher/Nachher: mehrere-lagen](bilder/comparison/12-vorher-nachher-mehrere-lagen.jpg)  
+<https://raw.githubusercontent.com/TheDaimos/premium-map-engine-dev/main/docs/bilder/comparison/12-vorher-nachher-mehrere-lagen.jpg>
 
-**Handy: mehrere Lagen**  
-![Handy: mehrere Lagen](bilder/21-handy-mehrere-lagen.jpg)  
-<https://raw.githubusercontent.com/TheDaimos/premium-map-engine-dev/main/docs/bilder/21-handy-mehrere-lagen.jpg>
+**Acht Wolkenarten als grafische Profile**  
+![Acht Wolkenarten als grafische Profile](bilder/comparison/01-wolkenarten.jpg)  
+<https://raw.githubusercontent.com/TheDaimos/premium-map-engine-dev/main/docs/bilder/comparison/01-wolkenarten.jpg>
 
-**Handy: Datenlücken**  
-![Handy: Datenlücken](bilder/22-handy-datenluecken.jpg)  
-<https://raw.githubusercontent.com/TheDaimos/premium-map-engine-dev/main/docs/bilder/22-handy-datenluecken.jpg>
+**Fünf Lichtstimmungen derselben Wolke**  
+![Fünf Lichtstimmungen derselben Wolke](bilder/comparison/02-lichtstimmungen.jpg)  
+<https://raw.githubusercontent.com/TheDaimos/premium-map-engine-dev/main/docs/bilder/comparison/02-lichtstimmungen.jpg>
 
-**Handy: weit herausgezoomt**  
-![Handy: weit herausgezoomt](bilder/23-handy-winter-weit.jpg)  
-<https://raw.githubusercontent.com/TheDaimos/premium-map-engine-dev/main/docs/bilder/23-handy-winter-weit.jpg>
+**Präzise, weich und interpoliert im selben Ausschnitt**  
+![Präzise, weich und interpoliert im selben Ausschnitt](bilder/comparison/03-niederschlag.jpg)  
+<https://raw.githubusercontent.com/TheDaimos/premium-map-engine-dev/main/docs/bilder/comparison/03-niederschlag.jpg>
 
-**Angetippte Warnfläche**  
-![Angetippte Warnfläche](bilder/24-warnflaeche-angetippt.jpg)  
-<https://raw.githubusercontent.com/TheDaimos/premium-map-engine-dev/main/docs/bilder/24-warnflaeche-angetippt.jpg>
+**Vier Darstellungsmodi derselben Lage**  
+![Vier Darstellungsmodi derselben Lage](bilder/comparison/04-modi.jpg)  
+<https://raw.githubusercontent.com/TheDaimos/premium-map-engine-dev/main/docs/bilder/comparison/04-modi.jpg>
 
-**Stilvergleich**  
-![Stilvergleich](bilder/25-stilvergleich.jpg)  
-<https://raw.githubusercontent.com/TheDaimos/premium-map-engine-dev/main/docs/bilder/25-stilvergleich.jpg>
+**Qualitätsstufen: nur die Wolke ändert sich, nie die Fachinformation**  
+![Qualitätsstufen: nur die Wolke ändert sich, nie die Fachinformation](bilder/comparison/05-qualitaet.jpg)  
+<https://raw.githubusercontent.com/TheDaimos/premium-map-engine-dev/main/docs/bilder/comparison/05-qualitaet.jpg>
 
-### Neun Kartenstile (Szenario H)
-**Platin**  
-![Platin](bilder/30-stil-platin.jpg)  
-<https://raw.githubusercontent.com/TheDaimos/premium-map-engine-dev/main/docs/bilder/30-stil-platin.jpg>
+**Cluster-Auflösung Classic, Early, Balanced, Late bei gleichem Zoom**  
+![Cluster-Auflösung Classic, Early, Balanced, Late bei gleichem Zoom](bilder/comparison/06-aufloesungsprofile.jpg)  
+<https://raw.githubusercontent.com/TheDaimos/premium-map-engine-dev/main/docs/bilder/comparison/06-aufloesungsprofile.jpg>
 
-**Bronze**  
-![Bronze](bilder/30-stil-bronze.jpg)  
-<https://raw.githubusercontent.com/TheDaimos/premium-map-engine-dev/main/docs/bilder/30-stil-bronze.jpg>
+### Warnungen und Gewässer
+**Schnee, Glätte, Blitzeis, Nebel und Prognose**  
+![Schnee, Glätte, Blitzeis, Nebel und Prognose](bilder/warnings/01-winter.jpg)  
+<https://raw.githubusercontent.com/TheDaimos/premium-map-engine-dev/main/docs/bilder/warnings/01-winter.jpg>
 
-**Graphit**  
-![Graphit](bilder/30-stil-graphit.jpg)  
-<https://raw.githubusercontent.com/TheDaimos/premium-map-engine-dev/main/docs/bilder/30-stil-graphit.jpg>
+**Komplexe Lage: sechs Informationsarten**  
+![Komplexe Lage: sechs Informationsarten](bilder/warnings/02-mehrere-gefahren.jpg)  
+<https://raw.githubusercontent.com/TheDaimos/premium-map-engine-dev/main/docs/bilder/warnings/02-mehrere-gefahren.jpg>
 
-**Mitternachtsblau**  
-![Mitternachtsblau](bilder/30-stil-mitternacht.jpg)  
-<https://raw.githubusercontent.com/TheDaimos/premium-map-engine-dev/main/docs/bilder/30-stil-mitternacht.jpg>
+**Abgelaufene Warnung in der Wiedergabe**  
+![Abgelaufene Warnung in der Wiedergabe](bilder/warnings/04-historie.jpg)  
+<https://raw.githubusercontent.com/TheDaimos/premium-map-engine-dev/main/docs/bilder/warnings/04-historie.jpg>
 
-**Meteo Light**  
-![Meteo Light](bilder/30-stil-meteo-light.jpg)  
-<https://raw.githubusercontent.com/TheDaimos/premium-map-engine-dev/main/docs/bilder/30-stil-meteo-light.jpg>
+**Sturmflut: bestätigte Küstenabschnitte und Pegel**  
+![Sturmflut: bestätigte Küstenabschnitte und Pegel](bilder/hydrology/01-sturmflut.jpg)  
+<https://raw.githubusercontent.com/TheDaimos/premium-map-engine-dev/main/docs/bilder/hydrology/01-sturmflut.jpg>
 
-**Meteo Dark**  
-![Meteo Dark](bilder/30-stil-meteo-dark.jpg)  
-<https://raw.githubusercontent.com/TheDaimos/premium-map-engine-dev/main/docs/bilder/30-stil-meteo-dark.jpg>
+**Nordsee, Ostsee, Weser und Elbe auf Meteo Light**  
+![Nordsee, Ostsee, Weser und Elbe auf Meteo Light](bilder/hydrology/03-nord-ostsee-hell.jpg)  
+<https://raw.githubusercontent.com/TheDaimos/premium-map-engine-dev/main/docs/bilder/hydrology/03-nord-ostsee-hell.jpg>
 
-**Aurora Dark**  
-![Aurora Dark](bilder/30-stil-aurora-dark.jpg)  
-<https://raw.githubusercontent.com/TheDaimos/premium-map-engine-dev/main/docs/bilder/30-stil-aurora-dark.jpg>
+### Geräte
+**Handy hoch: Cluster**  
+![Handy hoch: Cluster](bilder/mobile/01-hoch-cluster.jpg)  
+<https://raw.githubusercontent.com/TheDaimos/premium-map-engine-dev/main/docs/bilder/mobile/01-hoch-cluster.jpg>
 
-**Aurora Light**  
-![Aurora Light](bilder/30-stil-aurora-light.jpg)  
-<https://raw.githubusercontent.com/TheDaimos/premium-map-engine-dev/main/docs/bilder/30-stil-aurora-light.jpg>
+**Handy hoch: kombinierte Ansicht**  
+![Handy hoch: kombinierte Ansicht](bilder/mobile/02-hoch-kombiniert.jpg)  
+<https://raw.githubusercontent.com/TheDaimos/premium-map-engine-dev/main/docs/bilder/mobile/02-hoch-kombiniert.jpg>
 
-**Aurora Color**  
-![Aurora Color](bilder/30-stil-aurora-color.jpg)  
-<https://raw.githubusercontent.com/TheDaimos/premium-map-engine-dev/main/docs/bilder/30-stil-aurora-color.jpg>
+**Handy quer**  
+![Handy quer](bilder/mobile/05-quer.jpg)  
+<https://raw.githubusercontent.com/TheDaimos/premium-map-engine-dev/main/docs/bilder/mobile/05-quer.jpg>
 
-## 9. Prüfauftrag an ChatGPT
-Bitte bewerte kritisch und konkret, je Befund mit Bildname, Ursache (falls aus dem Code erkennbar) und Vorschlag, sortiert nach Wirkung:
-1. Wie weit ist die Darstellung von AA/AAA entfernt? Was sind die fünf wirksamsten Schritte?
-2. Lesbarkeit und Rangfolge: Wo verdeckt Grafik wichtige Information, besonders auf dem Handy?
-3. Wolken, Blitze, Niederschlag: Was wirkt künstlich? Welche Verfahren wären besser bei gleichem Rechenbudget?
-4. Die neun Stile: Welche sind unterscheidbar und tragfähig, welche nicht?
-5. Fachliche Ehrlichkeit: Kann eine Darstellung als Messung oder Warnung missverstanden werden?
-6. Code-Review von `src/fx/` und `src/layers/clouds.js` (GL-Zustand, Speicher, Leistung, Kontextverlust).
-7. Welche Funktionen aus Abschnitt 7 zuerst?
+**Tablet hoch: Winterlage**  
+![Tablet hoch: Winterlage](bilder/tablet/01-hoch.jpg)  
+<https://raw.githubusercontent.com/TheDaimos/premium-map-engine-dev/main/docs/bilder/tablet/01-hoch.jpg>
+
+**Vollbild ohne Bedienleisten**  
+![Vollbild ohne Bedienleisten](bilder/desktop/02-vollbild.jpg)  
+<https://raw.githubusercontent.com/TheDaimos/premium-map-engine-dev/main/docs/bilder/desktop/02-vollbild.jpg>
+
+### Neun Stile
+**Kartenstil Platin**  
+![Kartenstil Platin](bilder/styles/01-platin.jpg)  
+<https://raw.githubusercontent.com/TheDaimos/premium-map-engine-dev/main/docs/bilder/styles/01-platin.jpg>
+
+**Kartenstil Bronze**  
+![Kartenstil Bronze](bilder/styles/02-bronze.jpg)  
+<https://raw.githubusercontent.com/TheDaimos/premium-map-engine-dev/main/docs/bilder/styles/02-bronze.jpg>
+
+**Kartenstil Graphit**  
+![Kartenstil Graphit](bilder/styles/03-graphit.jpg)  
+<https://raw.githubusercontent.com/TheDaimos/premium-map-engine-dev/main/docs/bilder/styles/03-graphit.jpg>
+
+**Kartenstil Mitternachtsblau**  
+![Kartenstil Mitternachtsblau](bilder/styles/04-mitternacht.jpg)  
+<https://raw.githubusercontent.com/TheDaimos/premium-map-engine-dev/main/docs/bilder/styles/04-mitternacht.jpg>
+
+**Kartenstil Meteo Light**  
+![Kartenstil Meteo Light](bilder/styles/05-meteo-light.jpg)  
+<https://raw.githubusercontent.com/TheDaimos/premium-map-engine-dev/main/docs/bilder/styles/05-meteo-light.jpg>
+
+**Kartenstil Meteo Dark**  
+![Kartenstil Meteo Dark](bilder/styles/06-meteo-dark.jpg)  
+<https://raw.githubusercontent.com/TheDaimos/premium-map-engine-dev/main/docs/bilder/styles/06-meteo-dark.jpg>
+
+**Kartenstil Aurora Dark**  
+![Kartenstil Aurora Dark](bilder/styles/07-aurora-dark.jpg)  
+<https://raw.githubusercontent.com/TheDaimos/premium-map-engine-dev/main/docs/bilder/styles/07-aurora-dark.jpg>
+
+**Kartenstil Aurora Light**  
+![Kartenstil Aurora Light](bilder/styles/08-aurora-light.jpg)  
+<https://raw.githubusercontent.com/TheDaimos/premium-map-engine-dev/main/docs/bilder/styles/08-aurora-light.jpg>
+
+**Kartenstil Aurora Color**  
+![Kartenstil Aurora Color](bilder/styles/09-aurora-color.jpg)  
+<https://raw.githubusercontent.com/TheDaimos/premium-map-engine-dev/main/docs/bilder/styles/09-aurora-color.jpg>
+
+### Filme
+- [Nachtgewitter, 8 Sekunden](bilder/night/nachtgewitter.mp4) · <https://raw.githubusercontent.com/TheDaimos/premium-map-engine-dev/main/docs/bilder/night/nachtgewitter.mp4>
+- [Cluster über zwei Stunden](bilder/lightning-clusters/entwicklung.mp4) · <https://raw.githubusercontent.com/TheDaimos/premium-map-engine-dev/main/docs/bilder/lightning-clusters/entwicklung.mp4>
+
+## 10. Neuer Prüfauftrag an ChatGPT
+Je Befund: Bildname, Ursache (falls im Code erkennbar), Vorschlag. Nach Wirkung sortiert.
+1. **Wiedererkennung:** Vergleiche `lightning-clusters/01`, `05` und `07` mit den Originalbildern der GewitterRadar-Projektseite. Was fehlt oder weicht ab?
+2. **Zeichenhierarchie:** Gibt es in `warnings/02` oder `mobile/02` Information, die verdeckt oder missverständlich ist?
+3. **Fachliche Ehrlichkeit:** Kann ein Effekt als Messung gelesen werden – besonders Vorhänge, Blitzkanal und Nachtansicht?
+4. **Atmosphäre:** Was trennt `atmospheric/02` und `03` noch von AA/AAA? Welche drei Schritte wirken bei gleichem Rechenbudget am stärksten?
+5. **Stile:** Sind Platin, Bronze und Meteo Light sowie Graphit und Meteo Dark jetzt klar verschieden?
+6. **Code-Review:** `src/lightning/`, `src/fx/gl.js`, `src/fx/quality.js`, `src/layers/clouds.js`, `src/core/engine.js` (Kontextverlust, Stilwechsel).
+7. **Parität:** Welche Fälle fehlen in `tests/parity/cases.mjs`?
+8. **Geräteprüfung:** Entwirf für Christian eine kurze Prüfliste (höchstens 15 Minuten) für Android, iPad und iPhone.

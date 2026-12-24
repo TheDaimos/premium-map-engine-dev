@@ -1,0 +1,692 @@
+{
+ "atmospheric/01-kombiniert": {
+  "text": "Cluster, Wolken, Niederschlag und Warnung gemeinsam",
+  "version": "0.6.0-dev",
+  "scenario": "D · Gewitter",
+  "theme": "mitternacht",
+  "quality": "Hoch",
+  "mode": "Kombiniert",
+  "size": "1440×900",
+  "dpr": 1
+ },
+ "atmospheric/02-gewitter-3d": {
+  "text": "Cumulonimbus mit Amboss, flacher Blick",
+  "version": "0.6.0-dev",
+  "scenario": "P · Gewitterfront",
+  "theme": "mitternacht",
+  "quality": "Hoch",
+  "mode": "Atmosphäre",
+  "size": "1440×900",
+  "dpr": 1
+ },
+ "atmospheric/03-gewitter-nah": {
+  "text": "Gewitterwolke in Nahansicht",
+  "version": "0.6.0-dev",
+  "scenario": "D · Gewitter",
+  "theme": "mitternacht",
+  "quality": "Hoch",
+  "mode": "Atmosphäre",
+  "size": "1200×760",
+  "dpr": 1
+ },
+ "atmospheric/04-gewitter-draufsicht": {
+  "text": "Draufsicht: Wolken zurückgenommen, Radar lesbar",
+  "version": "0.6.0-dev",
+  "scenario": "D · Gewitter",
+  "theme": "mitternacht",
+  "quality": "Hoch",
+  "mode": "Kombiniert",
+  "size": "1200×760",
+  "dpr": 1
+ },
+ "atmospheric/05-platin-3d": {
+  "text": "Kombinierte Ansicht auf Platin",
+  "version": "0.6.0-dev",
+  "scenario": "D · Gewitter",
+  "theme": "platin",
+  "quality": "Hoch",
+  "mode": "Kombiniert",
+  "size": "1200×760",
+  "dpr": 1
+ },
+ "atmospheric/06-mehrere-zellen": {
+  "text": "Vier Zellen mit eigenen Zugrichtungen",
+  "version": "0.6.0-dev",
+  "scenario": "N · Mehrere Zellen",
+  "theme": "mitternacht",
+  "quality": "Hoch",
+  "mode": "Kombiniert",
+  "size": "1200×760",
+  "dpr": 1
+ },
+ "comparison/01-wolkenarten": {
+  "text": "Acht Wolkenarten als grafische Profile",
+  "version": "0.6.0-dev",
+  "scenario": "D · Gewitter",
+  "theme": "mitternacht",
+  "quality": "Hoch",
+  "mode": "Atmosphäre",
+  "size": "640×440",
+  "dpr": 1
+ },
+ "comparison/02-lichtstimmungen": {
+  "text": "Fünf Lichtstimmungen derselben Wolke",
+  "version": "0.6.0-dev",
+  "scenario": "D · Gewitter",
+  "theme": "mitternacht",
+  "quality": "Hoch",
+  "mode": "Atmosphäre",
+  "size": "640×440",
+  "dpr": 1
+ },
+ "comparison/03-niederschlag": {
+  "text": "Präzise, weich und interpoliert im selben Ausschnitt",
+  "version": "0.6.0-dev",
+  "scenario": "B · Niederschlag nähert sich",
+  "theme": "mitternacht",
+  "quality": null,
+  "mode": null,
+  "size": "640×440",
+  "dpr": 1
+ },
+ "comparison/04-modi": {
+  "text": "Vier Darstellungsmodi derselben Lage",
+  "version": "0.6.0-dev",
+  "scenario": "D · Gewitter",
+  "theme": "mitternacht",
+  "quality": "Hoch",
+  "mode": "Atmosphäre",
+  "size": "640×440",
+  "dpr": 1
+ },
+ "comparison/05-qualitaet": {
+  "text": "Qualitätsstufen: nur die Wolke ändert sich, nie die Fachinformation",
+  "version": "0.6.0-dev",
+  "scenario": "D · Gewitter",
+  "theme": "mitternacht",
+  "quality": null,
+  "mode": "Kombiniert",
+  "size": "640×440",
+  "dpr": 1
+ },
+ "comparison/06-aufloesungsprofile": {
+  "text": "Cluster-Auflösung Classic, Early, Balanced, Late bei gleichem Zoom",
+  "version": "0.6.0-dev",
+  "scenario": "L · Extreme örtliche Aktivität",
+  "theme": "mitternacht",
+  "quality": null,
+  "mode": "Cluster",
+  "size": "640×440",
+  "dpr": 1
+ },
+ "comparison/10-vorher-nachher-gewitter": {
+  "text": "Vorher/Nachher: gewitter",
+  "version": "0.6.0-dev",
+  "scenario": "storm",
+  "theme": "mitternacht",
+  "quality": null,
+  "mode": null,
+  "size": "1240×760",
+  "dpr": 1
+ },
+ "comparison/11-vorher-nachher-draufsicht": {
+  "text": "Vorher/Nachher: draufsicht",
+  "version": "0.6.0-dev",
+  "scenario": "history",
+  "theme": "mitternacht",
+  "quality": null,
+  "mode": null,
+  "size": "1240×760",
+  "dpr": 1
+ },
+ "comparison/12-vorher-nachher-mehrere-lagen": {
+  "text": "Vorher/Nachher: mehrere-lagen",
+  "version": "0.6.0-dev",
+  "scenario": "multi",
+  "theme": "mitternacht",
+  "quality": null,
+  "mode": null,
+  "size": "1240×760",
+  "dpr": 1
+ },
+ "comparison/13-vorher-nachher-winter": {
+  "text": "Vorher/Nachher: winter",
+  "version": "0.6.0-dev",
+  "scenario": "winter",
+  "theme": "mitternacht",
+  "quality": null,
+  "mode": null,
+  "size": "1240×760",
+  "dpr": 1
+ },
+ "desktop/01-labor": {
+  "text": "Labor mit Steuerung",
+  "version": "0.6.0-dev",
+  "scenario": "D · Gewitter",
+  "theme": "mitternacht",
+  "quality": "Hoch",
+  "mode": "Kombiniert",
+  "size": "1440×900",
+  "dpr": 1
+ },
+ "desktop/02-vollbild": {
+  "text": "Vollbild ohne Bedienleisten",
+  "version": "0.6.0-dev",
+  "scenario": "S · Komplexe Lage",
+  "theme": "graphit",
+  "quality": "Hoch",
+  "mode": "Kombiniert",
+  "size": "1920×1080",
+  "dpr": 1
+ },
+ "desktop/03-historie": {
+  "text": "Wiedergabe über zwei Stunden",
+  "version": "0.6.0-dev",
+  "scenario": "T · Gewitterentwicklung",
+  "theme": "mitternacht",
+  "quality": "Hoch",
+  "mode": "Kombiniert",
+  "size": "1440×900",
+  "dpr": 1
+ },
+ "hydrology/01-sturmflut": {
+  "text": "Sturmflut: bestätigte Küstenabschnitte und Pegel",
+  "version": "0.6.0-dev",
+  "scenario": "F · Sturmflut",
+  "theme": "mitternacht",
+  "quality": null,
+  "mode": null,
+  "size": "1200×760",
+  "dpr": 1
+ },
+ "hydrology/02-hochwasser": {
+  "text": "Flusshochwasser: Weser bestätigt, Elbe Prognose",
+  "version": "0.6.0-dev",
+  "scenario": "G · Flusshochwasser",
+  "theme": "mitternacht",
+  "quality": null,
+  "mode": null,
+  "size": "1200×760",
+  "dpr": 1
+ },
+ "hydrology/03-nord-ostsee-hell": {
+  "text": "Nordsee, Ostsee, Weser und Elbe auf Meteo Light",
+  "version": "0.6.0-dev",
+  "scenario": "R · Sturmflut und Hochwasser",
+  "theme": "meteo-light",
+  "quality": null,
+  "mode": null,
+  "size": "1440×900",
+  "dpr": 1
+ },
+ "lightning-clusters/01-klassisch-mitternacht": {
+  "text": "Klassische Premium-Cluster, Europa, Mitternachtsblau",
+  "version": "0.6.0-dev",
+  "scenario": "K · Gewitterlage Europa",
+  "theme": "mitternacht",
+  "quality": null,
+  "mode": "Cluster",
+  "size": "1200×760",
+  "dpr": 1
+ },
+ "lightning-clusters/02-platin": {
+  "text": "Cluster auf Platin: dunkler Kern, Kontaktschatten",
+  "version": "0.6.0-dev",
+  "scenario": "K · Gewitterlage Europa",
+  "theme": "platin",
+  "quality": null,
+  "mode": "Cluster",
+  "size": "1200×760",
+  "dpr": 1
+ },
+ "lightning-clusters/03-aurora-dark": {
+  "text": "Cluster auf Aurora Dark",
+  "version": "0.6.0-dev",
+  "scenario": "K · Gewitterlage Europa",
+  "theme": "aurora-dark",
+  "quality": null,
+  "mode": "Cluster",
+  "size": "1200×760",
+  "dpr": 1
+ },
+ "lightning-clusters/04-bronze": {
+  "text": "Cluster auf Bronze",
+  "version": "0.6.0-dev",
+  "scenario": "K · Gewitterlage Europa",
+  "theme": "bronze",
+  "quality": null,
+  "mode": "Cluster",
+  "size": "1200×760",
+  "dpr": 1
+ },
+ "lightning-clusters/05-weltweit": {
+  "text": "Weltweite Cluster, rund 13.000 Blitze",
+  "version": "0.6.0-dev",
+  "scenario": "U · Hohe Datenmenge weltweit",
+  "theme": "mitternacht",
+  "quality": null,
+  "mode": "Cluster",
+  "size": "1440×900",
+  "dpr": 1
+ },
+ "lightning-clusters/06-lokal": {
+  "text": "Lokale Gewittercluster mit drei Radien",
+  "version": "0.6.0-dev",
+  "scenario": "D · Gewitter",
+  "theme": "mitternacht",
+  "quality": "Mittel",
+  "mode": "Cluster",
+  "size": "1200×760",
+  "dpr": 1
+ },
+ "lightning-clusters/07-extreme-aktivitaet": {
+  "text": "Extreme örtliche Aktivität (violett)",
+  "version": "0.6.0-dev",
+  "scenario": "L · Extreme örtliche Aktivität",
+  "theme": "mitternacht",
+  "quality": null,
+  "mode": "Cluster",
+  "size": "1200×760",
+  "dpr": 1
+ },
+ "lightning-clusters/08-gefahrenblitze": {
+  "text": "Aktuelle Blitze im Gefahrenradius bleiben einzeln und rot",
+  "version": "0.6.0-dev",
+  "scenario": "M · Gewitter im Gefahrenradius",
+  "theme": "mitternacht",
+  "quality": null,
+  "mode": "Cluster",
+  "size": "1200×760",
+  "dpr": 1
+ },
+ "lightning-clusters/09-gefahrenblitze-hell": {
+  "text": "Gefahrenblitze auf Meteo Light",
+  "version": "0.6.0-dev",
+  "scenario": "M · Gewitter im Gefahrenradius",
+  "theme": "meteo-light",
+  "quality": null,
+  "mode": "Cluster",
+  "size": "1200×760",
+  "dpr": 1
+ },
+ "lightning-clusters/10-auswahl": {
+  "text": "Ausgewählter Cluster mit Navigation",
+  "version": "0.6.0-dev",
+  "scenario": "K · Gewitterlage Europa",
+  "theme": "mitternacht",
+  "quality": null,
+  "mode": "Cluster",
+  "size": "1200×760",
+  "dpr": 1
+ },
+ "lightning-clusters/11-detail-4x": {
+  "text": "Cluster bei 4-facher Pixeldichte (Ausschnitt)",
+  "version": "0.6.0-dev",
+  "scenario": "K · Gewitterlage Europa",
+  "theme": "mitternacht",
+  "quality": null,
+  "mode": "Cluster",
+  "size": "420×330",
+  "dpr": 4
+ },
+ "lightning-clusters/entwicklung": {
+  "text": "Film: Cluster über zwei Stunden (Wiedergabe)",
+  "version": "0.6.0-dev",
+  "scenario": "scenario=replay",
+  "theme": null,
+  "quality": null,
+  "mode": null,
+  "size": "960×600",
+  "dpr": 1
+ },
+ "lightning-individual/01-einzelblitze": {
+  "text": "Einzelblitz-Ansicht: Zeitfarben und violetter Dichtehinweis",
+  "version": "0.6.0-dev",
+  "scenario": "K · Gewitterlage Europa",
+  "theme": "mitternacht",
+  "quality": null,
+  "mode": "Einzelblitze",
+  "size": "1200×760",
+  "dpr": 1
+ },
+ "lightning-individual/02-einzelblitze-nah": {
+  "text": "Einzelblitze nah, extreme Dichte",
+  "version": "0.6.0-dev",
+  "scenario": "L · Extreme örtliche Aktivität",
+  "theme": "mitternacht",
+  "quality": null,
+  "mode": "Einzelblitze",
+  "size": "1200×760",
+  "dpr": 1
+ },
+ "lightning-individual/03-einzelblitze-hell": {
+  "text": "Einzelblitze auf Platin",
+  "version": "0.6.0-dev",
+  "scenario": "K · Gewitterlage Europa",
+  "theme": "platin",
+  "quality": null,
+  "mode": "Einzelblitze",
+  "size": "1200×760",
+  "dpr": 1
+ },
+ "mobile/01-hoch-cluster": {
+  "text": "Handy hoch: Cluster",
+  "version": "0.6.0-dev",
+  "scenario": "K · Gewitterlage Europa",
+  "theme": "mitternacht",
+  "quality": null,
+  "mode": "Cluster",
+  "size": "390×844",
+  "dpr": 2
+ },
+ "mobile/02-hoch-kombiniert": {
+  "text": "Handy hoch: kombinierte Ansicht",
+  "version": "0.6.0-dev",
+  "scenario": "D · Gewitter",
+  "theme": "mitternacht",
+  "quality": "Hoch",
+  "mode": "Kombiniert",
+  "size": "390×844",
+  "dpr": 2
+ },
+ "mobile/03-hoch-komplex": {
+  "text": "Handy hoch: komplexe Lage",
+  "version": "0.6.0-dev",
+  "scenario": "S · Komplexe Lage",
+  "theme": "mitternacht",
+  "quality": "Hoch",
+  "mode": "Kombiniert",
+  "size": "390×844",
+  "dpr": 2
+ },
+ "mobile/04-hoch-steuerung": {
+  "text": "Handy hoch: Steuerung als Blatt",
+  "version": "0.6.0-dev",
+  "scenario": "M · Gewitter im Gefahrenradius",
+  "theme": "mitternacht",
+  "quality": null,
+  "mode": "Cluster",
+  "size": "390×844",
+  "dpr": 2
+ },
+ "mobile/05-quer": {
+  "text": "Handy quer",
+  "version": "0.6.0-dev",
+  "scenario": "M · Gewitter im Gefahrenradius",
+  "theme": "mitternacht",
+  "quality": null,
+  "mode": "Cluster",
+  "size": "844×390",
+  "dpr": 2
+ },
+ "mobile/06-quer-nacht": {
+  "text": "Handy quer: Nachtgewitter",
+  "version": "0.6.0-dev",
+  "scenario": "O · Nachtgewitter",
+  "theme": "mitternacht",
+  "quality": "Hoch",
+  "mode": "Atmosphäre",
+  "size": "844×390",
+  "dpr": 2
+ },
+ "night/01-nachtgewitter": {
+  "text": "Nachtgewitter, Wolke leuchtet örtlich auf",
+  "version": "0.6.0-dev",
+  "scenario": "O · Nachtgewitter",
+  "theme": "mitternacht",
+  "quality": "Hoch",
+  "mode": "Atmosphäre",
+  "size": "1440×900",
+  "dpr": 1
+ },
+ "night/02-nacht-ohne-blitz": {
+  "text": "Dieselbe Ansicht zwischen zwei Impulsen",
+  "version": "0.6.0-dev",
+  "scenario": "O · Nachtgewitter",
+  "theme": "mitternacht",
+  "quality": "Hoch",
+  "mode": "Atmosphäre",
+  "size": "1440×900",
+  "dpr": 1
+ },
+ "night/03-nacht-cluster": {
+  "text": "Nachtansicht mit Clustern",
+  "version": "0.6.0-dev",
+  "scenario": "O · Nachtgewitter",
+  "theme": "mitternacht",
+  "quality": "Hoch",
+  "mode": "Kombiniert",
+  "size": "1200×760",
+  "dpr": 1
+ },
+ "night/nachtgewitter": {
+  "text": "Film: Nachtgewitter, langsame Kamerafahrt mit einzelnen Blitzen",
+  "version": "0.6.0-dev",
+  "scenario": "scenario=night&quality=medium&flash=1",
+  "theme": null,
+  "quality": null,
+  "mode": null,
+  "size": "960×600",
+  "dpr": 1
+ },
+ "performance/01-anzeige": {
+  "text": "Leistungsanzeige (Software-WebGL, nicht repräsentativ)",
+  "version": "0.6.0-dev",
+  "scenario": "D · Gewitter",
+  "theme": "mitternacht",
+  "quality": "Mittel",
+  "mode": "Kombiniert",
+  "size": "1440×900",
+  "dpr": 1
+ },
+ "precipitation/01-vorhaenge": {
+  "text": "Niederschlagsvorhänge unter der Front, belegt durch das Raster",
+  "version": "0.6.0-dev",
+  "scenario": "P · Gewitterfront",
+  "theme": "mitternacht",
+  "quality": "Hoch",
+  "mode": "Atmosphäre",
+  "size": "1440×900",
+  "dpr": 1
+ },
+ "precipitation/02-interpoliert": {
+  "text": "Niederschlag interpoliert",
+  "version": "0.6.0-dev",
+  "scenario": "B · Niederschlag nähert sich",
+  "theme": "mitternacht",
+  "quality": null,
+  "mode": null,
+  "size": "1200×760",
+  "dpr": 1
+ },
+ "precipitation/03-weich": {
+  "text": "Niederschlag weich: Kern unverändert, Saum außen",
+  "version": "0.6.0-dev",
+  "scenario": "B · Niederschlag nähert sich",
+  "theme": "mitternacht",
+  "quality": null,
+  "mode": null,
+  "size": "1200×760",
+  "dpr": 1
+ },
+ "precipitation/04-praezise": {
+  "text": "Niederschlag präzise: Rohraster",
+  "version": "0.6.0-dev",
+  "scenario": "B · Niederschlag nähert sich",
+  "theme": "mitternacht",
+  "quality": null,
+  "mode": null,
+  "size": "1200×760",
+  "dpr": 1
+ },
+ "precipitation/05-datenluecke": {
+  "text": "Keine Abdeckung bleibt schraffiert",
+  "version": "0.6.0-dev",
+  "scenario": "J · Datenlücken",
+  "theme": "mitternacht",
+  "quality": null,
+  "mode": null,
+  "size": "1200×760",
+  "dpr": 1
+ },
+ "styles/01-platin": {
+  "text": "Kartenstil Platin",
+  "version": "0.6.0-dev",
+  "scenario": "M · Gewitter im Gefahrenradius",
+  "theme": "platin",
+  "quality": null,
+  "mode": "Cluster",
+  "size": "1000×640",
+  "dpr": 1
+ },
+ "styles/02-bronze": {
+  "text": "Kartenstil Bronze",
+  "version": "0.6.0-dev",
+  "scenario": "M · Gewitter im Gefahrenradius",
+  "theme": "bronze",
+  "quality": null,
+  "mode": "Cluster",
+  "size": "1000×640",
+  "dpr": 1
+ },
+ "styles/03-graphit": {
+  "text": "Kartenstil Graphit",
+  "version": "0.6.0-dev",
+  "scenario": "M · Gewitter im Gefahrenradius",
+  "theme": "graphit",
+  "quality": null,
+  "mode": "Cluster",
+  "size": "1000×640",
+  "dpr": 1
+ },
+ "styles/04-mitternacht": {
+  "text": "Kartenstil Mitternachtsblau",
+  "version": "0.6.0-dev",
+  "scenario": "M · Gewitter im Gefahrenradius",
+  "theme": "mitternacht",
+  "quality": null,
+  "mode": "Cluster",
+  "size": "1000×640",
+  "dpr": 1
+ },
+ "styles/05-meteo-light": {
+  "text": "Kartenstil Meteo Light",
+  "version": "0.6.0-dev",
+  "scenario": "M · Gewitter im Gefahrenradius",
+  "theme": "meteo-light",
+  "quality": null,
+  "mode": "Cluster",
+  "size": "1000×640",
+  "dpr": 1
+ },
+ "styles/06-meteo-dark": {
+  "text": "Kartenstil Meteo Dark",
+  "version": "0.6.0-dev",
+  "scenario": "M · Gewitter im Gefahrenradius",
+  "theme": "meteo-dark",
+  "quality": null,
+  "mode": "Cluster",
+  "size": "1000×640",
+  "dpr": 1
+ },
+ "styles/07-aurora-dark": {
+  "text": "Kartenstil Aurora Dark",
+  "version": "0.6.0-dev",
+  "scenario": "M · Gewitter im Gefahrenradius",
+  "theme": "aurora-dark",
+  "quality": null,
+  "mode": "Cluster",
+  "size": "1000×640",
+  "dpr": 1
+ },
+ "styles/08-aurora-light": {
+  "text": "Kartenstil Aurora Light",
+  "version": "0.6.0-dev",
+  "scenario": "M · Gewitter im Gefahrenradius",
+  "theme": "aurora-light",
+  "quality": null,
+  "mode": "Cluster",
+  "size": "1000×640",
+  "dpr": 1
+ },
+ "styles/09-aurora-color": {
+  "text": "Kartenstil Aurora Color",
+  "version": "0.6.0-dev",
+  "scenario": "M · Gewitter im Gefahrenradius",
+  "theme": "aurora-color",
+  "quality": null,
+  "mode": "Cluster",
+  "size": "1000×640",
+  "dpr": 1
+ },
+ "tablet/01-hoch": {
+  "text": "Tablet hoch: Winterlage",
+  "version": "0.6.0-dev",
+  "scenario": "Q · Schnee, Glätte, Blitzeis",
+  "theme": "mitternacht",
+  "quality": null,
+  "mode": null,
+  "size": "820×1180",
+  "dpr": 1.5
+ },
+ "tablet/02-gewitter": {
+  "text": "Tablet hoch: Gewitter in 3D",
+  "version": "0.6.0-dev",
+  "scenario": "D · Gewitter",
+  "theme": "mitternacht",
+  "quality": "Hoch",
+  "mode": "Kombiniert",
+  "size": "820×1180",
+  "dpr": 1.5
+ },
+ "warnings/01-winter": {
+  "text": "Schnee, Glätte, Blitzeis, Nebel und Prognose",
+  "version": "0.6.0-dev",
+  "scenario": "Q · Schnee, Glätte, Blitzeis",
+  "theme": "mitternacht",
+  "quality": null,
+  "mode": null,
+  "size": "1440×900",
+  "dpr": 1
+ },
+ "warnings/02-mehrere-gefahren": {
+  "text": "Komplexe Lage: sechs Informationsarten",
+  "version": "0.6.0-dev",
+  "scenario": "S · Komplexe Lage",
+  "theme": "mitternacht",
+  "quality": "Hoch",
+  "mode": "Kombiniert",
+  "size": "1440×900",
+  "dpr": 1
+ },
+ "warnings/03-muster": {
+  "text": "Muster der Gefahrenart dauerhaft eingeblendet",
+  "version": "0.6.0-dev",
+  "scenario": "Q · Schnee, Glätte, Blitzeis",
+  "theme": "platin",
+  "quality": null,
+  "mode": null,
+  "size": "1200×760",
+  "dpr": 1
+ },
+ "warnings/04-historie": {
+  "text": "Abgelaufene Warnung in der Wiedergabe",
+  "version": "0.6.0-dev",
+  "scenario": "T · Gewitterentwicklung",
+  "theme": "mitternacht",
+  "quality": "Hoch",
+  "mode": "Kombiniert",
+  "size": "1200×760",
+  "dpr": 1
+ },
+ "warnings/05-eingeschraenkt": {
+  "text": "Eingeschränkte Quellen mit sichtbarem Datenstand",
+  "version": "0.6.0-dev",
+  "scenario": "V · Eingeschränkte Quellen",
+  "theme": "mitternacht",
+  "quality": null,
+  "mode": "Cluster",
+  "size": "1200×760",
+  "dpr": 1
+ }
+}

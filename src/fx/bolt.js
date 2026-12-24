@@ -90,9 +90,11 @@ export function createBoltLayer(map, id, strikes, { phase, loop = false } = {}) 
   const step = () => {
     raf = timer = 0;
     if (!allowed()) { if (current) { publish(null); map.triggerRepaint(); } return; }
-    if (phase !== undefined) { // eingefrorener Moment für Prüfbilder
-      const s = strikes().find(inView);
-      publish(s ? { strike: s, intensity: flashIntensity(phase) } : null);
+    const frozen = typeof phase === 'function' ? phase() : phase;
+    if (frozen !== undefined) { // fester Zeitpunkt für Prüfbilder und Filme
+      const list = strikes().filter(inView).slice(0, 8), turn = Math.floor(frozen / FLASH_PERIOD), intensity = flashIntensity(frozen - turn * FLASH_PERIOD);
+      publish(list.length && intensity > 0 ? { strike: list[turn % list.length], intensity } : null);
+      map.triggerRepaint();
       return;
     }
     const lit = !!current, { strike, intensity, next } = queue.at(clock(), inView);

@@ -15,7 +15,8 @@ const state = {
   base: params.get('base') === 'openfreemap' ? 'openfreemap' : 'offline',
   scenario: SCENARIOS[params.get('scenario')] ? params.get('scenario') : 'rain',
   precip: 'smooth', cloudStyle: null, cloudQuality: QUALITY_LEVELS[params.get('quality')] ? params.get('quality') : 'auto', cloudAnim: !params.has('still'),
-  mode: 'combined', profile: 'classic', effects: true, curtains: true, patterns: 'selected', radii: { observation: 50, storm: null, danger: null }, aura: 40,
+  mode: 'combined', profile: 'classic', effects: !params.has('still') || params.has('flash'), curtains: true, patterns: 'selected', // ?still: ruhiges Bild für Prüfungen; mit ?flash zusätzlich ein eingefrorener Blitz
+  radii: { observation: 50, storm: null, danger: null }, aura: 40,
 };
 const small = matchMedia('(max-width:820px),(max-height:500px)');
 const setPanel = (open) => { document.body.classList.toggle('closed', !open); $('toggle').setAttribute('aria-expanded', String(open)); };

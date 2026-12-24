@@ -72,11 +72,11 @@ export function createPremiumMap({ maplibre, container, themeId = 'mitternacht',
   function applyLighting() {
     const veil = { night: 0.42, dusk: 0.16, storm: 0.12 }[state.lighting] ?? 0, dark = theme(state.themeId).dark;
     if (map.getLayer('pme-night')) map.setPaintProperty('pme-night', 'background-opacity', veil * (dark ? 1 : 0.8));
-    if (map.getLayer('built-lights')) map.setPaintProperty('built-lights', 'fill-opacity', state.lighting === 'night' ? 0.34 : 0);
+    if (map.getLayer('built-lights')) map.setPaintProperty('built-lights', 'fill-opacity', state.lighting === 'night' ? 0.17 : 0);
   }
 
   // MapLibre kann eigene Ebenen nach einem Kontextverlust nicht selbst wiederherstellen: alles aus dem Speicher neu aufbauen.
-  map.on('webglcontextlost', () => { if (!layers || state.destroyed) return; state.ready = false; layers.detachAll(); emit('context', 'lost'); });
+  map.on('webglcontextlost', () => { if (!layers || state.destroyed) return; state.ready = false; layers.detachAll({ contextLost: true }); emit('context', 'lost'); });
   map.on('webglcontextrestored', () => {
     if (!layers || state.destroyed) return;
     map.once('style.load', () => { onStyle(); emit('context', 'restored'); });
@@ -87,7 +87,7 @@ export function createPremiumMap({ maplibre, container, themeId = 'mitternacht',
     if (!layers) return;
     const ids = layers.selectableIds().filter((id) => map.getLayer(id));
     const box = [[e.point.x - 6, e.point.y - 6], [e.point.x + 6, e.point.y + 6]];
-    const seen = new Set(), hits = [];
+    const seen = new Set(), hits = layers.pick(e.point).map((h) => ({ ...h, detail: describe(h.properties) }));
     for (const f of ids.length ? map.queryRenderedFeatures(box, { layers: ids }) : []) {
       const key = `${f.source}|${f.properties.id ?? JSON.stringify(f.properties)}`;
       if (!seen.has(key)) { seen.add(key); hits.push({ layer: layers.ownerOf(f.layer.id), properties: f.properties, detail: describe(f.properties) }); }
@@ -174,6 +174,7 @@ export function createPremiumMap({ maplibre, container, themeId = 'mitternacht',
       whenReady(() => {
         state.ready = false;
         layers.detachAll();
+        observation.detach();
         map.once('style.load', onStyle);
         map.setStyle(styleOf(), { diff: false });
       });

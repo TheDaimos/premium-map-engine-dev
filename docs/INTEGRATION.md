@@ -11,5 +11,7 @@ Festes Paket (`scripts/build.py`) mit Version + SHA-256 in die Anwendung kopiere
 
 ## GewitterRadar
 1. Nie automatisch umstellen; PME als wählbarer Renderer neben Leaflet.
-2. `lightning` deckt Alter, Gefahr und Cluster ab. **Fehlt noch:** Eye-Hub, Kompass, Innenaura in Bändern, Kompass-Zielzustände, zweistufiges Blitzziel, Radienfilter, stabile inkrementelle Updates für große Blitzmengen.
-3. Drei Radien (Beobachtung/Gewitter/Gefahr) fehlen noch; heute gibt es einen.
+2. Vorhanden: Cluster mit nachgewiesener Parität ([CLUSTER_PARITAET.md](CLUSTER_PARITAET.md)), vier Auflösungsprofile, drei Radien mit Innenaura, Einzelblitz-Ansicht, Wiedergabe, Cluster-Navigation über die API.
+3. Bleibt in GewitterRadar: Blitzortung-Anbindung, Historie, Gefahrenbewertung, Einstellungen, Cluster-Browser samt Infinity-Modus, Eye Control, Kompass, Trend-Medaillon.
+4. Ablauf: `fromGewitterRadar(...)` → `applyAdapted(map, …)`; bei jeder neuen Datenlage erneut. Cluster-Browser an `getClusters`, `stepCluster`, `focusCluster` und das Ereignis `cluster-select` anschließen.
+5. Vor der Einbindung prüfen: Shadow DOM, echte Geräte, CSP (Worker für das Wolkenrauschen; ohne Worker rechnet der Hauptthread).

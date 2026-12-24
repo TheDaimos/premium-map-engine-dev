@@ -7,14 +7,14 @@ Gemeinsame Karten- und Wettervisualisierung für Weather Station Premium und Gew
 ```bash
 python3 -m http.server 8080      # im Repository-Stamm
 # Labor: http://localhost:8080/lab/
-node --test tests/unit/          # Unit-Tests
+node --test tests/unit/*.test.mjs tests/parity/golden.test.mjs
 ```
 
 Mit Netzzugang im Labor „Grundkarte: OpenFreeMap“ wählen (Straßen, Landkreise).
 
 **GitHub Pages:** Settings → Pages → Source „GitHub Actions“, dann unter Actions „Laboratory (GitHub Pages)“ starten.
 
-Doku: [API](docs/API.md) · [Architektur](docs/ARCHITEKTUR.md) · [Adapter](docs/ADAPTER.md) · [Integration](docs/INTEGRATION.md) · [Grafiken](docs/GRAFIKINVENTAR.md)
+Doku: [API](docs/API.md) · [Architektur](docs/ARCHITEKTUR.md) · [Adapter](docs/ADAPTER.md) · [Integration](docs/INTEGRATION.md) · [Grafiken](docs/GRAFIKINVENTAR.md) · [Cluster-Parität](docs/CLUSTER_PARITAET.md) · [Leistung](docs/PERFORMANCE.md) · [Bildgalerie](docs/bilder/GALERIE.md)
 
 Für die Zweitbewertung durch ChatGPT: [Ausarbeitungsbericht mit Bildern](docs/BERICHT_CHATGPT.md)
 

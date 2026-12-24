@@ -67,10 +67,16 @@ export const lightningLayer = {
     const effect = createBoltLayer(map, `${id}-fx`, () => {
       if (!mode().effects || opts.effects === false || !effectsAllowed({ phase: opts.phase, now: nowOf() })) return [];
       return effectStrikes(prepareStrikes({ features: source?.features ?? [] }, { now: nowOf() }));
-    }, { phase: opts.effectPhase, loop: opts.effectLoop === true });
+    }, { phase: () => opts.effectPhase, loop: opts.effectLoop === true });
 
-    const clusterPoints = () => featureCollection(view.clusters.map((c) => ({ type: 'Feature', geometry: { type: 'Point', coordinates: [c.lon, c.lat] }, properties: { kind: 'cluster', id: c.id, count: c.count, state: c.state, fresh: c.fresh, distance: c.distance, scale: c.size / 64 } })));
-    const strikePoints = () => featureCollection(view.items.map((i) => ({ type: 'Feature', geometry: { type: 'Point', coordinates: [i.lon, i.lat] }, properties: { kind: 'strike', id: i.id, age: Math.round(i.age), danger: i.danger ? 1 : 0, color: i.color } })));
+    const clusterPoints = () => featureCollection(view.clusters.map((c) => ({ type: 'Feature', geometry: { type: 'Point', coordinates: [c.lon, c.lat] }, properties: { scale: c.size / 64 } })));
+    /** Treffer an einer Bildschirmstelle, oberster Cluster zuerst. Rechnet direkt mit den Daten, wartet auf keine Kachel. */
+    function pick(point) {
+      const near = (lon, lat, reach) => { const wrap = Math.round((map.getCenter().lng - lon) / 360) * 360, q = map.project([lon + wrap, lat]); return Math.hypot(q.x - point.x, q.y - point.y) <= reach; };
+      const clusters = view.clusters.filter((c) => near(c.lon, c.lat, c.size / 2 + 4)).sort((x, y) => x.lat - y.lat);
+      const strikes = view.items.filter((i) => near(i.lon, i.lat, 10)).slice(0, 12);
+      return [...clusters.map((c) => ({ kind: 'cluster', id: c.id, count: c.count, state: c.state, fresh: c.fresh, distance: c.distance })), ...strikes.map((i) => ({ kind: 'strike', id: i.id, age: Math.round(i.age), danger: i.danger ? 1 : 0, color: i.color }))];
+    }
 
     let grouped = false; // Navigation nur, solange Cluster sichtbar sind
     function recompute() {
@@ -88,16 +94,15 @@ export const lightningLayer = {
     }
 
     if (!map.hasImage('pme-hit')) map.addImage('pme-hit', { width: 64, height: 64, data: new Uint8ClampedArray(64 * 64 * 4) });
-    // Unsichtbare Trefferflächen: machen Cluster anklickbar und halten Ortsnamen von ihnen fern.
+    // Unsichtbare Platzhalter: halten Ortsnamen von den Clustern fern.
     const hits = bind(map, {
-      before, selectable: [`${id}-hit`, `${id}-hit-strike`],
-      sources: { [`${id}-c`]: geojson(featureCollection()), [`${id}-s`]: geojson(featureCollection()) },
+      before,
+      sources: { [`${id}-c`]: geojson(featureCollection()) },
       layers: [
-        { id: `${id}-hit-strike`, type: 'circle', source: `${id}-s`, paint: { 'circle-radius': 7, 'circle-opacity': 0 } },
         { id: `${id}-hit`, type: 'symbol', source: `${id}-c`, layout: { 'icon-image': 'pme-hit', 'icon-size': ['get', 'scale'], 'icon-allow-overlap': true }, paint: { 'icon-opacity': 0 } },
       ],
     });
-    const publish = () => { setData(map, `${id}-c`, clusterPoints()); setData(map, `${id}-s`, strikePoints()); };
+    const publish = () => setData(map, `${id}-c`, clusterPoints());
     const refresh = () => { recompute(); publish(); };
     const redraw = () => marker.setData({ clusters: view.clusters, strikes: view.items, selectedId: engine.selectedId });
     map.addLayer(marker.layer, before);
@@ -129,7 +134,7 @@ export const lightningLayer = {
     const release = () => map.off('zoom', onZoom);
     return {
       lightning: api,
-      layerIds: [`${id}-fx`, `${id}-hit-strike`, `${id}-hit`, id], slotOf: { [`${id}-fx`]: 'flash' }, selectable: hits.selectable,
+      layerIds: [`${id}-fx`, `${id}-hit`, id], slotOf: { [`${id}-fx`]: 'flash' }, selectable: [], pick,
       setVisible(v) { visible = v; hits.setVisible(v); marker.setVisible(v); effect.setVisible(v); if (v) { zoom = clusterZoom(map.getZoom()); refresh(); } },
       setOpacity(k) { marker.setOpacity(k); effect.setOpacity(k); },
       context(next) {

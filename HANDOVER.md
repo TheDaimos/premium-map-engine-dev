@@ -1,10 +1,21 @@
-# Übergabe
+# Übergabe · 0.6.0-dev
 
 1. `AGENTS.md` lesen, dann `DEVELOPMENT_STATUS.md` und `ROADMAP.md`.
-2. Start: `python3 -m http.server 8080` → `/lab/` (Parameter `?theme=platin&scenario=storm&base=openfreemap`).
-3. Nächste sinnvolle Schritte:
-   1. Die übrigen acht Stile mit `base=openfreemap` ansehen und nachschärfen; Fixture-Küstenlinien liegen ab Zoom 9 sichtbar neben der OSM-Küste.
-   2. Kacheltyp für DWD-/OPERA-Radar (PME-008/015).
-   3. GewitterRadar-Original auswerten: drei Radien, Aura-Bänder, Blitzfarben (PME-013).
-   4. Pegel-Detailansicht (PME-012), Temperatur/Isobaren (PME-017/018).
-4. Offen für Christian: Lizenz D-06, Sichtprüfung 0.5.0-dev sowie Bildrate und Akku mit Volumenwolken auf dem Handy, Freigabe der Originalgrafiken.
+2. Start: `python3 -m http.server 8080` → `/lab/`. Parameter: `scenario`, `theme`, `base=openfreemap`, `quality`, `still=1` (ruhiges Bild), `flash=0.05` (eingefrorener Blitz), `embed=1` (ohne Steuerung).
+3. Prüfen: `node --test tests/unit/*.test.mjs tests/parity/golden.test.mjs`, dann `tests/browser/{smoke,engine,visual}.py`. Nach gewollten Bildänderungen `visual.py --write` und die Änderung ansehen.
+4. Cluster nur mit Referenz ändern: `node tests/parity/run.mjs --ref <GewitterRadar> --write`.
+5. Galerie: `python3 scripts/gallery.py [--only TEXT] [--videos]`, danach `python3 scripts/gallery-index.py`.
+
+## Nächste Schritte
+1. Christians Sicht- und Geräteprüfung (Liste in `DEVELOPMENT_STATUS.md`).
+2. Kacheltyp für DWD-/OPERA-Radar.
+3. Pegel-Ganglinie, Temperatur, Isobaren, Fronten.
+4. Shadow-DOM-Prüfung, dann Integration in einem eigenen, freigegebenen Auftrag.
+
+## Offen für Christian
+Lizenz D-06 (davon hängt D-12 ab), Freigabe der Original-Premiumgrafiken für das öffentliche Repository.
+
+## Zu wissen
+- Fixture-Küsten liegen ab Zoom 9 sichtbar neben der OpenStreetMap-Küste.
+- Der Zoom im Original zählt um eins höher als in MapLibre (`clusterZoom`).
+- `docs/bilder/` ist vollständig neu erzeugt; die Bilder von 0.5.0 stehen in den Vorher/Nachher-Vergleichen und in Commit `0ac44e5`.

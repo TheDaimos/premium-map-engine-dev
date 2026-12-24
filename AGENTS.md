@@ -19,6 +19,10 @@ Christian Köhler ist Schöpfer und Projektgründer. Sprache der Doku: Deutsch.
 - Gewässerlinien nur mit amtlicher Grundlage (`basis`).
 - Weichzeichnung nie in Gebiete ohne Abdeckung; Kern unverändert.
 - Wolken sind stilisiert und tragen keine Höhenangaben.
+- Wolkenarten sind grafische Profile, nie aus Wetterdaten abgeleitet. Vorhänge nur aus geliefertem Niederschlag.
+- Kein Blitz geht verloren oder zählt doppelt; Gefahrenblitze verschwinden nie in einem Cluster; Rot nur bei aktueller Gefahr nach Vorgabe der Anwendung.
+- Clusterregeln nur mit Paritätstest gegen GewitterRadar ändern.
+- Kein Lichteffekt ohne geliefertes Ereignis; Historie leuchtet nur im gekennzeichneten Wiedergabemodus.
 - Simulationsdaten sind dauerhaft sichtbar gekennzeichnet.
 
 ## Öffentliches Repository

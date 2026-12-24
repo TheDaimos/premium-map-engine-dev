@@ -7,7 +7,7 @@ export const CLOUD_STYLES = Object.freeze({
   stratus: style({ label: 'Stratus (Schichtwolken)', baseM: 5000, thicknessM: 3600, freq: 0.7, cover: 0.98, tower: 0.08, soft: 0.8, detail: 0.3, dark: 0.35, k: 46, alpha: 0.9, low: [0.50, 0.55, 0.63], high: [0.90, 0.92, 0.95] }),
   stratocumulus: style({ label: 'Stratocumulus', baseM: 6000, thicknessM: 5200, freq: 1.7, cover: 0.93, tower: 0.25, cells: 0.35, detail: 0.6, dark: 0.35, k: 48, low: [0.45, 0.51, 0.62], high: [0.98, 0.98, 1] }),
   nimbostratus: style({ label: 'Nimbostratus (Regenschicht)', baseM: 4800, thicknessM: 11000, freq: 0.75, cover: 1, tower: 0.2, soft: 0.6, detail: 0.35, dark: 0.75, k: 42, alpha: 0.98, low: [0.27, 0.31, 0.40], high: [0.78, 0.81, 0.87] }),
-  altocumulus: style({ label: 'Altocumulus (Schäfchen)', baseM: 13000, thicknessM: 2800, freq: 3.4, cover: 0.86, tower: 0, cells: 1, detail: 0.5, dark: 0.12, k: 60, alpha: 0.9, low: [0.60, 0.66, 0.78], high: [1, 1, 1] }),
+  altocumulus: style({ label: 'Altocumulus (Schäfchen)', baseM: 13000, thicknessM: 3000, freq: 2.1, cover: 0.88, tower: 0, cells: 1, detail: 0.28, dark: 0.12, k: 60, alpha: 0.9, low: [0.60, 0.66, 0.78], high: [1, 1, 1] }),
   veil: style({ label: 'Cirrus (Schleier)', baseM: 17000, thicknessM: 3200, freq: 1.6, stretch: [0.32, 2.3], cover: 0.80, tower: 0, soft: 0.5, detail: 0.95, dark: 0, k: 26, alpha: 0.62, low: [0.74, 0.80, 0.90], high: [1, 1, 1] }),
   front: style({ label: 'Frontbewölkung', baseM: 5500, thicknessM: 17000, freq: 1.05, cover: 0.98, tower: 0.55, anvil: 0.25, soft: 0.25, detail: 0.7, dark: 0.6, k: 40, alpha: 1, low: [0.29, 0.34, 0.45], high: [0.96, 0.97, 1] }),
 });
@@ -44,7 +44,7 @@ const LIGHT = (label, altitude, azimuth, sun, sky, ground) => Object.freeze({ la
 /** Lichtstimmungen: reine Gestaltung, ohne Einfluss auf Wetterdaten und Fachfarben. */
 export const LIGHT_PROFILES = Object.freeze({
   day: LIGHT('Tag', 44, 241, [1, 0.965, 0.90], [1, 1, 1], 1),
-  dusk: LIGHT('Dämmerung', 14, 292, [1.12, 0.60, 0.34], [0.60, 0.53, 0.74], 0.75),
+  dusk: LIGHT('Dämmerung', 14, 292, [1.08, 0.72, 0.50], [0.62, 0.58, 0.74], 0.75),
   night: LIGHT('Nacht', 38, 150, [0.33, 0.39, 0.55], [0.26, 0.31, 0.45], 0.45),
   storm: LIGHT('Gewitter', 36, 241, [0.93, 0.94, 0.97], [0.71, 0.75, 0.82], 0.85),
   overcast: LIGHT('Bedeckt', 68, 200, [0.50, 0.53, 0.58], [0.92, 0.95, 1], 0.8),

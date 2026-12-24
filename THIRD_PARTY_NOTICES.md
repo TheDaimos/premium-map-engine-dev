@@ -10,4 +10,8 @@ Die Gemeinschaftslizenz in `LICENSE` gilt nur für die eigenen Bestandteile. Fol
 | Kartendaten hinter den Kacheln | OpenStreetMap-Mitwirkende | ODbL |
 
 Die Kartenstile (`src/styles/`) sind eigens für dieses Projekt erzeugt. Die vier Premium-Instruments-Paletten stammen aus Christian Köhlers WSP-Kartenkonzept.
+Clusterregeln, Clusterfarben, Aufbau der Cluster-Bubbles und die Kennlinie der Radius-Aura folgen dem öffentlichen Repository `TheDaimos/gewitterradar` (Zweig `feature/v4.14-monitored-areas`, Commit `27b3996`), Originalentwicklung und ursprünglicher Urheber: Christian Köhler, Gemeinschaftslizenz Modell B. Die Weltübersicht (`fixtures/geo/world-*.geojson`) ist aus Natural Earth 1:50 Mio. vereinfacht (gemeinfrei).
+
+OpenFreeMap: Die öffentliche Instanz ist laut Anbieter kostenlos, ohne Schlüssel und Abruflimit, auch kommerziell nutzbar, aber ohne Gewährleistung (Stand 24.12.2026, openfreemap.org). Der Anbieter ist austauschbar; die Offline-Karte bleibt Rückfall.
+
 Aus dem privaten GewitterRadar-MapLibre-Labor wurde kein Quellcode übernommen.

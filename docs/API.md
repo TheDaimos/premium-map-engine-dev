@@ -18,10 +18,22 @@ map.destroy();
 Zusätzlich nötig: `vendor/maplibre/maplibre-gl.css` und `src/pme.css`.
 
 ## Methoden
-`setCamera` `getCamera` `getBounds` `fitBounds` `fitRadius` `recenter` `setViewMode(flat|tilt|perspective|atmosphere)` · `setReference` `setObservationRadius` · `addLayer` `updateLayer` `setLayerVisible` `setLayerOpacity` `moveLayer` `removeLayer` `hasLayer` `listLayers` · `setTheme(id, base?)` · `resize` `destroy`
+`setCamera` `getCamera` `getBounds` `fitBounds` `fitRadius` `recenter` `setViewMode(flat|tilt|perspective|atmosphere)` · `setReference` `setObservationRadius` `setRadii({observation, storm, danger, aura})` · `setLighting(day|dusk|night|storm|overcast, {altitudeDeg, azimuthDeg}?)` · `addLayer` `updateLayer` `setLayerVisible` `setLayerOpacity` `moveLayer` `removeLayer` `hasLayer` `listLayers` · `setTheme(id, base?)` · `getDiagnostics` `resize` `destroy`
+
+`aura`: `{width: 15–60, intensity: 0–70}` oder `false`.
+
+### Cluster-Navigation
+| Aufruf | Wirkung |
+|---|---|
+| `getClusters()` | sichtbare Cluster, nächster zuerst: `id, order, count, center, bounds, distance, active, extreme, state, fresh, recent, memberIds` |
+| `selectCluster(id\|null)` `getSelectedCluster()` | Auswahl; sie folgt ihren Blitzen über neue Daten und Zoomwechsel |
+| `stepCluster(+1\|−1, {focus})` | Durchlauf mit fester Reihenfolge und Anzahl, liefert `index` und `total` |
+| `endClusterBrowse()` | Durchlauf beenden |
+| `focusCluster(id)` | Kamera auf den Cluster, höchstens bis zur Fokusstufe des Profils |
+| `getLightningCounts()` | `delivered, clustered, individual, duplicates, invalid` |
 
 ## Ereignisse (`map.on`)
-`ready`, `layers`, `theme`, `camera`, `select` (`{lngLat, hits[]}`, alle überlappenden Objekte), `error`.
+`ready`, `layers`, `theme`, `camera`, `error`, `context` (`lost`/`restored`), `clusters`, `cluster-select`, `select` (`{lngLat, hits[{layer, properties, detail}]}`). `detail` hat je Objektart feste Felder; fehlende Angaben sind `null` (`core/details.js`).
 
 ## Meta je Layer
 `title`, `source`, `semantics` (`official_warning|observation|forecast|stylized|simulation`), `quality` (`ok|stale|partial|missing`), `validAt`, `issuedAt`, `coverage`, `legend`. Ohne Angabe gilt `simulation`.
@@ -30,12 +42,18 @@ Zusätzlich nötig: `vendor/maplibre/maplibre-gl.css` und `src/pme.css`.
 | Typ | Daten | Optionen |
 |---|---|---|
 | `precipitation` | `{west,south,east,north,width,height,values,unit:'mm/h'}`; `null` = keine Abdeckung | `mode: soft\|precise\|smooth` (`smooth` = interpolierte Darstellung), `radius`, `scale` |
-| `warnings` | GeoJSON-Flächen: `level 1–4`, `phenomenon`, `onset`, `expires`, `headline` | `now`, `showExpired` |
+| `warnings` | GeoJSON-Flächen: `level 1–4`, `phenomenon`, `onset`, `expires`, `headline`, `description`, `instruction` | `now`, `showExpired` (Historie), `patterns: selected\|always` |
 | `water-sections` | GeoJSON-Linien: `basis: official_warning\|official_section`, `status: confirmed\|forecast`, `water: river\|coast` | |
-| `gauges` | GeoJSON-Punkte: `level`, `unit`, `datum`, `trend` | |
-| `lightning` | GeoJSON-Punkte: `time`, `danger` (von der Anwendung) | `now`, `grouped`, `effects` (3D-Blitz, Standard an) |
+| `gauges` | GeoJSON-Punkte: `level`, `unit`, `datum`, `trend`, `time`, `forecast`, `forecastAt`, `classification`, `sourceHealth` | `stale` |
+| `lightning` | GeoJSON-Punkte: `id`, `time` (ISO oder ms), `distance` (km), `danger` (von der Anwendung) | `now`, `mode: cluster\|single\|combined\|atmosphere`, `profile: classic\|early\|balanced\|late`, `radii`, `phase: live\|replay\|simulation`, `effects`, `effectLoop` |
 | `points` | GeoJSON-Punkte: `condition`, `semantics` | |
 | `motion` | `[{from,bearingDeg,speedKmh,minutes,spreadDeg}]` | |
 | `wind-arrows` | GeoJSON-Punkte: `fromDeg`, `speedKmh` | |
 | `wind-flow` | `{west,south,east,north,width,height,u,v}` m/s | `count`, `color` |
-| `clouds` | `{areas:[{center,radiusKm,density}]}` stilisiert | `style: cumulus\|veil\|storm`, `quality`, `animate` |
+| `clouds` | `{areas:[{center,radiusKm,density,style?,bearingDeg?}], precipitation?}` stilisiert | `style: cumulus\|storm\|stratus\|stratocumulus\|nimbostratus\|altocumulus\|veil\|front`, `quality: auto\|eco\|low\|medium\|high\|ultra`, `animate`, `curtains`, `lighting`, `sun` |
+
+## Lichteffekte
+Jeder gelieferte Blitz leuchtet live höchstens einmal, frühestens alle 2,4 s und nur im Bildausschnitt. Weicht `now` mehr als zwei Minuten von der Uhrzeit ab, blitzt nichts – außer die Anwendung setzt `phase: 'replay'` und kennzeichnet die Wiedergabe. `effectLoop` wiederholt Blitze und ist nur für Vorführungen gedacht.
+
+## Niederschlagsvorhänge
+Brauchen `curtains: true` und dasselbe Raster (mm/h) in `data.precipitation`. Ohne belegten Niederschlag ab 0,5 mm/h entsteht nichts.

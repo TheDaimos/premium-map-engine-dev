@@ -139,7 +139,7 @@ export function blendColor(v) {
   const ease = (x) => x * x * (3 - 2 * x);
   let other = c, k = 0;
   if (next && t > 1 - edge) { other = next; k = 0.5 * ease((t - 1 + edge) / edge); } else if (before && t < edge) { other = before; k = 0.5 * ease((edge - t) / edge); }
-  const alpha = i === 0 ? 22 + (c.alpha - 22) * Math.min(1, t * 1.15) ** 0.85 : c.alpha + (other.alpha - c.alpha) * k;
+  const alpha = i === 0 ? 52 + (c.alpha - 52) * Math.min(1, t * 1.15) ** 0.85 : c.alpha + (other.alpha - c.alpha) * k;
   return [...c.color.map((x, n) => x + (other.color[n] - x) * k), alpha];
 }
 

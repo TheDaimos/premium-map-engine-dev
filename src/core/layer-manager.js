@@ -82,14 +82,21 @@ export class LayerManager {
     this.#emit();
   }
 
-  /** Vor einem Stilwechsel: Handles lösen. Daten und Zustand bleiben im Speicher. */
-  detachAll() {
-    for (const rec of this.#layers.values()) { rec.handle?.detach?.(); rec.handle = null; }
+  /**
+   * Vor einem Stilwechsel: Ebenen abbauen, Daten und Zustand bleiben im Speicher. MapLibre ruft beim Ersetzen des Stils
+   * onRemove eigener Ebenen nicht auf – ohne diesen Abbau blieben ihre GPU-Objekte bei jedem Wechsel liegen.
+   * Nach einem Kontextverlust gibt es nichts mehr freizugeben, dann werden nur Zeitgeber und Beobachter gelöst.
+   */
+  detachAll({ contextLost = false } = {}) {
+    for (const rec of this.#layers.values()) {
+      if (contextLost && rec.handle?.detach) rec.handle.detach(); else if (!contextLost) rec.handle?.remove();
+      rec.handle = null;
+    }
   }
 
   /** Nach einem Stilwechsel: Ebenen neu anlegen, Daten und Zustand bleiben im Speicher. */
   remountAll() {
-    this.detachAll();
+    if ([...this.#layers.values()].some((r) => r.handle)) this.detachAll();
     for (const rec of this.#sorted()) this.#mount(rec);
     this.#publish();
   }
@@ -108,6 +115,8 @@ export class LayerManager {
   stats() { return Object.fromEntries([...this.#layers.values()].map((r) => [r.id, r.handle?.stats?.() ?? r.handle?.lightning?.stats() ?? null]).filter(([, v]) => v)); }
   /** Fachlayer zu einer MapLibre-Ebene. */
   ownerOf(layerId) { for (const r of this.#layers.values()) if (r.handle?.selectable?.includes(layerId)) return r.id; return null; }
+  /** Treffer von Ebenen, die selbst zeichnen und deshalb nicht über MapLibre abfragbar sind. */
+  pick(point) { return [...this.#layers.values()].filter((r) => r.visible && r.handle?.pick).flatMap((r) => r.handle.pick(point).map((properties) => ({ layer: r.id, properties }))); }
   has(id) { return this.#layers.has(id); }
   /** MapLibre-Ebenen-IDs, die der Nutzer anklicken kann. */
   selectableIds() { return [...this.#layers.values()].filter((r) => r.visible).flatMap((r) => r.handle?.selectable ?? []); }

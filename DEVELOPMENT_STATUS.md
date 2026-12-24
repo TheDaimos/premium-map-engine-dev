@@ -1,13 +1,23 @@
-# Entwicklungsstand · 0.5.0-dev · 24.12.2026
+# Entwicklungsstand · 0.6.0-dev · 24.12.2026
 
-Status je Arbeitspaket: [ROADMAP.md](ROADMAP.md). Nichts ist ACCEPTED.
+Status je Arbeitspaket: [ROADMAP.md](ROADMAP.md). Nichts ist ACCEPTED. Rückfallstand: 0.5.0-dev, Commit `0ac44e5`.
 
-## Geprüft (in der Cloud-Umgebung, Software-WebGL)
-- `node --test tests/unit/*.test.mjs`: 23/23.
-- `python3 tests/browser/smoke.py`: 8 Fenstergrößen, 10 Szenarien, 9 Stilwechsel, Antippen einer Warnfläche, Vergleich, Abbau, dazu ein nachgestelltes Handy (393×740, DPR 3, Touch; Szenarien B, C, H, J) – 0 Fehler. Nur Offline-Grundkarte.
+## Geprüft (Cloud-Umgebung, Software-WebGL, Offline-Grundkarte)
+| Prüfung | Umfang | Ergebnis |
+|---|---|---|
+| `node --test tests/unit/*.test.mjs` | Fachsperren, Cluster, Atmosphäre, Adapter | 50/50 |
+| `node tests/parity/run.mjs --ref …` | direkter Vergleich mit dem GewitterRadar-Original | 19 Fälle, 120 Schritte, 0 Abweichungen |
+| `node --test tests/parity/golden.test.mjs` | Vergleich mit aufgezeichneter Referenz | 19/19 |
+| `python3 tests/browser/smoke.py` | 15 Fenstergrößen (DPR 1–3, hoch und quer), 22 Szenarien, 9 Stile, Bedienung | 0 Fehler |
+| `python3 tests/browser/engine.py` | Cluster-Bedienung, Zeitreise, GL-Zustand, Kontextverlust, Lebenszyklus, Pausen, Touch | 0 Fehler |
+| `python3 tests/browser/visual.py` | 20 feste Ansichten gegen Farbraster | 0 Fehler |
+| `tests/bench/` | bis 50.000 Blitze, fünf Wolkenstufen | [PERFORMANCE.md](docs/PERFORMANCE.md) |
 
-## Ungeprüft
-- OpenFreeMap-Grundkarte: nur Mitternachtsblau von Christian auf Android angesehen (0.3.0-dev); Ebenenfolge in 0.4.0-dev nur per Test geprüft (Host in der Entwicklungsumgebung gesperrt).
-- Christian hat 0.2.0-dev und 0.3.0-dev auf einem Android-Handy angesehen; 0.5.0-dev ist auf keinem echten Gerät geprüft.
-- Echte Geräte (iPad, Desktop-GPU), Touch, Speicherverbrauch, Bildrate.
-- Öffentliches Labor (GitHub Pages) ist aktiv; die Sichtprüfung dort macht Christian (Host in der Entwicklungsumgebung gesperrt).
+## Ungeprüft – bitte auf echten Geräten
+1. Android, iPhone, iPad, Home-Assistant-Companion-App: Bildrate, Wärme, Akku mit Wolken und Blitzen; welche Stufe „Automatisch“ wählt.
+2. Safari/WebKit, Firefox, Edge: nur Chromium wurde geprüft.
+3. OpenFreeMap-Grundkarte mit den neuen Stilen: Die Entwicklungsumgebung erreicht den Dienst nicht. CI hat dafür einen eigenen, nicht blockierenden Schritt.
+4. Kontextverlust auf dem Handy (App lange im Hintergrund).
+5. Safe Areas und Vollbild auf dem iPhone.
+6. Einbettung im Shadow DOM und strenge CSP.
+7. Adapter an echten Antworten.

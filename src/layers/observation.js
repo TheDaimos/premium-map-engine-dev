@@ -77,6 +77,7 @@ export function createObservation(maplibre, map, state) {
   mount();
   return {
     remount: mount,
+    detach() { if (map.getLayer(`${id}-aura`)) map.removeLayer(`${id}-aura`); handle?.remove(); handle = null; },
     refresh() { setData(map, id, ringData(state.reference, state.radiusKm, state.radii)); setData(map, `${id}-labels`, labelData()); updateAura(); drawMarker(); },
     destroy() { marker?.remove(); if (map.getLayer(`${id}-aura`)) map.removeLayer(`${id}-aura`); handle?.remove(); },
   };

@@ -115,7 +115,7 @@ test('Geglättete Ausgabe: nichts ohne Abdeckung, belegter Niederschlag bleibt s
     if (!field.mask[i]) assert.equal(out[i * 4 + 3], 0);
     else if (field.values[i] >= 5) assert.ok(out[i * 4 + 3] > 100);
   }
-  assert.ok(blendColor(0.12)[3] < 60 && blendColor(0.49)[3] > 130);
+  assert.ok(blendColor(0.12)[3] < 80 && blendColor(0.49)[3] > 130);
   assert.deepEqual(blendColor(3).slice(0, 3), [30, 105, 215], 'Klassenmitte behält die Legendenfarbe');
   assert.equal(blendColor(0.05), null);
 });

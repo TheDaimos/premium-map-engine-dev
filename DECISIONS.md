@@ -18,3 +18,18 @@
 
 ## D-11 · Effekte sind Darstellung, nie Daten (24.12.2026)
 Wolkenform und -höhe sowie Blitzform und -höhe sind Gestaltung. Ort und Alter eines Blitzes stammen ausschließlich aus den gelieferten Daten; ohne frischen Einschlag im Bildausschnitt blitzt nichts. Lichtimpulse bleiben unter drei je Sekunde und entfallen bei „Bewegung reduzieren“. Die Symbole bleiben die verlässliche Information.
+
+## D-12 · Cluster-Regeln aus GewitterRadar (24.12.2026)
+Regeln, Farben und Maße der Cluster folgen dem öffentlichen Repository `TheDaimos/gewitterradar` (Modell B, Christian Köhler). PME setzt sie eigenständig um; die Parität ist per Test gesperrt. Das setzt voraus, dass PME ebenfalls unter Modell B steht (D-06, noch zu bestätigen).
+
+## D-13 · Warnfüllung unter, Warnkontur über den Wolken (24.12.2026)
+Eine Wolke darf keine Warnfarbe annehmen, eine Warnung nie verschwinden. Deshalb liegt nur die Kontur über der Atmosphäre.
+
+## D-14 · Ein Blitz leuchtet live höchstens einmal (24.12.2026)
+Wiederholtes Aufleuchten sähe wie neue Einschläge aus. Wiederholung gibt es nur im gekennzeichneten Labor (`effectLoop`). Historische Blitze leuchten nur im Wiedergabemodus.
+
+## D-15 · Wiedergabe mit inhaltsbasierten Cluster-IDs (24.12.2026)
+Live gilt die gedämpfte Identität des Originals. In der Wiedergabe folgt die ID aus dem ältesten Blitz, damit jeder Zeitpunkt unabhängig vom Weg dorthin gleich aussieht.
+
+## D-16 · Qualität nach Messung (24.12.2026)
+„Automatisch“ regelt nach gemessener Renderzeit. Nur Wolken werden reduziert, nie Fachinformationen.

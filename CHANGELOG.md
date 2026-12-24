@@ -1,5 +1,34 @@
 # Änderungen
 
+## 0.6.0-dev – 2026-12-24
+
+Auftrag „PME-002 – Atmospheric & Lightning Experience“. Rückfallstand: 0.5.0-dev, Commit `0ac44e5`.
+
+**Blitze**
+- Eigene Cluster-Engine mit nachgewiesener Parität zu GewitterRadar 4.14.46 (19 Fälle, 120 Schritte, 0 Abweichungen); vier Auflösungsprofile
+- Premium-Bubbles, Kreuze und Gefahrensterne als Shader, scharf bei jeder Pixeldichte, eigene Fassung für helle Karten
+- Vier Darstellungsmodi, stabile Auswahl, Cluster-Navigation über die API, deterministische Wiedergabe
+- Beobachtungs-, Gewitter- und Gefahrenradius mit stufenloser Innenaura
+- Räumliche Blitze: feinerer Kanal, tritt hinter Wolken zurück; jeder Blitz leuchtet live höchstens einmal
+
+**Atmosphäre**
+- Acht Wolkenarten, Amboss, dunkle Basis, quellende Ränder; fünf Lichtstimmungen, optional gelieferte Sonnenposition
+- Niederschlagsvorhänge nur aus dem gelieferten Raster
+- Warnfüllungen liegen unter den Wolken, Konturen darüber
+
+**Karte**
+- Neun Stile mit eigenem Charakter (Uferlinien, Gradnetz, Küstenleuchten, Himmel), Staatsgrenze mit Farbband, vereinfachte Weltkarte offline
+- Interpolierter Niederschlag ohne Treppen, weiche Klassenkanten
+- Gefahrenzeichen für 13 Gefahrenarten, Kontur nach Stufe, abgelaufene Warnungen in der Historie, Hervorhebung ausgewählter Warnungen und Abschnitte
+- Nachtansicht
+
+**Technik**
+- Behoben: GPU-Objekte blieben bei jedem Stilwechsel liegen; eigene Ebenen fehlten nach einem Kontextverlust; Bild blieb stehen, wenn ein gleich heller Blitz an anderer Stelle leuchtete
+- GL-Zustand vollständig gesichert, Aufräumen auch nach Shaderfehlern, keine Schleife zwischen Blitzen oder bei verborgener Karte
+- Qualität Eco bis Ultra, Automatik nach gemessener Renderzeit, begrenzte Bildpuffer
+- Adapter für GewitterRadar, WSP, WSP PRO, WeatherRouter (neutrale Form) und PEGELONLINE
+- Labor: Szenarien K–V, Handy-Oberfläche mit der Karte im Mittelpunkt, Vollbild, Handyvorschau, Leistungsanzeige
+
 ## 0.5.0-dev – 2026-12-24
 
 - Volumenwolken (Raymarching durch 3D-Rauschen) mit Sonnenlicht, Selbstschatten, Türmen, Amboss und Bodenschatten
