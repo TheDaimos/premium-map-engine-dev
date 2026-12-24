@@ -55,6 +55,7 @@ Christian Köhler ist Schöpfer und Projektgründer. Verfasst von Claude für di
 | Dauerschleife im Blitzeffekt | bestätigt. Zwischen Impulsen nur noch ein Zeitgeber, im Test rund 7 % der Zeit aktiv |
 | **Zusätzlich gefunden** | Bei jedem Stilwechsel blieben GPU-Objekte liegen, weil MapLibre `onRemove` eigener Ebenen dabei nicht aufruft. Behoben. |
 | **Zusätzlich gefunden** | Nach einem Kontextverlust fehlten Wolken und Blitze dauerhaft. Die Engine baut sie jetzt selbst wieder auf. |
+| **Zusätzlich gefunden** | Eine verborgene Karte zeichnete in etwa jedem vierten Fall endlos weiter: MapLibre rechnete auf 0×0 Pixel um. Die Engine beobachtet die Größe jetzt selbst; 24 Wiederholungen ohne Befund. |
 
 ## 6. Prüfungen
 50 Unit-Tests, 19 Paritätsfälle, Browsertests für 15 Fenstergrößen, 22 Szenarien, 9 Stile, Cluster-Bedienung, Zeitreise, Kontextverlust, achtmaliges Öffnen und Schließen, Pausen, Touch sowie 20 visuelle Vergleiche: 0 Fehler. Alles mit Chromium und Software-WebGL.

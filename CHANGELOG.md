@@ -24,6 +24,7 @@ Auftrag „PME-002 – Atmospheric & Lightning Experience“. Rückfallstand: 0.
 
 **Technik**
 - Behoben: GPU-Objekte blieben bei jedem Stilwechsel liegen; eigene Ebenen fehlten nach einem Kontextverlust; Bild blieb stehen, wenn ein gleich heller Blitz an anderer Stelle leuchtete
+- Behoben: Eine verborgene Karte zeichnete gelegentlich endlos weiter (Umrechnung auf Größe 0×0 in MapLibre)
 - GL-Zustand vollständig gesichert, Aufräumen auch nach Shaderfehlern, keine Schleife zwischen Blitzen oder bei verborgener Karte
 - Qualität Eco bis Ultra, Automatik nach gemessener Renderzeit, begrenzte Bildpuffer
 - Adapter für GewitterRadar, WSP, WSP PRO, WeatherRouter (neutrale Form) und PEGELONLINE

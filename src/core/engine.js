@@ -34,9 +34,13 @@ export function createPremiumMap({ maplibre, container, themeId = 'mitternacht',
 
   const map = new maplibre.Map({
     container, style: styleOf(), center, zoom, pitch: 0, bearing: 0,
-    maxPitch: MAX_PITCH, interactive, attributionControl: { compact: true },
+    maxPitch: MAX_PITCH, interactive, trackResize: false, attributionControl: { compact: true },
     canvasContextAttributes: { antialias: true },
   });
+  // Eigene Größenbeobachtung: Bei verborgener Karte (0×0) darf MapLibre nicht umrechnen, sonst zeichnet es gelegentlich endlos weiter.
+  const fit = () => { const el = map.getContainer(); if (!state.destroyed && el.clientWidth > 0 && el.clientHeight > 0) map.resize(); };
+  const sizes = typeof ResizeObserver === 'undefined' ? null : new ResizeObserver(fit);
+  sizes?.observe(map.getContainer());
   map.addControl(new maplibre.ScaleControl({ unit: 'metric' }), 'bottom-left');
 
   let layers = null, observation = null, places = null;
@@ -180,11 +184,12 @@ export function createPremiumMap({ maplibre, container, themeId = 'mitternacht',
       });
     },
 
-    resize() { map.resize(); },
+    resize: fit,
     destroy() {
       if (state.destroyed) return;
       state.destroyed = true;
       queue.length = 0;
+      sizes?.disconnect();
       observation?.destroy();
       places?.destroy();
       layers?.destroy();
