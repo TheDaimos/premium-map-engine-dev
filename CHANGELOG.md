@@ -1,5 +1,17 @@
 # Änderungen
 
+## 0.2.0-dev – 2026-12-24
+
+Überarbeitung nach Christians Sichtprüfung des öffentlichen Labors.
+
+- Rangfolge: bestätigte Gewässer-/Küstenabschnitte über Grenzen und Ringen (neuer Slot `hazard`); Niederschlag tritt unter Warnflächen zurück
+- Warnflächen: Kontur und Beschriftung (Gefahrenart, Stufe); Muster erst beim Antippen (`options.patterns: 'always'` erzwingt es). Geometrie unverändert
+- Niederschlag: zusätzlicher, gekennzeichneter Darstellungsmodus `smooth` (interpoliert, Labor-Standard). `precise` und `soft` unverändert
+- „Keine Daten“ auf der Karte, Datenstand-Hinweise, markierte Zeitlücke, Zeitskala und Uhrzeit
+- Gezeichnete Symbole für Blitze (Alter: Größe und Deckkraft), Pegel (mit Name und Wert) und Messpunkte; Zugpfeil mit Richtung und Tempo
+- Wind, Wolken (in der Draufsicht nur ein Hauch), Grenzen, Standortmarker, Maßstab und Quellenangabe zurückgenommen
+- Stile: Flusslinien in dunklen Themen sichtbar, Küstensaum offline, Aurora Color überarbeitet
+
 ## 0.1.0-dev (24.12.2026)
 - Erste DEV-Basis: Core und Renderervertrag, neun Themen, Offline- und OpenFreeMap-Grundkarte.
 - Layer: Niederschlag (Präzise/Weich), Warnflächen, Gewässerabschnitte, Pegel, Blitze, Messpunkte, Zugrichtung, Wind, stilisierte Wolken.

@@ -13,14 +13,14 @@ const zoom = (...stops) => ['interpolate', ['linear'], ['zoom'], ...stops];
 
 function boundaryLayers(t, src) {
   const out = [];
-  const add = (id, level, color, width, extra = {}) => {
+  const add = (id, level, color, width, opacity, extra = {}) => {
     const common = { ...src(level), type: 'line', layout: { 'line-join': 'round', 'line-cap': 'round' }, ...extra };
-    out.push({ id: `${id}-casing`, ...common, paint: { 'line-color': t.boundaryCasing, 'line-width': zoom(4, width[0] + 1.4, 11, width[1] + 2.6) } });
-    out.push({ id, ...common, paint: { 'line-color': color, 'line-width': zoom(4, width[0], 11, width[1]) } });
+    out.push({ id: `${id}-casing`, ...common, paint: { 'line-color': t.boundaryCasing, 'line-width': zoom(4, width[0] + 1, 11, width[1] + 1.8), 'line-opacity': opacity * 0.7 } });
+    out.push({ id, ...common, paint: { 'line-color': color, 'line-width': zoom(4, width[0], 11, width[1]), 'line-opacity': opacity } });
   };
-  add('border-district', 6, t.district, [0.3, 1.2], { minzoom: 6.5 });
-  add('border-state', 4, t.state, [0.9, 2.6]);
-  add('border-country', 2, t.country, [1.4, 3.6]);
+  add('border-district', 6, t.district, [0.25, 0.9], t.dark ? 0.6 : 0.8, { minzoom: 6.5 });
+  add('border-state', 4, t.state, [0.6, 1.6], t.dark ? 0.65 : 0.95);
+  add('border-country', 2, t.country, [1, 2.4], t.dark ? 0.8 : 1);
   return out;
 }
 
@@ -68,6 +68,8 @@ export function buildStyle(themeId, { base = 'offline', geoBase = './fixtures/ge
     };
     background.id = 'sea';
     ground = [
+      // Flachwassersaum: liegt unter dem Land und ist daher nur wasserseitig sichtbar.
+      { id: 'shelf', source: 'coastline', type: 'line', paint: { 'line-color': t.coast ?? t.land, 'line-width': zoom(4, 8, 11, 34), 'line-blur': zoom(4, 6, 11, 26), 'line-opacity': 0.45 } },
       { id: 'land-fill', source: 'land', type: 'fill', paint: { 'fill-color': t.land } },
       { id: 'built', source: 'urban', type: 'fill', paint: { 'fill-color': t.built, 'fill-opacity': 0.9 } },
       { id: 'water', source: 'lakes', type: 'fill', paint: { 'fill-color': t.water } },
@@ -93,7 +95,7 @@ export function buildStyle(themeId, { base = 'offline', geoBase = './fixtures/ge
       ...lines,
       anchor('area'), anchor('hydro'),
       ...boundaries,
-      anchor('boundary'), anchor('ring'), anchor('point'),
+      anchor('boundary'), anchor('ring'), anchor('hazard'), anchor('point'),
       ...labels,
       anchor('label'),
     ],

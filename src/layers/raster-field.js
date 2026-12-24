@@ -1,4 +1,6 @@
 // Niederschlagsfeld: reine Rechenfunktionen (ohne DOM) plus Bildlayer.
+import { ensureImage, chip } from './icons.js';
+
 // Grid: { west, south, east, north, width, height, values: number[] (mm/h, Zeile 0 = Norden, null = keine Abdeckung), unit }
 
 export const PRECIP_SCALE = Object.freeze([
@@ -41,6 +43,35 @@ export function toMercator(grid, scale = 8) {
     }
   }
   return { width: w, height: h, values, mask };
+}
+
+/**
+ * Geglättet (nur Darstellung): interpoliert zwischen den Zellmitten. Zellmitten behalten ihren Wert,
+ * nasse Bildpunkte bleiben nass, die Abdeckung ist identisch mit dem Quellraster.
+ */
+export function toMercatorSmooth(grid, scale = 8) {
+  const base = toMercator(grid, scale);
+  const { width: w, height: h, values, mask } = base;
+  const y0 = mercY(grid.north), y1 = mercY(grid.south);
+  const at = (x, y) => (x < 0 || y < 0 || x >= grid.width || y >= grid.height ? null : grid.values[y * grid.width + x]);
+  for (let y = 0; y < h; y++) {
+    const gy = ((grid.north - latFromMercY(y0 + ((y1 - y0) * (y + 0.5)) / h)) / (grid.north - grid.south)) * grid.height - 0.5;
+    const iy = Math.floor(gy), ty = gy - iy;
+    for (let x = 0; x < w; x++) {
+      const i = y * w + x;
+      if (!mask[i]) continue;
+      const gx = (x + 0.5) / scale - 0.5, ix = Math.floor(gx), tx = gx - ix;
+      let sum = 0, weight = 0;
+      for (const [dx, dy, k] of [[0, 0, (1 - tx) * (1 - ty)], [1, 0, tx * (1 - ty)], [0, 1, (1 - tx) * ty], [1, 1, tx * ty]]) {
+        const v = at(ix + dx, iy + dy);
+        if (v !== null && v !== undefined && k > 0) { sum += v * k; weight += k; }
+      }
+      if (!weight) continue;
+      const smooth = sum / weight, raw = values[i], min = PRECIP_SCALE[0].min;
+      values[i] = raw >= min && smooth < min ? min : smooth;
+    }
+  }
+  return base;
 }
 
 /** Präzise: Quellraster unverändert eingefärbt. */
@@ -100,7 +131,7 @@ export function renderSoft(field, { radius = 10 } = {}) {
 export function renderNoData({ width, height, mask }) {
   const out = new Uint8ClampedArray(width * height * 4);
   for (let y = 0; y < height; y++) for (let x = 0; x < width; x++) {
-    if (!mask[y * width + x]) out.set([128, 128, 140, (x + y) % 12 < 3 ? 120 : 35], (y * width + x) * 4);
+    if (!mask[y * width + x]) out.set([128, 128, 140, (x + y) % 12 < 3 ? 110 : 45], (y * width + x) * 4);
   }
   return out;
 }
@@ -113,30 +144,56 @@ function toDataUrl(rgba, w, h) {
 
 const corners = (g) => [[g.west, g.north], [g.east, g.north], [g.east, g.south], [g.west, g.south]];
 
+/** Beschriftungspunkte in Bereichen ohne Abdeckung (Gitter über dem Raster). */
+export function noDataPoints(grid, stepLon = 1.4, stepLat = 0.85) {
+  const out = [];
+  for (let lat = grid.south + stepLat / 2; lat < grid.north; lat += stepLat) {
+    for (let lon = grid.west + stepLon / 2; lon < grid.east; lon += stepLon) {
+      const x = Math.floor(((lon - grid.west) / (grid.east - grid.west)) * grid.width);
+      const y = Math.floor(((grid.north - lat) / (grid.north - grid.south)) * grid.height);
+      const v = grid.values[y * grid.width + x];
+      if (v === null || v === undefined) out.push({ type: 'Feature', geometry: { type: 'Point', coordinates: [lon, lat] }, properties: {} });
+    }
+  }
+  return { type: 'FeatureCollection', features: out };
+}
+
+const resampling = (mode) => (mode === 'precise' ? 'nearest' : 'linear');
+
 export const precipitationLayer = {
   slot: 'field',
   mount({ map, id, before, data, options }) {
-    let opacity = 1, visible = true;
+    let opacity = 1, visible = true, dim = 1;
     const render = (grid, opts) => {
       validateGrid(grid);
-      const field = toMercator(grid, opts.scale ?? 8);
-      const rgba = opts.mode === 'precise' ? renderPrecise(field) : renderSoft(field, { radius: opts.radius ?? 9 });
+      const scale = opts.scale ?? 8;
+      const field = opts.mode === 'smooth' ? toMercatorSmooth(grid, scale) : toMercator(grid, scale);
+      // Geglättet erhält zusätzlich einen schmalen Saum, damit der Außenrand nicht treppenförmig abbricht.
+      const rgba = opts.mode === 'precise' ? renderPrecise(field) : renderSoft(field, { radius: opts.radius ?? (opts.mode === 'smooth' ? 6 : 9) });
       const gaps = renderNoData(field);
       for (let i = 3; i < rgba.length; i += 4) if (!field.mask[(i - 3) / 4]) rgba.set(gaps.subarray(i - 3, i + 1), i - 3);
       return { url: toDataUrl(rgba, field.width, field.height), coordinates: corners(grid) };
     };
+    const paint = () => 0.86 * opacity * dim;
+    const labelId = `${id}-nodata`;
+    ensureImage(map, 'pme-chip-nodata', () => chip(['Keine Daten'], '#9aa4b0'));
     map.addSource(id, { type: 'image', ...render(data, options) });
-    map.addLayer({ id, type: 'raster', source: id, paint: { 'raster-opacity': 0.9, 'raster-fade-duration': 0, 'raster-resampling': options.mode === 'precise' ? 'nearest' : 'linear' } }, before);
+    map.addLayer({ id, type: 'raster', source: id, paint: { 'raster-opacity': paint(), 'raster-fade-duration': 0, 'raster-resampling': resampling(options.mode) } }, before);
+    map.addSource(labelId, { type: 'geojson', data: noDataPoints(data) });
+    map.addLayer({ id: labelId, type: 'symbol', source: labelId, layout: { 'icon-image': 'pme-chip-nodata', 'icon-padding': 90 } }, before);
     return {
-      layerIds: [id], selectable: [],
-      setVisible(v) { visible = v; map.setLayoutProperty(id, 'visibility', v ? 'visible' : 'none'); },
-      setOpacity(k) { opacity = k; map.setPaintProperty(id, 'raster-opacity', 0.9 * opacity); },
+      layerIds: [id, labelId], selectable: [],
+      setVisible(v) { visible = v; for (const l of [id, labelId]) map.setLayoutProperty(l, 'visibility', v ? 'visible' : 'none'); },
+      setOpacity(k) { opacity = k; map.setPaintProperty(id, 'raster-opacity', paint()); map.setPaintProperty(labelId, 'icon-opacity', k); },
+      // Unter Warnflächen tritt der Niederschlag zurück.
+      context({ warnings }) { dim = warnings ? 0.72 : 1; if (map.getLayer(id)) map.setPaintProperty(id, 'raster-opacity', paint()); },
       update(grid, opts) {
         map.getSource(id).updateImage(render(grid, opts));
-        map.setPaintProperty(id, 'raster-resampling', opts.mode === 'precise' ? 'nearest' : 'linear');
+        map.getSource(labelId).setData(noDataPoints(grid));
+        map.setPaintProperty(id, 'raster-resampling', resampling(opts.mode));
         this.setVisible(visible);
       },
-      remove() { if (map.getLayer(id)) map.removeLayer(id); if (map.getSource(id)) map.removeSource(id); },
+      remove() { for (const l of [id, labelId]) { if (map.getLayer(l)) map.removeLayer(l); if (map.getSource(l)) map.removeSource(l); } },
     };
   },
 };

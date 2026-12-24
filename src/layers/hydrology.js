@@ -2,6 +2,7 @@
 // Eine Linie entsteht nur mit ausdrücklicher fachlicher Grundlage – nie aus einem einzelnen Pegelwert.
 import { featureCollection } from '../core/geo.js';
 import { bind, geojson, setData } from './base.js';
+import { ensureImage, chipImage, gaugeIcon } from './icons.js';
 
 export const SECTION_BASES = Object.freeze({ official_warning: 'Amtliche Warnung', official_section: 'Amtlich zugeordneter Abschnitt' });
 export const SECTION_STATUS = Object.freeze({
@@ -21,7 +22,7 @@ export function prepareSections(fc) {
 }
 
 export const sectionsLayer = {
-  slot: 'hydro',
+  slot: 'hazard',
   mount({ map, id, before, data }) {
     const w = (a, b) => ['interpolate', ['linear'], ['zoom'], 5, a, 11, b];
     const layout = { 'line-cap': 'round', 'line-join': 'round' };
@@ -30,9 +31,10 @@ export const sectionsLayer = {
       before, selectable: [`${id}-core`, `${id}-core-forecast`],
       sources: { [id]: geojson(prepareSections(data)) },
       layers: [
-        { id: `${id}-aura`, type: 'line', source: id, layout, paint: { 'line-color': ['get', 'color'], 'line-width': w(10, 26), 'line-blur': w(6, 14), 'line-opacity': 0.55 } },
-        { id: `${id}-core`, type: 'line', source: id, layout, filter: ['!', forecast], paint: { 'line-color': ['get', 'color'], 'line-width': w(3, 7) } },
-        { id: `${id}-core-forecast`, type: 'line', source: id, filter: forecast, paint: { 'line-color': ['get', 'color'], 'line-width': w(3, 7), 'line-dasharray': [1.6, 1.2] } },
+        { id: `${id}-aura`, type: 'line', source: id, layout, paint: { 'line-color': ['get', 'color'], 'line-width': w(8, 18), 'line-blur': w(6, 12), 'line-opacity': 0.45 } },
+        { id: `${id}-casing`, type: 'line', source: id, layout, paint: { 'line-color': '#2a070c', 'line-width': w(4.2, 7.4), 'line-opacity': 0.7 } },
+        { id: `${id}-core`, type: 'line', source: id, layout, filter: ['!', forecast], paint: { 'line-color': ['get', 'color'], 'line-width': w(2.6, 5) } },
+        { id: `${id}-core-forecast`, type: 'line', source: id, filter: forecast, paint: { 'line-color': ['get', 'color'], 'line-width': w(2.6, 5), 'line-dasharray': [1.8, 1.1] } },
       ],
       apply: (m, d) => setData(m, id, prepareSections(d)),
     });
@@ -51,17 +53,30 @@ export function prepareGauges(fc) {
   }));
 }
 
+const STALE = 'Stand veraltet';
+
 export const gaugesLayer = {
   slot: 'point',
-  mount({ map, id, before, data }) {
+  mount({ map, id, before, data, options }) {
+    const prep = (m, fc, o) => {
+      const out = prepareGauges(fc);
+      for (const kind of [true, false]) ensureImage(m, `pme-gauge-${kind ? 1 : 0}`, () => gaugeIcon(kind));
+      for (const feat of out.features) {
+        const p = feat.properties;
+        p.icon = `pme-gauge-${p.known}`;
+        p.chip = chipImage(m, [p.name ?? 'Pegel', o?.stale ? `${p.text} · ${STALE}` : p.text], p.known && !o?.stale ? '#5cc6f2' : '#8b949e');
+      }
+      return out;
+    };
     return bind(map, {
       before, selectable: [`${id}-dot`],
-      sources: { [id]: geojson(prepareGauges(data)) },
+      sources: { [id]: geojson(prep(map, data, options)) },
       layers: [
-        { id: `${id}-halo`, type: 'circle', source: id, paint: { 'circle-radius': 11, 'circle-color': '#0b1c30', 'circle-opacity': 0.85 } },
-        { id: `${id}-dot`, type: 'circle', source: id, paint: { 'circle-radius': 6, 'circle-color': ['case', ['==', ['get', 'known'], 1], '#46b4e8', '#8b949e'], 'circle-stroke-color': '#e8d39a', 'circle-stroke-width': 2 } },
+        // Beschriftung weicht bei Platzmangel aus oder entfällt; das Symbol bleibt immer sichtbar.
+        { id: `${id}-label`, type: 'symbol', source: id, minzoom: 6.8, layout: { 'icon-image': ['get', 'chip'], 'icon-anchor': 'bottom-left', 'icon-offset': [9, -7] } },
+        { id: `${id}-dot`, type: 'symbol', source: id, layout: { 'icon-image': ['get', 'icon'], 'icon-allow-overlap': true, 'icon-ignore-placement': true } },
       ],
-      apply: (m, d) => setData(m, id, prepareGauges(d)),
+      apply: (m, d, o) => setData(m, id, prep(m, d, o)),
     });
   },
 };

@@ -3,17 +3,25 @@
 import { normalizeMeta } from './contract.js';
 
 /** Zeichenreihenfolge von unten nach oben. Grenzen und Orientierung liegen über den Wetterflächen. */
-export const SLOTS = Object.freeze(['field', 'area', 'hydro', 'boundary', 'ring', 'point', 'label']);
+export const SLOTS = Object.freeze(['field', 'area', 'hydro', 'boundary', 'ring', 'hazard', 'point', 'label']);
 export const anchorId = (slot) => `pme-anchor-${slot}`;
 
 export class LayerManager {
-  #map; #types; #layers = new Map(); #order = 0; #listeners = new Set();
+  #map; #types; #layers = new Map(); #order = 0; #listeners = new Set(); #context = { dark: true }; #highlight = [];
 
   constructor(map, types = {}) { this.#map = map; this.#types = types; }
 
   register(name, type) { this.#types[name] = type; }
   onChange(fn) { this.#listeners.add(fn); return () => this.#listeners.delete(fn); }
-  #emit() { for (const fn of this.#listeners) fn(this.list()); }
+  #emit() { this.#publish(); for (const fn of this.#listeners) fn(this.list()); }
+  /** Darstellungskontext (z. B. dunkles Thema). Layer erfahren zusätzlich, ob Warnflächen sichtbar sind. */
+  setContext(patch) { this.#context = { ...this.#context, ...patch }; this.#publish(); }
+  /** Ausgewählte Objekt-IDs hervorheben. */
+  highlight(ids) { this.#highlight = [...ids]; for (const r of this.#layers.values()) r.handle?.highlight?.(this.#highlight); }
+  #publish() {
+    const warnings = [...this.#layers.values()].some((r) => r.type === 'warnings' && r.visible);
+    for (const r of this.#layers.values()) r.handle?.context?.({ ...this.#context, warnings });
+  }
 
   add(id, { type, data, meta, visible = true, opacity = 1, options = {} }) {
     if (this.#layers.has(id)) throw new Error(`Layer bereits vorhanden: ${id}`);
@@ -71,6 +79,7 @@ export class LayerManager {
   remountAll() {
     this.detachAll();
     for (const rec of this.#sorted()) this.#mount(rec);
+    this.#publish();
   }
 
   destroy() {
@@ -91,9 +100,10 @@ export class LayerManager {
 
   #mount(rec) {
     if (!this.#map) return;
-    rec.handle = rec.def.mount({ map: this.#map, id: `pme-${rec.id}`, before: anchorId(rec.def.slot), data: rec.data, options: rec.options });
+    rec.handle = rec.def.mount({ map: this.#map, id: `pme-${rec.id}`, before: anchorId(rec.def.slot), data: rec.data, options: rec.options, context: this.#context });
     rec.handle.setOpacity(rec.opacity);
     rec.handle.setVisible(rec.visible);
+    rec.handle.highlight?.(this.#highlight);
   }
 
   #restack() {

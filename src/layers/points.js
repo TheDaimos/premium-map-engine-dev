@@ -2,6 +2,7 @@
 // Punkte bleiben Punkte: keine Interpolation, keine Flächen.
 import { destination, featureCollection, feature } from '../core/geo.js';
 import { bind, geojson, setData } from './base.js';
+import { ensureImage, chipImage, conditionIcon } from './icons.js';
 
 export const POINT_KINDS = Object.freeze({
   black_ice: { color: '#d42a7a', label: 'Blitzeis' }, ice: { color: '#8e5bd9', label: 'Glätte' },
@@ -21,18 +22,26 @@ export function preparePoints(fc) {
 export const pointsLayer = {
   slot: 'point',
   mount({ map, id, before, data }) {
+    const prep = (m, fc) => {
+      const out = preparePoints(fc);
+      for (const feat of out.features) {
+        const p = feat.properties;
+        const kind = POINT_KINDS[p.condition] ? p.condition : 'unknown';
+        p.icon = ensureImage(m, `pme-cond-${kind}-${p.forecast}`, () => conditionIcon(kind, p.color, p.forecast === 1));
+      }
+      return out;
+    };
     return bind(map, {
       before, selectable: [`${id}-dot`],
-      sources: { [id]: geojson(preparePoints(data)) },
-      layers: [
-        { id: `${id}-back`, type: 'circle', source: id, paint: { 'circle-radius': 10, 'circle-color': '#08131f', 'circle-opacity': 0.8 } },
-        // Messung = ausgefüllt, Prognose = hohler Ring
-        { id: `${id}-dot`, type: 'circle', source: id, paint: { 'circle-radius': 6, 'circle-color': ['get', 'color'], 'circle-opacity': ['case', ['==', ['get', 'forecast'], 1], 0.05, 1], 'circle-stroke-color': ['get', 'color'], 'circle-stroke-width': 2.5 } },
-      ],
-      apply: (m, d) => setData(m, id, preparePoints(d)),
+      sources: { [id]: geojson(prep(map, data)) },
+      layers: [{ id: `${id}-dot`, type: 'symbol', source: id, layout: { 'icon-image': ['get', 'icon'], 'icon-allow-overlap': true } }],
+      apply: (m, d) => setData(m, id, prep(m, d)),
     });
   },
 };
+
+const COMPASS = ['N', 'NNO', 'NO', 'ONO', 'O', 'OSO', 'SO', 'SSO', 'S', 'SSW', 'SW', 'WSW', 'W', 'WNW', 'NW', 'NNW'];
+export const compass = (deg) => COMPASS[Math.round((((deg % 360) + 360) % 360) / 22.5) % 16];
 
 /** Zugrichtung aus der Anwendung: { from: [lon,lat], bearingDeg (wohin), speedKmh, minutes, spreadDeg } */
 export function motionData(motions = []) {
@@ -47,6 +56,8 @@ export function motionData(motions = []) {
     out.push(feature({ type: 'Polygon', coordinates: [cone] }, { part: 'cone' }));
     out.push(feature({ type: 'LineString', coordinates: [m.from, tip] }, { part: 'axis' }));
     out.push(feature({ type: 'LineString', coordinates: [destination(tip, km * 0.16, m.bearingDeg + 155), tip, destination(tip, km * 0.16, m.bearingDeg - 155)] }, { part: 'head' }));
+    out.push(feature({ type: 'Point', coordinates: m.from }, { part: 'origin' }));
+    out.push(feature({ type: 'Point', coordinates: tip }, { part: 'label', text: `${compass(m.bearingDeg)} · ${Math.round(m.speedKmh)} km/h` }));
   }
   return featureCollection(out);
 }
@@ -54,15 +65,24 @@ export function motionData(motions = []) {
 export const motionLayer = {
   slot: 'ring',
   mount({ map, id, before, data }) {
+    const prep = (m, d) => {
+      const out = motionData(d);
+      for (const f of out.features) if (f.properties.part === 'label') f.properties.chip = chipImage(m, [f.properties.text], '#ffffff');
+      return out;
+    };
+    const is = (part) => ['==', ['get', 'part'], part];
+    const lines = ['match', ['get', 'part'], ['axis', 'head'], true, false];
     return bind(map, {
       before,
-      sources: { [id]: geojson(motionData(data)) },
+      sources: { [id]: geojson(prep(map, data)) },
       layers: [
-        { id: `${id}-cone`, type: 'fill', source: id, filter: ['==', ['get', 'part'], 'cone'], paint: { 'fill-color': '#ffffff', 'fill-opacity': 0.14 } },
-        { id: `${id}-back`, type: 'line', source: id, filter: ['!=', ['get', 'part'], 'cone'], layout: { 'line-cap': 'round' }, paint: { 'line-color': '#07121f', 'line-width': 6, 'line-opacity': 0.7 } },
-        { id: `${id}-line`, type: 'line', source: id, filter: ['!=', ['get', 'part'], 'cone'], layout: { 'line-cap': 'round' }, paint: { 'line-color': '#ffffff', 'line-width': 3 } },
+        { id: `${id}-cone`, type: 'fill', source: id, filter: is('cone'), paint: { 'fill-color': '#ffffff', 'fill-opacity': 0.14 } },
+        { id: `${id}-back`, type: 'line', source: id, filter: lines, layout: { 'line-cap': 'round' }, paint: { 'line-color': '#07121f', 'line-width': 5, 'line-opacity': 0.65 } },
+        { id: `${id}-line`, type: 'line', source: id, filter: lines, layout: { 'line-cap': 'round' }, paint: { 'line-color': '#ffffff', 'line-width': 2.4 } },
+        { id: `${id}-origin`, type: 'circle', source: id, filter: is('origin'), paint: { 'circle-radius': 4.5, 'circle-color': '#ffffff', 'circle-stroke-color': '#07121f', 'circle-stroke-width': 2 } },
+        { id: `${id}-label`, type: 'symbol', source: id, filter: is('label'), layout: { 'icon-image': ['get', 'chip'], 'icon-anchor': 'bottom', 'icon-offset': [0, -9] } },
       ],
-      apply: (m, d) => setData(m, id, motionData(d)),
+      apply: (m, d) => setData(m, id, prep(m, d)),
     });
   },
 };

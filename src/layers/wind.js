@@ -2,6 +2,7 @@
 // Vektorfeld: { west,south,east,north,width,height,u:[],v:[] } in m/s, Zeile 0 = Norden, u=Ost, v=Nord.
 import { featureCollection } from '../core/geo.js';
 import { bind, geojson, setData } from './base.js';
+import { ensureImage, chipImage, windIcon } from './icons.js';
 
 export function sampleField(f, lon, lat) {
   if (lon < f.west || lon > f.east || lat < f.south || lat > f.north) return null;
@@ -17,26 +18,23 @@ export function sampleField(f, lon, lat) {
   return u === null || v === null ? null : [u, v];
 }
 
-function arrowImage(size = 96) {
-  const c = document.createElement('canvas'); c.width = c.height = size;
-  const g = c.getContext('2d');
-  g.translate(size / 2, size / 2); g.scale(size / 24, size / 24);
-  g.beginPath(); g.moveTo(0, -10); g.lineTo(6, 2); g.lineTo(2, 0.5); g.lineTo(2, 9); g.lineTo(-2, 9); g.lineTo(-2, 0.5); g.lineTo(-6, 2); g.closePath();
-  g.lineWidth = 1.6; g.strokeStyle = '#08131f'; g.stroke(); g.fillStyle = '#e9f6ff'; g.fill();
-  return g.getImageData(0, 0, size, size);
-}
-
-/** Stationspunkte: { fromDeg (Herkunft), speedKmh } -> Pfeil zeigt wohin der Wind weht. */
+/** Stationspunkte: { fromDeg (Herkunft), speedKmh } -> Pfeil zeigt wohin der Wind weht, darunter km/h. */
 export const windArrowsLayer = {
   slot: 'point',
   mount({ map, id, before, data }) {
-    if (!map.hasImage('pme-arrow')) map.addImage('pme-arrow', arrowImage(), { pixelRatio: 4 });
-    const prep = (fc) => featureCollection((fc?.features ?? []).filter((f) => Number.isFinite(f.properties?.fromDeg)).map((f) => ({ ...f, properties: { ...f.properties, kind: 'wind', to: (f.properties.fromDeg + 180) % 360 } })));
+    ensureImage(map, 'pme-arrow', windIcon);
+    const prep = (m, fc) => featureCollection((fc?.features ?? []).filter((f) => Number.isFinite(f.properties?.fromDeg)).map((f) => {
+      const speed = f.properties.speedKmh;
+      return { ...f, properties: { ...f.properties, kind: 'wind', to: (f.properties.fromDeg + 180) % 360, ...(Number.isFinite(speed) ? { chip: chipImage(m, [`${Math.round(speed)} km/h`], '#9fd8ff') } : {}) } };
+    }));
     return bind(map, {
       before, selectable: [`${id}-arrow`],
-      sources: { [id]: geojson(prep(data)) },
-      layers: [{ id: `${id}-arrow`, type: 'symbol', source: id, layout: { 'icon-image': 'pme-arrow', 'icon-rotate': ['get', 'to'], 'icon-rotation-alignment': 'map', 'icon-allow-overlap': true, 'icon-size': ['interpolate', ['linear'], ['coalesce', ['get', 'speedKmh'], 10], 0, 0.7, 100, 1.7] }, paint: {} }],
-      apply: (m, d) => setData(m, id, prep(d)),
+      sources: { [id]: geojson(prep(map, data)) },
+      layers: [
+        { id: `${id}-speed`, type: 'symbol', source: id, minzoom: 6.8, filter: ['has', 'chip'], layout: { 'icon-image': ['get', 'chip'], 'icon-anchor': 'top', 'icon-offset': [0, 13], 'icon-size': 0.9 } },
+        { id: `${id}-arrow`, type: 'symbol', source: id, layout: { 'icon-image': 'pme-arrow', 'icon-rotate': ['get', 'to'], 'icon-rotation-alignment': 'map', 'icon-allow-overlap': true, 'icon-ignore-placement': true, 'icon-size': ['interpolate', ['linear'], ['coalesce', ['get', 'speedKmh'], 10], 0, 0.85, 100, 1.45] } },
+      ],
+      apply: (m, d) => setData(m, id, prep(m, d)),
     });
   },
 };
@@ -44,9 +42,9 @@ export const windArrowsLayer = {
 /** Partikel auf einem Canvas über der Karte. Pausiert unsichtbar; bei reduzierter Bewegung stehende Striche. */
 export const windFlowLayer = {
   slot: 'point',
-  mount({ map, data, options }) {
+  mount({ map, data, options, context }) {
     let field = data, visible = true, raf = 0, last = 0;
-    const count = options.count ?? 300;
+    const count = options.count ?? 140;
     const canvas = document.createElement('canvas');
     canvas.className = 'pme-wind';
     Object.assign(canvas.style, { position: 'absolute', inset: '0', width: '100%', height: '100%', pointerEvents: 'none' });
@@ -69,9 +67,9 @@ export const windFlowLayer = {
       return [from, map.project([p.lon, p.lat])];
     };
     const draw = (dt, fade) => {
-      if (fade) { g.globalCompositeOperation = 'destination-in'; g.fillStyle = 'rgba(0,0,0,0.90)'; g.fillRect(0, 0, canvas.clientWidth, canvas.clientHeight); g.globalCompositeOperation = 'source-over'; }
+      if (fade) { g.globalCompositeOperation = 'destination-in'; g.fillStyle = 'rgba(0,0,0,0.80)'; g.fillRect(0, 0, canvas.clientWidth, canvas.clientHeight); g.globalCompositeOperation = 'source-over'; }
       else g.clearRect(0, 0, canvas.clientWidth, canvas.clientHeight);
-      g.lineWidth = 1.4; g.strokeStyle = options.color ?? 'rgba(190,232,255,0.65)'; g.beginPath();
+      g.lineWidth = 1; g.strokeStyle = options.color ?? (context?.dark === false ? 'rgba(30,70,110,0.45)' : 'rgba(190,232,255,0.42)'); g.beginPath();
       for (const p of parts) { const seg = step(p, dt); if (seg) { g.moveTo(seg[0].x, seg[0].y); g.lineTo(seg[1].x, seg[1].y); } }
       g.stroke();
     };

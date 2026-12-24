@@ -29,7 +29,7 @@ Zusätzlich nötig: `vendor/maplibre/maplibre-gl.css` und `src/pme.css`.
 ## Layertypen und Daten
 | Typ | Daten | Optionen |
 |---|---|---|
-| `precipitation` | `{west,south,east,north,width,height,values,unit:'mm/h'}`; `null` = keine Abdeckung | `mode: soft\|precise`, `radius`, `scale` |
+| `precipitation` | `{west,south,east,north,width,height,values,unit:'mm/h'}`; `null` = keine Abdeckung | `mode: soft\|precise\|smooth` (`smooth` = interpolierte Darstellung), `radius`, `scale` |
 | `warnings` | GeoJSON-Flächen: `level 1–4`, `phenomenon`, `onset`, `expires`, `headline` | `now`, `showExpired` |
 | `water-sections` | GeoJSON-Linien: `basis: official_warning\|official_section`, `status: confirmed\|forecast`, `water: river\|coast` | |
 | `gauges` | GeoJSON-Punkte: `level`, `unit`, `datum`, `trend` | |

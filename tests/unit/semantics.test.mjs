@@ -4,7 +4,7 @@ import assert from 'node:assert/strict';
 import { prepareWarnings } from '../../src/layers/warnings.js';
 import { prepareSections, prepareGauges } from '../../src/layers/hydrology.js';
 import { preparePoints } from '../../src/layers/points.js';
-import { toMercator, renderPrecise, renderSoft, validateGrid } from '../../src/layers/raster-field.js';
+import { toMercator, toMercatorSmooth, noDataPoints, renderPrecise, renderSoft, validateGrid } from '../../src/layers/raster-field.js';
 import { validateCloudAreas } from '../../src/layers/cloud-model.js';
 import { prepareStrikes } from '../../src/layers/lightning.js';
 import { frameAt } from '../../src/core/timeline.js';
@@ -88,4 +88,23 @@ test('Datenlücke bleibt Lücke', () => {
   const series = [{ time: '2026-01-15T10:00:00Z', data: 1 }, { time: '2026-01-15T11:50:00Z', data: 2 }];
   assert.equal(frameAt(series, '2026-01-15T11:00:00Z', 15 * 60000), null);
   assert.equal(frameAt(series, now, 15 * 60000).data, 2);
+});
+
+test('Geglättet: Abdeckung gleich, nass bleibt nass, keine höheren Werte, Zellmitten erhalten', () => {
+  const raw = toMercator(grid, 5), smooth = toMercatorSmooth(grid, 5);
+  assert.deepEqual(smooth.mask, raw.mask);
+  for (let i = 0; i < raw.values.length; i++) {
+    if (raw.values[i] >= 0.1) assert.ok(smooth.values[i] >= 0.1);
+    assert.ok(smooth.values[i] <= 7);
+    if (!raw.mask[i]) assert.equal(smooth.values[i], 0);
+  }
+  const centre = (7 * 5 + 2) * smooth.width + 7 * 5 + 2;
+  assert.ok(Math.abs(smooth.values[centre] - 7) < 0.3);
+  assert.equal(grid.values[7 * 20 + 7], 7);
+});
+
+test('„Keine Daten“ wird nur in Gebieten ohne Abdeckung beschriftet', () => {
+  const points = noDataPoints(grid, 0.1, 0.1).features;
+  assert.ok(points.length > 0);
+  for (const p of points) assert.ok(p.geometry.coordinates[0] >= 8.75);
 });

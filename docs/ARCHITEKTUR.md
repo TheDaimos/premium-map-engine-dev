@@ -15,7 +15,7 @@ MapLibre GL JS    wird von außen übergeben
 ```
 
 ## Slots (Zeichenreihenfolge von unten)
-`field` Niederschlag → Straßen/Gewässer der Grundkarte → `area` Warnflächen → `hydro` Abschnitte → **Verwaltungsgrenzen** → `boundary` → `ring` Ringe, Zugrichtung, Wolken → `point` → `label`.
+`field` Niederschlag, Wolken → Straßen/Gewässer der Grundkarte → `area` Warnflächen → `hydro` (frei) → **Verwaltungsgrenzen** → `boundary` → `ring` Ringe, Zugrichtung → `hazard` bestätigte Abschnitte → `point` → `label`.
 
 ## Lebenszyklus
 `createPremiumMap` → `ready` → Layer anlegen/aktualisieren → `destroy()`. Aufrufe vor `ready` werden eingereiht. Ein Stilwechsel baut nur die Kartenebenen neu auf; Daten, Sichtbarkeit, Deckkraft, Reihenfolge und Kamera bleiben.

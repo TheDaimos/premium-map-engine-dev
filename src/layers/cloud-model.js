@@ -17,6 +17,8 @@ export function cloudTier(quality, { cores = 4, memory = 4, width = 1024 } = {})
   return width < 700 ? CLOUD_TIERS.medium : CLOUD_TIERS.high;
 }
 
+export const cloudViewFactor = (pitch) => 0.16 + 0.56 * Math.min(1, Math.max(0, (pitch - 10) / 45));
+
 export function validateCloudAreas(data) {
   const areas = data?.areas ?? [];
   for (const a of areas) {

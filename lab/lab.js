@@ -1,5 +1,5 @@
 import * as maplibre from '../vendor/maplibre/maplibre-gl.mjs';
-import { createPremiumMap, createTimeline, buildStyle, PME_VERSION, THEMES, FAMILIES, FUTURE_THEMES, VIEW_MODES, CLOUD_STYLES, PRECIP_SCALE, LEVELS, SEMANTICS, QUALITY } from '../src/index.js';
+import { createPremiumMap, createTimeline, buildStyle, PME_VERSION, THEMES, FAMILIES, FUTURE_THEMES, VIEW_MODES, CLOUD_STYLES, PRECIP_SCALE, LEVELS, SEMANTICS, QUALITY, POINT_KINDS, LIGHTNING_COLORS, FRESH_MINUTES, SECTION_STATUS, conditionIcon, boltIcon, gaugeIcon } from '../src/index.js';
 import { SCENARIOS, REFERENCE, NOW, TIMES } from './scenarios.js';
 
 const $ = (id) => document.getElementById(id);
@@ -14,7 +14,7 @@ const state = {
   theme: THEMES[params.get('theme')] ? params.get('theme') : 'mitternacht',
   base: params.get('base') === 'openfreemap' ? 'openfreemap' : 'offline',
   scenario: SCENARIOS[params.get('scenario')] ? params.get('scenario') : 'rain',
-  precip: 'soft', cloudStyle: null, cloudQuality: 'auto', cloudAnim: false, grouped: true,
+  precip: 'smooth', cloudStyle: null, cloudQuality: 'auto', cloudAnim: false, grouped: true,
 };
 if (innerWidth <= 760 && innerHeight < 700) document.body.classList.add('closed');
 
@@ -26,6 +26,7 @@ const map = make('map', state.theme);
 let mapB = null, syncing = false, specs = [];
 
 const timeline = createTimeline({ times: TIMES, now: NOW });
+const FIRST = (Date.parse(TIMES[0]) - NOW) / 60000, LAST = (Date.parse(TIMES.at(-1)) - NOW) / 60000;
 const minutesAt = () => (new Date(timeline.state().time).getTime() - NOW) / 60000;
 
 function optionsFor(spec, minutes, precipMode) {
@@ -33,6 +34,7 @@ function optionsFor(spec, minutes, precipMode) {
   if (spec.type === 'precipitation') own.mode = precipMode;
   if (spec.type === 'clouds') { own.style = state.cloudStyle ?? own.style; own.quality = state.cloudQuality; own.animate = state.cloudAnim; }
   if (spec.type === 'lightning') own.grouped = state.grouped;
+  if (spec.type === 'gauges') own.stale = spec.meta.quality === 'stale';
   return own;
 }
 
@@ -75,12 +77,33 @@ function applyTime() {
   }
   $('note').hidden = !inGap;
   $('note').textContent = 'Zeitlücke: für diesen Zeitpunkt liegen keine Niederschlagsdaten vor.';
+  renderStatus(inGap);
+  const gapBar = $('gap');
+  gapBar.hidden = !gap;
+  if (gap) {
+    const pos = (min) => ((min - FIRST) / (LAST - FIRST)) * 100;
+    gapBar.style.left = `${pos(gap[0])}%`; gapBar.style.width = `${pos(gap[1]) - pos(gap[0])}%`;
+  }
   $('time').value = st.index;
   const label = { live: 'Live', history: 'Historie', forecast: 'Prognose' }[st.phase];
-  $('timeLabel').textContent = `${label} ${m > 0 ? '+' : ''}${m} min`;
+  $('timeLabel').textContent = `${label} ${m > 0 ? '+' : ''}${m} min · ${st.time.slice(11, 16)} UTC`;
   $('timeLabel').dataset.phase = st.phase;
   $('play').textContent = st.playing ? '⏸' : '▶';
   $('play').setAttribute('aria-pressed', String(st.playing));
+}
+
+/** Sichtbarer Hinweis, wenn eine Quelle veraltet, unvollständig oder ohne Daten ist. */
+function renderStatus(inGap) {
+  const items = specs.flatMap((s) => {
+    const quality = inGap && s.type === 'precipitation' ? 'missing' : s.meta.quality;
+    if (!quality || quality === 'ok') return [];
+    const stand = s.meta.validAt ? ` · Stand ${s.meta.validAt.slice(11, 16)} UTC` : '';
+    const li = el('li', { textContent: `${s.meta.title.replace(/ \(.*\)$/, '')}: ${QUALITY[quality]}${stand}` });
+    li.dataset.quality = quality;
+    return [li];
+  });
+  $('status').replaceChildren(...items);
+  $('status').hidden = !items.length;
 }
 
 const userHidden = new Set();
@@ -102,6 +125,12 @@ function renderLegend(list) {
   const swatch = (color, text) => { const i = el('i'); i.style.background = color; return el('div', {}, i, text); };
   if (list.some((l) => l.type === 'precipitation')) rows.push(el('b', { textContent: 'Niederschlag mm/h' }), ...PRECIP_SCALE.map((s) => swatch(`rgb(${s.color})`, s.label)), swatch('repeating-linear-gradient(45deg,#888 0 2px,#333 2px 5px)', 'keine Abdeckung'));
   if (list.some((l) => l.type === 'warnings')) rows.push(el('b', { textContent: 'Warnstufen' }), ...Object.values(LEVELS).map((v) => swatch(v.color, v.label)));
+  const icon = (canvas, text) => { const img = el('img', { src: canvas.toDataURL(), alt: '', width: 16, height: 16 }); return el('div', {}, img, text); };
+  if (list.some((l) => l.type === 'lightning')) rows.push(el('b', { textContent: 'Blitze' }), icon(boltIcon(LIGHTNING_COLORS.fresh), `bis ${FRESH_MINUTES} min`), icon(boltIcon(LIGHTNING_COLORS.older), 'älter'), icon(boltIcon(LIGHTNING_COLORS.danger), 'Gefahr (Vorgabe der App)'));
+  if (list.some((l) => l.type === 'points')) rows.push(el('b', { textContent: 'Messpunkte' }), ...Object.entries(POINT_KINDS).map(([k, v]) => icon(conditionIcon(k, v.color, false), v.label)), icon(conditionIcon('ice', POINT_KINDS.ice.color, true), 'gestrichelt = Prognose'));
+  if (list.some((l) => l.type === 'gauges')) rows.push(el('b', { textContent: 'Pegel' }), icon(gaugeIcon(true), 'mit Wert'), icon(gaugeIcon(false), 'ohne Wert'));
+  if (list.some((l) => l.type === 'water-sections')) rows.push(el('b', { textContent: 'Gewässerabschnitte' }), ...Object.values(SECTION_STATUS).map((v) => swatch(v.color, v.label)));
+  if (list.some((l) => l.type === 'warnings')) rows.push(el('div', { className: 'hint', textContent: 'Warnfläche antippen: Muster der Gefahrenart einblenden.' }));
   for (const l of list) {
     const time = l.meta.validAt ? `${l.meta.validAt.slice(11, 16)} UTC (Laborzeit)` : 'ohne Zeit';
     rows.push(el('div', { textContent: `${l.meta.title}: ${SEMANTICS[l.meta.semantics]} · ${QUALITY[l.meta.quality]} · ${time}` }));
@@ -212,6 +241,11 @@ $('compareMode').onchange = () => applyTime();
 
 // --- Zeitachse ---
 $('time').max = TIMES.length - 1;
+for (const [min, text] of [[-120, '−2 h'], [-60, '−1 h'], [0, 'Jetzt'], [60, '+1 h']]) {
+  const tick = el('span', { textContent: text });
+  tick.style.left = `${((min - FIRST) / (LAST - FIRST)) * 100}%`;
+  $('ticks').append(tick);
+}
 $('time').oninput = () => { timeline.pause(); timeline.seek(+$('time').value); };
 $('prev').onclick = () => { timeline.pause(); timeline.step(-1); };
 $('next').onclick = () => { timeline.pause(); timeline.step(1); };

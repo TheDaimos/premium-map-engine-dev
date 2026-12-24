@@ -1,7 +1,7 @@
 // Stilisierte Wolken als eigener WebGL2-Layer: mehrere Scheiben mit Rauschtextur über der Karte.
 // GRAFIK, KEINE MESSUNG: Höhe und Dicke sind Gestaltungsparameter, keine Wetterdaten.
 // Daten: { areas: [{ center:[lon,lat], radiusKm, density 0..1 }] } – im Labor simuliert.
-import { validateCloudAreas, cloudTier, CLOUD_STYLES } from './cloud-model.js';
+import { validateCloudAreas, cloudTier, cloudViewFactor, CLOUD_STYLES } from './cloud-model.js';
 
 const VS = `#version 300 es
 uniform mat4 u_matrix; uniform float u_z;
@@ -32,7 +32,7 @@ void main(){
 
 export function createCloudsLayerType(maplibre) {
   return {
-    slot: 'ring',
+    slot: 'field',
     mount({ map, id, before, data, options }) {
       let areas = validateCloudAreas(data), opts = { style: 'cumulus', quality: 'auto', ...options };
       let opacity = 1, visible = true, gl, programs = {}, buffer, raf = 0, last = 0, clock = 0;
@@ -88,11 +88,13 @@ export function createCloudsLayerType(maplibre) {
           gl.uniform3fv(u.low, style.low); gl.uniform3fv(u.high, style.high);
           gl.enable(gl.BLEND); gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA);
           gl.disable(gl.DEPTH_TEST);
+          // Senkrecht von oben würden Wolken Niederschlag und Gefahren verdecken.
+          const view = cloudViewFactor(map.getPitch());
           const draw = (area, slice, altitudeM, shadow) => {
             const q = quad(area, shadow ? area.radiusKm * 0.08 : 0);
             gl.bufferData(gl.ARRAY_BUFFER, q.verts, gl.DYNAMIC_DRAW);
             gl.uniform1f(u.z, altitudeM * q.unit); gl.uniform1f(u.slice, slice); gl.uniform1f(u.density, area.density);
-            gl.uniform1f(u.shadow, shadow ? 1 : 0); gl.uniform1f(u.opacity, opacity * (shadow ? 1 : style.alpha * Math.min(1, 4 / t.slices + 0.15)));
+            gl.uniform1f(u.shadow, shadow ? 1 : 0); gl.uniform1f(u.opacity, view * opacity * (shadow ? 1 : style.alpha * Math.min(1, 4 / t.slices + 0.15)));
             gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
           };
           if (t.shadow) for (const a of areas) draw(a, 0, 0, true);

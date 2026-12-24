@@ -43,12 +43,14 @@ export function createPremiumMap({ maplibre, container, themeId = 'mitternacht',
     if (!layers) {
       layers = new LayerManager(map, { ...LAYER_TYPES, clouds: createCloudsLayerType(maplibre) });
       layers.onChange((list) => emit('layers', list));
+      layers.setContext({ dark: theme(state.themeId).dark });
       observation = createObservation(maplibre, map, state);
       places = createPlaces(maplibre, map, state);
       state.ready = true;
       queue.splice(0).forEach((fn) => fn());
       emit('ready');
     } else {
+      layers.setContext({ dark: theme(state.themeId).dark });
       layers.remountAll();
       observation.remount();
       places.remount();
@@ -68,6 +70,7 @@ export function createPremiumMap({ maplibre, container, themeId = 'mitternacht',
       const key = `${f.source}|${f.properties.id ?? JSON.stringify(f.properties)}`;
       if (!seen.has(key)) { seen.add(key); hits.push({ layer: f.source.replace(/^pme-/, ''), properties: f.properties }); }
     }
+    layers.highlight(hits.map((h) => h.properties.id).filter(Boolean));
     emit('select', { lngLat: [e.lngLat.lng, e.lngLat.lat], hits });
   });
   map.on('moveend', () => emit('camera', api.getCamera()));

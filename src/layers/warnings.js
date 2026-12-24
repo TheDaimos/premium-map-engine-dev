@@ -2,6 +2,7 @@
 // Farbe = amtliche Stufe, Muster = Gefahrenart (getrennte Kanäle).
 import { featureCollection } from '../core/geo.js';
 import { bind, geojson, setData } from './base.js';
+import { chipImage } from './icons.js';
 
 export const LEVELS = Object.freeze({
   1: { color: '#ffd733', label: 'Wetterwarnung (Stufe 1)' },
@@ -40,7 +41,7 @@ export function prepareWarnings(fc, { now = Date.now(), showExpired = false } = 
 }
 
 /** Zeichnet die Schraffuren als RGBA-Kacheln (ohne DOM, daher testbar). */
-export function patternPixels(kind, size = 128) {
+export function patternPixels(kind, size = 128, rgba = [20, 24, 34, 120]) {
   const base = size / 2; // Motiv auf 64 entworfen, mit 4× für 32 CSS-Pixel ausgegeben
   const data = new Uint8ClampedArray(size * size * 4);
   const test = {
@@ -56,26 +57,50 @@ export function patternPixels(kind, size = 128) {
     storm_surge: (x, y) => (y + Math.round(4 * Math.sin((x / base) * Math.PI * 4))) % 11 < 3,
   }[kind];
   if (!test) return { width: size, height: size, data };
-  for (let y = 0; y < size; y++) for (let x = 0; x < size; x++) if (test(x >> 1, y >> 1)) data.set([20, 24, 34, 120], (y * size + x) * 4);
+  for (let y = 0; y < size; y++) for (let x = 0; x < size; x++) if (test(x >> 1, y >> 1)) data.set(rgba, (y * size + x) * 4);
   return { width: size, height: size, data };
+}
+
+/** Beschriftungspunkt je Warnung: nördlichster Eckpunkt. Die Geometrie selbst bleibt unberührt. */
+export function warningAnchors(fc) {
+  return featureCollection(fc.features.map((f) => {
+    const rings = f.geometry.type === 'Polygon' ? [f.geometry.coordinates[0]] : f.geometry.coordinates.map((p) => p[0]);
+    const top = rings.flat().reduce((a, b) => (b[1] > a[1] ? b : a));
+    return { type: 'Feature', geometry: { type: 'Point', coordinates: top }, properties: { ...f.properties } };
+  }));
 }
 
 export const warningsLayer = {
   slot: 'area',
-  mount({ map, id, before, data, options }) {
-    for (const kind of Object.keys(PHENOMENA)) if (!map.hasImage(`pme-pattern-${kind}`)) map.addImage(`pme-pattern-${kind}`, patternPixels(kind), { pixelRatio: 4 });
+  mount({ map, id, before, data, options, context }) {
+    for (const kind of Object.keys(PHENOMENA)) if (!map.hasImage(`pme-pattern-${kind}`)) map.addImage(`pme-pattern-${kind}`, patternPixels(kind, 128, context?.dark ? [235, 240, 248, 130] : [20, 24, 34, 120]), { pixelRatio: 4 });
     const layout = { 'line-join': 'miter' };
     const announced = ['==', ['get', 'status'], 'announced'];
-    return bind(map, {
+    const always = options.patterns === 'always';
+    const labels = (m, fc) => {
+      const out = warningAnchors(fc);
+      for (const f of out.features) {
+        const p = f.properties;
+        p.chip = chipImage(m, [p.label, `Stufe ${p.level}${p.status === 'announced' ? ' · angekündigt' : ''}`], p.color);
+      }
+      return out;
+    };
+    const first = prepareWarnings(data, options);
+    const handle = bind(map, {
       before, selectable: [`${id}-fill`],
-      sources: { [id]: geojson(prepareWarnings(data, options)) },
+      sources: { [id]: geojson(first), [`${id}-anchors`]: geojson(labels(map, first)) },
       layers: [
-        { id: `${id}-fill`, type: 'fill', source: id, paint: { 'fill-color': ['get', 'color'], 'fill-opacity': ['case', announced, 0.1, 0.24] } },
-        { id: `${id}-pattern`, type: 'fill', source: id, paint: { 'fill-pattern': ['concat', 'pme-pattern-', ['get', 'phenomenon']], 'fill-opacity': ['case', announced, 0.2, 0.45] } },
+        { id: `${id}-fill`, type: 'fill', source: id, paint: { 'fill-color': ['get', 'color'], 'fill-opacity': ['case', announced, 0.05, 0.11] } },
+        { id: `${id}-pattern`, type: 'fill', source: id, ...(always ? {} : { filter: ['in', ['get', 'id'], ['literal', []]] }), paint: { 'fill-pattern': ['concat', 'pme-pattern-', ['get', 'phenomenon']], 'fill-opacity': 0.5 } },
+        { id: `${id}-glow`, type: 'line', source: id, layout, filter: ['!', announced], paint: { 'line-color': ['get', 'color'], 'line-width': 7, 'line-blur': 5, 'line-opacity': 0.45 } },
         { id: `${id}-line`, type: 'line', source: id, layout, filter: ['!', announced], paint: { 'line-color': ['get', 'color'], 'line-width': 2.2 } },
-        { id: `${id}-line-announced`, type: 'line', source: id, layout, filter: announced, paint: { 'line-color': ['get', 'color'], 'line-width': 2, 'line-dasharray': [2, 2] } },
+        { id: `${id}-line-back`, type: 'line', source: id, layout, filter: announced, paint: { 'line-color': '#1b2733', 'line-width': 4, 'line-opacity': 0.55 } },
+        { id: `${id}-line-announced`, type: 'line', source: id, layout, filter: announced, paint: { 'line-color': ['get', 'color'], 'line-width': 2, 'line-dasharray': [2.5, 2] } },
+        { id: `${id}-label`, type: 'symbol', source: `${id}-anchors`, layout: { 'icon-image': ['get', 'chip'], 'icon-anchor': 'top', 'icon-offset': [0, 5], 'symbol-sort-key': ['-', 5, ['get', 'level']] } },
       ],
-      apply: (m, d, o) => setData(m, id, prepareWarnings(d, o)),
+      apply: (m, d, o) => { const next = prepareWarnings(d, o); setData(m, id, next); setData(m, `${id}-anchors`, labels(m, next)); },
     });
+    handle.highlight = (ids) => { if (!always && map.getLayer(`${id}-pattern`)) map.setFilter(`${id}-pattern`, ['in', ['get', 'id'], ['literal', ids]]); };
+    return handle;
   },
 };

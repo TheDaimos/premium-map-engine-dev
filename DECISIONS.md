@@ -11,3 +11,7 @@
 | D-07 | Kein Quellcode aus privaten Repositories | gesetzt |
 | D-08 | Warnstufe = Farbe, Gefahrenart = Muster | gesetzt |
 | D-09 | Wasser in Dunkelstilen wie vorgegeben, zusätzlich Küstenlinie zur Lesbarkeit | gesetzt |
+
+## D-10 Geglätteter Niederschlag als eigener Modus (2026-12-24)
+
+„Weich“ behält den unveränderten Rasterkern (fachliche Sperre). Für ein ruhigeres Bild gibt es `smooth`: Interpolation zwischen Zellmitten, gleiche Abdeckung, nasse Bildpunkte bleiben nass, keine höheren Werte. Die Konturen sind Darstellung, keine Messgrenzen; `precise` zeigt das Rohraster. Labor-Standard ist `smooth`, Engine-Standard bleibt `soft`. Status: von Christian noch nicht abgenommen.

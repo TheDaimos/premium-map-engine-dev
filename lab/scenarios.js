@@ -107,7 +107,7 @@ const sim = (title, extra = {}) => ({ title, source: 'Simulation', semantics: 's
 const precipLayer = (cells, extra = {}) => ({ id: 'precip', type: 'precipitation', meta: sim('Niederschlag (mm/h)', { coverage: 'Simulationsraster', ...extra.meta }), options: {}, at: (m) => precipGrid(m, { cells, gapWest: extra.gapWest }) });
 const warnLayer = (features) => ({ id: 'warnings', type: 'warnings', meta: sim('Warngebiete (simuliert)'), at: () => featureCollection(features), options: (m) => ({ now: NOW + m * 60000 }) });
 const cloudLayer = (list, style) => ({ id: 'clouds', type: 'clouds', meta: sim('Wolken (stilisiert, keine Messung)'), options: { style, quality: 'auto', animate: false }, at: (m) => ({ areas: list.map((c) => ({ center: [c.lon + c.dLon * (m / 60), c.lat + c.dLat * (m / 60)], radiusKm: c.r, density: c.d })) }) });
-const motion = { id: 'motion', type: 'motion', meta: sim('Zugrichtung (simulierte Vorgabe)'), at: () => [{ from: [7.2, 53.1], bearingDeg: 70, speedKmh: 38, minutes: 80, spreadDeg: 14 }] };
+const motion = { id: 'motion', type: 'motion', meta: sim('Zugrichtung (simulierte Vorgabe)'), at: () => [{ from: [6.6, 53.3], bearingDeg: 70, speedKmh: 38, minutes: 110, spreadDeg: 14 }] };
 const windFlow = (speed, from) => ({ id: 'windflow', type: 'wind-flow', meta: sim('Windströmung (simuliertes Vektorfeld)'), at: (m) => windField(m, speed, from) });
 const windArrows = (speed, from) => ({ id: 'windarrows', type: 'wind-arrows', meta: sim('Wind an Stationen'), at: () => windStations(speed, from) });
 const gaugeLayer = (rise) => ({ id: 'gauges', type: 'gauges', meta: sim('Pegel (simuliert)'), at: (m) => gauges(m, rise) });
@@ -140,5 +140,5 @@ export const SCENARIOS = {
   history: { label: 'I · Historie', text: 'Zeitachse abspielen: Bewegung mehrerer Layer.', layers: () => [precipLayer(stormCells), lightning, cloudLayer(clouds, 'cumulus'), warnLayer([warning('i1', 'thunderstorm', 2, [8.0, 53.2], 60, -80, 20, 'Gewitter (abgelaufen nach +20 min)')])] },
   gaps: { label: 'J · Datenlücken', text: 'Teilabdeckung, veraltete Quelle, Zeitlücke −60 bis −40 min.', gap: [-60, -40], layers: () => [
     precipLayer(rainCells, { gapWest: true, meta: { quality: 'partial' } }),
-    { id: 'gauges', type: 'gauges', meta: sim('Pegel (veraltet, teils ohne Wert)', { quality: 'stale', validAt: iso(-190) }), at: () => featureCollection([feature({ type: 'Point', coordinates: [8.497, 53.34] }, { name: 'Sim-Pegel ohne Wert', source: 'Simulation' })]) }] },
+    { id: 'gauges', type: 'gauges', meta: sim('Pegel (veraltet, teils ohne Wert)', { quality: 'stale', validAt: iso(-190) }), at: () => featureCollection([feature({ type: 'Point', coordinates: [8.14, 53.51] }, { name: 'Sim-Pegel ohne Wert', source: 'Simulation' })]) }] },
 };

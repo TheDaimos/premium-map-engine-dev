@@ -78,3 +78,18 @@ test('Windfeld: außerhalb oder mit Lücke kein Wert', () => {
   assert.equal(sampleField(f, 2, 0), null);
   assert.equal(sampleField(f, 0.5, 0.5), null);
 });
+
+test('Ebenen: bestätigte Abschnitte über Grenzen und Ringen, Wolken unter Warnflächen', async () => {
+  const { sectionsLayer } = await import('../../src/layers/hydrology.js');
+  const { createCloudsLayerType } = await import('../../src/layers/clouds.js');
+  const { SLOTS } = await import('../../src/core/layer-manager.js');
+  assert.ok(SLOTS.indexOf(sectionsLayer.slot) > SLOTS.indexOf('ring'));
+  assert.ok(SLOTS.indexOf(createCloudsLayerType({}).slot) < SLOTS.indexOf('area'));
+});
+
+test('Zugrichtung: Kompassrichtung und Wolken in der Draufsicht zurückhaltend', async () => {
+  const { compass } = await import('../../src/layers/points.js');
+  const { cloudViewFactor } = await import('../../src/layers/cloud-model.js');
+  assert.deepEqual([compass(0), compass(70), compass(359), compass(-90)], ['N', 'ONO', 'N', 'W']);
+  assert.ok(cloudViewFactor(0) < 0.2 && cloudViewFactor(60) > 0.7);
+});
