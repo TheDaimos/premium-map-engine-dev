@@ -1,5 +1,15 @@
 # Änderungen
 
+## 0.4.0-dev – 2026-12-24
+
+Nach Christians Handybildern mit der OpenFreeMap-Grundkarte.
+
+- Ortsnamen weichen Pegeln, Winter-, Wind- und Warnsymbolen
+- Straßen liegen unter dem Niederschlag statt dunkel darüber
+- Pegelsymbol steht mit der Spitze auf dem Messpunkt und verdeckt den Standort nicht
+- Warnbeschriftungen und „Keine Daten“ haben Vorrang vor Ortsnamen
+- Legende verdeckt die Quellenangabe nicht mehr
+
 ## 0.3.0-dev – 2026-12-24
 
 Nach Christians Prüfung auf einem Android-Handy.

@@ -96,7 +96,7 @@ export const warningsLayer = {
         { id: `${id}-line`, type: 'line', source: id, layout, filter: ['!', announced], paint: { 'line-color': ['get', 'color'], 'line-width': 2.2 } },
         { id: `${id}-line-back`, type: 'line', source: id, layout, filter: announced, paint: { 'line-color': '#1b2733', 'line-width': 4, 'line-opacity': 0.55 } },
         { id: `${id}-line-announced`, type: 'line', source: id, layout, filter: announced, paint: { 'line-color': ['get', 'color'], 'line-width': 2, 'line-dasharray': [2.5, 2] } },
-        { id: `${id}-label`, type: 'symbol', source: `${id}-anchors`, layout: { 'icon-image': ['get', 'chip'], 'icon-anchor': 'top', 'icon-offset': [0, 5], 'symbol-sort-key': ['-', 5, ['get', 'level']] } },
+        { id: `${id}-label`, slot: 'label', type: 'symbol', source: `${id}-anchors`, layout: { 'icon-image': ['get', 'chip'], 'icon-anchor': 'top', 'icon-offset': [0, 5], 'symbol-sort-key': ['-', 5, ['get', 'level']] } },
       ],
       apply: (m, d, o) => { const next = prepareWarnings(d, o); setData(m, id, next); setData(m, `${id}-anchors`, labels(m, next)); },
     });

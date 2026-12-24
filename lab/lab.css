@@ -71,7 +71,7 @@ input{accent-color:var(--gold)}
   #timeline button,#timeline select{padding:4px 8px;min-height:36px}
   #timeLabel{order:0;flex:1;flex-basis:0;min-width:0;font-size:11px}
   #next{order:0}#speed,#live{order:1}
-  #legend{bottom:104px;right:8px;padding:2px 8px}
+  #legend{bottom:118px;right:8px;padding:2px 8px}
   #status{top:36px;font-size:11px}#status li{padding:1px 6px;margin-bottom:2px}
   #note{top:36px;font-size:11px}
 }

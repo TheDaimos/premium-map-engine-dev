@@ -15,17 +15,25 @@ function scale(value, k) {
   return ['*', value, k];
 }
 
+import { anchorId } from '../core/layer-manager.js';
+
 /** Bindet Quellen + Ebenen an die Karte und liefert das Handle für den LayerManager. */
 export function bind(map, { sources, layers, before, selectable = [], apply }) {
   for (const [sid, src] of Object.entries(sources)) if (!map.getSource(sid)) map.addSource(sid, src);
   const baseOpacity = new Map();
+  // Eine Ebene kann per `slot` höher oder tiefer liegen als ihr Layertyp (z. B. Beschriftungen).
+  const slotOf = {};
   for (const layer of layers) {
+    const { slot, ...spec } = layer;
+    if (slot) slotOf[spec.id] = slot;
+    const target = slot ? anchorId(slot) : before;
     for (const prop of OPACITY_PROPS[layer.type] ?? []) baseOpacity.set(`${layer.id}|${prop}`, layer.paint?.[prop]);
-    map.addLayer(layer, map.getLayer(before) ? before : undefined);
+    map.addLayer(spec, map.getLayer(target) ? target : undefined);
   }
   const ids = layers.map((l) => l.id);
   return {
     layerIds: ids,
+    slotOf,
     selectable,
     setVisible(v) { for (const id of ids) map.setLayoutProperty(id, 'visibility', v ? 'visible' : 'none'); },
     setOpacity(k) {

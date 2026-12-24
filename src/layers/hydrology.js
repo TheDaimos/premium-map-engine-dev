@@ -72,9 +72,10 @@ export const gaugesLayer = {
       before, selectable: [`${id}-dot`],
       sources: { [id]: geojson(prep(map, data, options)) },
       layers: [
-        // Beschriftung weicht bei Platzmangel aus oder entfällt; das Symbol bleibt immer sichtbar.
-        { id: `${id}-label`, type: 'symbol', source: id, minzoom: 6.8, layout: { 'icon-image': ['get', 'chip'], 'icon-anchor': 'bottom-left', 'icon-offset': [9, -7] } },
-        { id: `${id}-dot`, type: 'symbol', source: id, layout: { 'icon-image': ['get', 'icon'], 'icon-allow-overlap': true, 'icon-size': zoomSize() } },
+        // Beschriftung weicht bei Platzmangel aus oder entfällt; das Symbol bleibt immer sichtbar
+        // und steht mit seiner unteren Spitze auf dem Messpunkt (der Standortmarker bleibt sichtbar).
+        { id: `${id}-label`, type: 'symbol', source: id, minzoom: 6.8, layout: { 'icon-image': ['get', 'chip'], 'icon-anchor': 'bottom-left', 'icon-offset': [9, -14] } },
+        { id: `${id}-dot`, type: 'symbol', source: id, layout: { 'icon-image': ['get', 'icon'], 'icon-anchor': 'bottom', 'icon-allow-overlap': true, 'icon-size': zoomSize() } },
       ],
       apply: (m, d, o) => setData(m, id, prep(m, d, o)),
     });

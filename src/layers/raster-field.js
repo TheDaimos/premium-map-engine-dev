@@ -1,4 +1,5 @@
 // Niederschlagsfeld: reine Rechenfunktionen (ohne DOM) plus Bildlayer.
+import { anchorId } from '../core/layer-manager.js';
 import { ensureImage, chip } from './icons.js';
 
 // Grid: { west, south, east, north, width, height, values: number[] (mm/h, Zeile 0 = Norden, null = keine Abdeckung), unit }
@@ -180,9 +181,9 @@ export const precipitationLayer = {
     map.addSource(id, { type: 'image', ...render(data, options) });
     map.addLayer({ id, type: 'raster', source: id, paint: { 'raster-opacity': paint(), 'raster-fade-duration': 0, 'raster-resampling': resampling(options.mode) } }, before);
     map.addSource(labelId, { type: 'geojson', data: noDataPoints(data) });
-    map.addLayer({ id: labelId, type: 'symbol', source: labelId, layout: { 'icon-image': 'pme-chip-nodata', 'icon-padding': 90 } }, before);
+    map.addLayer({ id: labelId, type: 'symbol', source: labelId, layout: { 'icon-image': 'pme-chip-nodata', 'icon-padding': 90 } }, map.getLayer(anchorId('label')) ? anchorId('label') : before);
     return {
-      layerIds: [id, labelId], selectable: [],
+      layerIds: [id, labelId], slotOf: { [labelId]: 'label' }, selectable: [],
       setVisible(v) { visible = v; for (const l of [id, labelId]) map.setLayoutProperty(l, 'visibility', v ? 'visible' : 'none'); },
       setOpacity(k) { opacity = k; map.setPaintProperty(id, 'raster-opacity', paint()); map.setPaintProperty(labelId, 'icon-opacity', k); },
       // Unter Warnflächen tritt der Niederschlag zurück.

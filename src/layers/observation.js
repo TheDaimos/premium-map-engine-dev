@@ -46,7 +46,7 @@ export function createObservation(maplibre, map, state) {
         { id: `${id}-glow`, type: 'line', source: id, filter: ['get', 'main'], paint: { 'line-color': t.ringGlow, 'line-width': ['interpolate', ['linear'], ['zoom'], 5, 6, 11, 14], 'line-blur': 6 } },
         { id: `${id}-inner`, type: 'line', source: id, filter: ['!', ['get', 'main']], paint: { 'line-color': t.ring, 'line-width': 1, 'line-opacity': 0.55, 'line-dasharray': [3, 3] } },
         { id: `${id}-main`, type: 'line', source: id, filter: ['get', 'main'], paint: { 'line-color': t.ring, 'line-width': ['interpolate', ['linear'], ['zoom'], 5, 1.4, 11, 3] } },
-        { id: `${id}-label`, type: 'symbol', source: `${id}-labels`, layout: { 'icon-image': ['get', 'image'], 'symbol-sort-key': ['get', 'order'], 'icon-padding': 4 } },
+        { id: `${id}-label`, slot: 'boundary', type: 'symbol', source: `${id}-labels`, layout: { 'icon-image': ['get', 'image'], 'symbol-sort-key': ['get', 'order'], 'icon-padding': 4 } },
       ],
     });
     drawMarker();

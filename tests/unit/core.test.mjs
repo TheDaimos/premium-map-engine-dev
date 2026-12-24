@@ -93,3 +93,14 @@ test('Zugrichtung: Kompassrichtung und Wolken in der Draufsicht zurückhaltend',
   assert.deepEqual([compass(0), compass(70), compass(359), compass(-90)], ['N', 'ONO', 'N', 'W']);
   assert.ok(cloudViewFactor(0) < 0.2 && cloudViewFactor(60) > 0.7);
 });
+
+test('OpenFreeMap: Straßen unter den Wetterflächen, Ortsnamen unter den Fachsymbolen', () => {
+  const ids = buildStyle('mitternacht', { base: 'openfreemap' }).layers.map((l) => l.id);
+  const at = (id) => { assert.ok(ids.includes(id), id); return ids.indexOf(id); };
+  assert.ok(at('road-major') < at('pme-anchor-field'));
+  assert.ok(at('coast') > at('pme-anchor-field'));
+  for (const name of ['label-town', 'label-city']) {
+    assert.ok(at(name) > at('pme-anchor-boundary'));
+    for (const slot of ['hazard', 'point', 'label']) assert.ok(at(name) < at(`pme-anchor-${slot}`));
+  }
+});

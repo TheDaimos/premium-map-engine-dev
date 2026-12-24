@@ -36,6 +36,9 @@ with sync_playwright() as p:
         page.wait_for_timeout(600)
         overflow = page.evaluate("document.documentElement.scrollWidth - innerWidth")
         box = page.locator("#map").bounding_box()
+        hidden = page.evaluate("""() => { const a = document.querySelector('#legend').getBoundingClientRect(), b = document.querySelector('.maplibregl-ctrl-attrib').getBoundingClientRect();
+            return !(a.right <= b.left || a.left >= b.right || a.bottom <= b.top || a.top >= b.bottom); }""")
+        check(not hidden, f"{w}x{h}: Legende verdeckt die Quellenangabe nicht")
         check(not errors and overflow <= 0 and box["width"] > 250 and box["height"] > 150, f"{w}x{h}: Fehler={errors[:3]} Überlauf={overflow} Karte={int(box['width'])}x{int(box['height'])}")
         if args.shots and (w, h) in [(390, 844), (1440, 900)]:
             page.screenshot(path=f"{args.shots}/layout-{w}.png")

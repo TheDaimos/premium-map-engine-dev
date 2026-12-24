@@ -108,7 +108,7 @@ export class LayerManager {
 
   #restack() {
     for (const rec of this.#sorted()) for (const lid of rec.handle?.layerIds ?? []) {
-      if (this.#map.getLayer(lid)) this.#map.moveLayer(lid, anchorId(rec.def.slot));
+      if (this.#map.getLayer(lid)) this.#map.moveLayer(lid, anchorId(rec.handle.slotOf?.[lid] ?? rec.def.slot));
     }
   }
 }

@@ -47,10 +47,10 @@ export function buildStyle(themeId, { base = 'offline', geoBase = './fixtures/ge
       { id: `${id}-case`, ...vl('transportation'), type: 'line', minzoom, filter: ['match', ['get', 'class'], classes, true, false], paint: { 'line-color': t.roadCase, 'line-width': zoom(6, w * 0.6, 14, w * 4 + 2), 'line-opacity': t.roadStrength } },
       { id, ...vl('transportation'), type: 'line', minzoom, filter: ['match', ['get', 'class'], classes, true, false], paint: { 'line-color': t.road, 'line-width': zoom(6, w * 0.3, 14, w * 4), 'line-opacity': t.roadStrength } },
     ];
+    // Straßen liegen unter den Wetterflächen und scheinen durch; Gewässer und Küste bleiben darüber.
+    ground.push(...road('road-minor', ['secondary', 'tertiary', 'minor'], 0.6, 10), ...road('road-major', ['motorway', 'trunk', 'primary'], 1.3, 6));
     lines = [
       { id: 'waterway', ...vl('waterway'), type: 'line', minzoom: 8, paint: { 'line-color': t.waterLine ?? t.water, 'line-width': zoom(8, 0.5, 14, 3) } },
-      ...road('road-minor', ['secondary', 'tertiary', 'minor'], 0.6, 10),
-      ...road('road-major', ['motorway', 'trunk', 'primary'], 1.3, 6),
     ];
     if (t.coast) lines.push({ id: 'coast', ...vl('water'), type: 'line', filter: ['==', ['get', 'class'], 'ocean'], paint: { 'line-color': t.coast, 'line-width': zoom(5, 0.5, 11, 1.4) } });
     boundaries = boundaryLayers(t, (level) => ({ source: 'omt', 'source-layer': 'boundary', filter: ['all', ['==', ['get', 'admin_level'], level], ['!=', ['get', 'maritime'], 1]] }));
@@ -95,8 +95,10 @@ export function buildStyle(themeId, { base = 'offline', geoBase = './fixtures/ge
       ...lines,
       anchor('area'), anchor('hydro'),
       ...boundaries,
-      anchor('boundary'), anchor('ring'), anchor('hazard'), anchor('point'),
+      anchor('boundary'),
+      // Ortsnamen liegen unter allen Fachsymbolen: bei Platzmangel weicht der Name, nicht die Information.
       ...labels,
+      anchor('ring'), anchor('hazard'), anchor('point'),
       anchor('label'),
     ],
   };
