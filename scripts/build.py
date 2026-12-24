@@ -23,7 +23,7 @@ manifest = {
 entries["manifest.json"] = json.dumps(manifest, indent=1, sort_keys=True).encode()
 entries["SHA256SUMS"] = "".join(f"{sha(b)}  {n}\n" for n, b in sorted(entries.items())).encode()
 own = sum(len(b) for n, b in entries.items() if n.startswith("src/"))
-assert own < 300_000, f"Paketgröße: eigener Code {own} Byte überschreitet 300 kB"
+assert own < 400_000, f"Paketgröße: eigener Code {own} Byte überschreitet 400 kB"  # bis 0.6: 300 kB; angehoben mit D-19
 out = ROOT / "dist"
 out.mkdir(exist_ok=True)
 target = out / f"premium-map-engine-{version}.zip"

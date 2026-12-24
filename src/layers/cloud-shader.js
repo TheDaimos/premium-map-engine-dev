@@ -68,7 +68,7 @@ void main(){
       c*=u_tint;
       if(u_flash>0.0){
         vec3 fd=p-u_flashPos; fd.z*=0.72; float m=dot(fd,fd);               // Licht im Wolkeninneren, örtlich begrenzt
-        c+=vec3(0.60,0.72,1.0)*u_flash*(exp(-m*34.0)*5.5+exp(-m*8.0)*1.25+exp(-m*2.6)*0.10)*(1.15-0.55*d);
+        c+=vec3(0.60,0.72,1.0)*u_flash*(exp(-m*42.0)*3.0+exp(-m*12.0)*0.62+exp(-m*4.0)*0.05)*(1.15-0.75*d)*(0.35+0.65*crease);
       }
       float sa=1.0-exp(-d*u_k*ds);
       col+=(1.0-alpha)*sa*c; alpha+=(1.0-alpha)*sa; t+=ds*mix(1.0,1.9,alpha);

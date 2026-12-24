@@ -66,7 +66,8 @@ jobs:
       - run: |
           pip install playwright==1.63.0 pillow
           playwright install --with-deps ${{ matrix.engine }}
-      - run: python tests/browser/engines.py ${{ matrix.engine }}
+      # Firefox bekommt eine virtuelle Anzeige, damit Mesa ihm Software-WebGL liefert.
+      - run: xvfb-run -a python tests/browser/engines.py ${{ matrix.engine }}
   # Netzprüfung der Live-Grundkarte. Meldet nur, blockiert nicht: Ein Ausfall des Kacheldienstes ist kein Codefehler.
   openfreemap:
     runs-on: ubuntu-24.04

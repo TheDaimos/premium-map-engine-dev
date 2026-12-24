@@ -37,11 +37,11 @@ function boundaryLayers(t, src) {
 /** Unsichtbare Markierungsebenen: Fachlayer werden jeweils direkt darunter eingehängt. */
 const anchor = (slot) => ({ id: anchorId(slot), type: 'background', layout: { visibility: 'none' } });
 
-const SKY = { golden: ['#16294a', '#c39a7c'], dusk: ['#11173a', '#a0665c'], night: ['#02040b', '#0d1a30'], storm: ['#1d2733', '#66727f'], overcast: ['#7d8a96', '#b9c1c9'], day: ['#2f6fb0', '#b9d3e8'] };
+const SKY = { golden: ['#1d3355', '#c2a08a'], dusk: ['#11173a', '#a0665c'], night: ['#02040b', '#0d1a30'], storm: ['#1d2733', '#66727f'], overcast: ['#7d8a96', '#b9c1c9'], day: ['#2f6fb0', '#b9d3e8'] };
 /** Himmel bei stark geneigter Karte. Ohne besondere Lichtstimmung gilt die Farbe des Kartenstils. */
 export function skyOf(themeId, lighting = null) {
   const t = theme(themeId), [top, low] = SKY[lighting === 'day' && t.dark ? 'none' : lighting] ?? t.sky;
-  return { 'sky-color': top, 'horizon-color': low, 'fog-color': low, 'sky-horizon-blend': 0.55, 'horizon-fog-blend': 0.6, 'fog-ground-blend': 0.86, 'atmosphere-blend': 0 };
+  return { 'sky-color': top, 'horizon-color': low, 'fog-color': low, 'sky-horizon-blend': 0.38, 'horizon-fog-blend': 0.6, 'fog-ground-blend': 0.86, 'atmosphere-blend': 0 };
 }
 
 export function buildStyle(themeId, { base = 'offline', geoBase = './fixtures/geo/' } = {}) {

@@ -1,0 +1,22 @@
+{
+ "atmosphaere/07-nachtblitz": {
+  "text": "Nacht: örtliches Aufleuchten an einem gelieferten Ereignis",
+  "version": "0.7.0-dev",
+  "scenario": "W04 · Nachtblitz",
+  "theme": "horizont",
+  "quality": "Hoch",
+  "mode": "Atmosphäre",
+  "size": "1920×1080",
+  "dpr": 1
+ },
+ "vergleich/03-neigung": {
+  "text": "Dieselbe Zelle bei 0°, 30°, 55° und 70°",
+  "version": "0.7.0-dev",
+  "scenario": "W03 · Lichtstimmungen",
+  "theme": "horizont",
+  "quality": "Hoch",
+  "mode": null,
+  "size": "640×440",
+  "dpr": 1
+ }
+}
