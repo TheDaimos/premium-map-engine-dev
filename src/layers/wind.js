@@ -46,7 +46,7 @@ export const windFlowLayer = {
   slot: 'point',
   mount({ map, data, options }) {
     let field = data, visible = true, raf = 0, last = 0;
-    const count = options.count ?? 450;
+    const count = options.count ?? 300;
     const canvas = document.createElement('canvas');
     canvas.className = 'pme-wind';
     Object.assign(canvas.style, { position: 'absolute', inset: '0', width: '100%', height: '100%', pointerEvents: 'none' });
@@ -71,7 +71,7 @@ export const windFlowLayer = {
     const draw = (dt, fade) => {
       if (fade) { g.globalCompositeOperation = 'destination-in'; g.fillStyle = 'rgba(0,0,0,0.90)'; g.fillRect(0, 0, canvas.clientWidth, canvas.clientHeight); g.globalCompositeOperation = 'source-over'; }
       else g.clearRect(0, 0, canvas.clientWidth, canvas.clientHeight);
-      g.lineWidth = 1.4; g.strokeStyle = options.color ?? 'rgba(190,232,255,0.9)'; g.beginPath();
+      g.lineWidth = 1.4; g.strokeStyle = options.color ?? 'rgba(190,232,255,0.65)'; g.beginPath();
       for (const p of parts) { const seg = step(p, dt); if (seg) { g.moveTo(seg[0].x, seg[0].y); g.lineTo(seg[1].x, seg[1].y); } }
       g.stroke();
     };

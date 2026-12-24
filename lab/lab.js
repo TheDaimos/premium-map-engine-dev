@@ -45,6 +45,7 @@ function clear(target) { for (const l of target.listLayers()) target.removeLayer
 function loadScenario(id) {
   const sc = SCENARIOS[id];
   state.scenario = id;
+  $('scenario').value = id;
   state.cloudStyle = null;
   timeline.live();
   clear(map); if (mapB) clear(mapB);

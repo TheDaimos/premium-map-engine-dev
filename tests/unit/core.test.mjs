@@ -1,0 +1,80 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { circleRing, distanceKm, destination } from '../../src/core/geo.js';
+import { LayerManager } from '../../src/core/layer-manager.js';
+import { createTimeline } from '../../src/core/timeline.js';
+import { normalizeMeta } from '../../src/core/contract.js';
+import { THEME_IDS, THEMES } from '../../src/styles/themes.js';
+import { buildStyle } from '../../src/styles/build-style.js';
+import { sampleField } from '../../src/layers/wind.js';
+
+test('Radiusringe sind geodätisch (auch bei 300 km)', () => {
+  const c = [8.48, 53.33];
+  for (const p of circleRing(c, 300, 36)) assert.ok(Math.abs(distanceKm(c, p) - 300) < 0.01);
+  assert.ok(Math.abs(distanceKm(c, destination(c, 50, 90)) - 50) < 0.001);
+});
+
+test('neun Themen, vier Instruments mit den vereinbarten Farben', () => {
+  assert.equal(THEME_IDS.length, 9);
+  assert.deepEqual([THEMES.platin.land, THEMES.bronze.water, THEMES.graphit.land, THEMES.mitternacht.water], ['#e9ebee', '#c8d4d8', '#22262b', '#0a1320']);
+  assert.equal(new Set(THEME_IDS.map((t) => `${THEMES[t].land}${THEMES[t].water}`)).size, 9);
+});
+
+test('Stile: Anker vorhanden, Grenzen über Wetterflächen, keine erfundenen Landkreise offline', () => {
+  for (const id of THEME_IDS) for (const base of ['offline', 'openfreemap']) {
+    const ids = buildStyle(id, { base }).layers.map((l) => l.id);
+    assert.equal(new Set(ids).size, ids.length);
+    assert.ok(ids.indexOf('pme-anchor-field') < ids.indexOf('pme-anchor-area'));
+    assert.ok(ids.indexOf('pme-anchor-area') < ids.indexOf('border-state'));
+    assert.equal(ids.includes('border-district'), base === 'openfreemap');
+  }
+  assert.equal(buildStyle('platin', { base: 'openfreemap' }).sources.omt.attribution.includes('OpenStreetMap'), true);
+});
+
+function fakeMap() {
+  const layers = new Map();
+  return { layers, getLayer: (id) => layers.get(id), moveLayer() {} };
+}
+const calls = [];
+const type = (slot) => ({ slot, mount: ({ id }) => ({ layerIds: [id], selectable: [id], setVisible() {}, setOpacity() {}, update(d) { calls.push([id, d]); }, remove() { calls.push([id, 'removed']); } }) });
+
+test('LayerManager: Reihenfolge, inkrementell, Neuaufbau, Abbau', () => {
+  const m = new LayerManager(fakeMap(), { area: type('area'), point: type('point') });
+  m.add('p', { type: 'point' });
+  m.add('a1', { type: 'area' });
+  m.add('a2', { type: 'area' });
+  assert.deepEqual(m.list().map((l) => l.id), ['a1', 'a2', 'p']);
+  m.move('a2', -1);
+  assert.deepEqual(m.list().map((l) => l.id), ['a2', 'a1', 'p']);
+  m.setOpacity('p', 4);
+  assert.equal(m.list().find((l) => l.id === 'p').opacity, 1);
+  m.update('p', { data: 42 });
+  assert.deepEqual(calls.at(-1), ['pme-p', 42]);
+  m.remountAll();
+  assert.equal(m.list().length, 3);
+  assert.throws(() => m.add('p', { type: 'point' }), /bereits/);
+  m.destroy();
+  assert.equal(m.list().length, 0);
+});
+
+test('Zeitachse: Live, Historie, Prognose und Wiedergabe ohne echte Uhr', () => {
+  let tick;
+  const t = createTimeline({ times: ['2026-01-01T10:00Z', '2026-01-01T11:00Z', '2026-01-01T12:00Z'], now: '2026-01-01T11:00Z', schedule: (fn) => { tick = fn; return 1; }, cancel: () => { tick = null; } });
+  assert.equal(t.state().phase, 'live');
+  t.step(1); assert.equal(t.state().phase, 'forecast');
+  t.seek(-5); assert.equal(t.state().phase, 'history');
+  t.play(); tick(); assert.equal(t.state().index, 1);
+  t.destroy(); assert.equal(tick, null);
+});
+
+test('Metadaten: Unbekanntes wird abgelehnt, Simulation markiert', () => {
+  assert.equal(normalizeMeta().simulated, true);
+  assert.throws(() => normalizeMeta({ semantics: 'guess' }));
+  assert.throws(() => normalizeMeta({ validAt: 'gestern' }));
+});
+
+test('Windfeld: außerhalb oder mit Lücke kein Wert', () => {
+  const f = { west: 0, south: 0, east: 1, north: 1, width: 2, height: 2, u: [1, 1, 1, 1], v: [2, 2, 2, null] };
+  assert.equal(sampleField(f, 2, 0), null);
+  assert.equal(sampleField(f, 0.5, 0.5), null);
+});

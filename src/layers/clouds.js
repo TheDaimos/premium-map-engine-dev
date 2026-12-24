@@ -32,7 +32,7 @@ void main(){
 
 export function createCloudsLayerType(maplibre) {
   return {
-    slot: 'field',
+    slot: 'ring',
     mount({ map, id, before, data, options }) {
       let areas = validateCloudAreas(data), opts = { style: 'cumulus', quality: 'auto', ...options };
       let opacity = 1, visible = true, gl, programs = {}, buffer, raf = 0, last = 0, clock = 0;

@@ -10,4 +10,10 @@ python3 -m http.server 8080      # im Repository-Stamm
 node --test tests/unit/          # Unit-Tests
 ```
 
+Mit Netzzugang im Labor „Grundkarte: OpenFreeMap“ wählen (Straßen, Landkreise).
+
+**GitHub Pages:** Settings → Pages → Source „GitHub Actions“, dann unter Actions „Laboratory (GitHub Pages)“ starten.
+
+Doku: [API](docs/API.md) · [Architektur](docs/ARCHITEKTUR.md) · [Adapter](docs/ADAPTER.md) · [Integration](docs/INTEGRATION.md) · [Grafiken](docs/GRAFIKINVENTAR.md)
+
 Einstieg: [AGENTS.md](AGENTS.md) · [HANDOVER.md](HANDOVER.md) · [DEVELOPMENT_STATUS.md](DEVELOPMENT_STATUS.md) · [docs/](docs/)
