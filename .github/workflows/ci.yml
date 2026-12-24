@@ -36,7 +36,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        suite: [smoke, engine, visual]
+        suite: [smoke, engine, visual, nextgen]
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
@@ -50,6 +50,23 @@ jobs:
       - if: matrix.suite == 'smoke' && always()
         uses: actions/upload-artifact@v4
         with: { name: pme-previews, path: shots/ }
+  # Weitere Browser-Kerne unter Linux ohne Grafikkarte. Meldet nur; Geräteabnahme bleibt offen.
+  engines:
+    runs-on: ubuntu-24.04
+    continue-on-error: true
+    timeout-minutes: 20
+    strategy:
+      fail-fast: false
+      matrix:
+        engine: [firefox, webkit]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: '3.12' }
+      - run: |
+          pip install playwright==1.63.0 pillow
+          playwright install --with-deps ${{ matrix.engine }}
+      - run: python tests/browser/engines.py ${{ matrix.engine }}
   # Netzprüfung der Live-Grundkarte. Meldet nur, blockiert nicht: Ein Ausfall des Kacheldienstes ist kein Codefehler.
   openfreemap:
     runs-on: ubuntu-24.04
