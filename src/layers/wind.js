@@ -1,0 +1,102 @@
+// Wind. Pfeile für Punktmessungen; Partikel nur für echte Vektorfelder.
+// Vektorfeld: { west,south,east,north,width,height,u:[],v:[] } in m/s, Zeile 0 = Norden, u=Ost, v=Nord.
+import { featureCollection } from '../core/geo.js';
+import { bind, geojson, setData } from './base.js';
+
+export function sampleField(f, lon, lat) {
+  if (lon < f.west || lon > f.east || lat < f.south || lat > f.north) return null;
+  const x = ((lon - f.west) / (f.east - f.west)) * (f.width - 1), y = ((f.north - lat) / (f.north - f.south)) * (f.height - 1);
+  const x0 = Math.floor(x), y0 = Math.floor(y), x1 = Math.min(f.width - 1, x0 + 1), y1 = Math.min(f.height - 1, y0 + 1);
+  const lerp = (a) => {
+    const q = [a[y0 * f.width + x0], a[y0 * f.width + x1], a[y1 * f.width + x0], a[y1 * f.width + x1]];
+    if (q.some((v) => v === null || v === undefined)) return null;
+    const top = q[0] + (q[1] - q[0]) * (x - x0), bottom = q[2] + (q[3] - q[2]) * (x - x0);
+    return top + (bottom - top) * (y - y0);
+  };
+  const u = lerp(f.u), v = lerp(f.v);
+  return u === null || v === null ? null : [u, v];
+}
+
+function arrowImage(size = 96) {
+  const c = document.createElement('canvas'); c.width = c.height = size;
+  const g = c.getContext('2d');
+  g.translate(size / 2, size / 2); g.scale(size / 24, size / 24);
+  g.beginPath(); g.moveTo(0, -10); g.lineTo(6, 2); g.lineTo(2, 0.5); g.lineTo(2, 9); g.lineTo(-2, 9); g.lineTo(-2, 0.5); g.lineTo(-6, 2); g.closePath();
+  g.lineWidth = 1.6; g.strokeStyle = '#08131f'; g.stroke(); g.fillStyle = '#e9f6ff'; g.fill();
+  return g.getImageData(0, 0, size, size);
+}
+
+/** Stationspunkte: { fromDeg (Herkunft), speedKmh } -> Pfeil zeigt wohin der Wind weht. */
+export const windArrowsLayer = {
+  slot: 'point',
+  mount({ map, id, before, data }) {
+    if (!map.hasImage('pme-arrow')) map.addImage('pme-arrow', arrowImage(), { pixelRatio: 4 });
+    const prep = (fc) => featureCollection((fc?.features ?? []).filter((f) => Number.isFinite(f.properties?.fromDeg)).map((f) => ({ ...f, properties: { ...f.properties, kind: 'wind', to: (f.properties.fromDeg + 180) % 360 } })));
+    return bind(map, {
+      before, selectable: [`${id}-arrow`],
+      sources: { [id]: geojson(prep(data)) },
+      layers: [{ id: `${id}-arrow`, type: 'symbol', source: id, layout: { 'icon-image': 'pme-arrow', 'icon-rotate': ['get', 'to'], 'icon-rotation-alignment': 'map', 'icon-allow-overlap': true, 'icon-size': ['interpolate', ['linear'], ['coalesce', ['get', 'speedKmh'], 10], 0, 0.7, 100, 1.7] }, paint: {} }],
+      apply: (m, d) => setData(m, id, prep(d)),
+    });
+  },
+};
+
+/** Partikel auf einem Canvas über der Karte. Pausiert unsichtbar; bei reduzierter Bewegung stehende Striche. */
+export const windFlowLayer = {
+  slot: 'point',
+  mount({ map, data, options }) {
+    let field = data, visible = true, raf = 0, last = 0;
+    const count = options.count ?? 450;
+    const canvas = document.createElement('canvas');
+    canvas.className = 'pme-wind';
+    Object.assign(canvas.style, { position: 'absolute', inset: '0', width: '100%', height: '100%', pointerEvents: 'none' });
+    map.getCanvasContainer().appendChild(canvas);
+    const g = canvas.getContext('2d');
+    const reduced = globalThis.matchMedia?.('(prefers-reduced-motion: reduce)').matches === true;
+    const spawn = () => ({ lon: field.west + Math.random() * (field.east - field.west), lat: field.south + Math.random() * (field.north - field.south), age: Math.random() * 60 });
+    let parts = Array.from({ length: count }, spawn);
+
+    const size = () => {
+      const r = Math.min(2, globalThis.devicePixelRatio || 1);
+      canvas.width = canvas.clientWidth * r; canvas.height = canvas.clientHeight * r; g.setTransform(r, 0, 0, r, 0, 0);
+    };
+    const step = (p, dt) => {
+      const uv = sampleField(field, p.lon, p.lat);
+      if (!uv || ++p.age > 70) { Object.assign(p, spawn()); return null; }
+      const from = map.project([p.lon, p.lat]);
+      p.lon += (uv[0] * dt) / (111320 * Math.cos((p.lat * Math.PI) / 180));
+      p.lat += (uv[1] * dt) / 110540;
+      return [from, map.project([p.lon, p.lat])];
+    };
+    const draw = (dt, fade) => {
+      if (fade) { g.globalCompositeOperation = 'destination-in'; g.fillStyle = 'rgba(0,0,0,0.90)'; g.fillRect(0, 0, canvas.clientWidth, canvas.clientHeight); g.globalCompositeOperation = 'source-over'; }
+      else g.clearRect(0, 0, canvas.clientWidth, canvas.clientHeight);
+      g.lineWidth = 1.4; g.strokeStyle = options.color ?? 'rgba(190,232,255,0.9)'; g.beginPath();
+      for (const p of parts) { const seg = step(p, dt); if (seg) { g.moveTo(seg[0].x, seg[0].y); g.lineTo(seg[1].x, seg[1].y); } }
+      g.stroke();
+    };
+    const loop = (t) => {
+      raf = 0;
+      if (!visible || document.hidden) return;
+      if (t - last > 33) { last = t; draw(420, true); }
+      raf = requestAnimationFrame(loop);
+    };
+    const run = () => { if (!visible || document.hidden) return; if (reduced) draw(1500, false); else if (!raf) raf = requestAnimationFrame(loop); };
+    const stop = () => { cancelAnimationFrame(raf); raf = 0; };
+    const clear = () => g.clearRect(0, 0, canvas.width, canvas.height);
+    const onResize = () => { size(); run(); };
+    const onVis = () => (document.hidden ? stop() : run());
+    const onMove = () => { clear(); if (reduced) run(); };
+    map.on('resize', onResize); map.on('move', onMove);
+    document.addEventListener('visibilitychange', onVis);
+    size(); run();
+    const remove = () => { stop(); map.off('resize', onResize); map.off('move', onMove); document.removeEventListener('visibilitychange', onVis); canvas.remove(); };
+    return {
+      layerIds: [], selectable: [],
+      setVisible(v) { visible = v; canvas.style.display = v ? '' : 'none'; v ? run() : stop(); },
+      setOpacity(k) { canvas.style.opacity = String(k); },
+      update(next) { field = next; parts = Array.from({ length: count }, spawn); clear(); run(); },
+      detach: remove, remove,
+    };
+  },
+};

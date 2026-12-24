@@ -1,0 +1,142 @@
+// Niederschlagsfeld: reine Rechenfunktionen (ohne DOM) plus Bildlayer.
+// Grid: { west, south, east, north, width, height, values: number[] (mm/h, Zeile 0 = Norden, null = keine Abdeckung), unit }
+
+export const PRECIP_SCALE = Object.freeze([
+  { min: 0.1, color: [150, 210, 250], alpha: 150, label: 'Spuren bis 0,5' },
+  { min: 0.5, color: [80, 165, 240], alpha: 180, label: '0,5 – 2' },
+  { min: 2, color: [30, 105, 215], alpha: 200, label: '2 – 5' },
+  { min: 5, color: [40, 170, 90], alpha: 215, label: '5 – 10' },
+  { min: 10, color: [245, 205, 45], alpha: 225, label: '10 – 25' },
+  { min: 25, color: [240, 120, 30], alpha: 235, label: '25 – 50' },
+  { min: 50, color: [200, 30, 100], alpha: 245, label: 'über 50' },
+]);
+
+export function colorFor(v) {
+  if (v === null || v === undefined || !(v >= PRECIP_SCALE[0].min)) return null;
+  let hit = PRECIP_SCALE[0];
+  for (const s of PRECIP_SCALE) if (v >= s.min) hit = s;
+  return hit;
+}
+
+export function validateGrid(g) {
+  if (!g || !(g.east > g.west) || !(g.north > g.south) || g.values?.length !== g.width * g.height) throw new TypeError('Ungültiges Niederschlagsraster');
+  if (g.unit !== 'mm/h') throw new TypeError(`Niederschlagsraster erwartet mm/h, erhalten: ${g.unit}. Summen (mm) nicht als Rate darstellen.`);
+  return g;
+}
+
+const mercY = (lat) => Math.log(Math.tan(Math.PI / 4 + (lat * Math.PI) / 360));
+const latFromMercY = (y) => (Math.atan(Math.exp(y)) * 360) / Math.PI - 90;
+
+/** Tastet das Lat/Lon-Raster auf Mercator-Zeilen ab (nächster Nachbar, keine neuen Werte). */
+export function toMercator(grid, scale = 8) {
+  const w = grid.width * scale, h = grid.height * scale;
+  const values = new Float32Array(w * h), mask = new Uint8Array(w * h);
+  const y0 = mercY(grid.north), y1 = mercY(grid.south);
+  for (let y = 0; y < h; y++) {
+    const lat = latFromMercY(y0 + ((y1 - y0) * (y + 0.5)) / h);
+    const row = Math.min(grid.height - 1, Math.max(0, Math.floor(((grid.north - lat) / (grid.north - grid.south)) * grid.height)));
+    for (let x = 0; x < w; x++) {
+      const v = grid.values[row * grid.width + Math.floor(x / scale)];
+      if (v !== null && v !== undefined) { values[y * w + x] = v; mask[y * w + x] = 1; }
+    }
+  }
+  return { width: w, height: h, values, mask };
+}
+
+/** Präzise: Quellraster unverändert eingefärbt. */
+export function renderPrecise({ width, height, values, mask }) {
+  const out = new Uint8ClampedArray(width * height * 4);
+  for (let i = 0; i < values.length; i++) {
+    const c = mask[i] ? colorFor(values[i]) : null;
+    if (c) out.set([c.color[0], c.color[1], c.color[2], c.alpha], i * 4);
+  }
+  return out;
+}
+
+function boxBlur(src, w, h, r) {
+  const tmp = new Float32Array(src.length), out = new Float32Array(src.length), n = 2 * r + 1;
+  for (let y = 0; y < h; y++) {
+    let s = 0;
+    for (let x = -r; x < w + r; x++) {
+      if (x + r < w) s += src[y * w + x + r];
+      if (x - r - 1 >= 0) s -= src[y * w + x - r - 1];
+      if (x >= 0 && x < w) tmp[y * w + x] = s / n;
+    }
+  }
+  for (let x = 0; x < w; x++) {
+    let s = 0;
+    for (let y = -r; y < h + r; y++) {
+      if (y + r < h) s += tmp[(y + r) * w + x];
+      if (y - r - 1 >= 0) s -= tmp[(y - r - 1) * w + x];
+      if (y >= 0 && y < h) out[y * w + x] = s / n;
+    }
+  }
+  return out;
+}
+
+/** Weich: Kern unverändert (Farbe und Deckung), außen ein auslaufender Saum. Nie in Gebiete ohne Abdeckung. */
+export function renderSoft(field, { radius = 10 } = {}) {
+  const { width: w, height: h, mask } = field;
+  const core = renderPrecise(field);
+  const planes = [0, 1, 2, 3].map(() => new Float32Array(w * h));
+  for (let i = 0; i < w * h; i++) {
+    const a = core[i * 4 + 3] / 255;
+    for (let k = 0; k < 3; k++) planes[k][i] = core[i * 4 + k] * a;
+    planes[3][i] = a;
+  }
+  const blurred = planes.map((p) => boxBlur(boxBlur(p, w, h, radius), w, h, radius));
+  const out = new Uint8ClampedArray(core);
+  for (let i = 0; i < w * h; i++) {
+    if (!mask[i] || core[i * 4 + 3] > 0) continue;
+    const a = blurred[3][i];
+    if (a <= 0.004) continue;
+    for (let k = 0; k < 3; k++) out[i * 4 + k] = blurred[k][i] / a;
+    out[i * 4 + 3] = Math.min(140, a * 255 * 1.15);
+  }
+  return out;
+}
+
+/** Schraffur über Bereichen ohne Abdeckung, damit „keine Daten“ nicht wie „trocken“ aussieht. */
+export function renderNoData({ width, height, mask }) {
+  const out = new Uint8ClampedArray(width * height * 4);
+  for (let y = 0; y < height; y++) for (let x = 0; x < width; x++) {
+    if (!mask[y * width + x]) out.set([128, 128, 140, (x + y) % 12 < 3 ? 120 : 35], (y * width + x) * 4);
+  }
+  return out;
+}
+
+function toDataUrl(rgba, w, h) {
+  const c = document.createElement('canvas'); c.width = w; c.height = h;
+  c.getContext('2d').putImageData(new ImageData(rgba, w, h), 0, 0);
+  return c.toDataURL('image/png');
+}
+
+const corners = (g) => [[g.west, g.north], [g.east, g.north], [g.east, g.south], [g.west, g.south]];
+
+export const precipitationLayer = {
+  slot: 'field',
+  mount({ map, id, before, data, options }) {
+    let opacity = 1, visible = true;
+    const render = (grid, opts) => {
+      validateGrid(grid);
+      const field = toMercator(grid, opts.scale ?? 8);
+      const rgba = opts.mode === 'precise' ? renderPrecise(field) : renderSoft(field, { radius: opts.radius ?? 9 });
+      const gaps = renderNoData(field);
+      for (let i = 3; i < rgba.length; i += 4) if (!field.mask[(i - 3) / 4]) rgba.set(gaps.subarray(i - 3, i + 1), i - 3);
+      return { url: toDataUrl(rgba, field.width, field.height), coordinates: corners(grid) };
+    };
+    map.addSource(id, { type: 'image', ...render(data, options) });
+    map.addLayer({ id, type: 'raster', source: id, paint: { 'raster-opacity': 0.9, 'raster-fade-duration': 0, 'raster-resampling': options.mode === 'precise' ? 'nearest' : 'linear' } }, before);
+    return {
+      layerIds: [id], selectable: [],
+      setVisible(v) { visible = v; map.setLayoutProperty(id, 'visibility', v ? 'visible' : 'none'); },
+      setOpacity(k) { opacity = k; map.setPaintProperty(id, 'raster-opacity', 0.9 * opacity); },
+      update(grid, opts) {
+        map.getSource(id).updateImage(render(grid, opts));
+        map.setPaintProperty(id, 'raster-resampling', opts.mode === 'precise' ? 'nearest' : 'linear');
+        this.setVisible(visible);
+      },
+      remove() { if (map.getLayer(id)) map.removeLayer(id); if (map.getSource(id)) map.removeSource(id); },
+    };
+  },
+};

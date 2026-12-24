@@ -1,0 +1,99 @@
+// Verwaltet Fachlayer über einem Kartenobjekt mit MapLibre-kompatibler API.
+// Ein Layertyp beschreibt nur, welche Quellen/Ebenen er braucht und wie er Daten überträgt.
+import { normalizeMeta } from './contract.js';
+
+/** Zeichenreihenfolge von unten nach oben. Grenzen und Orientierung liegen über den Wetterflächen. */
+export const SLOTS = Object.freeze(['field', 'area', 'hydro', 'boundary', 'ring', 'point', 'label']);
+export const anchorId = (slot) => `pme-anchor-${slot}`;
+
+export class LayerManager {
+  #map; #types; #layers = new Map(); #order = 0; #listeners = new Set();
+
+  constructor(map, types = {}) { this.#map = map; this.#types = types; }
+
+  register(name, type) { this.#types[name] = type; }
+  onChange(fn) { this.#listeners.add(fn); return () => this.#listeners.delete(fn); }
+  #emit() { for (const fn of this.#listeners) fn(this.list()); }
+
+  add(id, { type, data, meta, visible = true, opacity = 1, options = {} }) {
+    if (this.#layers.has(id)) throw new Error(`Layer bereits vorhanden: ${id}`);
+    const def = this.#types[type];
+    if (!def) throw new Error(`Unbekannter Layertyp: ${type}`);
+    const rec = { id, type, def, data, meta: normalizeMeta(meta), visible, opacity, options, order: ++this.#order, handle: null };
+    this.#layers.set(id, rec);
+    this.#mount(rec);
+    this.#emit();
+    return rec.id;
+  }
+
+  update(id, { data, meta, options } = {}) {
+    const rec = this.#get(id);
+    if (data !== undefined) rec.data = data;
+    if (meta !== undefined) rec.meta = normalizeMeta({ ...rec.meta, ...meta });
+    if (options !== undefined) rec.options = { ...rec.options, ...options };
+    if (rec.handle) rec.handle.update(rec.data, rec.options);
+    this.#emit();
+  }
+
+  setVisible(id, visible) { const r = this.#get(id); r.visible = !!visible; r.handle?.setVisible(r.visible); this.#emit(); }
+
+  setOpacity(id, opacity) {
+    const r = this.#get(id);
+    r.opacity = Math.min(1, Math.max(0, Number(opacity)));
+    r.handle?.setOpacity(r.opacity);
+    this.#emit();
+  }
+
+  /** Verschiebt einen Layer innerhalb seines Slots; delta > 0 = weiter nach oben. */
+  move(id, delta) {
+    const rec = this.#get(id);
+    const peers = this.#sorted().filter((r) => r.def.slot === rec.def.slot);
+    const i = peers.indexOf(rec), j = Math.min(peers.length - 1, Math.max(0, i + delta));
+    if (i === j) return;
+    [peers[i].order, peers[j].order] = [peers[j].order, peers[i].order];
+    this.#restack();
+    this.#emit();
+  }
+
+  remove(id) {
+    const rec = this.#get(id);
+    rec.handle?.remove();
+    this.#layers.delete(id);
+    this.#emit();
+  }
+
+  /** Nach einem Stilwechsel: Ebenen neu anlegen, Daten und Zustand bleiben im Speicher. */
+  remountAll() {
+    for (const rec of this.#layers.values()) { rec.handle?.detach?.(); rec.handle = null; }
+    for (const rec of this.#sorted()) this.#mount(rec);
+  }
+
+  destroy() {
+    for (const rec of this.#layers.values()) rec.handle?.remove();
+    this.#layers.clear();
+    this.#listeners.clear();
+  }
+
+  list() {
+    return this.#sorted().map(({ id, type, meta, visible, opacity, def }) => ({ id, type, slot: def.slot, meta, visible, opacity }));
+  }
+  has(id) { return this.#layers.has(id); }
+  /** MapLibre-Ebenen-IDs, die der Nutzer anklicken kann. */
+  selectableIds() { return [...this.#layers.values()].filter((r) => r.visible).flatMap((r) => r.handle?.selectable ?? []); }
+
+  #get(id) { const r = this.#layers.get(id); if (!r) throw new Error(`Unbekannter Layer: ${id}`); return r; }
+  #sorted() { return [...this.#layers.values()].sort((a, b) => SLOTS.indexOf(a.def.slot) - SLOTS.indexOf(b.def.slot) || a.order - b.order); }
+
+  #mount(rec) {
+    if (!this.#map) return;
+    rec.handle = rec.def.mount({ map: this.#map, id: `pme-${rec.id}`, before: anchorId(rec.def.slot), data: rec.data, options: rec.options });
+    rec.handle.setOpacity(rec.opacity);
+    rec.handle.setVisible(rec.visible);
+  }
+
+  #restack() {
+    for (const rec of this.#sorted()) for (const lid of rec.handle?.layerIds ?? []) {
+      if (this.#map.getLayer(lid)) this.#map.moveLayer(lid, anchorId(rec.def.slot));
+    }
+  }
+}
