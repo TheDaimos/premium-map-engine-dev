@@ -16,4 +16,6 @@ Mit Netzzugang im Labor „Grundkarte: OpenFreeMap“ wählen (Straßen, Landkre
 
 Doku: [API](docs/API.md) · [Architektur](docs/ARCHITEKTUR.md) · [Adapter](docs/ADAPTER.md) · [Integration](docs/INTEGRATION.md) · [Grafiken](docs/GRAFIKINVENTAR.md)
 
+Für die Zweitbewertung durch ChatGPT: [Ausarbeitungsbericht mit Bildern](docs/BERICHT_CHATGPT.md)
+
 Einstieg: [AGENTS.md](AGENTS.md) · [HANDOVER.md](HANDOVER.md) · [DEVELOPMENT_STATUS.md](DEVELOPMENT_STATUS.md) · [docs/](docs/)

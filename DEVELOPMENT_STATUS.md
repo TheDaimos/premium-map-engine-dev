@@ -3,7 +3,7 @@
 Status je Arbeitspaket: [ROADMAP.md](ROADMAP.md). Nichts ist ACCEPTED.
 
 ## Geprüft (in der Cloud-Umgebung, Software-WebGL)
-- `node --test tests/unit/*.test.mjs`: 21/21.
+- `node --test tests/unit/*.test.mjs`: 23/23.
 - `python3 tests/browser/smoke.py`: 8 Fenstergrößen, 10 Szenarien, 9 Stilwechsel, Antippen einer Warnfläche, Vergleich, Abbau, dazu ein nachgestelltes Handy (393×740, DPR 3, Touch; Szenarien B, C, H, J) – 0 Fehler. Nur Offline-Grundkarte.
 
 ## Ungeprüft

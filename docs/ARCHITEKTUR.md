@@ -15,14 +15,16 @@ MapLibre GL JS    wird von außen übergeben
 ```
 
 ## Slots (Zeichenreihenfolge von unten)
-`field` Niederschlag, Wolken → Straßen/Gewässer der Grundkarte → `area` Warnflächen → `hydro` (frei) → **Verwaltungsgrenzen** → `boundary` → `ring` Ringe, Zugrichtung → `hazard` bestätigte Abschnitte → `point` → `label`.
+Straßen (nur OpenFreeMap) → `field` Niederschlag, Wolken → Gewässer und Küstenlinie → `area` Warnflächen → `hydro` (frei) → **Verwaltungsgrenzen** → `boundary` Ringzahlen → Ortsnamen → `ring` Ringe, Zugrichtung → `hazard` bestätigte Abschnitte → `point` → `label` Warnbeschriftungen, „Keine Daten“.
+
+Bei Platzmangel gewinnt die höher liegende Ebene: Ortsnamen weichen Fachsymbolen. Eine einzelne Ebene kann per `slot` von ihrem Layertyp abweichen (`layers/base.js`).
 
 ## Lebenszyklus
 `createPremiumMap` → `ready` → Layer anlegen/aktualisieren → `destroy()`. Aufrufe vor `ready` werden eingereiht. Ein Stilwechsel baut nur die Kartenebenen neu auf; Daten, Sichtbarkeit, Deckkraft, Reihenfolge und Kamera bleiben.
 
 ## Grundkarten
 - `openfreemap`: eigene Stile auf Vektorkacheln, mit Straßen, Landkreisen (admin_level 6), Kachel-Schriften.
-- `offline`: Natural Earth. Ohne Straßen und Landkreise, Ortsnamen als HTML-Marker. Für Labor, Tests und als Rückfall.
+- `offline`: Natural Earth. Ohne Straßen und Landkreise, Ortsnamen als gezeichnete Kartensymbole. Für Labor, Tests und als Rückfall.
 
 ## Noch offen
 - Kein echter Geländerelief-Layer (Aurora Color unterscheidet Land/Wasser/Vegetation nur farblich).
