@@ -15,3 +15,6 @@
 ## D-10 Geglätteter Niederschlag als eigener Modus (2026-12-24)
 
 „Weich“ behält den unveränderten Rasterkern (fachliche Sperre). Für ein ruhigeres Bild gibt es `smooth`: Interpolation zwischen Zellmitten, gleiche Abdeckung, nasse Bildpunkte bleiben nass, keine höheren Werte. Die Konturen sind Darstellung, keine Messgrenzen; `precise` zeigt das Rohraster. Labor-Standard ist `smooth`, Engine-Standard bleibt `soft`. Status: von Christian noch nicht abgenommen.
+
+## D-11 · Effekte sind Darstellung, nie Daten (24.12.2026)
+Wolkenform und -höhe sowie Blitzform und -höhe sind Gestaltung. Ort und Alter eines Blitzes stammen ausschließlich aus den gelieferten Daten; ohne frischen Einschlag im Bildausschnitt blitzt nichts. Lichtimpulse bleiben unter drei je Sekunde und entfallen bei „Bewegung reduzieren“. Die Symbole bleiben die verlässliche Information.

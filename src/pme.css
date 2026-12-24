@@ -3,3 +3,6 @@
 .maplibregl-ctrl.maplibregl-ctrl-attrib{background:rgba(8,19,31,.75);color:#c3d0df}
 .maplibregl-ctrl.maplibregl-ctrl-attrib a{color:#e8d39a}
 .maplibregl-ctrl-attrib-button{filter:invert(.85)}
+.pme-marker::after{content:"";position:absolute;inset:-2px;border-radius:50%;border:1.5px solid var(--pme-marker);animation:pme-pulse 3.2s ease-out infinite;opacity:0}
+@keyframes pme-pulse{0%{transform:scale(1);opacity:.7}70%,100%{transform:scale(3.2);opacity:0}}
+@media (prefers-reduced-motion:reduce){.pme-marker::after{animation:none}}

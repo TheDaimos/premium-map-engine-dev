@@ -1,4 +1,4 @@
-# Entwicklungsstand · 0.4.0-dev · 24.12.2026
+# Entwicklungsstand · 0.5.0-dev · 24.12.2026
 
 Status je Arbeitspaket: [ROADMAP.md](ROADMAP.md). Nichts ist ACCEPTED.
 
@@ -8,6 +8,6 @@ Status je Arbeitspaket: [ROADMAP.md](ROADMAP.md). Nichts ist ACCEPTED.
 
 ## Ungeprüft
 - OpenFreeMap-Grundkarte: nur Mitternachtsblau von Christian auf Android angesehen (0.3.0-dev); Ebenenfolge in 0.4.0-dev nur per Test geprüft (Host in der Entwicklungsumgebung gesperrt).
-- Christian hat 0.2.0-dev und 0.3.0-dev auf einem Android-Handy angesehen; 0.4.0-dev ist auf keinem echten Gerät geprüft.
+- Christian hat 0.2.0-dev und 0.3.0-dev auf einem Android-Handy angesehen; 0.5.0-dev ist auf keinem echten Gerät geprüft.
 - Echte Geräte (iPad, Desktop-GPU), Touch, Speicherverbrauch, Bildrate.
 - Öffentliches Labor (GitHub Pages) ist aktiv; die Sichtprüfung dort macht Christian (Host in der Entwicklungsumgebung gesperrt).

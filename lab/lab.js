@@ -14,7 +14,7 @@ const state = {
   theme: THEMES[params.get('theme')] ? params.get('theme') : 'mitternacht',
   base: params.get('base') === 'openfreemap' ? 'openfreemap' : 'offline',
   scenario: SCENARIOS[params.get('scenario')] ? params.get('scenario') : 'rain',
-  precip: 'smooth', cloudStyle: null, cloudQuality: 'auto', cloudAnim: false, grouped: true,
+  precip: 'smooth', cloudStyle: null, cloudQuality: 'auto', cloudAnim: true, grouped: true,
 };
 if (innerWidth <= 760 && innerHeight < 700) document.body.classList.add('closed');
 
@@ -29,11 +29,13 @@ const timeline = createTimeline({ times: TIMES, now: NOW });
 const FIRST = (Date.parse(TIMES[0]) - NOW) / 60000, LAST = (Date.parse(TIMES.at(-1)) - NOW) / 60000;
 const minutesAt = () => (new Date(timeline.state().time).getTime() - NOW) / 60000;
 
+// Nur für Prüfbilder: ?flash=0.05 hält den Blitzeffekt in einem festen Moment an.
+const flashPreview = new URLSearchParams(location.search).has('flash') ? Number(new URLSearchParams(location.search).get('flash')) : null;
 function optionsFor(spec, minutes, precipMode) {
   const own = typeof spec.options === 'function' ? spec.options(minutes) : { ...spec.options };
   if (spec.type === 'precipitation') own.mode = precipMode;
   if (spec.type === 'clouds') { own.style = state.cloudStyle ?? own.style; own.quality = state.cloudQuality; own.animate = state.cloudAnim; }
-  if (spec.type === 'lightning') own.grouped = state.grouped;
+  if (spec.type === 'lightning') { own.grouped = state.grouped; own.effects = state.cloudAnim; if (flashPreview !== null) own.effectPhase = flashPreview; }
   if (spec.type === 'gauges') own.stale = spec.meta.quality === 'stale';
   return own;
 }
@@ -217,7 +219,7 @@ for (const [id, s] of Object.entries(CLOUD_STYLES)) $('cloudStyle').append(el('o
 $('precipMode').onchange = () => { state.precip = $('precipMode').value; applyTime(); };
 $('cloudStyle').onchange = () => { state.cloudStyle = $('cloudStyle').value; applyTime(); };
 $('cloudQuality').onchange = () => { state.cloudQuality = $('cloudQuality').value; applyTime(); };
-$('cloudAnim').onchange = () => { state.cloudAnim = $('cloudAnim').checked; applyTime(); };
+$('cloudAnim').onchange = () => { state.cloudAnim = $('cloudAnim').checked; loadScenario(state.scenario); };
 $('grouped').onchange = () => { state.grouped = $('grouped').checked; loadScenario(state.scenario); };
 
 // --- Vergleich ---

@@ -75,3 +75,26 @@ input{accent-color:var(--gold)}
   #status{top:36px;font-size:11px}#status li{padding:1px 6px;margin-bottom:2px}
   #note{top:36px;font-size:11px}
 }
+
+/* Oberfläche: Tiefe, Glas, ruhige Übergänge */
+header{box-shadow:0 6px 18px #0006;position:relative;z-index:5}
+.brand b{background:linear-gradient(100deg,#fff1c4,#d9b76a 45%,#a8773f 75%,#f0d99a);-webkit-background-clip:text;background-clip:text;color:transparent;font-weight:700}
+button,select{transition:border-color .18s,background-color .18s,box-shadow .18s,transform .08s}
+button:active{transform:translateY(1px)}
+button{background-image:linear-gradient(180deg,#ffffff0d,#ffffff00)}
+button:hover,select:hover{border-color:var(--gold);box-shadow:0 0 0 1px #d9b76a33,0 3px 12px #0005}
+button[aria-pressed=true]{box-shadow:inset 0 0 0 1px #d9b76a66,0 0 14px #d9b76a26}
+#panel{background:linear-gradient(180deg,#0e2038,#0a182b);scrollbar-width:thin;scrollbar-color:#2c4a6e transparent}
+#panel summary{letter-spacing:.03em}
+#themes .sw{box-shadow:inset 0 0 0 1px #ffffff1f,0 2px 8px #0006}
+#sim,#note,#info,#legend,#status li{backdrop-filter:blur(10px) saturate(1.3);-webkit-backdrop-filter:blur(10px) saturate(1.3);box-shadow:0 6px 20px #0007}
+#legend,#status li{background:#0a1a2ecc}#note,#info{background:#0a1a2ee6}#legend{border-color:#d9b76a44;border-radius:10px}
+#maps{position:relative}
+#maps::after{content:"";position:absolute;inset:0;pointer-events:none;z-index:2;box-shadow:inset 0 0 60px #0007,inset 0 1px 0 #ffffff12}
+#timeline{background:linear-gradient(180deg,#0f213a,#0a182b);box-shadow:0 -6px 18px #0005;z-index:3}
+input[type=range]{-webkit-appearance:none;appearance:none;background:transparent;height:20px}
+input[type=range]::-webkit-slider-runnable-track{height:6px;border-radius:999px;background:linear-gradient(90deg,#8a6a33,#d9b76a66);box-shadow:inset 0 1px 2px #0009}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:18px;height:18px;margin-top:-6px;border-radius:50%;border:2px solid #fff3d0;background:radial-gradient(circle at 35% 30%,#fff3d0,#d9b76a 55%,#8a6a33);box-shadow:0 0 0 4px #d9b76a2e,0 2px 6px #000a}
+input[type=range]::-moz-range-track{height:6px;border-radius:999px;background:linear-gradient(90deg,#8a6a33,#d9b76a66)}
+input[type=range]::-moz-range-thumb{width:14px;height:14px;border-radius:50%;border:2px solid #fff3d0;background:#d9b76a}
+@media (prefers-reduced-motion:reduce){button,select{transition:none}}

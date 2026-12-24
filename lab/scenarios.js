@@ -10,17 +10,27 @@ const iso = (min) => new Date(NOW + min * 60000).toISOString();
 
 const hash = (n) => { const x = Math.sin(n * 127.1) * 43758.5453; return x - Math.floor(x); };
 
+/** Zusammenhängendes 2D-Rauschen 0..1. */
+function smooth(x, y) {
+  const i = Math.floor(x), j = Math.floor(y), a = x - i, b = y - j;
+  const u = a * a * (3 - 2 * a), v = b * b * (3 - 2 * b);
+  const at = (p, q) => hash(p * 17.13 + q * 113.57);
+  return (at(i, j) * (1 - u) + at(i + 1, j) * u) * (1 - v) + (at(i, j + 1) * (1 - u) + at(i + 1, j + 1) * u) * v;
+}
+
 function precipGrid(minutes, { cells, gapWest = false }) {
-  const west = 3.5, east = 13.5, south = 50.5, north = 56, width = 100, height = 88;
+  const west = 3.5, east = 13.5, south = 50.5, north = 56, width = 200, height = 176;
   const values = new Array(width * height);
   for (let y = 0; y < height; y++) for (let x = 0; x < width; x++) {
     const lon = west + ((x + 0.5) / width) * (east - west), lat = north - ((y + 0.5) / height) * (north - south);
     let v = 0;
     for (const c of cells) {
       const cx = c.lon + (c.dLon ?? 0) * (minutes / 60), cy = c.lat + (c.dLat ?? 0) * (minutes / 60);
-      const dx = (lon - cx) / c.rx, dy = (lat - cy) / c.ry;
+      // Verzerrte Koordinaten und zusammenhängende Struktur ergeben ausgefranste, wandernde Zellen.
+      const wx = lon - (c.dLon ?? 0) * (minutes / 60), wy = lat - (c.dLat ?? 0) * (minutes / 60);
+      const dx = (lon - cx) / c.rx + (smooth(wx * 2.3, wy * 2.9) - 0.5) * 0.9, dy = (lat - cy) / c.ry + (smooth(wx * 2.7 + 9, wy * 2.1) - 0.5) * 0.9;
       const d = dx * dx + dy * dy;
-      if (d < 4) v += c.peak * Math.exp(-d * 2.2) * (0.72 + 0.56 * hash(x * 3.1 + y * 57.7));
+      if (d < 4) v += c.peak * Math.exp(-d * 2.2) * (0.55 + 0.6 * smooth(wx * 5.5, wy * 7) + 0.3 * smooth(wx * 13, wy * 17));
     }
     const uncovered = gapWest ? lon < 7.4 + (lat - 53) * 0.35 : lon < 4.2 && lat < 51.6;
     values[y * width + x] = uncovered ? null : Math.round(v * 10) / 10;

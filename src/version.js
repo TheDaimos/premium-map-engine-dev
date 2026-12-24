@@ -1,1 +1,1 @@
-export const PME_VERSION = '0.4.0-dev';
+export const PME_VERSION = '0.5.0-dev';

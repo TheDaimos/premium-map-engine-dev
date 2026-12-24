@@ -1,5 +1,13 @@
 # Änderungen
 
+## 0.5.0-dev – 2026-12-24
+
+- Volumenwolken (Raymarching durch 3D-Rauschen) mit Sonnenlicht, Selbstschatten, Türmen, Amboss und Bodenschatten
+- Verzweigte 3D-Blitze an den gelieferten frischen Einschlägen; die Wolke leuchtet mit; höchstens zwei Impulse je 2,4 s; aus bei „Bewegung reduzieren“
+- Wolken treten beim Hineinzoomen zurück; „Automatisch“ drosselt sich auf langsamen Geräten
+- Simulierter Niederschlag mit natürlicher Struktur und doppelter Auflösung
+- Standortmarker mit ruhigem Puls; Labor-Oberfläche überarbeitet
+
 ## 0.4.0-dev – 2026-12-24
 
 Nach Christians Handybildern mit der OpenFreeMap-Grundkarte.

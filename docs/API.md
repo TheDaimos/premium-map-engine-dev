@@ -33,7 +33,7 @@ Zusätzlich nötig: `vendor/maplibre/maplibre-gl.css` und `src/pme.css`.
 | `warnings` | GeoJSON-Flächen: `level 1–4`, `phenomenon`, `onset`, `expires`, `headline` | `now`, `showExpired` |
 | `water-sections` | GeoJSON-Linien: `basis: official_warning\|official_section`, `status: confirmed\|forecast`, `water: river\|coast` | |
 | `gauges` | GeoJSON-Punkte: `level`, `unit`, `datum`, `trend` | |
-| `lightning` | GeoJSON-Punkte: `time`, `danger` (von der Anwendung) | `now`, `grouped` |
+| `lightning` | GeoJSON-Punkte: `time`, `danger` (von der Anwendung) | `now`, `grouped`, `effects` (3D-Blitz, Standard an) |
 | `points` | GeoJSON-Punkte: `condition`, `semantics` | |
 | `motion` | `[{from,bearingDeg,speedKmh,minutes,spreadDeg}]` | |
 | `wind-arrows` | GeoJSON-Punkte: `fromDeg`, `speedKmh` | |
