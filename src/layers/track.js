@@ -60,7 +60,7 @@ export const trackLayer = {
 /** Wegpunkt: Scheibe mit Buchstabe (beobachtet) oder offener Ring (Prognose). */
 function wayIcon(label, forecast) {
   const c = document.createElement('canvas'), r = label ? 10 : 4.5, s = r * 2 + 4; c.width = c.height = s * 4; const g = c.getContext('2d'); g.scale(4, 4); g.translate(s / 2, s / 2);
-  g.beginPath(); g.arc(0, 0, r, 0, Math.PI * 2); g.fillStyle = label || forecast ? '#0b1622' : '#ffffff'; g.fill(); if (forecast) g.setLineDash([2.6, 1.8]); g.lineWidth = 1.6; g.strokeStyle = forecast ? '#b79cff' : label ? '#ffffff' : '#0b1622'; g.stroke();
+  g.beginPath(); g.arc(0, 0, r, 0, Math.PI * 2); g.fillStyle = label ? '#0b1622' : forecast ? '#4a3390' : '#ffffff'; g.fill(); if (forecast) g.setLineDash([2.6, 1.8]); g.lineWidth = 1.6; g.strokeStyle = forecast ? '#b79cff' : label ? '#ffffff' : '#0b1622'; g.stroke();
   if (label) { g.fillStyle = '#ffffff'; g.font = '700 11px system-ui, sans-serif'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(label, 0, 0.5); }
   return c;
 }

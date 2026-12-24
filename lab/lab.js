@@ -1,6 +1,8 @@
 import * as maplibre from '../vendor/maplibre/maplibre-gl.mjs';
-import { createPremiumMap, createTimeline, buildStyle, PME_VERSION, THEMES, FAMILIES, FUTURE_THEMES, VIEW_MODES, CLOUD_STYLES, PRECIP_SCALE, LEVELS, SEMANTICS, QUALITY, POINT_KINDS, LIGHTNING_COLORS, LIGHTNING_MODES, RESOLUTION_PROFILES, LIGHT_PROFILES, QUALITY_LEVELS, FRESH_MINUTES, SECTION_STATUS, conditionIcon, gaugeIcon, clusterSwatch } from '../src/index.js';
-import { SCENARIOS, REFERENCE, NOW, TIMES } from './scenarios.js';
+import { createPremiumMap, createTimeline, buildStyle, PME_VERSION, THEMES, FAMILIES, FUTURE_THEMES, VIEW_MODES, CLOUD_STYLES, PRECIP_SCALE, LEVELS, SEMANTICS, QUALITY, POINT_KINDS, LIGHTNING_COLORS, LIGHTNING_MODES, RESOLUTION_PROFILES, LIGHT_PROFILES, QUALITY_LEVELS, FRESH_MINUTES, SECTION_STATUS, conditionIcon, gaugeIcon, clusterSwatch, createViewBar, createTimeBar, createSnapshots, createFallbackMap, hasWebGL2, formatTime, VIEW_PROFILES, FRONT_TYPES, TEMPERATURE_SCALE, CELL_STATES } from '../src/index.js';
+import { SCENARIOS as BASE_SCENARIOS, REFERENCE, NOW, TIMES } from './scenarios.js';
+import { NEXT_SCENARIOS, synopticMachine } from './scenarios-next.js';
+const SCENARIOS = { ...BASE_SCENARIOS, ...NEXT_SCENARIOS };
 
 const $ = (id) => document.getElementById(id);
 const el = (tag, props = {}, ...kids) => { const n = Object.assign(document.createElement(tag), props); n.append(...kids); return n; };
@@ -16,7 +18,7 @@ const state = {
   scenario: SCENARIOS[params.get('scenario')] ? params.get('scenario') : 'rain',
   precip: 'smooth', cloudStyle: null, cloudQuality: QUALITY_LEVELS[params.get('quality')] ? params.get('quality') : 'auto', cloudAnim: !params.has('still'),
   mode: 'combined', profile: 'classic', effects: !params.has('still') || params.has('flash'), curtains: true, patterns: 'selected', // ?still: ruhiges Bild für Prüfungen; mit ?flash zusätzlich ein eingefrorener Blitz
-  radii: { observation: 50, storm: null, danger: null }, aura: 40,
+  radii: { observation: 50, storm: null, danger: null }, aura: 40, view: null, viewOptions: {}, run: null, step: 0, wind: '', temperature: false, zone: 'UTC',
 };
 const small = matchMedia('(max-width:820px),(max-height:500px)');
 const setPanel = (open) => { document.body.classList.toggle('closed', !open); $('toggle').setAttribute('aria-expanded', String(open)); };
@@ -25,12 +27,23 @@ setPanel(!small.matches && !params.has('embed'));
 const geo = {};
 await Promise.all(['rivers', 'coastline'].map(async (n) => { geo[n] = await (await fetch(`${geoBase}${n}.geojson`)).json(); }));
 
-const make = (container, themeId) => createPremiumMap({ maplibre: lib, container, themeId, base: state.base, geoBase, center: REFERENCE.lngLat, zoom: 7, radiusKm: 50 });
+const noGl = params.has('nogl') || !hasWebGL2(); // ?nogl: Ersatzkarte prüfen
+const make = (container, themeId) => (noGl ? createFallbackMap : createPremiumMap)({ maplibre: lib, container, themeId, base: state.base, geoBase, center: REFERENCE.lngLat, zoom: 7, radiusKm: 50 });
 const map = make('map', state.theme);
 let mapB = null, syncing = false, specs = [];
 
-const timeline = createTimeline({ times: TIMES, now: NOW });
-const FIRST = (Date.parse(TIMES[0]) - NOW) / 60000, LAST = (Date.parse(TIMES.at(-1)) - NOW) / 60000;
+let timeline = null, bar = null, times = TIMES, shots = null;
+const zoneName = () => (state.zone === 'local' ? undefined : state.zone);
+/** Zeitachse des Szenarios; die Leiste liegt außerhalb der Kartenfläche. */
+function useTimes(next) {
+  const open = bar?.isOpen ?? false;
+  timeline?.destroy(); bar?.destroy(); times = next;
+  timeline = createTimeline({ times, now: NOW });
+  bar = createTimeBar({ root: $('timeline'), timeline, times, now: NOW, timeZone: zoneName(), onOpen: (v) => { viewBars.forEach((b) => b.set(state.view, { timeOpen: v })); if (v) thumbnails(); else shots?.cancel(); } });
+  for (const [id, node] of Object.entries({ prev: bar.back, play: bar.play, next: bar.forward, time: bar.input, timeLabel: bar.label, live: bar.live, speed: bar.speed })) node.id = id;
+  bar.setOpen(open);
+  timeline.onChange(applyTime);
+}
 const minutesAt = () => (new Date(timeline.state().time).getTime() - NOW) / 60000;
 
 // Nur für Prüfbilder: ?flash=0.05 hält den Blitzeffekt in einem festen Moment an.
@@ -44,6 +57,10 @@ function optionsFor(spec, minutes, precipMode) {
     Object.assign(own, { mode: state.mode, profile: state.profile, effects: state.effects, effectLoop: true, phase: timeline.state().phase === 'live' ? 'simulation' : 'replay' });
     if (flashPreview !== null) own.effectPhase = flashPreview;
   }
+  if (spec.type === 'synoptic') Object.assign(own, state.step ? { step: state.step } : {}, state.wind ? { wind: state.wind === 'off' ? false : state.wind } : {}, { temperature: state.temperature });
+  if (spec.type === 'track') own.timeZone = zoneName();
+  Object.assign(own, state.viewOptions[spec.type]); // Vorgaben der gewählten Ansicht
+  if (spec.type === 'clouds') own.curtains = state.curtains;
   if (spec.type === 'warnings') own.patterns = state.patterns;
   if (spec.type === 'gauges') own.stale = spec.meta.quality === 'stale';
   return own;
@@ -51,11 +68,12 @@ function optionsFor(spec, minutes, precipMode) {
 
 function fill(target, precipMode) {
   const m = minutesAt();
-  for (const s of specs) target.addLayer(s.id, { type: s.type, data: s.at(m), meta: { ...s.meta, validAt: s.meta.validAt ?? timeline.state().time }, options: optionsFor(s, m, precipMode) });
+  for (const s of specs) target.addLayer(s.id, { type: s.type, data: s.at(m, state.run), meta: { ...s.meta, validAt: s.meta.validAt ?? timeline.state().time }, options: optionsFor(s, m, precipMode) });
 }
 /** Darstellungsmodus steuert auch, ob Wolken gezeigt werden; der einzelne Ebenenschalter hat Vorrang. */
+const viewHides = (type) => !!state.view && VIEW_PROFILES[state.view].hide.includes(type);
 const modeHides = (type) => type === 'clouds' && specs.some((s) => s.type === 'lightning') && !LIGHTNING_MODES[state.mode].effects;
-const shown = (s) => (userShown.has(s.id) ? userShown.get(s.id) : !modeHides(s.type));
+const shown = (s) => (userShown.has(s.id) ? userShown.get(s.id) : !viewHides(s.type) && !(modeHides(s.type) && state.view !== 'storm3d'));
 function clear(target) { for (const l of target.listLayers()) target.removeLayer(l.id); }
 
 function loadScenario(id) {
@@ -66,9 +84,13 @@ function loadScenario(id) {
   state.mode = sc.mode ?? 'combined'; state.profile = sc.profile ?? 'classic'; $('profile').value = state.profile;
   state.radii = { observation: 50, storm: null, danger: null, ...sc.radii };
   userShown.clear();
+  state.view = sc.view3d ?? null; state.viewOptions = state.view ? { ...VIEW_PROFILES[state.view].options } : {}; if (sc.mode && state.view !== 'classic' && state.viewOptions.lightning) state.viewOptions.lightning = { ...state.viewOptions.lightning, mode: sc.mode };
+  state.run = null; $('run').replaceChildren(el('option', { value: '', textContent: 'Neuester bekannter' }), ...(sc.runs ? synopticMachine().runs('synoptik').map((r) => el('option', { value: r, textContent: `Lauf ${formatTime(r, { timeZone: zoneName(), date: true })}` })) : [])); $('run').disabled = !sc.runs;
+  useTimes(sc.times ?? TIMES);
+  bar.setGaps(sc.gap ? [{ from: NOW + sc.gap[0] * 60000, to: NOW + sc.gap[1] * 60000 }] : sc.runs ? synopticMachine().gaps('synoptik') : []);
   timeline.live();
   if (sc.start !== undefined) timeline.seekTime(NOW + sc.start * 60000);
-  clear(map); if (mapB) clear(mapB);
+  shots?.cancel(); clear(map); if (mapB) clear(mapB);
   specs = sc.layers(geo);
   fill(map, state.precip); if (mapB) fill(mapB, $('compareMode').value);
   $('scenarioText').textContent = sc.text;
@@ -79,7 +101,9 @@ function loadScenario(id) {
   for (const t of [map, mapB]) t?.setLighting($('lighting').value);
   syncRadii(); applyRadii();
   $('info').hidden = true;
-  applyTime();
+  if (sc.compare !== undefined && sc.compare !== $('compare').checked) { $('compare').checked = sc.compare; $('compare').onchange(); }
+  if (sc.timeOpen !== undefined && !small.matches) bar.setOpen(sc.timeOpen); else if (bar.isOpen) bar.setOpen(!!sc.timeOpen);
+  syncViews(); applyTime();
 }
 
 /** Inkrementell: nur Daten tauschen, Layer bleiben bestehen. */
@@ -87,34 +111,21 @@ function applyTime() {
   const st = timeline.state(), m = minutesAt();
   const gap = SCENARIOS[state.scenario].gap;
   const inGap = !!gap && m >= gap[0] && m <= gap[1];
+  const noFrame = SCENARIOS[state.scenario].runs && specs.some((s) => s.type === 'synoptic' && shown(s) && !s.at(m, state.run));
   for (const [target, mode] of [[map, state.precip], [mapB, $('compareMode').value]]) {
     if (!target?.ready) continue;
     for (const s of specs) {
       if (!target.hasLayer(s.id)) continue;
       const hidden = inGap && s.type === 'precipitation';
-      target.updateLayer(s.id, { data: s.at(m), options: optionsFor(s, m, mode), meta: { quality: hidden ? 'missing' : s.meta.quality ?? 'ok', validAt: s.meta.validAt ?? st.time } });
+      target.updateLayer(s.id, { data: s.at(m, state.run), options: optionsFor(s, m, mode), meta: { quality: hidden ? 'missing' : s.meta.quality ?? 'ok', validAt: s.meta.validAt ?? st.time } });
       target.setLayerVisible(s.id, shown(s) && !hidden);
     }
   }
-  $('note').hidden = !inGap;
-  $('note').textContent = 'Zeitlücke: für diesen Zeitpunkt liegen keine Niederschlagsdaten vor.';
+  $('note').hidden = !inGap && !noFrame;
+  $('note').textContent = noFrame ? 'Für diesen Zeitpunkt liegt keine Analyse oder Prognose vor.' : 'Zeitlücke: für diesen Zeitpunkt liegen keine Niederschlagsdaten vor.';
   renderStatus(inGap);
-  const gapBar = $('gap');
-  gapBar.hidden = !gap;
-  if (gap) {
-    const pos = (min) => ((min - FIRST) / (LAST - FIRST)) * 100;
-    gapBar.style.left = `${pos(gap[0])}%`; gapBar.style.width = `${pos(gap[1]) - pos(gap[0])}%`;
-  }
-  $('time').value = st.index;
-  const label = { live: 'Live', history: 'Historie', forecast: 'Prognose' }[st.phase];
-  $('timeLabel').textContent = `${label} ${m > 0 ? '+' : ''}${m} min · ${st.time.slice(11, 16)} UTC`;
-  $('timeLabel').dataset.phase = st.phase;
   $('replay').hidden = st.phase !== 'history';
-  $('timeLabel').title = $('timeLabel').textContent;
-  if (small.matches) $('timeLabel').textContent = `${st.time.slice(11, 16)} ${st.phase === 'live' ? 'Live' : `${m > 0 ? '+' : ''}${m} min`}`;
   syncDock();
-  $('play').textContent = st.playing ? '⏸' : '▶';
-  $('play').setAttribute('aria-pressed', String(st.playing));
 }
 
 /** Sichtbarer Hinweis, wenn eine Quelle veraltet, unvollständig oder ohne Daten ist. */
@@ -127,6 +138,9 @@ function renderStatus(inGap) {
     li.dataset.quality = quality;
     return [li];
   });
+  // Bei Modelldaten stehen Produkt, Lauf und Gültigkeit immer sichtbar im Bild.
+  const syn = specs.find((s) => s.type === 'synoptic'), frame = syn && shown(syn) ? syn.at(minutesAt(), state.run) : null;
+  if (frame) items.unshift(el('li', { textContent: `${frame.kind === 'forecast' ? 'Prognose' : 'Analyse'} · ${frame.runTime ? `Lauf ${formatTime(frame.runTime, { timeZone: zoneName(), date: true })} · ` : ''}gültig ${formatTime(frame.validTime, { timeZone: zoneName(), date: true })} · ${frame.source}` }));
   $('status').replaceChildren(...items);
   $('status').hidden = !items.length;
 }
@@ -149,6 +163,12 @@ function renderLegend(list) {
   const rows = [];
   const swatch = (color, text) => { const i = el('i'); i.style.background = color; return el('div', {}, i, text); };
   if (list.some((l) => l.type === 'precipitation')) rows.push(el('b', { textContent: 'Niederschlag mm/h' }), ...PRECIP_SCALE.map((s) => swatch(`rgb(${s.color})`, s.label)), swatch('repeating-linear-gradient(45deg,#888 0 2px,#333 2px 5px)', 'keine Abdeckung'));
+  if (list.some((l) => l.type === 'synoptic')) {
+    rows.push(el('b', { textContent: 'Synoptik' }), swatch('linear-gradient(#0000 40%,#c9d9ea 40% 60%,#0000 60%)', 'Isobare (hPa, Meereshöhe)'), ...Object.values(FRONT_TYPES).map((f) => swatch(f.night, f.label)), el('div', { className: 'hint', textContent: 'H/T gestrichelt unterstrichen = aus dem Druckfeld abgeleitet. Windfieder: 5 / 10 / 50 Knoten, Schaft zeigt zur Herkunft.' }));
+    if (state.temperature) rows.push(el('div', { style: `height:8px;border-radius:4px;background:linear-gradient(90deg,${TEMPERATURE_SCALE.map(([, c]) => `rgb(${c})`)})` }), el('div', { textContent: '−30 °C … +40 °C' }));
+  }
+  if (list.some((l) => l.type === 'clouds')) rows.push(el('div', { className: 'hint', textContent: 'Wolken und Niederschlagsvorhänge: stilisiert, keine Messung von Art, Höhe oder Dichte. Vorhänge nur, wo das Raster Niederschlag belegt.' }));
+  if (list.some((l) => l.type === 'track')) rows.push(el('b', { textContent: 'Zugbahn' }), swatch('#fff', 'beobachtet'), swatch('#b79cff', 'Prognose, Fläche = gelieferte Unsicherheit'));
   if (list.some((l) => l.type === 'warnings')) rows.push(el('b', { textContent: 'Warnstufen' }), ...Object.values(LEVELS).map((v) => swatch(v.color, v.label)));
   const icon = (canvas, text) => { const img = el('img', { src: canvas.toDataURL(), alt: '', width: 16, height: 16 }); return el('div', {}, img, text); };
   if (list.some((l) => l.type === 'lightning')) rows.push(el('b', { textContent: 'Blitze' }), icon(clusterSwatch(LIGHTNING_COLORS.fresh), `aktiv, bis ${FRESH_MINUTES} min`), icon(clusterSwatch(LIGHTNING_COLORS.older), '10–120 min'), icon(clusterSwatch(LIGHTNING_COLORS.extreme), 'extreme Aktivität'), icon(clusterSwatch(LIGHTNING_COLORS.danger), 'aktuell im Gefahrenradius (Vorgabe der App)'), el('div', { className: 'hint', textContent: 'Räumliche Blitze: Ort und Zeit aus den Daten, Form und Höhe illustrativ.' }));
@@ -164,11 +184,14 @@ function renderLegend(list) {
 }
 map.on('layers', renderLayers);
 
-const LABELS = { levelLabel: 'Stufe', statusLabel: 'Status', basisLabel: 'Grundlage', onset: 'Beginn', expires: 'Ende', level: 'Wasserstand', datum: 'Bezug', trend: 'Trend', measuredAt: 'Messzeit', forecast: 'Prognose', ageMinutes: 'Alter (min)', count: 'Blitze', fresh: 'davon aktuell', distanceKm: 'Entfernung (km)', speedKmh: 'Wind (km/h)', fromDeg: 'aus Grad', conditionLabel: 'Zustand', source: 'Quelle' };
+const LABELS = { levelLabel: 'Stufe', statusLabel: 'Status', basisLabel: 'Grundlage', onset: 'Beginn', expires: 'Ende', level: 'Wasserstand', datum: 'Bezug', trend: 'Trend', measuredAt: 'Messzeit', forecast: 'Prognose', ageMinutes: 'Alter (min)', count: 'Blitze', fresh: 'davon aktuell', distanceKm: 'Entfernung (km)', speedKmh: 'Wind (km/h)', fromDeg: 'aus Grad', conditionLabel: 'Zustand', source: 'Quelle', hPa: 'Luftdruck (hPa)', note: 'Hinweis', time: 'Zeit' };
 const STATUS = { active: 'Aktiv', announced: 'Angekündigt', expired: 'Abgelaufen' }, TRENDS = { rising: 'steigend', falling: 'fallend', steady: 'gleichbleibend' }, CLUSTER_STATE = { active: 'Aktiver Cluster', older: 'Älterer Cluster', extreme: 'Cluster mit extremer Aktivität' };
-map.on('select', ({ hits }) => {
-  if (!hits.length) { $('info').hidden = true; return; }
-  $('infoBody').replaceChildren(el('b', { textContent: `${hits.length} Objekt${hits.length > 1 ? 'e' : ''}` }), ...hits.slice(0, 12).map(({ detail: d }) => {
+map.on('select', ({ hits, lngLat }) => {
+  // Rasterabfrage: immer der gelieferte Originalwert, unabhängig von Weich oder Interpoliert.
+  const cell = ['radar', null].includes(state.view) || !hits.length ? map.inspect(lngLat).find((c) => c.state !== 'outside') : null;
+  if (!hits.length && !cell) { $('info').hidden = true; return; }
+  const extra = cell ? [el('article', {}, el('strong', { textContent: 'Niederschlag an dieser Stelle' }), el('dl', {}, el('dt', { textContent: 'Zustand' }), el('dd', { textContent: CELL_STATES[cell.state] }), ...(cell.value === null ? [] : [el('dt', { textContent: 'Rasterwert' }), el('dd', { textContent: `${String(cell.value).replace('.', ',')} ${cell.unit}` })])))] : [];
+  $('infoBody').replaceChildren(...(hits.length ? [el('b', { textContent: `${hits.length} Objekt${hits.length > 1 ? 'e' : ''}` })] : []), ...hits.slice(0, 12).map(({ detail: d }) => {
     const title = d.title ?? (d.kind === 'cluster' ? CLUSTER_STATE[d.state] : d.kind === 'strike' ? (d.danger ? 'Blitz im Gefahrenradius' : 'Einzelblitz') : d.kind === 'wind' ? 'Wind' : d.phenomenonLabel ?? 'Objekt');
     const dl = el('dl');
     for (const [key, name] of Object.entries(LABELS)) {
@@ -179,7 +202,7 @@ map.on('select', ({ hits }) => {
     }
     if (d.kind === 'warning') dl.append(el('dt', { textContent: 'Status' }), el('dd', { textContent: STATUS[d.status] ?? '–' }));
     return el('article', {}, el('strong', { textContent: title }), dl);
-  }));
+  }), ...extra);
   $('info').hidden = false;
   syncDock();
 });
@@ -264,14 +287,52 @@ document.addEventListener('fullscreenchange', () => { if (!document.fullscreenEl
 // --- Blitze: Darstellung und Cluster-Navigation ---
 for (const [id, m] of Object.entries(LIGHTNING_MODES)) {
   const b = el('button', { type: 'button', textContent: { single: 'Einzeln', atmosphere: 'Atmo' }[id] && small.matches ? { single: 'Einzeln', atmosphere: 'Atmo' }[id] : m.label }); b.dataset.mode = id;
-  b.onclick = () => { state.mode = id; userShown.delete('clouds'); applyTime(); };
+  b.onclick = () => { state.mode = id; if (state.viewOptions.lightning) state.viewOptions = { ...state.viewOptions, lightning: { ...state.viewOptions.lightning, mode: id } }; userShown.delete('clouds'); applyTime(); };
   $('lightningModes').append(b);
 }
+for (const [id, text] of [['precise', 'Präzise'], ['soft', 'Weich'], ['smooth', 'Interpoliert']]) { const b = el('button', { type: 'button', textContent: text }); b.dataset.mode = id; b.onclick = () => { state.precip = id; $('precipMode').value = id; applyTime(); }; $('precipModes').append(b); }
+
+// --- Ansichten: eine Karte, sechs Darstellungen ---
+const viewBars = [createViewBar({ root: $('viewsTop'), onSelect: setView }), createViewBar({ root: $('viewsBottom'), onSelect: setView })];
+function setView(id) {
+  if (id === 'time') { bar.setOpen(!bar.isOpen); return; }
+  state.view = id; state.viewOptions = { ...VIEW_PROFILES[id].options }; userShown.clear();
+  for (const t of [map, mapB]) t?.applyView(id);
+  const synoptic = id === 'synoptic';
+  if (synoptic && map.getCamera().zoom > 5.4) { state.zoomBefore = map.getCamera(); map.setCamera({ zoom: 4.6, pitch: 0, bearing: 0 }); } else if (!synoptic && state.zoomBefore) { map.setCamera({ ...state.zoomBefore, pitch: VIEW_PROFILES[id].camera.pitch }); state.zoomBefore = null; }
+  syncViews(); applyTime(); renderLegend(map.listLayers());
+}
+function syncViews() { const c = map.getCapabilities(); for (const b of viewBars) { b.set(state.view, { timeOpen: bar?.isOpen }); b.setCapabilities(c); } }
+
+/** Vorschaubilder: eine einzige kleine Hilfskarte, nacheinander gezeichnet und danach abgebaut. */
+async function thumbnails() {
+  shots?.cancel();
+  const live = times.findLastIndex((t) => Date.parse(t) <= NOW), pick = [...new Set([0, Math.round(live / 3), Math.round((live * 2) / 3), live, Math.round((live + times.length - 1) / 2)])].map((i) => times[i]);
+  bar.setThumbnails(pick.map((time) => ({ time })));
+  const job = shots = createSnapshots({ times: pick, make: (host) => { const m = make(host, state.theme); m.setLighting($('lighting').value); return m; },
+    draw: (m, time, first) => {
+      const min = (Date.parse(time) - NOW) / 60000, gap = SCENARIOS[state.scenario].gap, hidden = gap && min >= gap[0] && min <= gap[1];
+      for (const sp of specs) {
+        if (sp.type === 'warnings' || sp.type === 'gauges' || sp.type === 'points') continue;
+        const o = { data: sp.at(min, state.run), options: { ...optionsFor(sp, min, state.precip), quality: 'eco', animate: false, effects: false } };
+        if (first) m.addLayer(sp.id, { type: sp.type, meta: sp.meta, ...o }); else m.updateLayer(sp.id, o);
+        m.setLayerVisible(sp.id, shown(sp) && !(hidden && sp.type === 'precipitation'));
+      }
+      const c = map.getCamera(); m.setCamera({ ...c, zoom: c.zoom - 1.9 }, { animate: false });
+    } });
+  const done = await job.result;
+  if (done && shots === job) bar.setThumbnails(done);
+}
+
 function syncDock() {
   const has = specs.some((s) => s.type === 'lightning');
   $('lightningModes').hidden = !has; $('lightningPanel').open ||= has;
-  document.querySelectorAll('#lightningModes button').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.mode === state.mode)));
-  const list = has ? map.getClusters() : [], chosen = map.getSelectedCluster();
+  const rainOnly = state.view === 'radar' && specs.some((s) => s.type === 'precipitation');
+  if (state.view && state.view !== 'classic' && state.view !== 'storm3d' && state.view !== 'hazard') $('lightningModes').hidden = true;
+  $('precipModes').hidden = !rainOnly;
+  document.querySelectorAll('#precipModes button').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.mode === state.precip)));
+  document.querySelectorAll('#lightningModes button').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.mode === (state.viewOptions.lightning?.mode ?? state.mode))));
+  const list = has && !viewHides('lightning') ? map.getClusters() : [], chosen = map.getSelectedCluster();
   $('clusterNav').hidden = !list.length;
   $('clusterText').textContent = chosen ? `${chosen.count} Blitze · ${Math.round(chosen.distance)} km` : `${list.length} Cluster`;
 }
@@ -312,26 +373,19 @@ $('compare').onchange = () => {
     fill(mapB, $('compareMode').value);
     mapB.setLighting($('lighting').value); applyRadii();
     const b = mapB;
-    b.on('ready', () => { b.setCamera(map.getCamera(), { animate: false }); follow(b, map); follow({ map: map.map, getCamera: () => map.getCamera() }, { map: { jumpTo: (c) => mapB === b && b.map.jumpTo(c) } }); applyTime(); });
+    b.on('ready', () => { b.setCamera(map.getCamera(), { animate: false }); if (noGl) return applyTime(); follow(b, map); follow({ map: map.map, getCamera: () => map.getCamera() }, { map: { jumpTo: (c) => mapB === b && b.map.jumpTo(c) } }); applyTime(); });
   } else { mapB?.destroy(); mapB = null; $('mapB').hidden = true; map.resize(); }
 };
 $('compareTheme').onchange = () => mapB?.setTheme($('compareTheme').value);
 $('compareMode').onchange = () => applyTime();
 
-// --- Zeitachse ---
-$('time').max = TIMES.length - 1;
-for (const [min, text] of [[-120, '−2 h'], [-60, '−1 h'], [0, 'Jetzt'], [60, '+1 h']]) {
-  const tick = el('span', { textContent: text });
-  tick.style.left = `${((min - FIRST) / (LAST - FIRST)) * 100}%`;
-  $('ticks').append(tick);
-}
-$('time').oninput = () => { timeline.pause(); timeline.seek(+$('time').value); };
-$('prev').onclick = () => { timeline.pause(); timeline.step(-1); };
-$('next').onclick = () => { timeline.pause(); timeline.step(1); };
-$('play').onclick = () => (timeline.state().playing ? timeline.pause() : timeline.play());
-$('speed').onchange = () => { const v = +$('speed').value; timeline.setDirection(v); timeline.setSpeed(Math.abs(v)); };
-$('live').onclick = () => timeline.live();
-timeline.onChange(applyTime);
+// --- Zeit ---
+$('run').onchange = () => { state.run = $('run').value || null; applyTime(); };
+$('zone').onchange = () => { state.zone = $('zone').value; const at = timeline.state().index, open = bar.isOpen; useTimes(times); timeline.seek(at); bar.setOpen(open); };
+$('isoStep').onchange = () => { state.step = +$('isoStep').value; applyTime(); };
+$('windMode').onchange = () => { state.wind = $('windMode').value; applyTime(); };
+$('temperature').onchange = () => { state.temperature = $('temperature').checked; applyTime(); renderLegend(map.listLayers()); };
+$('loseContext').onclick = () => { const x = map.map?.painter.context.gl.getExtension('WEBGL_lose_context'); x?.loseContext(); setTimeout(() => x?.restoreContext(), 700); };
 
 $('toggle').onclick = () => setPanel(document.body.classList.contains('closed'));
 $('panelClose').onclick = () => { setPanel(false); $('toggle').focus(); };
@@ -350,7 +404,7 @@ $('phoneClose').onclick = () => $('phone').close();
 $('phone').onclose = () => $('phoneFrame').replaceChildren();
 
 // --- Leistung: gemessene Werte, nur solange der Abschnitt offen ist ---
-let frames = 0; map.map.on('render', () => { frames++; });
+let frames = 0; map.map?.on('render', () => { frames++; });
 setInterval(() => {
   if (!$('perf').open || document.body.classList.contains('closed') || document.hidden) { frames = 0; return; }
   const d = map.getDiagnostics(), c = d.layers.clouds, l = d.layers.lightning, n = map.getLightningCounts();
@@ -365,6 +419,7 @@ new ResizeObserver(() => { map.resize(); mapB?.resize(); }).observe($('stage'));
 for (const [id, s] of Object.entries(SCENARIOS)) $('scenario').append(el('option', { value: id, textContent: s.label }));
 $('scenario').value = state.scenario;
 $('scenario').onchange = () => loadScenario($('scenario').value);
+useTimes(TIMES);
 map.on('ready', () => { loadScenario(state.scenario); syncCamera(map.getCamera()); document.body.dataset.ready = '1'; });
 map.on('error', (e) => console.warn('Karte:', e?.message ?? e));
-window.pmeLab = { map, timeline, loadScenario, setTheme, state, applyTime, specs: () => specs };
+window.pmeLab = { map, get timeline() { return timeline; }, get bar() { return bar; }, setView, loadScenario, setTheme, state, applyTime, specs: () => specs };

@@ -35,7 +35,7 @@ with sync_playwright() as p:
     settle = lambda ms=1500: page.wait_for_timeout(ms)
     ids = lambda: page.evaluate("pmeLab.map.listLayers().map(l=>l.id).sort()")
     scenarios = page.evaluate("[...document.querySelectorAll('#scenario option')].map(o=>o.value)")
-    check(len(scenarios) == 22, f"{len(scenarios)} Szenarien A–V")
+    check(len(scenarios) == 42, f"{len(scenarios)} Szenarien A–V und W01–W20")
     for sc in scenarios:
         page.select_option("#scenario", sc)
         settle()
@@ -65,7 +65,7 @@ with sync_playwright() as p:
     layers = ids()
     page.evaluate("pmeLab.map.setRadii({observation:200,storm:80,danger:30})")
     check(page.evaluate("JSON.stringify(pmeLab.map.getCamera())") == before, "Radien ändern die Kamera nicht")
-    for theme in ["platin", "bronze", "graphit", "mitternacht", "meteo-light", "meteo-dark", "aurora-dark", "aurora-light", "aurora-color"]:
+    for theme in ["platin", "bronze", "graphit", "mitternacht", "meteo-light", "meteo-dark", "aurora-dark", "aurora-light", "aurora-color", "horizont"]:
         page.evaluate(f"pmeLab.setTheme('{theme}')")
         settle(1100)
         # MapLibre meldet Bilder des alten Stils, deren Kachelanfrage beim Wechsel noch lief. Entscheidend ist, dass die neuen da sind.
@@ -82,7 +82,7 @@ with sync_playwright() as p:
     errors.clear()
     page.evaluate("pmeLab.timeline.seek(0)")
     settle()
-    check(page.inner_text("#timeLabel").startswith("Historie") and page.locator("#replay").is_visible(), "Zeitachse zeigt Historie als Wiedergabe")
+    check(page.inner_text("#timeLabel").startswith("Rückblick") and page.locator("#replay").is_visible(), "Zeitachse zeigt Historie als Wiedergabe")
     page.click("#panel summary:has-text('Vergleich')")
     page.check("#compare")
     settle(3000)

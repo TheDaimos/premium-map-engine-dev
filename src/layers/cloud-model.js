@@ -20,11 +20,11 @@ export const heightScale = (radiusKm) => Math.round(Math.min(1, 80 / radiusKm) *
 
 /** scale: Rechenauflösung relativ zu CSS-Pixeln; steps: Schritte je Sehstrahl; light: Nahschatten-Proben; pixels: Obergrenze des Bildpuffers; areas: höchstens gerechnete Gebiete; size: Zellen des Wolkenkörpers; refine: Bilder, die eine ruhende Ansicht verfeinern. */
 export const CLOUD_TIERS = Object.freeze({
-  eco: { scale: 0.4, steps: 30, light: 0, pixels: 200000, areas: 6, size: 80, refine: 4 },
-  low: { scale: 0.55, steps: 42, light: 1, pixels: 400000, areas: 8, size: 96, refine: 6 },
-  medium: { scale: 0.8, steps: 64, light: 1, pixels: 850000, areas: 10, size: 112, refine: 8 },
-  high: { scale: 1.1, steps: 92, light: 2, pixels: 1800000, areas: 12, size: 128, refine: 10 },
-  ultra: { scale: 1.75, steps: 132, light: 2, pixels: 4200000, areas: 14, size: 144, refine: 14 },
+  eco: { scale: 0.4, steps: 30, light: 0, pixels: 200000, areas: 10, size: 80, refine: 4 },
+  low: { scale: 0.55, steps: 42, light: 1, pixels: 400000, areas: 10, size: 96, refine: 6 },
+  medium: { scale: 0.8, steps: 64, light: 1, pixels: 850000, areas: 12, size: 112, refine: 8 },
+  high: { scale: 1.1, steps: 92, light: 2, pixels: 1800000, areas: 14, size: 128, refine: 10 },
+  ultra: { scale: 1.75, steps: 132, light: 2, pixels: 4200000, areas: 16, size: 144, refine: 14 },
 });
 export const QUALITY_LEVELS = Object.freeze({ auto: 'Automatisch (gemessen)', eco: 'Eco', low: 'Sparsam', medium: 'Mittel', high: 'Hoch', ultra: 'Ultra' });
 

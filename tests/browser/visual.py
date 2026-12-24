@@ -8,8 +8,8 @@ from common import ARGS, check, failures, open_lab, serve
 
 BASE = pathlib.Path(__file__).with_name("baseline.json")
 GRID = (24, 16)
-VIEWS = {**{f"szenario-{s}": f"scenario={s}" for s in ["rain", "winter", "storm", "surge", "gaps", "europe", "extreme", "danger", "night", "front", "water", "volume"]},
-         **{f"stil-{t}": f"scenario=danger&theme={t}" for t in ["platin", "bronze", "graphit", "meteo-light", "meteo-dark", "aurora-dark", "aurora-light", "aurora-color"]}}
+VIEWS = {**{f"szenario-{s}": f"scenario={s}" for s in ["rain", "winter", "storm", "surge", "gaps", "europe", "extreme", "danger", "night", "front", "water", "volume", "w01", "w02", "w05", "w06", "w08", "w09", "w13", "w14"]},
+         **{f"stil-{t}": f"scenario=danger&theme={t}" for t in ["platin", "bronze", "graphit", "meteo-light", "meteo-dark", "aurora-dark", "aurora-light", "aurora-color", "horizont"]}}
 
 def signature(page):
     from PIL import Image
@@ -23,7 +23,9 @@ with sync_playwright() as p:
     for name, query in VIEWS.items():
         page, errors = open_lab(browser, url, f"still=1&embed=1&quality=low&{query}", viewport={"width": 720, "height": 520})
         page.add_style_tag(content="#topleft,#tools,#dock,#legend,.maplibregl-control-container,.pme-marker{visibility:hidden!important}")
-        page.wait_for_timeout(3200)
+        page.wait_for_timeout(1200)
+        page.wait_for_function("() => { const c = pmeLab.map.getDiagnostics().layers.clouds; return !c || !c.areas || (c.pending === 0 && c.refined >= c.refineTarget); }", timeout=60000)
+        page.wait_for_timeout(700)
         now[name] = signature(page)
         page.close()
     browser.close()

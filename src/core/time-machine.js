@@ -58,7 +58,7 @@ export function createTimeMachine({ now = Date.now(), maxFrames = 240 } = {}) {
     /** Lücken der Beobachtungsreihe zwischen erstem und letztem Bild. */
     gaps(id) {
       const s = get(id), f = ordered(s).filter((x) => x.kind !== 'forecast'), out = [];
-      for (let i = 1; i < f.length; i++) if (f[i].valid - f[i - 1].valid > s.maxAgeMs) out.push({ from: new Date(f[i - 1].valid + s.maxAgeMs).toISOString(), to: new Date(f[i].valid).toISOString() });
+      for (let i = 1; i < f.length; i++) if (f[i].valid - f[i - 1].valid > s.maxAgeMs + 60000) out.push({ from: new Date(f[i - 1].valid + s.maxAgeMs).toISOString(), to: new Date(f[i].valid).toISOString() });
       return out;
     },
     extent() { const all = [...sources.values()].flatMap((s) => ordered(s).map((f) => f.valid)); return all.length ? [new Date(Math.min(...all)).toISOString(), new Date(Math.max(...all)).toISOString()] : null; },

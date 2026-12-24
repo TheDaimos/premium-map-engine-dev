@@ -13,6 +13,7 @@
 <body>
 <header>
   <div class="brand"><b>Premium Map Laboratory</b><small>by Christian Köhler · <span id="version"></span></small></div>
+  <div id="viewsTop"></div>
   <button id="toggle" aria-controls="panel" aria-expanded="true">Steuerung</button>
 </header>
 <main>
@@ -50,7 +51,14 @@
     </details>
     <details open><summary>Wetterebenen</summary><ul id="layers"></ul>
       <label>Niederschlag <select id="precipMode"><option value="smooth">Interpoliert</option><option value="soft">Weich</option><option value="precise">Präzise (Rohraster)</option></select></label>
+      <label>Isobarenabstand <select id="isoStep"><option value="0">Vorgabe</option><option value="2">2 hPa</option><option value="4">4 hPa</option><option value="5">5 hPa</option></select></label>
+      <label>Wind im Feld <select id="windMode"><option value="">Vorgabe</option><option value="barbs">Fiedern (Knoten)</option><option value="arrows">Pfeile</option><option value="off">Aus</option></select></label>
+      <label class="check"><input type="checkbox" id="temperature"> Temperaturfeld</label>
       <label>Warnmuster <select id="patterns"><option value="selected">Beim Antippen</option><option value="always">Immer</option></select></label>
+    </details>
+    <details><summary>Zeit</summary>
+      <label>Modelllauf <select id="run"><option value="">Neuester bekannter</option></select></label>
+      <label>Zeitzone <select id="zone"><option value="UTC">UTC</option><option value="Europe/Berlin">Europa/Berlin</option><option value="local">Gerätezeit</option></select></label>
     </details>
     <details><summary>Vergleich &amp; Vorschau</summary>
       <label class="check"><input type="checkbox" id="compare"> Zweite Karte daneben</label>
@@ -58,7 +66,7 @@
       <label>Niederschlag rechts <select id="compareMode"><option value="precise">Präzise</option><option value="smooth">Interpoliert</option><option value="soft">Weich</option></select></label>
       <div class="row"><button id="phonePortrait">Handy hoch</button><button id="phoneLandscape">Handy quer</button></div>
     </details>
-    <details id="perf"><summary>Leistung</summary><dl id="perfBody"></dl><p class="hint">Werte dieses Geräts. Reguliert werden nur Effekte, nie Fachinformationen.</p></details>
+    <details id="perf"><summary>Leistung</summary><dl id="perfBody"></dl><p class="hint">Werte dieses Geräts. Reguliert werden nur Effekte, nie Fachinformationen.</p><button id="loseContext" class="wide">Grafikkontext verlieren (Test)</button></details>
   </aside>
   <section id="stage">
     <div id="maps"><div id="map" class="map" tabindex="-1"></div><div id="mapB" class="map" hidden></div></div>
@@ -75,19 +83,15 @@
     </div>
     <div id="dock">
       <div id="clusterNav" hidden><button id="clusterPrev" aria-label="Vorheriger Cluster">‹</button><button id="clusterText" aria-live="polite">Cluster</button><button id="clusterNext" aria-label="Nächster Cluster">›</button></div>
+      <div id="precipModes" class="seg" role="group" aria-label="Darstellung des Niederschlags" hidden></div>
       <div id="lightningModes" class="seg" role="group" aria-label="Darstellung der Blitze" hidden></div>
     </div>
-    <div id="info" hidden><button id="infoClose" aria-label="Schließen">✕</button><div id="infoBody"></div></div>
     <details id="legend"><summary>Legende<span class="long"> &amp; Quellen</span></summary><div id="legendBody"></div></details>
   </section>
+  <aside id="info" aria-label="Details" hidden><button id="infoClose" aria-label="Schließen">✕</button><div id="infoBody"></div></aside>
 </main>
-<div id="timeline">
-  <button id="prev" aria-label="Schritt zurück">⏮</button><button id="play" aria-label="Wiedergabe">▶</button><button id="next" aria-label="Schritt vor">⏭</button>
-  <div id="track"><div id="gap" hidden title="Zeitlücke"></div><input type="range" id="time" min="0" step="1" aria-label="Zeitpunkt"><div id="ticks" aria-hidden="true"></div></div>
-  <output id="timeLabel"></output>
-  <select id="speed" aria-label="Geschwindigkeit"><option value="0.5">0,5×</option><option value="1" selected>1×</option><option value="2">2×</option><option value="4">4×</option><option value="-1">Rückwärts</option></select>
-  <button id="live">Live</button>
-</div>
+<nav id="viewsBottom" aria-label="Ansichten"></nav>
+<div id="timeline"></div>
 <dialog id="phone"><button id="phoneClose" aria-label="Vorschau schließen">✕</button><div id="phoneFrame"></div></dialog>
 <script type="module" src="lab.js"></script>
 </body>

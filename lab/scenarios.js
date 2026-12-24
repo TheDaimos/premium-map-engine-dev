@@ -19,7 +19,7 @@ function smooth(x, y) {
 }
 
 const grids = new Map(); // zuletzt gerechnete Raster (Niederschlag und Vorhang teilen sich eines)
-function precipGrid(minutes, { cells, gapWest = false }) {
+export function precipGrid(minutes, { cells, gapWest = false }) {
   const key = `${minutes}|${gapWest}|${JSON.stringify(cells)}`;
   if (!grids.has(key)) { if (grids.size > 24) grids.delete(grids.keys().next().value); grids.set(key, computeGrid(minutes, { cells, gapWest })); }
   return grids.get(key);
@@ -60,7 +60,7 @@ function blob(center, km, seed, n = 14) {
   ring.push(ring[0]);
   return { type: 'Polygon', coordinates: [ring] };
 }
-const warning = (id, phenomenon, level, center, km, onsetMin, expiresMin, headline) =>
+export const warning = (id, phenomenon, level, center, km, onsetMin, expiresMin, headline) =>
   feature(blob(center, km, level * 31 + km), { id, phenomenon, level, headline: `SIMULATION · ${headline}`, onset: iso(onsetMin), expires: iso(expiresMin), source: 'Simulation' });
 
 /**
@@ -75,7 +75,7 @@ function cellStrikes(c, prefix) {
   }
   return out;
 }
-const field = (cells) => { const all = cells.flatMap((c, i) => cellStrikes({ seed: i * 17.3 + 5, rx: 0.35, ry: 0.25, ...c }, `c${i}-`)); return (minutes) => { const now = NOW + minutes * 60000; return featureCollection(all.filter((f) => f.properties.time <= now && f.properties.time > now - 120 * 60000)); }; };
+export const field = (cells) => { const all = cells.flatMap((c, i) => cellStrikes({ seed: i * 17.3 + 5, rx: 0.35, ry: 0.25, ...c }, `c${i}-`)); return (minutes) => { const now = NOW + minutes * 60000; return featureCollection(all.filter((f) => f.properties.time <= now && f.properties.time > now - 120 * 60000)); }; };
 const dStrikes = field([{ lon: 7.55, lat: 53.05, rx: 0.5, ry: 0.36, dLon: 0.6, dLat: 0.2, n: 520 }, { lon: 9.6, lat: 53.9, rx: 0.32, ry: 0.22, dLon: 0.45, dLat: 0.1, n: 130 }, { lon: 6.9, lat: 52.62, rx: 0.4, ry: 0.25, dLon: 0.6, dLat: 0.2, n: 40 }]);
 
 function windField(minutes, speed, fromDeg) {
@@ -91,7 +91,7 @@ function windField(minutes, speed, fromDeg) {
 const stations = [[8.21, 53.14], [8.48, 53.49], [8.81, 53.08], [7.2, 53.37], [8.58, 53.55], [9.99, 53.55], [8.7, 53.87]];
 const windStations = (speed, fromDeg) => featureCollection(stations.map((c, i) => feature({ type: 'Point', coordinates: c }, { id: `w${i}`, fromDeg: fromDeg + Math.round((hash(i) - 0.5) * 30), speedKmh: Math.round(speed * (0.8 + 0.4 * hash(i + 3))), name: `Sim-Station ${i + 1}` })));
 
-const winterPoints = () => featureCollection([
+export const winterPoints = () => featureCollection([
   [[8.21, 53.14], 'black_ice', 'observation'], [[8.48, 53.49], 'ice', 'observation'], [[8.81, 53.08], 'ice', 'forecast'],
   [[7.9, 53.0], 'snow', 'observation'], [[9.3, 53.4], 'frost', 'observation'], [[8.05, 53.55], 'fog', 'observation'], [[9.0, 52.9], 'dry', 'observation'],
 ].map(([c, condition, semantics], i) => feature({ type: 'Point', coordinates: c }, { id: `p${i}`, condition, semantics, name: `Sim-Messstelle ${i + 1}`, source: 'Simulation' })));
@@ -119,18 +119,18 @@ export function sectionsFrom(fc, { box, name, water, status = 'confirmed', headl
   return lines.map((coordinates, i) => feature({ type: 'LineString', coordinates }, { id: `${water}-${name ?? 'kueste'}-${i}`, water, status, basis: 'official_warning', headline: `SIMULATION · ${headline}`, source: 'Simulation' }));
 }
 
-const sim = (title, extra = {}) => ({ title, source: 'Simulation', semantics: 'simulation', ...extra });
-const precipLayer = (cells, extra = {}) => ({ id: 'precip', type: 'precipitation', meta: sim('Niederschlag (mm/h)', { coverage: 'Simulationsraster', ...extra.meta }), options: {}, at: (m) => precipGrid(m, { cells, gapWest: extra.gapWest }) });
-const warnLayer = (features) => ({ id: 'warnings', type: 'warnings', meta: sim('Warngebiete (simuliert)'), at: () => featureCollection(features), options: (m) => ({ now: NOW + m * 60000, showExpired: m < 0 }) });
+export const sim = (title, extra = {}) => ({ title, source: 'Simulation', semantics: 'simulation', ...extra });
+export const precipLayer = (cells, extra = {}) => ({ id: 'precip', type: 'precipitation', meta: sim('Niederschlag (mm/h)', { coverage: 'Simulationsraster', ...extra.meta }), options: {}, at: (m) => precipGrid(m, { cells, gapWest: extra.gapWest }) });
+export const warnLayer = (features) => ({ id: 'warnings', type: 'warnings', meta: sim('Warngebiete (simuliert)'), at: () => featureCollection(features), options: (m) => ({ now: NOW + m * 60000, showExpired: m < 0 }) });
 /** cells: Niederschlagszellen, die einen Vorhang belegen dürfen. */
-const cloudLayer = (list, style, cells = null) => ({ id: 'clouds', type: 'clouds', meta: sim('Wolken (stilisiert, keine Messung)'), options: { style }, at: (m) => ({ areas: list.map((c) => ({ center: [c.lon + (c.dLon ?? 0) * (m / 60), c.lat + (c.dLat ?? 0) * (m / 60)], radiusKm: c.r, density: c.d, ...(c.style ? { style: c.style } : {}), ...(c.turn !== undefined ? { bearingDeg: c.turn } : {}) })), ...(cells ? { precipitation: precipGrid(m, { cells }) } : {}) }) });
+export const cloudLayer = (list, style, cells = null) => ({ id: 'clouds', type: 'clouds', meta: sim('Wolken (stilisiert, keine Messung)'), options: { style }, at: (m) => ({ areas: list.map((c) => ({ center: [c.lon + (c.dLon ?? 0) * (m / 60), c.lat + (c.dLat ?? 0) * (m / 60)], radiusKm: c.r, density: c.d, ...(c.style ? { style: c.style } : {}), ...(c.turn !== undefined ? { bearingDeg: c.turn } : {}) })), ...(cells ? { precipitation: precipGrid(m, { cells }) } : {}) }) });
 const motion = { id: 'motion', type: 'motion', meta: sim('Zugrichtung (simulierte Vorgabe)'), at: () => [{ from: [6.6, 53.3], bearingDeg: 70, speedKmh: 38, minutes: 110, spreadDeg: 14 }] };
 const windFlow = (speed, from) => ({ id: 'windflow', type: 'wind-flow', meta: sim('Windströmung (simuliertes Vektorfeld)'), at: (m) => windField(m, speed, from) });
-const windArrows = (speed, from) => ({ id: 'windarrows', type: 'wind-arrows', meta: sim('Wind an Stationen'), at: () => windStations(speed, from) });
-const gaugeLayer = (rise) => ({ id: 'gauges', type: 'gauges', meta: sim('Pegel (simuliert)'), at: (m) => gauges(m, rise) });
-const lightningLayer = (at, meta = {}) => ({ id: 'lightning', type: 'lightning', meta: sim('Blitze (simuliert)', meta), at, options: (m) => ({ now: NOW + m * 60000 }) });
+export const windArrows = (speed, from) => ({ id: 'windarrows', type: 'wind-arrows', meta: sim('Wind an Stationen'), at: () => windStations(speed, from) });
+export const gaugeLayer = (rise) => ({ id: 'gauges', type: 'gauges', meta: sim('Pegel (simuliert)'), at: (m) => gauges(m, rise) });
+export const lightningLayer = (at, meta = {}) => ({ id: 'lightning', type: 'lightning', meta: sim('Blitze (simuliert)', meta), at, options: (m) => ({ now: NOW + m * 60000 }) });
 const lightning = lightningLayer(dStrikes);
-const movers = (list) => ({ id: 'motion', type: 'motion', meta: sim('Zugrichtung (simulierte Vorgabe)'), at: () => list });
+export const movers = (list) => ({ id: 'motion', type: 'motion', meta: sim('Zugrichtung (simulierte Vorgabe)'), at: () => list });
 
 const coastBox = [8.0, 53.4, 8.75, 53.95];
 const clouds = [{ lon: 7.5, lat: 53.05, r: 70, d: 0.9, dLon: 0.6, dLat: 0.2 }, { lon: 6.8, lat: 52.7, r: 90, d: 0.6, dLon: 0.6, dLat: 0.2 }, { lon: 9.6, lat: 53.9, r: 55, d: 0.75, dLon: 0.45, dLat: 0.1 }];

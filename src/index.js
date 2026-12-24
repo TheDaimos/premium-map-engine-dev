@@ -26,3 +26,8 @@ export { LIGHTNING_COLORS, FRESH_MINUTES } from './layers/lightning.js';
 export { SECTION_STATUS } from './layers/hydrology.js';
 export { LEVELS, PHENOMENA } from './layers/warnings.js';
 export * as adapters from './adapters/index.js';
+export { createFallbackMap, hasWebGL2, FALLBACK_TYPES } from './fallback/canvas-map.js';
+export { drawCloudSprites } from './fx/cloud-sprites.js';
+export { createViewBar } from './ui/view-bar.js';
+export { createTimeBar } from './ui/time-bar.js';
+export { createSnapshots } from './ui/snapshots.js';
