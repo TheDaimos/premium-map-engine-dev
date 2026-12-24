@@ -100,7 +100,7 @@ body.full header,body.full #panel,body.full #timeline{display:none}
   #legend{right:auto;left:calc(8px + var(--sl));bottom:40px;max-height:calc(100% - 120px)}
   #maps{flex-direction:column}.map+.map{border-left:0;border-top:2px solid var(--gold)}
 }
-@media (max-width:1180px) and (min-width:821px){#dock{bottom:44px}}
+@media (max-width:1180px) and (min-width:821px){#dock{bottom:82px}}
 @media (max-width:820px){#dock{bottom:80px}}
 @media (max-width:340px){.maplibregl-ctrl-scale{display:none}}
 @media (max-height:500px){

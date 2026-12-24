@@ -60,7 +60,7 @@ Geprüft gegen MapLibre GL JS 6.6.0: Nach eigenen Ebenen markiert MapLibre seine
 `createPremiumMap` → `ready` → Layer anlegen/aktualisieren → `destroy()`. Aufrufe vor `ready` werden eingereiht. Ein Stilwechsel baut nur die Kartenebenen neu auf; Daten, Sichtbarkeit, Deckkraft, Reihenfolge und Kamera bleiben.
 
 ## Grundkarten
-- `openfreemap`: eigene Stile auf Vektorkacheln, mit Straßen, Landkreisen (admin_level 6), Kachel-Schriften.
+- `openfreemap`: eigene Stile auf Vektorkacheln, mit Straßen, Landkreisen (admin_level 6, vom Kacheldienst erst ab Zoom 9), Kachel-Schriften.
 - `offline`: Natural Earth, weltweit vereinfacht und im Detailgebiet Mitteleuropa genau. Ohne Straßen und Landkreise, Ortsnamen als gezeichnete Kartensymbole. Für Labor, Tests und als Rückfall.
 
 ## Noch offen
