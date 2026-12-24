@@ -2,7 +2,7 @@
 // Eine Linie entsteht nur mit ausdrücklicher fachlicher Grundlage – nie aus einem einzelnen Pegelwert.
 import { featureCollection } from '../core/geo.js';
 import { bind, geojson, setData } from './base.js';
-import { ensureImage, chipImage, gaugeIcon } from './icons.js';
+import { ensureImage, chipImage, gaugeIcon, zoomSize } from './icons.js';
 
 export const SECTION_BASES = Object.freeze({ official_warning: 'Amtliche Warnung', official_section: 'Amtlich zugeordneter Abschnitt' });
 export const SECTION_STATUS = Object.freeze({
@@ -74,7 +74,7 @@ export const gaugesLayer = {
       layers: [
         // Beschriftung weicht bei Platzmangel aus oder entfällt; das Symbol bleibt immer sichtbar.
         { id: `${id}-label`, type: 'symbol', source: id, minzoom: 6.8, layout: { 'icon-image': ['get', 'chip'], 'icon-anchor': 'bottom-left', 'icon-offset': [9, -7] } },
-        { id: `${id}-dot`, type: 'symbol', source: id, layout: { 'icon-image': ['get', 'icon'], 'icon-allow-overlap': true, 'icon-ignore-placement': true } },
+        { id: `${id}-dot`, type: 'symbol', source: id, layout: { 'icon-image': ['get', 'icon'], 'icon-allow-overlap': true, 'icon-size': zoomSize() } },
       ],
       apply: (m, d, o) => setData(m, id, prep(m, d, o)),
     });

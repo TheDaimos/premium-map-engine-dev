@@ -63,3 +63,15 @@ input{accent-color:var(--gold)}
   #legend{bottom:144px}
 }
 @media (max-height:500px) and (min-width:600px){main{flex-direction:row}#panel{order:0;width:260px;height:auto}#stage{order:1}#timeline{flex-wrap:nowrap;padding:4px 8px}#track{order:0;flex-basis:auto}#legend{bottom:76px}}
+@media (max-width:760px){
+  .long{display:none}
+  header{padding:4px 12px}.brand b{font-size:15px}
+  #panel{height:34%}
+  #timeline{gap:4px;padding:5px 8px}
+  #timeline button,#timeline select{padding:4px 8px;min-height:36px}
+  #timeLabel{order:0;flex:1;flex-basis:0;min-width:0;font-size:11px}
+  #next{order:0}#speed,#live{order:1}
+  #legend{bottom:104px;right:8px;padding:2px 8px}
+  #status{top:36px;font-size:11px}#status li{padding:1px 6px;margin-bottom:2px}
+  #note{top:36px;font-size:11px}
+}

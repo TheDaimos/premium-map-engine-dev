@@ -7,4 +7,4 @@
    2. Kacheltyp für DWD-/OPERA-Radar (PME-008/015).
    3. GewitterRadar-Original auswerten: drei Radien, Aura-Bänder, Blitzfarben (PME-013).
    4. Pegel-Detailansicht (PME-012), Temperatur/Isobaren (PME-017/018).
-4. Offen für Christian: Lizenz D-06, Sichtprüfung 0.2.0-dev, Freigabe der Originalgrafiken.
+4. Offen für Christian: Lizenz D-06, Sichtprüfung 0.3.0-dev, Freigabe der Originalgrafiken.

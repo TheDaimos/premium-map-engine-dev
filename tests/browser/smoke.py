@@ -41,6 +41,24 @@ with sync_playwright() as p:
             page.screenshot(path=f"{args.shots}/layout-{w}.png")
         page.close()
 
+    phone = browser.new_page(viewport={"width": 393, "height": 740}, device_scale_factor=3, is_mobile=True, has_touch=True)
+    phone.goto(url)
+    phone.wait_for_selector("body[data-ready]", timeout=60000)
+    height = phone.locator("#map").bounding_box()["height"]
+    check(height >= 340, f"Handy: Kartenhöhe {int(height)} px")
+    for sc in ["rain", "multi", "gaps"]:
+        phone.select_option("#scenario", sc)
+        phone.wait_for_timeout(2000)
+        if args.shots:
+            phone.screenshot(path=f"{args.shots}/phone-{sc}.png")
+    phone.evaluate("pmeLab.map.map.jumpTo({zoom:5.4})")
+    phone.select_option("#scenario", "winter")
+    phone.evaluate("pmeLab.map.map.jumpTo({zoom:5.4})")
+    phone.wait_for_timeout(2000)
+    if args.shots:
+        phone.screenshot(path=f"{args.shots}/phone-far.png")
+    phone.close()
+
     page = browser.new_page(viewport={"width": 1440, "height": 900})
     errors = []
     page.on("pageerror", lambda e: errors.append(str(e)))

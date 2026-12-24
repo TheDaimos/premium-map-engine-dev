@@ -1,6 +1,4 @@
 .pme-marker{width:18px;height:18px;border-radius:50%;background:radial-gradient(circle,var(--pme-core) 0 28%,var(--pme-marker) 32% 52%,transparent 56%);border:1.5px solid var(--pme-marker);box-shadow:0 0 0 2px rgba(0,0,0,.35),0 0 12px var(--pme-marker);pointer-events:none}
-.pme-ring-label{font:600 10px/1 system-ui,sans-serif;padding:2px 5px;border-radius:8px;opacity:.85;pointer-events:none}
-.pme-place{font:600 12px/1 system-ui,sans-serif;pointer-events:none;white-space:nowrap}
 .maplibregl-ctrl-scale{background:rgba(8,19,31,.6);color:#dfe6ee;border-color:rgba(223,230,238,.55);border-radius:0 0 4px 4px;font:600 10px/1.4 system-ui,sans-serif}
 .maplibregl-ctrl.maplibregl-ctrl-attrib{background:rgba(8,19,31,.75);color:#c3d0df}
 .maplibregl-ctrl.maplibregl-ctrl-attrib a{color:#e8d39a}

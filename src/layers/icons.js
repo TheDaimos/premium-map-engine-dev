@@ -33,6 +33,22 @@ export function chip(lines, accent = '#d9b76a') {
 }
 export const chipImage = (map, lines, accent) => ensureImage(map, `pme-chip|${accent}|${lines.join('|')}`, () => chip(lines, accent));
 
+/** Freistehender Name mit Saum (Ortsnamen, Ringzahlen). */
+export function textImage(text, color, halo, size = 12) {
+  const font = `600 ${size}px system-ui, sans-serif`;
+  const probe = document.createElement('canvas').getContext('2d');
+  probe.font = font;
+  const width = probe.measureText(text).width + 8, height = size + 8;
+  const [c, g] = canvas(width, height);
+  g.font = font; g.textBaseline = 'middle'; g.lineJoin = 'round'; g.lineWidth = 3.5;
+  g.strokeStyle = halo; g.strokeText(text, 4, height / 2);
+  g.fillStyle = color; g.fillText(text, 4, height / 2);
+  return c;
+}
+
+/** Symbolgröße zoomabhängig: herausgezoomt kleiner, damit sich nichts stapelt. */
+export const zoomSize = (size = 1, small = 0.6) => ['interpolate', ['linear'], ['zoom'], 5, ['*', small, size], 7.5, size];
+
 /** Blitzsymbol in Altersfarbe mit dunkler Kontur und zartem Leuchten. */
 export function boltIcon(color) {
   const [c, g] = canvas(24, 24);

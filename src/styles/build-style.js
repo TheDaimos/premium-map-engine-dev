@@ -69,14 +69,14 @@ export function buildStyle(themeId, { base = 'offline', geoBase = './fixtures/ge
     background.id = 'sea';
     ground = [
       // Flachwassersaum: liegt unter dem Land und ist daher nur wasserseitig sichtbar.
-      { id: 'shelf', source: 'coastline', type: 'line', paint: { 'line-color': t.coast ?? t.land, 'line-width': zoom(4, 8, 11, 34), 'line-blur': zoom(4, 6, 11, 26), 'line-opacity': 0.45 } },
+      { id: 'shelf', source: 'coastline', type: 'line', layout: { 'line-join': 'round', 'line-cap': 'round' }, paint: { 'line-color': t.coast ?? t.land, 'line-width': zoom(4, 8, 11, 34), 'line-blur': zoom(4, 6, 11, 26), 'line-opacity': 0.45 } },
       { id: 'land-fill', source: 'land', type: 'fill', paint: { 'fill-color': t.land } },
       { id: 'built', source: 'urban', type: 'fill', paint: { 'fill-color': t.built, 'fill-opacity': 0.9 } },
       { id: 'water', source: 'lakes', type: 'fill', paint: { 'fill-color': t.water } },
     ];
     lines = [
       { id: 'waterway', source: 'rivers', type: 'line', paint: { 'line-color': t.waterLine ?? t.water, 'line-width': zoom(4, 0.6, 11, 3.5) } },
-      { id: 'coast', source: 'coastline', type: 'line', paint: { 'line-color': t.coast ?? t.roadCase, 'line-width': zoom(4, 0.5, 11, 1.6) } },
+      { id: 'coast', source: 'coastline', type: 'line', layout: { 'line-join': 'round' }, paint: { 'line-color': t.coast ?? t.roadCase, 'line-width': zoom(4, 0.5, 11, 1.6) } },
     ];
     boundaries = boundaryLayers(t, (level) => ({ source: level === 2 ? 'boundary-country' : 'boundary-state' }))
       .filter((l) => !l.id.startsWith('border-district'));

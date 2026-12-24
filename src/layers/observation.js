@@ -2,52 +2,59 @@
 import { circleRing, destination, featureCollection, feature } from '../core/geo.js';
 import { bind, geojson, setData } from './base.js';
 import { theme } from '../styles/themes.js';
+import { ensureImage, textImage } from './icons.js';
 
 export function ringData(reference, radiusKm) {
   const rings = [1, 2 / 3, 1 / 3].map((f, i) => feature({ type: 'LineString', coordinates: circleRing(reference, radiusKm * f) }, { main: i === 0, km: Math.round(radiusKm * f) }));
   return featureCollection(rings);
 }
 
+/** Ringzahlen am Nordpunkt; die äußere hat Vorrang, wenn es eng wird. */
+export function ringLabelData(reference, radiusKm) {
+  return featureCollection([1, 2 / 3, 1 / 3].map((f, i) => feature({ type: 'Point', coordinates: destination(reference, radiusKm * f, 0) }, { text: `${Math.round(radiusKm * f)} km`, order: i })));
+}
+
 export function createObservation(maplibre, map, state) {
-  let handle, marker, labels = [];
-  const clearDom = () => { marker?.remove(); labels.forEach((m) => m.remove()); labels = []; };
+  let handle, marker;
+  const id = 'pme-observation';
 
-  const domNode = (cls, text) => { const n = document.createElement('div'); n.className = cls; if (text) n.textContent = text; return n; };
-
-  function drawDom() {
-    clearDom();
+  function drawMarker() {
+    marker?.remove();
     const t = theme(state.themeId);
-    const el = domNode('pme-marker');
+    const el = document.createElement('div');
+    el.className = 'pme-marker';
     el.style.setProperty('--pme-marker', t.marker);
     el.style.setProperty('--pme-core', t.markerCore);
     el.setAttribute('role', 'img');
     el.setAttribute('aria-label', 'Bezugsstandort');
     marker = new maplibre.Marker({ element: el }).setLngLat(state.reference).addTo(map);
-    for (const f of [1, 2 / 3, 1 / 3]) {
-      const n = domNode('pme-ring-label', `${Math.round(state.radiusKm * f)} km`);
-      n.style.color = t.text; n.style.background = t.halo;
-      labels.push(new maplibre.Marker({ element: n }).setLngLat(destination(state.reference, state.radiusKm * f, 0)).addTo(map));
-    }
+  }
+
+  function labelData() {
+    const t = theme(state.themeId);
+    const out = ringLabelData(state.reference, state.radiusKm);
+    for (const f of out.features) f.properties.image = ensureImage(map, `pme-ringlabel|${state.themeId}|${f.properties.text}`, () => textImage(f.properties.text, t.text, t.halo, 10));
+    return out;
   }
 
   function mount() {
     const t = theme(state.themeId);
-    const id = 'pme-observation';
     handle = bind(map, {
       before: 'pme-anchor-ring',
-      sources: { [id]: geojson(ringData(state.reference, state.radiusKm)) },
+      sources: { [id]: geojson(ringData(state.reference, state.radiusKm)), [`${id}-labels`]: geojson(labelData()) },
       layers: [
         { id: `${id}-glow`, type: 'line', source: id, filter: ['get', 'main'], paint: { 'line-color': t.ringGlow, 'line-width': ['interpolate', ['linear'], ['zoom'], 5, 6, 11, 14], 'line-blur': 6 } },
         { id: `${id}-inner`, type: 'line', source: id, filter: ['!', ['get', 'main']], paint: { 'line-color': t.ring, 'line-width': 1, 'line-opacity': 0.55, 'line-dasharray': [3, 3] } },
         { id: `${id}-main`, type: 'line', source: id, filter: ['get', 'main'], paint: { 'line-color': t.ring, 'line-width': ['interpolate', ['linear'], ['zoom'], 5, 1.4, 11, 3] } },
+        { id: `${id}-label`, type: 'symbol', source: `${id}-labels`, layout: { 'icon-image': ['get', 'image'], 'symbol-sort-key': ['get', 'order'], 'icon-padding': 4 } },
       ],
     });
-    drawDom();
+    drawMarker();
   }
   mount();
   return {
     remount: mount,
-    refresh() { setData(map, 'pme-observation', ringData(state.reference, state.radiusKm)); drawDom(); },
-    destroy() { clearDom(); handle?.remove(); },
+    refresh() { setData(map, id, ringData(state.reference, state.radiusKm)); setData(map, `${id}-labels`, labelData()); drawMarker(); },
+    destroy() { marker?.remove(); handle?.remove(); },
   };
 }

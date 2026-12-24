@@ -1,29 +1,29 @@
-// Ortsnamen für die Offline-Grundkarte (HTML-Marker, weil keine Schriftdateien mitgeliefert werden).
+// Ortsnamen für die Offline-Grundkarte, als gezeichnete Bilder (keine Schriftdateien nötig).
+// Als Kartensymbole weichen sie Warn-, Pegel- und Blitzsymbolen aus.
 import { theme } from '../styles/themes.js';
+import { anchorId } from '../core/layer-manager.js';
+import { ensureImage, textImage } from './icons.js';
+
+const ID = 'pme-places';
+const MAX_RANK = 8;
 
 export function createPlaces(maplibre, map, state) {
-  let markers = [], places = null, gone = false;
-  const rankLimit = (z) => (z < 5.5 ? 3 : z < 6.5 ? 5 : z < 7.5 ? 6 : 8);
-  const clear = () => { markers.forEach((m) => m.remove()); markers = []; };
+  let places = null, gone = false;
   function draw() {
-    clear();
-    if (gone || !places || state.base !== 'offline') return;
-    const t = theme(state.themeId), b = map.getBounds(), limit = rankLimit(map.getZoom()), taken = [];
-    const sorted = places.filter((f) => f.properties.rank <= limit && b.contains(f.geometry.coordinates)).sort((a, c) => a.properties.rank - c.properties.rank);
-    for (const f of sorted) {
-      const p = map.project(f.geometry.coordinates);
-      if (taken.some((q) => Math.abs(q.x - p.x) < 90 && Math.abs(q.y - p.y) < 22)) continue;
-      taken.push(p);
-      const n = document.createElement('div');
-      n.className = 'pme-place';
-      n.textContent = f.properties.name;
-      n.style.color = t.text;
-      n.style.textShadow = `0 0 3px ${t.halo}, 0 0 3px ${t.halo}, 0 0 2px ${t.halo}`;
-      markers.push(new maplibre.Marker({ element: n }).setLngLat(f.geometry.coordinates).addTo(map));
-      if (markers.length >= 60) break;
-    }
+    if (gone || !places || state.base !== 'offline' || map.getSource(ID) || !map.getLayer(anchorId('boundary'))) return;
+    const t = theme(state.themeId);
+    const features = places.map((f) => {
+      const image = ensureImage(map, `pme-place|${state.themeId}|${f.properties.name}`, () => textImage(f.properties.name, t.text, t.halo));
+      return { type: 'Feature', geometry: f.geometry, properties: { rank: f.properties.rank, image } };
+    });
+    map.addSource(ID, { type: 'geojson', data: { type: 'FeatureCollection', features } });
+    map.addLayer({
+      id: ID, type: 'symbol', source: ID,
+      filter: ['<=', ['get', 'rank'], ['step', ['zoom'], 3, 5.5, 5, 6.5, 6, 7.5, MAX_RANK]],
+      layout: { 'icon-image': ['get', 'image'], 'symbol-sort-key': ['get', 'rank'], 'icon-padding': 8 },
+    }, anchorId('boundary'));
   }
-  map.on('moveend', draw);
-  fetch(`${state.geoBase ?? './fixtures/geo/'}places.geojson`).then((r) => (r.ok ? r.json() : null)).then((d) => { places = d?.features ?? null; draw(); }).catch(() => {});
-  return { remount: draw, destroy() { gone = true; map.off('moveend', draw); clear(); } };
+  fetch(`${state.geoBase ?? './fixtures/geo/'}places.geojson`).then((r) => (r.ok ? r.json() : null))
+    .then((d) => { places = d?.features.filter((f) => f.properties.rank <= MAX_RANK) ?? null; draw(); }).catch(() => {});
+  return { remount: draw, destroy() { gone = true; } };
 }

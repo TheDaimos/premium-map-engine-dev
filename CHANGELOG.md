@@ -1,5 +1,15 @@
 # Änderungen
 
+## 0.3.0-dev – 2026-12-24
+
+Nach Christians Prüfung auf einem Android-Handy.
+
+- Ortsnamen und Ringzahlen sind Kartensymbole und weichen Warn-, Pegel- und Blitzsymbolen aus
+- Symbole werden beim Herauszoomen kleiner
+- Küstensaum ohne Zacken
+- Labor auf schmalen Schirmen: mehr Kartenfläche, einzeilige Zeitsteuerung, kurze Simulations- und Legendenbeschriftung
+- Windströmung besser sichtbar
+
 ## 0.2.0-dev – 2026-12-24
 
 Überarbeitung nach Christians Sichtprüfung des öffentlichen Labors.

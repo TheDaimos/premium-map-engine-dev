@@ -2,7 +2,7 @@
 // Vektorfeld: { west,south,east,north,width,height,u:[],v:[] } in m/s, Zeile 0 = Norden, u=Ost, v=Nord.
 import { featureCollection } from '../core/geo.js';
 import { bind, geojson, setData } from './base.js';
-import { ensureImage, chipImage, windIcon } from './icons.js';
+import { ensureImage, chipImage, windIcon, zoomSize } from './icons.js';
 
 export function sampleField(f, lon, lat) {
   if (lon < f.west || lon > f.east || lat < f.south || lat > f.north) return null;
@@ -32,7 +32,7 @@ export const windArrowsLayer = {
       sources: { [id]: geojson(prep(map, data)) },
       layers: [
         { id: `${id}-speed`, type: 'symbol', source: id, minzoom: 6.8, filter: ['has', 'chip'], layout: { 'icon-image': ['get', 'chip'], 'icon-anchor': 'top', 'icon-offset': [0, 13], 'icon-size': 0.9 } },
-        { id: `${id}-arrow`, type: 'symbol', source: id, layout: { 'icon-image': 'pme-arrow', 'icon-rotate': ['get', 'to'], 'icon-rotation-alignment': 'map', 'icon-allow-overlap': true, 'icon-ignore-placement': true, 'icon-size': ['interpolate', ['linear'], ['coalesce', ['get', 'speedKmh'], 10], 0, 0.85, 100, 1.45] } },
+        { id: `${id}-arrow`, type: 'symbol', source: id, layout: { 'icon-image': 'pme-arrow', 'icon-rotate': ['get', 'to'], 'icon-rotation-alignment': 'map', 'icon-allow-overlap': true, 'icon-ignore-placement': true, 'icon-size': zoomSize(['interpolate', ['linear'], ['coalesce', ['get', 'speedKmh'], 10], 0, 0.8, 100, 1.3], 0.65) } },
       ],
       apply: (m, d) => setData(m, id, prep(m, d)),
     });
@@ -67,9 +67,9 @@ export const windFlowLayer = {
       return [from, map.project([p.lon, p.lat])];
     };
     const draw = (dt, fade) => {
-      if (fade) { g.globalCompositeOperation = 'destination-in'; g.fillStyle = 'rgba(0,0,0,0.80)'; g.fillRect(0, 0, canvas.clientWidth, canvas.clientHeight); g.globalCompositeOperation = 'source-over'; }
+      if (fade) { g.globalCompositeOperation = 'destination-in'; g.fillStyle = 'rgba(0,0,0,0.86)'; g.fillRect(0, 0, canvas.clientWidth, canvas.clientHeight); g.globalCompositeOperation = 'source-over'; }
       else g.clearRect(0, 0, canvas.clientWidth, canvas.clientHeight);
-      g.lineWidth = 1; g.strokeStyle = options.color ?? (context?.dark === false ? 'rgba(30,70,110,0.45)' : 'rgba(190,232,255,0.42)'); g.beginPath();
+      g.lineWidth = 1; g.strokeStyle = options.color ?? (context?.dark === false ? 'rgba(30,70,110,0.55)' : 'rgba(190,232,255,0.55)'); g.beginPath();
       for (const p of parts) { const seg = step(p, dt); if (seg) { g.moveTo(seg[0].x, seg[0].y); g.lineTo(seg[1].x, seg[1].y); } }
       g.stroke();
     };

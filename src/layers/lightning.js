@@ -2,7 +2,7 @@
 // Ohne Angabe wird nur nach Alter gefärbt – die Engine bewertet keine Gefahr.
 import { featureCollection } from '../core/geo.js';
 import { bind, geojson, setData } from './base.js';
-import { ensureImage, boltIcon } from './icons.js';
+import { ensureImage, boltIcon, zoomSize } from './icons.js';
 
 export const LIGHTNING_COLORS = Object.freeze({ fresh: '#ffcf4a', older: '#4aa3ff', danger: '#ff3b4e' });
 export const FRESH_MINUTES = 10;
@@ -36,8 +36,8 @@ export const lightningLayer = {
       sources: { [id]: geojson(prepareStrikes(data, options), grouped ? { cluster: true, clusterRadius: 38, clusterMaxZoom: 9, clusterProperties: { danger: ['+', ['get', 'danger']], fresh: ['+', ['get', 'fresh']] } } : {}) },
       layers: [
         { id: `${id}-cluster-aura`, type: 'circle', source: id, filter: cluster, paint: { 'circle-radius': ['step', ['get', 'point_count'], 16, 10, 22, 40, 30], 'circle-color': clusterColor, 'circle-blur': 1, 'circle-opacity': 0.55 } },
-        { id: `${id}-dot`, type: 'symbol', source: id, filter: single, layout: { ...always, 'icon-image': icon, 'icon-size': byAge(0.85, 0.45) }, paint: { 'icon-opacity': byAge(1, 0.45) } },
-        { id: `${id}-cluster`, type: 'symbol', source: id, filter: cluster, layout: { ...always, 'icon-image': clusterIcon, 'icon-size': ['step', ['get', 'point_count'], 0.9, 10, 1.15, 40, 1.45] } },
+        { id: `${id}-dot`, type: 'symbol', source: id, filter: single, layout: { ...always, 'icon-image': icon, 'icon-size': ['interpolate', ['linear'], ['zoom'], 5, ['*', 0.65, byAge(0.85, 0.45)], 7.5, byAge(0.85, 0.45)] }, paint: { 'icon-opacity': byAge(1, 0.45) } },
+        { id: `${id}-cluster`, type: 'symbol', source: id, filter: cluster, layout: { ...always, 'icon-image': clusterIcon, 'icon-size': zoomSize(['step', ['get', 'point_count'], 0.8, 10, 0.95, 40, 1.1]) } },
       ],
       apply: (m, d, o) => setData(m, id, prepareStrikes(d, o)),
     });

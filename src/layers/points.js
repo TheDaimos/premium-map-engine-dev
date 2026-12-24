@@ -2,7 +2,7 @@
 // Punkte bleiben Punkte: keine Interpolation, keine Flächen.
 import { destination, featureCollection, feature } from '../core/geo.js';
 import { bind, geojson, setData } from './base.js';
-import { ensureImage, chipImage, conditionIcon } from './icons.js';
+import { ensureImage, chipImage, conditionIcon, zoomSize } from './icons.js';
 
 export const POINT_KINDS = Object.freeze({
   black_ice: { color: '#d42a7a', label: 'Blitzeis' }, ice: { color: '#8e5bd9', label: 'Glätte' },
@@ -34,7 +34,7 @@ export const pointsLayer = {
     return bind(map, {
       before, selectable: [`${id}-dot`],
       sources: { [id]: geojson(prep(map, data)) },
-      layers: [{ id: `${id}-dot`, type: 'symbol', source: id, layout: { 'icon-image': ['get', 'icon'], 'icon-allow-overlap': true } }],
+      layers: [{ id: `${id}-dot`, type: 'symbol', source: id, layout: { 'icon-image': ['get', 'icon'], 'icon-allow-overlap': true, 'icon-size': zoomSize() } }],
       apply: (m, d) => setData(m, id, prep(m, d)),
     });
   },
