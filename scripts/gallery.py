@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Erzeugt docs/bilder/ samt Verzeichnis GALERIE.md aus dem aktuellen Labor. Nur selbst gerenderte, simulierte Ansichten.
+"""Erzeugt docs/bilder/<Version>/ aus dem aktuellen Labor. Nur selbst gerenderte, simulierte Ansichten.
 Aufruf: python3 scripts/gallery.py [--before ORDNER_MIT_0.5.0] [--only TEXT] [--videos]"""
 import argparse, functools, http.server, io, json, pathlib, re, subprocess, sys, tempfile, threading
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parents[1] / "tests/browser"))
@@ -10,8 +10,9 @@ from common import ARGS, Quiet, ROOT, open_lab, serve
 ap = argparse.ArgumentParser()
 ap.add_argument("--before"); ap.add_argument("--only"); ap.add_argument("--videos", action="store_true")
 args = ap.parse_args()
-OUT = ROOT / "docs/bilder"
 VERSION = re.search(r"'([^']+)'", (ROOT / "src/version.js").read_text()).group(1)
+OUT = ROOT / "docs/bilder" / VERSION  # je Version ein Ordner, ältere bleiben liegen
+OUT.mkdir(parents=True, exist_ok=True)
 D, W, P, L, T = (1440, 900, 1), (1200, 760, 1), (390, 844, 2), (844, 390, 2), (820, 1180, 1.5)
 mode = lambda m: f"pmeLab.state.mode='{m}';pmeLab.applyTime();"
 cam = lambda **k: f"pmeLab.map.setCamera({json.dumps(k)},{{animate:false}});"

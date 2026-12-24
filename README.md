@@ -14,7 +14,7 @@ Mit Netzzugang im Labor „Grundkarte: OpenFreeMap“ wählen (Straßen, Landkre
 
 **GitHub Pages:** Settings → Pages → Source „GitHub Actions“, dann unter Actions „Laboratory (GitHub Pages)“ starten.
 
-Doku: [API](docs/API.md) · [Architektur](docs/ARCHITEKTUR.md) · [Adapter](docs/ADAPTER.md) · [Integration](docs/INTEGRATION.md) · [Grafiken](docs/GRAFIKINVENTAR.md) · [Cluster-Parität](docs/CLUSTER_PARITAET.md) · [Leistung](docs/PERFORMANCE.md) · [Bildgalerie](docs/bilder/GALERIE.md)
+Doku: [API](docs/API.md) · [Architektur](docs/ARCHITEKTUR.md) · [Adapter](docs/ADAPTER.md) · [Integration](docs/INTEGRATION.md) · [Grafiken](docs/GRAFIKINVENTAR.md) · [Cluster-Parität](docs/CLUSTER_PARITAET.md) · [Leistung](docs/PERFORMANCE.md) · [Bildgalerie](docs/bilder/0.6.0-dev/GALERIE.md)
 
 Für die Zweitbewertung durch ChatGPT: [Ausarbeitungsbericht mit Bildern](docs/BERICHT_CHATGPT.md)
 

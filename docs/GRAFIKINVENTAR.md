@@ -19,4 +19,4 @@ Prüfsummen: Da keine Bilddateien ausgeliefert werden, stehen die SHA-256-Werte 
 
 **Nicht übernommen** (Freigabe für das öffentliche Repo offen): Premium-Standortmarker, Wetterembleme, Chevron, Close-X, Info-i, Eye-Icon, GewitterRadar-Blitzgrafik, CK-Logo. Anwendungen sollen sie über ein eigenes Grafikpaket einbringen (Schnittstelle: TODO).
 
-Die Bilder und Filme in `docs/bilder/` sind Labor-Aufnahmen und gehören nicht zum Paket.
+Die Bilder und Filme in `docs/bilder/` sind Labor-Aufnahmen, je Version in einem eigenen Ordner, und gehören nicht zum Paket.

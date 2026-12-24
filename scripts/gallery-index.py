@@ -1,11 +1,16 @@
 #!/usr/bin/env python3
-"""Schreibt docs/bilder/GALERIE.md aus index.json (Angaben je Aufnahme)."""
+"""Schreibt docs/bilder/<Version>/GALERIE.md aus index.json (Angaben je Aufnahme)."""
 import json, pathlib, re
-OUT = pathlib.Path(__file__).resolve().parents[1] / "docs/bilder"
-RAW = "https://raw.githubusercontent.com/TheDaimos/premium-map-engine-dev/main/docs/bilder/"
+ROOT = pathlib.Path(__file__).resolve().parents[1]
+VERSION = re.search(r"'([^']+)'", (ROOT / "src/version.js").read_text()).group(1)
+OUT = ROOT / "docs/bilder" / VERSION
+RAW = f"https://raw.githubusercontent.com/TheDaimos/premium-map-engine-dev/main/docs/bilder/{VERSION}/"
 TITLES = {"lightning-clusters": "Premium-Cluster", "lightning-individual": "Einzelblitze", "atmospheric": "Wolken und Gewitter", "night": "Nacht", "precipitation": "Niederschlag", "hydrology": "Gewässer und Küsten", "warnings": "Warnungen", "mobile": "Handy", "tablet": "Tablet", "desktop": "Desktop", "styles": "Neun Kartenstile", "comparison": "Vergleiche", "performance": "Leistung"}
 meta = json.loads((OUT / "index.json").read_text())
-lines = ["# Bildgalerie", "", "Alle Aufnahmen stammen aus dem Labor dieses Repositorys und zeigen **Simulation**: erfundene Wetterdaten, Warnungen und Pegel. Grundkarte: Offline (Natural Earth). Gerendert mit **Software-WebGL ohne Grafikkarte**. Neu erzeugen: `python3 scripts/gallery.py`.", ""]
+lines = [f"# Bildgalerie {VERSION}", "", "Alle Aufnahmen stammen aus dem Labor dieses Repositorys und zeigen **Simulation**: erfundene Wetterdaten, Warnungen und Pegel. Grundkarte: Offline (Natural Earth). Gerendert mit **Software-WebGL ohne Grafikkarte**. Neu erzeugen: `python3 scripts/gallery.py`.", ""]
+sheets = sorted((OUT / "uebersicht").glob("*.jpg"))
+if sheets:
+    lines += ["## Übersichtsbögen", "", "Alle Bilder auf wenigen Bögen, zum schnellen Weitergeben:", "", *[f"- [{p.name}](uebersicht/{p.name}) · <{RAW}uebersicht/{p.name}>" for p in sheets], ""]
 for group, title in TITLES.items():
     items = {k: v for k, v in meta.items() if k.startswith(group + "/")}
     if not items: continue

@@ -3,7 +3,7 @@
 Christian Köhler ist Schöpfer und Projektgründer. Verfasst von Claude für die Zweitbewertung durch ChatGPT. Nichts ist abgenommen (ACCEPTED vergibt nur Christian).
 
 ## 0. So liest du diesen Bericht
-1. Diesen Text, dann die Bilder in Abschnitt 9. Vollständige Galerie mit Aufnahmedaten: [bilder/GALERIE.md](bilder/GALERIE.md). Falls du Bilder nicht selbst laden kannst, bitte Christian, sie in den Chat zu ziehen.
+1. Diesen Text, dann die Bilder in Abschnitt 9. Vollständige Galerie mit Aufnahmedaten: [bilder/GALERIE.md](bilder/0.6.0-dev/GALERIE.md). Falls du Bilder nicht selbst laden kannst, bitte Christian, sie in den Chat zu ziehen.
 2. Regeln: [AGENTS.md](../AGENTS.md) · Stand: [DEVELOPMENT_STATUS.md](../DEVELOPMENT_STATUS.md), [ROADMAP.md](../ROADMAP.md) · [DECISIONS.md](../DECISIONS.md) · [CHANGELOG.md](../CHANGELOG.md)
 3. Technik: [Architektur](ARCHITEKTUR.md) · [API](API.md) · [Cluster-Parität](CLUSTER_PARITAET.md) · [Leistung](PERFORMANCE.md) · [Adapter](ADAPTER.md)
 4. Labor: <https://thedaimos.github.io/premium-map-engine-dev/lab/?scenario=storm> (`&theme=platin`, `&base=openfreemap`, `&quality=high`)
@@ -77,185 +77,185 @@ Aufgenommen mit Software-WebGL auf der Offline-Grundkarte. Alle Wetterdaten sind
 
 ### Cluster
 **Klassische Premium-Cluster, Europa, Mitternachtsblau**  
-![Klassische Premium-Cluster, Europa, Mitternachtsblau](bilder/lightning-clusters/01-klassisch-mitternacht.jpg)  
-<https://raw.githubusercontent.com/TheDaimos/premium-map-engine-dev/main/docs/bilder/lightning-clusters/01-klassisch-mitternacht.jpg>
+![Klassische Premium-Cluster, Europa, Mitternachtsblau](bilder/0.6.0-dev/lightning-clusters/01-klassisch-mitternacht.jpg)  
+<https://raw.githubusercontent.com/TheDaimos/premium-map-engine-dev/main/docs/bilder/0.6.0-dev/lightning-clusters/01-klassisch-mitternacht.jpg>
 
 **Cluster auf Platin: dunkler Kern, Kontaktschatten**  
-![Cluster auf Platin: dunkler Kern, Kontaktschatten](bilder/lightning-clusters/02-platin.jpg)  
-<https://raw.githubusercontent.com/TheDaimos/premium-map-engine-dev/main/docs/bilder/lightning-clusters/02-platin.jpg>
+![Cluster auf Platin: dunkler Kern, Kontaktschatten](bilder/0.6.0-dev/lightning-clusters/02-platin.jpg)  
+<https://raw.githubusercontent.com/TheDaimos/premium-map-engine-dev/main/docs/bilder/0.6.0-dev/lightning-clusters/02-platin.jpg>
 
 **Cluster auf Aurora Dark**  
-![Cluster auf Aurora Dark](bilder/lightning-clusters/03-aurora-dark.jpg)  
-<https://raw.githubusercontent.com/TheDaimos/premium-map-engine-dev/main/docs/bilder/lightning-clusters/03-aurora-dark.jpg>
+![Cluster auf Aurora Dark](bilder/0.6.0-dev/lightning-clusters/03-aurora-dark.jpg)  
+<https://raw.githubusercontent.com/TheDaimos/premium-map-engine-dev/main/docs/bilder/0.6.0-dev/lightning-clusters/03-aurora-dark.jpg>
 
 **Weltweite Cluster, rund 13.000 Blitze**  
-![Weltweite Cluster, rund 13.000 Blitze](bilder/lightning-clusters/05-weltweit.jpg)  
-<https://raw.githubusercontent.com/TheDaimos/premium-map-engine-dev/main/docs/bilder/lightning-clusters/05-weltweit.jpg>
+![Weltweite Cluster, rund 13.000 Blitze](bilder/0.6.0-dev/lightning-clusters/05-weltweit.jpg)  
+<https://raw.githubusercontent.com/TheDaimos/premium-map-engine-dev/main/docs/bilder/0.6.0-dev/lightning-clusters/05-weltweit.jpg>
 
 **Lokale Gewittercluster mit drei Radien**  
-![Lokale Gewittercluster mit drei Radien](bilder/lightning-clusters/06-lokal.jpg)  
-<https://raw.githubusercontent.com/TheDaimos/premium-map-engine-dev/main/docs/bilder/lightning-clusters/06-lokal.jpg>
+![Lokale Gewittercluster mit drei Radien](bilder/0.6.0-dev/lightning-clusters/06-lokal.jpg)  
+<https://raw.githubusercontent.com/TheDaimos/premium-map-engine-dev/main/docs/bilder/0.6.0-dev/lightning-clusters/06-lokal.jpg>
 
 **Extreme örtliche Aktivität (violett)**  
-![Extreme örtliche Aktivität (violett)](bilder/lightning-clusters/07-extreme-aktivitaet.jpg)  
-<https://raw.githubusercontent.com/TheDaimos/premium-map-engine-dev/main/docs/bilder/lightning-clusters/07-extreme-aktivitaet.jpg>
+![Extreme örtliche Aktivität (violett)](bilder/0.6.0-dev/lightning-clusters/07-extreme-aktivitaet.jpg)  
+<https://raw.githubusercontent.com/TheDaimos/premium-map-engine-dev/main/docs/bilder/0.6.0-dev/lightning-clusters/07-extreme-aktivitaet.jpg>
 
 **Aktuelle Blitze im Gefahrenradius bleiben einzeln und rot**  
-![Aktuelle Blitze im Gefahrenradius bleiben einzeln und rot](bilder/lightning-clusters/08-gefahrenblitze.jpg)  
-<https://raw.githubusercontent.com/TheDaimos/premium-map-engine-dev/main/docs/bilder/lightning-clusters/08-gefahrenblitze.jpg>
+![Aktuelle Blitze im Gefahrenradius bleiben einzeln und rot](bilder/0.6.0-dev/lightning-clusters/08-gefahrenblitze.jpg)  
+<https://raw.githubusercontent.com/TheDaimos/premium-map-engine-dev/main/docs/bilder/0.6.0-dev/lightning-clusters/08-gefahrenblitze.jpg>
 
 **Cluster bei 4-facher Pixeldichte (Ausschnitt)**  
-![Cluster bei 4-facher Pixeldichte (Ausschnitt)](bilder/lightning-clusters/11-detail-4x.jpg)  
-<https://raw.githubusercontent.com/TheDaimos/premium-map-engine-dev/main/docs/bilder/lightning-clusters/11-detail-4x.jpg>
+![Cluster bei 4-facher Pixeldichte (Ausschnitt)](bilder/0.6.0-dev/lightning-clusters/11-detail-4x.jpg)  
+<https://raw.githubusercontent.com/TheDaimos/premium-map-engine-dev/main/docs/bilder/0.6.0-dev/lightning-clusters/11-detail-4x.jpg>
 
 **Einzelblitz-Ansicht: Zeitfarben und violetter Dichtehinweis**  
-![Einzelblitz-Ansicht: Zeitfarben und violetter Dichtehinweis](bilder/lightning-individual/01-einzelblitze.jpg)  
-<https://raw.githubusercontent.com/TheDaimos/premium-map-engine-dev/main/docs/bilder/lightning-individual/01-einzelblitze.jpg>
+![Einzelblitz-Ansicht: Zeitfarben und violetter Dichtehinweis](bilder/0.6.0-dev/lightning-individual/01-einzelblitze.jpg)  
+<https://raw.githubusercontent.com/TheDaimos/premium-map-engine-dev/main/docs/bilder/0.6.0-dev/lightning-individual/01-einzelblitze.jpg>
 
 ### Atmosphäre
 **Cluster, Wolken, Niederschlag und Warnung gemeinsam**  
-![Cluster, Wolken, Niederschlag und Warnung gemeinsam](bilder/atmospheric/01-kombiniert.jpg)  
-<https://raw.githubusercontent.com/TheDaimos/premium-map-engine-dev/main/docs/bilder/atmospheric/01-kombiniert.jpg>
+![Cluster, Wolken, Niederschlag und Warnung gemeinsam](bilder/0.6.0-dev/atmospheric/01-kombiniert.jpg)  
+<https://raw.githubusercontent.com/TheDaimos/premium-map-engine-dev/main/docs/bilder/0.6.0-dev/atmospheric/01-kombiniert.jpg>
 
 **Cumulonimbus mit Amboss, flacher Blick**  
-![Cumulonimbus mit Amboss, flacher Blick](bilder/atmospheric/02-gewitter-3d.jpg)  
-<https://raw.githubusercontent.com/TheDaimos/premium-map-engine-dev/main/docs/bilder/atmospheric/02-gewitter-3d.jpg>
+![Cumulonimbus mit Amboss, flacher Blick](bilder/0.6.0-dev/atmospheric/02-gewitter-3d.jpg)  
+<https://raw.githubusercontent.com/TheDaimos/premium-map-engine-dev/main/docs/bilder/0.6.0-dev/atmospheric/02-gewitter-3d.jpg>
 
 **Gewitterwolke in Nahansicht**  
-![Gewitterwolke in Nahansicht](bilder/atmospheric/03-gewitter-nah.jpg)  
-<https://raw.githubusercontent.com/TheDaimos/premium-map-engine-dev/main/docs/bilder/atmospheric/03-gewitter-nah.jpg>
+![Gewitterwolke in Nahansicht](bilder/0.6.0-dev/atmospheric/03-gewitter-nah.jpg)  
+<https://raw.githubusercontent.com/TheDaimos/premium-map-engine-dev/main/docs/bilder/0.6.0-dev/atmospheric/03-gewitter-nah.jpg>
 
 **Draufsicht: Wolken zurückgenommen, Radar lesbar**  
-![Draufsicht: Wolken zurückgenommen, Radar lesbar](bilder/atmospheric/04-gewitter-draufsicht.jpg)  
-<https://raw.githubusercontent.com/TheDaimos/premium-map-engine-dev/main/docs/bilder/atmospheric/04-gewitter-draufsicht.jpg>
+![Draufsicht: Wolken zurückgenommen, Radar lesbar](bilder/0.6.0-dev/atmospheric/04-gewitter-draufsicht.jpg)  
+<https://raw.githubusercontent.com/TheDaimos/premium-map-engine-dev/main/docs/bilder/0.6.0-dev/atmospheric/04-gewitter-draufsicht.jpg>
 
 **Nachtgewitter, Wolke leuchtet örtlich auf**  
-![Nachtgewitter, Wolke leuchtet örtlich auf](bilder/night/01-nachtgewitter.jpg)  
-<https://raw.githubusercontent.com/TheDaimos/premium-map-engine-dev/main/docs/bilder/night/01-nachtgewitter.jpg>
+![Nachtgewitter, Wolke leuchtet örtlich auf](bilder/0.6.0-dev/night/01-nachtgewitter.jpg)  
+<https://raw.githubusercontent.com/TheDaimos/premium-map-engine-dev/main/docs/bilder/0.6.0-dev/night/01-nachtgewitter.jpg>
 
 **Niederschlagsvorhänge unter der Front, belegt durch das Raster**  
-![Niederschlagsvorhänge unter der Front, belegt durch das Raster](bilder/precipitation/01-vorhaenge.jpg)  
-<https://raw.githubusercontent.com/TheDaimos/premium-map-engine-dev/main/docs/bilder/precipitation/01-vorhaenge.jpg>
+![Niederschlagsvorhänge unter der Front, belegt durch das Raster](bilder/0.6.0-dev/precipitation/01-vorhaenge.jpg)  
+<https://raw.githubusercontent.com/TheDaimos/premium-map-engine-dev/main/docs/bilder/0.6.0-dev/precipitation/01-vorhaenge.jpg>
 
 ### Vergleiche
 **Vorher/Nachher: gewitter**  
-![Vorher/Nachher: gewitter](bilder/comparison/10-vorher-nachher-gewitter.jpg)  
-<https://raw.githubusercontent.com/TheDaimos/premium-map-engine-dev/main/docs/bilder/comparison/10-vorher-nachher-gewitter.jpg>
+![Vorher/Nachher: gewitter](bilder/0.6.0-dev/comparison/10-vorher-nachher-gewitter.jpg)  
+<https://raw.githubusercontent.com/TheDaimos/premium-map-engine-dev/main/docs/bilder/0.6.0-dev/comparison/10-vorher-nachher-gewitter.jpg>
 
 **Vorher/Nachher: draufsicht**  
-![Vorher/Nachher: draufsicht](bilder/comparison/11-vorher-nachher-draufsicht.jpg)  
-<https://raw.githubusercontent.com/TheDaimos/premium-map-engine-dev/main/docs/bilder/comparison/11-vorher-nachher-draufsicht.jpg>
+![Vorher/Nachher: draufsicht](bilder/0.6.0-dev/comparison/11-vorher-nachher-draufsicht.jpg)  
+<https://raw.githubusercontent.com/TheDaimos/premium-map-engine-dev/main/docs/bilder/0.6.0-dev/comparison/11-vorher-nachher-draufsicht.jpg>
 
 **Vorher/Nachher: mehrere-lagen**  
-![Vorher/Nachher: mehrere-lagen](bilder/comparison/12-vorher-nachher-mehrere-lagen.jpg)  
-<https://raw.githubusercontent.com/TheDaimos/premium-map-engine-dev/main/docs/bilder/comparison/12-vorher-nachher-mehrere-lagen.jpg>
+![Vorher/Nachher: mehrere-lagen](bilder/0.6.0-dev/comparison/12-vorher-nachher-mehrere-lagen.jpg)  
+<https://raw.githubusercontent.com/TheDaimos/premium-map-engine-dev/main/docs/bilder/0.6.0-dev/comparison/12-vorher-nachher-mehrere-lagen.jpg>
 
 **Acht Wolkenarten als grafische Profile**  
-![Acht Wolkenarten als grafische Profile](bilder/comparison/01-wolkenarten.jpg)  
-<https://raw.githubusercontent.com/TheDaimos/premium-map-engine-dev/main/docs/bilder/comparison/01-wolkenarten.jpg>
+![Acht Wolkenarten als grafische Profile](bilder/0.6.0-dev/comparison/01-wolkenarten.jpg)  
+<https://raw.githubusercontent.com/TheDaimos/premium-map-engine-dev/main/docs/bilder/0.6.0-dev/comparison/01-wolkenarten.jpg>
 
 **Fünf Lichtstimmungen derselben Wolke**  
-![Fünf Lichtstimmungen derselben Wolke](bilder/comparison/02-lichtstimmungen.jpg)  
-<https://raw.githubusercontent.com/TheDaimos/premium-map-engine-dev/main/docs/bilder/comparison/02-lichtstimmungen.jpg>
+![Fünf Lichtstimmungen derselben Wolke](bilder/0.6.0-dev/comparison/02-lichtstimmungen.jpg)  
+<https://raw.githubusercontent.com/TheDaimos/premium-map-engine-dev/main/docs/bilder/0.6.0-dev/comparison/02-lichtstimmungen.jpg>
 
 **Präzise, weich und interpoliert im selben Ausschnitt**  
-![Präzise, weich und interpoliert im selben Ausschnitt](bilder/comparison/03-niederschlag.jpg)  
-<https://raw.githubusercontent.com/TheDaimos/premium-map-engine-dev/main/docs/bilder/comparison/03-niederschlag.jpg>
+![Präzise, weich und interpoliert im selben Ausschnitt](bilder/0.6.0-dev/comparison/03-niederschlag.jpg)  
+<https://raw.githubusercontent.com/TheDaimos/premium-map-engine-dev/main/docs/bilder/0.6.0-dev/comparison/03-niederschlag.jpg>
 
 **Vier Darstellungsmodi derselben Lage**  
-![Vier Darstellungsmodi derselben Lage](bilder/comparison/04-modi.jpg)  
-<https://raw.githubusercontent.com/TheDaimos/premium-map-engine-dev/main/docs/bilder/comparison/04-modi.jpg>
+![Vier Darstellungsmodi derselben Lage](bilder/0.6.0-dev/comparison/04-modi.jpg)  
+<https://raw.githubusercontent.com/TheDaimos/premium-map-engine-dev/main/docs/bilder/0.6.0-dev/comparison/04-modi.jpg>
 
 **Qualitätsstufen: nur die Wolke ändert sich, nie die Fachinformation**  
-![Qualitätsstufen: nur die Wolke ändert sich, nie die Fachinformation](bilder/comparison/05-qualitaet.jpg)  
-<https://raw.githubusercontent.com/TheDaimos/premium-map-engine-dev/main/docs/bilder/comparison/05-qualitaet.jpg>
+![Qualitätsstufen: nur die Wolke ändert sich, nie die Fachinformation](bilder/0.6.0-dev/comparison/05-qualitaet.jpg)  
+<https://raw.githubusercontent.com/TheDaimos/premium-map-engine-dev/main/docs/bilder/0.6.0-dev/comparison/05-qualitaet.jpg>
 
 **Cluster-Auflösung Classic, Early, Balanced, Late bei gleichem Zoom**  
-![Cluster-Auflösung Classic, Early, Balanced, Late bei gleichem Zoom](bilder/comparison/06-aufloesungsprofile.jpg)  
-<https://raw.githubusercontent.com/TheDaimos/premium-map-engine-dev/main/docs/bilder/comparison/06-aufloesungsprofile.jpg>
+![Cluster-Auflösung Classic, Early, Balanced, Late bei gleichem Zoom](bilder/0.6.0-dev/comparison/06-aufloesungsprofile.jpg)  
+<https://raw.githubusercontent.com/TheDaimos/premium-map-engine-dev/main/docs/bilder/0.6.0-dev/comparison/06-aufloesungsprofile.jpg>
 
 ### Warnungen und Gewässer
 **Schnee, Glätte, Blitzeis, Nebel und Prognose**  
-![Schnee, Glätte, Blitzeis, Nebel und Prognose](bilder/warnings/01-winter.jpg)  
-<https://raw.githubusercontent.com/TheDaimos/premium-map-engine-dev/main/docs/bilder/warnings/01-winter.jpg>
+![Schnee, Glätte, Blitzeis, Nebel und Prognose](bilder/0.6.0-dev/warnings/01-winter.jpg)  
+<https://raw.githubusercontent.com/TheDaimos/premium-map-engine-dev/main/docs/bilder/0.6.0-dev/warnings/01-winter.jpg>
 
 **Komplexe Lage: sechs Informationsarten**  
-![Komplexe Lage: sechs Informationsarten](bilder/warnings/02-mehrere-gefahren.jpg)  
-<https://raw.githubusercontent.com/TheDaimos/premium-map-engine-dev/main/docs/bilder/warnings/02-mehrere-gefahren.jpg>
+![Komplexe Lage: sechs Informationsarten](bilder/0.6.0-dev/warnings/02-mehrere-gefahren.jpg)  
+<https://raw.githubusercontent.com/TheDaimos/premium-map-engine-dev/main/docs/bilder/0.6.0-dev/warnings/02-mehrere-gefahren.jpg>
 
 **Abgelaufene Warnung in der Wiedergabe**  
-![Abgelaufene Warnung in der Wiedergabe](bilder/warnings/04-historie.jpg)  
-<https://raw.githubusercontent.com/TheDaimos/premium-map-engine-dev/main/docs/bilder/warnings/04-historie.jpg>
+![Abgelaufene Warnung in der Wiedergabe](bilder/0.6.0-dev/warnings/04-historie.jpg)  
+<https://raw.githubusercontent.com/TheDaimos/premium-map-engine-dev/main/docs/bilder/0.6.0-dev/warnings/04-historie.jpg>
 
 **Sturmflut: bestätigte Küstenabschnitte und Pegel**  
-![Sturmflut: bestätigte Küstenabschnitte und Pegel](bilder/hydrology/01-sturmflut.jpg)  
-<https://raw.githubusercontent.com/TheDaimos/premium-map-engine-dev/main/docs/bilder/hydrology/01-sturmflut.jpg>
+![Sturmflut: bestätigte Küstenabschnitte und Pegel](bilder/0.6.0-dev/hydrology/01-sturmflut.jpg)  
+<https://raw.githubusercontent.com/TheDaimos/premium-map-engine-dev/main/docs/bilder/0.6.0-dev/hydrology/01-sturmflut.jpg>
 
 **Nordsee, Ostsee, Weser und Elbe auf Meteo Light**  
-![Nordsee, Ostsee, Weser und Elbe auf Meteo Light](bilder/hydrology/03-nord-ostsee-hell.jpg)  
-<https://raw.githubusercontent.com/TheDaimos/premium-map-engine-dev/main/docs/bilder/hydrology/03-nord-ostsee-hell.jpg>
+![Nordsee, Ostsee, Weser und Elbe auf Meteo Light](bilder/0.6.0-dev/hydrology/03-nord-ostsee-hell.jpg)  
+<https://raw.githubusercontent.com/TheDaimos/premium-map-engine-dev/main/docs/bilder/0.6.0-dev/hydrology/03-nord-ostsee-hell.jpg>
 
 ### Geräte
 **Handy hoch: Cluster**  
-![Handy hoch: Cluster](bilder/mobile/01-hoch-cluster.jpg)  
-<https://raw.githubusercontent.com/TheDaimos/premium-map-engine-dev/main/docs/bilder/mobile/01-hoch-cluster.jpg>
+![Handy hoch: Cluster](bilder/0.6.0-dev/mobile/01-hoch-cluster.jpg)  
+<https://raw.githubusercontent.com/TheDaimos/premium-map-engine-dev/main/docs/bilder/0.6.0-dev/mobile/01-hoch-cluster.jpg>
 
 **Handy hoch: kombinierte Ansicht**  
-![Handy hoch: kombinierte Ansicht](bilder/mobile/02-hoch-kombiniert.jpg)  
-<https://raw.githubusercontent.com/TheDaimos/premium-map-engine-dev/main/docs/bilder/mobile/02-hoch-kombiniert.jpg>
+![Handy hoch: kombinierte Ansicht](bilder/0.6.0-dev/mobile/02-hoch-kombiniert.jpg)  
+<https://raw.githubusercontent.com/TheDaimos/premium-map-engine-dev/main/docs/bilder/0.6.0-dev/mobile/02-hoch-kombiniert.jpg>
 
 **Handy quer**  
-![Handy quer](bilder/mobile/05-quer.jpg)  
-<https://raw.githubusercontent.com/TheDaimos/premium-map-engine-dev/main/docs/bilder/mobile/05-quer.jpg>
+![Handy quer](bilder/0.6.0-dev/mobile/05-quer.jpg)  
+<https://raw.githubusercontent.com/TheDaimos/premium-map-engine-dev/main/docs/bilder/0.6.0-dev/mobile/05-quer.jpg>
 
 **Tablet hoch: Winterlage**  
-![Tablet hoch: Winterlage](bilder/tablet/01-hoch.jpg)  
-<https://raw.githubusercontent.com/TheDaimos/premium-map-engine-dev/main/docs/bilder/tablet/01-hoch.jpg>
+![Tablet hoch: Winterlage](bilder/0.6.0-dev/tablet/01-hoch.jpg)  
+<https://raw.githubusercontent.com/TheDaimos/premium-map-engine-dev/main/docs/bilder/0.6.0-dev/tablet/01-hoch.jpg>
 
 **Vollbild ohne Bedienleisten**  
-![Vollbild ohne Bedienleisten](bilder/desktop/02-vollbild.jpg)  
-<https://raw.githubusercontent.com/TheDaimos/premium-map-engine-dev/main/docs/bilder/desktop/02-vollbild.jpg>
+![Vollbild ohne Bedienleisten](bilder/0.6.0-dev/desktop/02-vollbild.jpg)  
+<https://raw.githubusercontent.com/TheDaimos/premium-map-engine-dev/main/docs/bilder/0.6.0-dev/desktop/02-vollbild.jpg>
 
 ### Neun Stile
 **Kartenstil Platin**  
-![Kartenstil Platin](bilder/styles/01-platin.jpg)  
-<https://raw.githubusercontent.com/TheDaimos/premium-map-engine-dev/main/docs/bilder/styles/01-platin.jpg>
+![Kartenstil Platin](bilder/0.6.0-dev/styles/01-platin.jpg)  
+<https://raw.githubusercontent.com/TheDaimos/premium-map-engine-dev/main/docs/bilder/0.6.0-dev/styles/01-platin.jpg>
 
 **Kartenstil Bronze**  
-![Kartenstil Bronze](bilder/styles/02-bronze.jpg)  
-<https://raw.githubusercontent.com/TheDaimos/premium-map-engine-dev/main/docs/bilder/styles/02-bronze.jpg>
+![Kartenstil Bronze](bilder/0.6.0-dev/styles/02-bronze.jpg)  
+<https://raw.githubusercontent.com/TheDaimos/premium-map-engine-dev/main/docs/bilder/0.6.0-dev/styles/02-bronze.jpg>
 
 **Kartenstil Graphit**  
-![Kartenstil Graphit](bilder/styles/03-graphit.jpg)  
-<https://raw.githubusercontent.com/TheDaimos/premium-map-engine-dev/main/docs/bilder/styles/03-graphit.jpg>
+![Kartenstil Graphit](bilder/0.6.0-dev/styles/03-graphit.jpg)  
+<https://raw.githubusercontent.com/TheDaimos/premium-map-engine-dev/main/docs/bilder/0.6.0-dev/styles/03-graphit.jpg>
 
 **Kartenstil Mitternachtsblau**  
-![Kartenstil Mitternachtsblau](bilder/styles/04-mitternacht.jpg)  
-<https://raw.githubusercontent.com/TheDaimos/premium-map-engine-dev/main/docs/bilder/styles/04-mitternacht.jpg>
+![Kartenstil Mitternachtsblau](bilder/0.6.0-dev/styles/04-mitternacht.jpg)  
+<https://raw.githubusercontent.com/TheDaimos/premium-map-engine-dev/main/docs/bilder/0.6.0-dev/styles/04-mitternacht.jpg>
 
 **Kartenstil Meteo Light**  
-![Kartenstil Meteo Light](bilder/styles/05-meteo-light.jpg)  
-<https://raw.githubusercontent.com/TheDaimos/premium-map-engine-dev/main/docs/bilder/styles/05-meteo-light.jpg>
+![Kartenstil Meteo Light](bilder/0.6.0-dev/styles/05-meteo-light.jpg)  
+<https://raw.githubusercontent.com/TheDaimos/premium-map-engine-dev/main/docs/bilder/0.6.0-dev/styles/05-meteo-light.jpg>
 
 **Kartenstil Meteo Dark**  
-![Kartenstil Meteo Dark](bilder/styles/06-meteo-dark.jpg)  
-<https://raw.githubusercontent.com/TheDaimos/premium-map-engine-dev/main/docs/bilder/styles/06-meteo-dark.jpg>
+![Kartenstil Meteo Dark](bilder/0.6.0-dev/styles/06-meteo-dark.jpg)  
+<https://raw.githubusercontent.com/TheDaimos/premium-map-engine-dev/main/docs/bilder/0.6.0-dev/styles/06-meteo-dark.jpg>
 
 **Kartenstil Aurora Dark**  
-![Kartenstil Aurora Dark](bilder/styles/07-aurora-dark.jpg)  
-<https://raw.githubusercontent.com/TheDaimos/premium-map-engine-dev/main/docs/bilder/styles/07-aurora-dark.jpg>
+![Kartenstil Aurora Dark](bilder/0.6.0-dev/styles/07-aurora-dark.jpg)  
+<https://raw.githubusercontent.com/TheDaimos/premium-map-engine-dev/main/docs/bilder/0.6.0-dev/styles/07-aurora-dark.jpg>
 
 **Kartenstil Aurora Light**  
-![Kartenstil Aurora Light](bilder/styles/08-aurora-light.jpg)  
-<https://raw.githubusercontent.com/TheDaimos/premium-map-engine-dev/main/docs/bilder/styles/08-aurora-light.jpg>
+![Kartenstil Aurora Light](bilder/0.6.0-dev/styles/08-aurora-light.jpg)  
+<https://raw.githubusercontent.com/TheDaimos/premium-map-engine-dev/main/docs/bilder/0.6.0-dev/styles/08-aurora-light.jpg>
 
 **Kartenstil Aurora Color**  
-![Kartenstil Aurora Color](bilder/styles/09-aurora-color.jpg)  
-<https://raw.githubusercontent.com/TheDaimos/premium-map-engine-dev/main/docs/bilder/styles/09-aurora-color.jpg>
+![Kartenstil Aurora Color](bilder/0.6.0-dev/styles/09-aurora-color.jpg)  
+<https://raw.githubusercontent.com/TheDaimos/premium-map-engine-dev/main/docs/bilder/0.6.0-dev/styles/09-aurora-color.jpg>
 
 ### Filme
-- [Nachtgewitter, 8 Sekunden](bilder/night/nachtgewitter.mp4) · <https://raw.githubusercontent.com/TheDaimos/premium-map-engine-dev/main/docs/bilder/night/nachtgewitter.mp4>
-- [Cluster über zwei Stunden](bilder/lightning-clusters/entwicklung.mp4) · <https://raw.githubusercontent.com/TheDaimos/premium-map-engine-dev/main/docs/bilder/lightning-clusters/entwicklung.mp4>
+- [Nachtgewitter, 8 Sekunden](bilder/0.6.0-dev/night/nachtgewitter.mp4) · <https://raw.githubusercontent.com/TheDaimos/premium-map-engine-dev/main/docs/bilder/0.6.0-dev/night/nachtgewitter.mp4>
+- [Cluster über zwei Stunden](bilder/0.6.0-dev/lightning-clusters/entwicklung.mp4) · <https://raw.githubusercontent.com/TheDaimos/premium-map-engine-dev/main/docs/bilder/0.6.0-dev/lightning-clusters/entwicklung.mp4>
 
 ## 10. Neuer Prüfauftrag an ChatGPT
 Je Befund: Bildname, Ursache (falls im Code erkennbar), Vorschlag. Nach Wirkung sortiert.

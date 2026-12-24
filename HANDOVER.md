@@ -4,7 +4,7 @@
 2. Start: `python3 -m http.server 8080` → `/lab/`. Parameter: `scenario`, `theme`, `base=openfreemap`, `quality`, `still=1` (ruhiges Bild), `flash=0.05` (eingefrorener Blitz), `embed=1` (ohne Steuerung).
 3. Prüfen: `node --test tests/unit/*.test.mjs tests/parity/golden.test.mjs`, dann `tests/browser/{smoke,engine,visual}.py`. Nach gewollten Bildänderungen `visual.py --write` und die Änderung ansehen.
 4. Cluster nur mit Referenz ändern: `node tests/parity/run.mjs --ref <GewitterRadar> --write`.
-5. Galerie: `python3 scripts/gallery.py [--only TEXT] [--videos]`, danach `python3 scripts/gallery-index.py`.
+5. Galerie: `python3 scripts/gallery.py [--only TEXT] [--videos]`, danach `python3 scripts/gallery-index.py` und `python3 scripts/gallery-sheets.py`.
 
 ## Nächste Schritte
 1. Christians Sicht- und Geräteprüfung (Liste in `DEVELOPMENT_STATUS.md`).
@@ -18,4 +18,4 @@ Lizenz D-06 (davon hängt D-12 ab), Freigabe der Original-Premiumgrafiken für d
 ## Zu wissen
 - Fixture-Küsten liegen ab Zoom 9 sichtbar neben der OpenStreetMap-Küste.
 - Der Zoom im Original zählt um eins höher als in MapLibre (`clusterZoom`).
-- `docs/bilder/` ist vollständig neu erzeugt; die Bilder von 0.5.0 stehen in den Vorher/Nachher-Vergleichen und in Commit `0ac44e5`.
+- `docs/bilder/<Version>/` enthält die Aufnahmen je Version; die Bilder von 0.5.0 stehen in den Vorher/Nachher-Vergleichen und in Commit `0ac44e5`.
