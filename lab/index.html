@@ -1,0 +1,67 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Premium Map Laboratory</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="../vendor/maplibre/maplibre-gl.css">
+<link rel="stylesheet" href="../src/pme.css">
+<link rel="stylesheet" href="lab.css">
+</head>
+<body>
+<header>
+  <div class="brand"><b>Premium Map Laboratory</b><small>by Christian Köhler · <span id="version"></span></small></div>
+  <button id="toggle" aria-controls="panel" aria-expanded="true">Steuerung</button>
+</header>
+<main>
+  <aside id="panel" aria-label="Steuerung">
+    <details open><summary>Szenario</summary>
+      <select id="scenario" aria-label="Szenario"></select><p id="scenarioText" class="hint"></p>
+    </details>
+    <details open><summary>Kartenstil</summary>
+      <div id="themes"></div>
+      <button id="gallery" class="wide">Live-Vorschauen erzeugen</button>
+      <label>Grundkarte <select id="base"><option value="offline">Offline (Natural Earth)</option><option value="openfreemap">OpenFreeMap (Netz, Straßen + Landkreise)</option></select></label>
+    </details>
+    <details open><summary>Perspektive</summary>
+      <div class="seg" id="modes"></div>
+      <label>Neigung <output></output><input type="range" id="pitch" min="0" max="70" step="1"></label>
+      <label>Ausrichtung <output></output><input type="range" id="bearing" min="-180" max="180" step="1"></label>
+      <label>Zoom <output></output><input type="range" id="zoom" min="4" max="12" step="0.1"></label>
+    </details>
+    <details open><summary>Beobachtung</summary>
+      <label>Radius <output></output><input type="range" id="radius" min="10" max="300" step="5" value="50"></label>
+      <div class="row"><button id="recenter">Zum Standort</button><button id="fit">Radius einpassen</button></div>
+    </details>
+    <details open><summary>Wetterebenen</summary><ul id="layers"></ul>
+      <label>Niederschlag <select id="precipMode"><option value="soft">Weich</option><option value="precise">Präzise</option></select></label>
+      <label>Wolkenstil <select id="cloudStyle"></select></label>
+      <label>Wolkenqualität <select id="cloudQuality"><option value="auto">Automatisch</option><option value="low">Sparsam</option><option value="medium">Mittel</option><option value="high">Hochwertig</option></select></label>
+      <label class="check"><input type="checkbox" id="cloudAnim"> Wolken bewegen</label>
+      <label class="check"><input type="checkbox" id="grouped" checked> Blitze gruppieren</label>
+    </details>
+    <details><summary>Vergleich</summary>
+      <label class="check"><input type="checkbox" id="compare"> Zweite Karte daneben</label>
+      <label>Stil rechts <select id="compareTheme"></select></label>
+      <label>Niederschlag rechts <select id="compareMode"><option value="precise">Präzise</option><option value="soft">Weich</option></select></label>
+    </details>
+  </aside>
+  <section id="stage">
+    <div id="maps"><div id="map" class="map"></div><div id="mapB" class="map" hidden></div></div>
+    <div id="sim" role="note">SIMULATION · keine echten Wetterdaten oder Warnungen</div>
+    <div id="note" hidden></div>
+    <div id="info" hidden><button id="infoClose" aria-label="Schließen">✕</button><div id="infoBody"></div></div>
+    <details id="legend"><summary>Legende &amp; Quellen</summary><div id="legendBody"></div></details>
+    <div id="timeline">
+      <button id="prev" aria-label="Schritt zurück">⏮</button><button id="play" aria-label="Wiedergabe">▶</button><button id="next" aria-label="Schritt vor">⏭</button>
+      <input type="range" id="time" min="0" step="1" aria-label="Zeitpunkt">
+      <output id="timeLabel"></output>
+      <select id="speed" aria-label="Geschwindigkeit"><option value="0.5">0,5×</option><option value="1" selected>1×</option><option value="2">2×</option><option value="4">4×</option></select>
+      <button id="live">Live</button>
+    </div>
+  </section>
+</main>
+<script type="module" src="lab.js"></script>
+</body>
+</html>

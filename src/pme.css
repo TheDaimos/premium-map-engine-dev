@@ -1,0 +1,3 @@
+.pme-marker{width:26px;height:26px;border-radius:50%;background:radial-gradient(circle,var(--pme-core) 0 24%,var(--pme-marker) 27% 46%,transparent 50%);border:2px solid var(--pme-marker);box-shadow:0 0 0 3px rgba(0,0,0,.35),0 0 18px var(--pme-marker)}
+.pme-ring-label{font:600 10px/1 system-ui,sans-serif;padding:2px 5px;border-radius:8px;opacity:.85;pointer-events:none}
+.pme-place{font:600 12px/1 system-ui,sans-serif;pointer-events:none;white-space:nowrap}

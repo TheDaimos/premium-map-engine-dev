@@ -6,6 +6,7 @@ import { assertLngLat, boundsOfRing, circleRing } from './geo.js';
 import { buildStyle } from '../styles/build-style.js';
 import { theme } from '../styles/themes.js';
 import { LAYER_TYPES } from '../layers/index.js';
+import { createPlaces } from '../layers/places.js';
 import { createObservation } from '../layers/observation.js';
 import { createCloudsLayerType } from '../layers/clouds.js';
 
@@ -33,7 +34,7 @@ export function createPremiumMap({ maplibre, container, themeId = 'mitternacht',
   });
   map.addControl(new maplibre.ScaleControl({ unit: 'metric' }), 'bottom-left');
 
-  let layers = null, observation = null;
+  let layers = null, observation = null, places = null;
   const queue = [];
   const whenReady = (fn) => (state.ready ? fn() : queue.push(fn));
 
@@ -43,12 +44,14 @@ export function createPremiumMap({ maplibre, container, themeId = 'mitternacht',
       layers = new LayerManager(map, { ...LAYER_TYPES, clouds: createCloudsLayerType(maplibre) });
       layers.onChange((list) => emit('layers', list));
       observation = createObservation(maplibre, map, state);
+      places = createPlaces(maplibre, map, state);
       state.ready = true;
       queue.splice(0).forEach((fn) => fn());
       emit('ready');
     } else {
       layers.remountAll();
       observation.remount();
+      places.remount();
       emit('theme', state.themeId);
     }
   };
@@ -118,6 +121,7 @@ export function createPremiumMap({ maplibre, container, themeId = 'mitternacht',
       state.destroyed = true;
       queue.length = 0;
       observation?.destroy();
+      places?.destroy();
       layers?.destroy();
       listeners.clear();
       map.remove();
