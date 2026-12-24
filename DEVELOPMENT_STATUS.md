@@ -11,12 +11,13 @@ Status je Arbeitspaket: [ROADMAP.md](ROADMAP.md). Nichts ist ACCEPTED. Rückfall
 | `python3 tests/browser/smoke.py` | 15 Fenstergrößen (DPR 1–3, hoch und quer), 22 Szenarien, 9 Stile, Bedienung | 0 Fehler |
 | `python3 tests/browser/engine.py` | Cluster-Bedienung, Zeitreise, GL-Zustand, Kontextverlust, Lebenszyklus, Pausen, Touch | 0 Fehler |
 | `python3 tests/browser/visual.py` | 20 feste Ansichten gegen Farbraster | 0 Fehler |
+| `tests/browser/openfreemap.py` (nur in CI, mit Netz) | echte Kacheln, neun Stile | 0 Fehler |
 | `tests/bench/` | bis 50.000 Blitze, fünf Wolkenstufen | [PERFORMANCE.md](docs/PERFORMANCE.md) |
 
 ## Ungeprüft – bitte auf echten Geräten
 1. Android, iPhone, iPad, Home-Assistant-Companion-App: Bildrate, Wärme, Akku mit Wolken und Blitzen; welche Stufe „Automatisch“ wählt.
 2. Safari/WebKit, Firefox, Edge: nur Chromium wurde geprüft.
-3. OpenFreeMap-Grundkarte mit den neuen Stilen: Die Entwicklungsumgebung erreicht den Dienst nicht. CI hat dafür einen eigenen, nicht blockierenden Schritt.
+3. OpenFreeMap-Grundkarte mit den neuen Stilen ansehen. CI hat sie für alle neun Stile geladen und Gewässer, Straßen, Grenzen, Landkreise und Orte gezählt; das Aussehen hat noch niemand beurteilt.
 4. Kontextverlust auf dem Handy (App lange im Hintergrund).
 5. Safe Areas und Vollbild auf dem iPhone.
 6. Einbettung im Shadow DOM und strenge CSP.

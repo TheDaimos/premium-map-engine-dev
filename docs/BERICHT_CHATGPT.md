@@ -14,7 +14,7 @@ Christian Köhler ist Schöpfer und Projektgründer. Verfasst von Claude für di
 - Cluster liegen immer über Wolken und Wetterflächen; Gefahrenblitze bleiben in jeder Zoomstufe einzeln.
 - Die Wolken haben Türme, Amboss, dunkle Basis und örtliches Aufleuchten.
 - Deine Codebefunde sind geprüft; dabei kam ein weiterer echter Fehler zutage (Abschnitt 5).
-- **Nicht bewiesen:** Bildrate, Wärme und Akku auf echten Geräten, Safari und Firefox, OpenFreeMap mit den neuen Stilen.
+- **Nicht bewiesen:** Bildrate, Wärme und Akku auf echten Geräten, Safari und Firefox, das Aussehen auf der OpenFreeMap-Karte (CI hat sie nur technisch geprüft).
 
 ## 2. Verlauf
 | Version | Ergebnis |
