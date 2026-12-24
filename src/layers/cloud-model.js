@@ -1,24 +1,30 @@
 // Gestaltungsparameter, Licht und Qualitätsstufen der stilisierten Wolken (ohne WebGL, testbar).
 // Die Wolkenarten sind GRAFISCHE PROFILE. Sie werden gewählt, nie aus Wetterdaten abgeleitet; Höhen sind Gestaltung.
-const style = (o) => Object.freeze({ baseM: 7000, thicknessM: 12000, freq: 1.12, stretch: [1, 1], cover: 0.84, tower: 0.6, anvil: 0, cells: 0, soft: 0, detail: 0.72, dark: 0.25, k: 34, alpha: 0.96, low: [0.42, 0.49, 0.62], high: [1, 1, 1], ...o });
+// base/rise in Gebietsradien (Gestaltung), k = Dichte, relief = Stärke der Blumenkohl-Struktur, puff = Fülle faseriger Teile, high = hohe Bewölkung ohne Niederschlagsvorhang.
+const style = (o) => Object.freeze({ body: 'cumulus', base: 0.15, rise: 0.55, k: 78, relief: 1, fine: 1, puff: 0, high: false, alpha: 1, turn: 75, shade: 0.5, tint: [1, 1, 1], ...o });
 export const CLOUD_STYLES = Object.freeze({
-  cumulus: style({ label: 'Cumulus (Haufenwolken)', baseM: 7000, thicknessM: 15000, tower: 0.75, detail: 0.85 }),
-  storm: style({ label: 'Cumulonimbus (Gewitter)', baseM: 6500, thicknessM: 29000, freq: 1.0, cover: 0.95, tower: 0.85, anvil: 1, detail: 0.78, dark: 0.82, k: 44, alpha: 1, low: [0.21, 0.25, 0.34], high: [0.98, 0.98, 1] }),
-  stratus: style({ label: 'Stratus (Schichtwolken)', baseM: 5000, thicknessM: 3600, freq: 0.7, cover: 0.98, tower: 0.08, soft: 0.8, detail: 0.3, dark: 0.35, k: 46, alpha: 0.9, low: [0.50, 0.55, 0.63], high: [0.90, 0.92, 0.95] }),
-  stratocumulus: style({ label: 'Stratocumulus', baseM: 6000, thicknessM: 5200, freq: 1.7, cover: 0.93, tower: 0.25, cells: 0.35, detail: 0.6, dark: 0.35, k: 48, low: [0.45, 0.51, 0.62], high: [0.98, 0.98, 1] }),
-  nimbostratus: style({ label: 'Nimbostratus (Regenschicht)', baseM: 4800, thicknessM: 11000, freq: 0.75, cover: 1, tower: 0.2, soft: 0.6, detail: 0.35, dark: 0.75, k: 42, alpha: 0.98, low: [0.27, 0.31, 0.40], high: [0.78, 0.81, 0.87] }),
-  altocumulus: style({ label: 'Altocumulus (Schäfchen)', baseM: 13000, thicknessM: 3000, freq: 2.1, cover: 0.88, tower: 0, cells: 1, detail: 0.28, dark: 0.12, k: 60, alpha: 0.9, low: [0.60, 0.66, 0.78], high: [1, 1, 1] }),
-  veil: style({ label: 'Cirrus (Schleier)', baseM: 17000, thicknessM: 3200, freq: 1.6, stretch: [0.32, 2.3], cover: 0.80, tower: 0, soft: 0.5, detail: 0.95, dark: 0, k: 26, alpha: 0.62, low: [0.74, 0.80, 0.90], high: [1, 1, 1] }),
-  front: style({ label: 'Frontbewölkung', baseM: 5500, thicknessM: 17000, freq: 1.05, cover: 0.98, tower: 0.55, anvil: 0.25, soft: 0.25, detail: 0.7, dark: 0.6, k: 40, alpha: 1, low: [0.29, 0.34, 0.45], high: [0.96, 0.97, 1] }),
+  cumulus: style({ label: 'Cumulus (Haufenwolken)', body: 'cumulus', base: 0.17, rise: 0.60 }),
+  broken: style({ label: 'Aufgelockerte Quellwolken', body: 'broken', base: 0.14, rise: 0.34 }),
+  storm: style({ label: 'Cumulonimbus (Gewitter)', body: 'storm', base: 0.23, rise: 0.86, k: 92, shade: 1 }),
+  showers: style({ label: 'Schauerkomplex', body: 'showers', base: 0.20, rise: 0.60, k: 84, shade: 0.85 }),
+  front: style({ label: 'Frontbewölkung', body: 'front', base: 0.18, rise: 0.52, k: 84, shade: 0.8, turn: 90 }),
+  nimbostratus: style({ label: 'Nimbostratus (Regenschicht)', body: 'nimbostratus', base: 0.11, rise: 0.28, k: 46, relief: 0.7, fine: 0.6, shade: 0.9, tint: [0.62, 0.66, 0.73] }),
+  stratus: style({ label: 'Stratus (Schichtwolken)', body: 'stratus', base: 0.09, rise: 0.13, k: 44, puff: 0.01, relief: 0.55, fine: 0.45, shade: 0.3, alpha: 0.94, tint: [0.92, 0.95, 0.98] }),
+  stratocumulus: style({ label: 'Stratocumulus', body: 'stratocumulus', base: 0.12, rise: 0.16, k: 70, relief: 0.8, shade: 0.4 }),
+  altocumulus: style({ label: 'Altocumulus (Schäfchen)', body: 'altocumulus', base: 0.40, rise: 0.10, k: 95, puff: 0.03, high: true, relief: 0.42, fine: 0.6, shade: 0.12, alpha: 0.94 }),
+  veil: style({ label: 'Cirrus (Schleier)', body: 'veil', base: 0.50, rise: 0.16, k: 40, puff: 0.032, high: true, relief: 0.4, fine: 0.8, shade: 0, alpha: 0.85, turn: 65 }),
 });
 
-/** scale: Rechenauflösung relativ zu CSS-Pixeln; steps/light: Schritte entlang Blick und Sonne; pixels: Obergrenze des Bildpuffers; areas: höchstens gerechnete Gebiete. */
+/** Sehr große Gebiete wachsen in der Darstellung nicht unbegrenzt in die Höhe. */
+export const heightScale = (radiusKm) => Math.round(Math.min(1, 80 / radiusKm) * 20) / 20 || 0.05;
+
+/** scale: Rechenauflösung relativ zu CSS-Pixeln; steps: Schritte je Sehstrahl; light: Nahschatten-Proben; pixels: Obergrenze des Bildpuffers; areas: höchstens gerechnete Gebiete; size: Zellen des Wolkenkörpers; refine: Bilder, die eine ruhende Ansicht verfeinern. */
 export const CLOUD_TIERS = Object.freeze({
-  eco: { scale: 0.3, steps: 20, light: 2, pixels: 180000, areas: 3 },
-  low: { scale: 0.42, steps: 30, light: 3, pixels: 340000, areas: 4 },
-  medium: { scale: 0.6, steps: 46, light: 4, pixels: 700000, areas: 6 },
-  high: { scale: 0.85, steps: 70, light: 5, pixels: 1400000, areas: 8 },
-  ultra: { scale: 1, steps: 104, light: 7, pixels: 2600000, areas: 10 },
+  eco: { scale: 0.4, steps: 30, light: 0, pixels: 200000, areas: 6, size: 80, refine: 4 },
+  low: { scale: 0.55, steps: 42, light: 1, pixels: 400000, areas: 8, size: 96, refine: 6 },
+  medium: { scale: 0.8, steps: 64, light: 1, pixels: 850000, areas: 10, size: 112, refine: 8 },
+  high: { scale: 1.1, steps: 92, light: 2, pixels: 1800000, areas: 12, size: 128, refine: 10 },
+  ultra: { scale: 1.75, steps: 132, light: 2, pixels: 4200000, areas: 14, size: 144, refine: 14 },
 });
 export const QUALITY_LEVELS = Object.freeze({ auto: 'Automatisch (gemessen)', eco: 'Eco', low: 'Sparsam', medium: 'Mittel', high: 'Hoch', ultra: 'Ultra' });
 
@@ -29,8 +35,8 @@ export function lowerTier(tier, steps = 1) {
 }
 
 /** Puffergröße: gewünschte Auflösung, begrenzt durch das Pixelbudget der Stufe. */
-export function bufferSize(cssWidth, cssHeight, tier) {
-  const k = Math.min(tier.scale, Math.sqrt(tier.pixels / Math.max(1, cssWidth * cssHeight)));
+export function bufferSize(cssWidth, cssHeight, tier, dpr = 1) {
+  const k = Math.min(tier.scale, Math.max(1, dpr), Math.sqrt(tier.pixels / Math.max(1, cssWidth * cssHeight)));
   return [Math.max(2, Math.round(cssWidth * k)), Math.max(2, Math.round(cssHeight * k))];
 }
 
@@ -40,14 +46,15 @@ export function stepBudget(rois, tier) {
   return Math.max(12, Math.round(tier.steps * k));
 }
 
-const LIGHT = (label, altitude, azimuth, sun, sky, ground) => Object.freeze({ label, altitude, azimuth, sun, sky, ground });
-/** Lichtstimmungen: reine Gestaltung, ohne Einfluss auf Wetterdaten und Fachfarben. */
+const LIGHT = (label, altitude, azimuth, sun, sky, ground, bounce, haze) => Object.freeze({ label, altitude, azimuth, sun, sky, ground, bounce, haze });
+/** Lichtstimmungen: reine Gestaltung, ohne Einfluss auf Wetterdaten und Fachfarben. sun/sky/bounce = Leuchtdichten, ground = Bodenschatten. */
 export const LIGHT_PROFILES = Object.freeze({
-  day: LIGHT('Tag', 44, 241, [1, 0.965, 0.90], [1, 1, 1], 1),
-  dusk: LIGHT('Dämmerung', 14, 292, [1.08, 0.72, 0.50], [0.62, 0.58, 0.74], 0.75),
-  night: LIGHT('Nacht', 38, 150, [0.33, 0.39, 0.55], [0.26, 0.31, 0.45], 0.45),
-  storm: LIGHT('Gewitter', 36, 241, [0.93, 0.94, 0.97], [0.71, 0.75, 0.82], 0.85),
-  overcast: LIGHT('Bedeckt', 68, 200, [0.50, 0.53, 0.58], [0.92, 0.95, 1], 0.8),
+  day: LIGHT('Tag', 42, 236, [2.05, 1.95, 1.78], [0.30, 0.39, 0.54], 1, [0.16, 0.17, 0.17], [0.62, 0.72, 0.84]),
+  golden: LIGHT('Goldenes Licht', 21, 246, [3.05, 1.98, 1.02], [0.20, 0.28, 0.46], 0.95, [0.13, 0.11, 0.10], [0.62, 0.52, 0.46]),
+  dusk: LIGHT('Dämmerung', 12, 262, [2.65, 1.35, 0.70], [0.19, 0.20, 0.36], 0.75, [0.10, 0.07, 0.09], [0.36, 0.27, 0.36]),
+  night: LIGHT('Nacht', 40, 150, [0.25, 0.31, 0.45], [0.042, 0.056, 0.095], 0.5, [0.018, 0.022, 0.036], [0.04, 0.06, 0.11]),
+  storm: LIGHT('Gewitter', 33, 236, [1.85, 1.72, 1.55], [0.24, 0.29, 0.38], 0.95, [0.07, 0.08, 0.10], [0.34, 0.40, 0.48]),
+  overcast: LIGHT('Bedeckt', 64, 200, [0.85, 0.88, 0.92], [0.56, 0.61, 0.68], 0.7, [0.17, 0.18, 0.19], [0.62, 0.67, 0.72]),
 });
 const RAD = Math.PI / 180;
 /** Lichtquelle in Kartenachsen (x Ost, y Süd, z oben). sun = optional gelieferte Sonnenposition der Anwendung. */
@@ -61,7 +68,8 @@ export function resolveLight(profile = 'day', sun = null) {
   return { ...p, dir: [Math.sin(az) * Math.cos(alt), -Math.cos(az) * Math.cos(alt), Math.sin(alt)] };
 }
 
-export const cloudViewFactor = (pitch) => 0.16 + 0.76 * Math.min(1, Math.max(0, (pitch - 10) / 40));
+/** presence hebt die Mindestdeckung an, z. B. 1 in der Ansicht „Storm 3D“; sonst treten Wolken in der Draufsicht zurück. */
+export const cloudViewFactor = (pitch, presence = 0) => Math.max(Math.min(1, presence), 0.16 + 0.84 * Math.min(1, Math.max(0, (pitch - 10) / 40)));
 
 /** Nah herangezoomt treten die Wolken zurück, damit Straßen, Orte und Gefahren lesbar bleiben. */
 export const cloudZoomFactor = (zoom) => 1 - 0.65 * Math.min(1, Math.max(0, (zoom - 7.9) / 2.2));
@@ -69,11 +77,13 @@ export const cloudZoomFactor = (zoom) => 1 - 0.65 * Math.min(1, Math.max(0, (zoo
 export function validateCloudAreas(data) {
   const areas = data?.areas ?? [];
   for (const a of areas) {
-    if (!Array.isArray(a.center) || !(a.radiusKm > 0)) throw new TypeError('Wolkengebiet braucht center und radiusKm');
+    if (!Array.isArray(a.center) || !a.center.every(Number.isFinite) || !(a.radiusKm > 0 && a.radiusKm < 2000)) throw new TypeError('Wolkengebiet braucht center und radiusKm');
     if (['heightM', 'thicknessM', 'topM', 'baseM'].some((k) => k in a)) throw new TypeError('Wolkenhöhen sind hier nicht zulässig: die Darstellung ist stilisiert');
     if (a.style !== undefined && !CLOUD_STYLES[a.style]) throw new TypeError(`Unbekannte Wolkenart: ${a.style}`);
   }
-  return areas.map((a) => ({ center: a.center, radiusKm: a.radiusKm, density: Math.min(1, Math.max(0, a.density ?? 0.6)), ...(a.style ? { style: a.style } : {}), ...(Number.isFinite(a.bearingDeg) ? { bearingDeg: a.bearingDeg } : {}) }));
+  const seen = new Set();
+  for (const a of areas) if (a.id !== undefined) { if (seen.has(a.id)) throw new TypeError(`Wolkengebiet doppelt: ${a.id}`); seen.add(a.id); }
+  return areas.map((a, i) => ({ id: String(a.id ?? `#${i}`), center: a.center, radiusKm: a.radiusKm, density: Math.min(1, Math.max(0, a.density ?? 0.6)), ...(a.style ? { style: a.style } : {}), ...(Number.isFinite(a.bearingDeg) ? { bearingDeg: a.bearingDeg } : {}) }));
 }
 
 /**

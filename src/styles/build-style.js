@@ -37,6 +37,13 @@ function boundaryLayers(t, src) {
 /** Unsichtbare Markierungsebenen: Fachlayer werden jeweils direkt darunter eingehängt. */
 const anchor = (slot) => ({ id: anchorId(slot), type: 'background', layout: { visibility: 'none' } });
 
+const SKY = { golden: ['#16294a', '#c39a7c'], dusk: ['#11173a', '#a0665c'], night: ['#02040b', '#0d1a30'], storm: ['#1d2733', '#66727f'], overcast: ['#7d8a96', '#b9c1c9'], day: ['#2f6fb0', '#b9d3e8'] };
+/** Himmel bei stark geneigter Karte. Ohne besondere Lichtstimmung gilt die Farbe des Kartenstils. */
+export function skyOf(themeId, lighting = null) {
+  const t = theme(themeId), [top, low] = SKY[lighting === 'day' && t.dark ? 'none' : lighting] ?? t.sky;
+  return { 'sky-color': top, 'horizon-color': low, 'fog-color': low, 'sky-horizon-blend': 0.55, 'horizon-fog-blend': 0.6, 'fog-ground-blend': 0.86, 'atmosphere-blend': 0 };
+}
+
 export function buildStyle(themeId, { base = 'offline', geoBase = './fixtures/geo/' } = {}) {
   const t = theme(themeId);
   const online = base === 'openfreemap';
@@ -104,6 +111,13 @@ export function buildStyle(themeId, { base = 'offline', geoBase = './fixtures/ge
     labels = []; // Ortsnamen zeichnet die Engine als Kartensymbole (keine Schriftdateien im Offline-Modus)
   }
 
+  // Geländeschummerung (Natural Earth, gemeinfrei, Europa): reine Kartengrafik unter Gewässern und Straßen; nah herangezoomt blendet sie aus.
+  if (t.relief && geoBase) {
+    sources.relief = { type: 'image', url: `${geoBase}relief-europe.webp`, coordinates: [[-28, 72], [46, 72], [46, 33], [-28, 33]] };
+    const at = ground.findIndex((l) => l.id === 'built');
+    ground.splice(at < 0 ? ground.length : at, 0, { id: 'relief', source: 'relief', type: 'raster', paint: { 'raster-opacity': zoom(2.5, 0, 4, t.relief, 6.6, t.relief, 8.4, t.relief * 0.45, 10, 0), 'raster-fade-duration': 0 } });
+  }
+
   if (t.graticule) {
     sources.graticule = { type: 'geojson', data: graticule() };
     const grid = (step, minzoom, width) => ({ id: `graticule-${step}`, source: 'graticule', type: 'line', minzoom, filter: ['==', ['get', 'step'], step], paint: { 'line-color': t.graticule[0], 'line-width': width, 'line-opacity': t.graticule[1], 'line-dasharray': step === 1 ? [2, 4] : [6, 3] } });
@@ -115,16 +129,15 @@ export function buildStyle(themeId, { base = 'offline', geoBase = './fixtures/ge
     name: `PME ${t.label}`,
     metadata: { 'pme:theme': themeId, 'pme:base': base },
     ...(online ? { glyphs: 'https://tiles.openfreemap.org/fonts/{fontstack}/{range}.pbf' } : {}),
-    sky: { 'sky-color': t.sky[0], 'horizon-color': t.sky[1], 'sky-horizon-blend': 0.7, 'atmosphere-blend': 0 },
+    sky: skyOf(themeId),
     sources,
     layers: [
       background, ...ground,
       { id: 'pme-night', type: 'background', paint: { 'background-color': '#030817', 'background-opacity': 0 } },
       anchor('field'), anchor('tint'),
-      ...lines,
-      anchor('atmosphere'), anchor('flash'), anchor('area'), anchor('hydro'),
-      ...boundaries,
-      anchor('boundary'),
+      ...lines, ...boundaries,
+      // Grenzen und Ufer gehören auf den Boden: Eine Wolke verdeckt sie, sie werden nie über den Wolkenkörper gezeichnet.
+      anchor('boundary'), anchor('atmosphere'), anchor('flash'), anchor('area'), anchor('hydro'),
       // Ortsnamen liegen unter allen Fachsymbolen: bei Platzmangel weicht der Name, nicht die Information.
       ...labels,
       anchor('ring'), anchor('hazard'), anchor('point'), anchor('cluster'), anchor('selected'),

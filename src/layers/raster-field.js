@@ -23,8 +23,39 @@ export function colorFor(v) {
 
 export function validateGrid(g) {
   if (!g || !(g.east > g.west) || !(g.north > g.south) || g.values?.length !== g.width * g.height) throw new TypeError('Ungültiges Niederschlagsraster');
+  if (![g.west, g.east, g.south, g.north].every(Number.isFinite) || g.north > 90 || g.south < -90 || g.east - g.west > 360) throw new TypeError('Niederschlagsraster: Ausdehnung ungültig');
   if (g.unit !== 'mm/h') throw new TypeError(`Niederschlagsraster erwartet mm/h, erhalten: ${g.unit}. Summen (mm) nicht als Rate darstellen.`);
+  for (const v of g.values) if (v !== null && v !== undefined && !Number.isFinite(v)) throw new TypeError(`Niederschlagsraster: unzulässiger Wert ${v}`);
   return g;
+}
+
+/** Zustände einer Zelle. „Nicht gemessen“ und „kein Echo“ sind keine Aussage „trocken“. */
+export const CELL_STATES = Object.freeze({
+  outside: 'außerhalb des Rasters', uncovered: 'keine Messung', 'no-echo': 'kein Echo', zero: '0 mm/h', 'below-threshold': 'unter der Darstellungsschwelle', precipitation: 'Niederschlag',
+});
+/** Originalwert an einem Ort – unabhängig von der gewählten Darstellung. noEcho = im Raster vereinbarter Wert für „kein Echo“. */
+export function cellAt(grid, [lon, lat]) {
+  let x = lon; while (x < grid.west) x += 360; while (x > grid.east && x - 360 >= grid.west) x -= 360;
+  const col = Math.floor(((x - grid.west) / (grid.east - grid.west)) * grid.width), row = Math.floor(((grid.north - lat) / (grid.north - grid.south)) * grid.height);
+  if (col < 0 || row < 0 || col >= grid.width || row >= grid.height) return { state: 'outside', value: null, unit: grid.unit, col: null, row: null };
+  const v = grid.values[row * grid.width + col];
+  const state = v === null || v === undefined ? 'uncovered' : grid.noEcho !== undefined && v === grid.noEcho ? 'no-echo' : v === 0 ? 'zero' : v < PRECIP_SCALE[0].min ? 'below-threshold' : 'precipitation';
+  return { state, value: state === 'uncovered' || state === 'no-echo' ? null : v, unit: grid.unit, col, row };
+}
+
+/** Fügt aneinandergrenzende Kacheln gleicher Auflösung zusammen, damit Saum und Übergänge keine Nahtkante bilden. Zuerst genannte Kacheln haben Vorrang. */
+export function mergeGrids(tiles) {
+  if (!tiles?.length) throw new TypeError('Keine Kacheln');
+  for (const t of tiles) validateGrid(t);
+  const dx = (tiles[0].east - tiles[0].west) / tiles[0].width, dy = (tiles[0].north - tiles[0].south) / tiles[0].height;
+  const west = Math.min(...tiles.map((t) => t.west)), east = Math.max(...tiles.map((t) => t.east)), south = Math.min(...tiles.map((t) => t.south)), north = Math.max(...tiles.map((t) => t.north));
+  const width = Math.round((east - west) / dx), height = Math.round((north - south) / dy), values = new Array(width * height).fill(null);
+  for (const t of [...tiles].reverse()) {
+    const c = (t.west - west) / dx, r = (north - t.north) / dy;
+    if (Math.abs((t.east - t.west) / t.width - dx) > dx * 1e-6 || Math.abs((t.north - t.south) / t.height - dy) > dy * 1e-6 || Math.abs(c - Math.round(c)) > 1e-3 || Math.abs(r - Math.round(r)) > 1e-3) throw new TypeError('Kacheln passen nicht auf ein gemeinsames Raster');
+    for (let y = 0; y < t.height; y++) for (let x = 0; x < t.width; x++) { const v = t.values[y * t.width + x]; if (v !== null && v !== undefined) values[(Math.round(r) + y) * width + Math.round(c) + x] = v; }
+  }
+  return { west, east, south, north, width, height, values, unit: tiles[0].unit, ...(tiles[0].noEcho !== undefined ? { noEcho: tiles[0].noEcho } : {}) };
 }
 
 const mercY = (lat) => Math.log(Math.tan(Math.PI / 4 + (lat * Math.PI) / 360));
@@ -51,6 +82,13 @@ export function toMercator(grid, scale = 8) {
  * nasse Bildpunkte bleiben nass, die Abdeckung ist identisch mit dem Quellraster.
  */
 export function toMercatorSmooth(grid, scale = 8) {
+  const out = toMercatorValues(grid, scale), raw = toMercator(grid, scale), min = PRECIP_SCALE[0].min;
+  for (let i = 0; i < out.values.length; i++) if (raw.values[i] >= min && out.values[i] < min) out.values[i] = min;
+  return out;
+}
+
+/** Bilinear zwischen Zellmitten, nur innerhalb der Abdeckung; ohne neue Extremwerte (gewichtetes Mittel vorhandener Werte). */
+export function toMercatorValues(grid, scale = 8) {
   const base = toMercator(grid, scale);
   const { width: w, height: h, values, mask } = base;
   const y0 = mercY(grid.north), y1 = mercY(grid.south);
@@ -68,8 +106,7 @@ export function toMercatorSmooth(grid, scale = 8) {
         if (v !== null && v !== undefined && k > 0) { sum += v * k; weight += k; }
       }
       if (!weight) continue;
-      const smooth = sum / weight, raw = values[i], min = PRECIP_SCALE[0].min;
-      values[i] = raw >= min && smooth < min ? min : smooth;
+      values[i] = sum / weight;
     }
   }
   return base;
@@ -200,8 +237,10 @@ const resampling = (mode) => (mode === 'precise' ? 'nearest' : 'linear');
 
 export const precipitationLayer = {
   slot: 'field',
-  mount({ map, id, before, data, options }) {
+  mount({ map, id, before, data: first, options }) {
     let opacity = 1, visible = true, dim = 1;
+    const whole = (d) => (d?.tiles ? mergeGrids(d.tiles) : d);
+    let data = whole(first);
     const render = (grid, opts) => {
       validateGrid(grid);
       const scale = opts.scale ?? Math.min(8, Math.max(2, Math.floor(1100 / Math.max(grid.width, grid.height))));
@@ -224,7 +263,10 @@ export const precipitationLayer = {
       setOpacity(k) { opacity = k; map.setPaintProperty(id, 'raster-opacity', paint()); map.setPaintProperty(labelId, 'icon-opacity', k); },
       // Unter Warnflächen tritt der Niederschlag zurück.
       context({ warnings }) { dim = warnings ? 0.72 : 1; if (map.getLayer(id)) map.setPaintProperty(id, 'raster-opacity', paint()); },
-      update(grid, opts) {
+      /** Originalwert der Zelle, nie der interpolierte Bildwert. */
+      inspect: (lngLat) => ({ kind: 'precipitation', ...cellAt(data, lngLat) }),
+      update(next, opts) {
+        const grid = data = whole(next);
         map.getSource(id).updateImage(render(grid, opts));
         map.getSource(labelId).setData(noDataPoints(grid));
         map.setPaintProperty(id, 'raster-resampling', resampling(opts.mode));

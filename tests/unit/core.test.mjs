@@ -14,10 +14,10 @@ test('Radiusringe sind geodätisch (auch bei 300 km)', () => {
   assert.ok(Math.abs(distanceKm(c, destination(c, 50, 90)) - 50) < 0.001);
 });
 
-test('neun Themen, vier Instruments mit den vereinbarten Farben', () => {
-  assert.equal(THEME_IDS.length, 9);
+test('zehn Themen, vier Instruments mit den vereinbarten Farben', () => {
+  assert.equal(THEME_IDS.length, 10);
   assert.deepEqual([THEMES.platin.land, THEMES.bronze.water, THEMES.graphit.land, THEMES.mitternacht.water], ['#e9ebee', '#c8d4d8', '#22262b', '#0a1320']);
-  assert.equal(new Set(THEME_IDS.map((t) => `${THEMES[t].land}${THEMES[t].water}`)).size, 9);
+  assert.equal(new Set(THEME_IDS.map((t) => `${THEMES[t].land}${THEMES[t].water}`)).size, 10);
 });
 
 test('Stile: Anker vorhanden, Grenzen über Wetterflächen, keine erfundenen Landkreise offline', () => {
@@ -25,7 +25,7 @@ test('Stile: Anker vorhanden, Grenzen über Wetterflächen, keine erfundenen Lan
     const ids = buildStyle(id, { base }).layers.map((l) => l.id);
     assert.equal(new Set(ids).size, ids.length);
     assert.ok(ids.indexOf('pme-anchor-field') < ids.indexOf('pme-anchor-area'));
-    assert.ok(ids.indexOf('pme-anchor-area') < ids.indexOf('border-state'));
+    assert.ok(ids.indexOf('border-state') < ids.indexOf('pme-anchor-atmosphere') && ids.indexOf('pme-anchor-tint') < ids.indexOf('border-state'));
     assert.equal(ids.includes('border-district'), base === 'openfreemap');
   }
   assert.equal(buildStyle('platin', { base: 'openfreemap' }).sources.omt.attribution.includes('OpenStreetMap'), true);

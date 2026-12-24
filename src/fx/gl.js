@@ -55,17 +55,17 @@ export function guard(gl, fn) {
     program: get(gl.CURRENT_PROGRAM), vao: get(gl.VERTEX_ARRAY_BINDING), buffer: get(gl.ARRAY_BUFFER_BINDING), fbo: get(gl.FRAMEBUFFER_BINDING),
     viewport: get(gl.VIEWPORT), clear: get(gl.COLOR_CLEAR_VALUE), mask: get(gl.COLOR_WRITEMASK), depthMask: get(gl.DEPTH_WRITEMASK),
     blend: [gl.BLEND_SRC_RGB, gl.BLEND_DST_RGB, gl.BLEND_SRC_ALPHA, gl.BLEND_DST_ALPHA].map(get), equation: [gl.BLEND_EQUATION_RGB, gl.BLEND_EQUATION_ALPHA].map(get),
-    align: get(gl.UNPACK_ALIGNMENT), flip: get(gl.UNPACK_FLIP_Y_WEBGL), premultiply: get(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL),
+    blendColor: get(gl.BLEND_COLOR), align: get(gl.UNPACK_ALIGNMENT), flip: get(gl.UNPACK_FLIP_Y_WEBGL), premultiply: get(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL),
   };
-  const textures = [0, 1].map((i) => { gl.activeTexture(gl.TEXTURE0 + i); return [get(gl.TEXTURE_BINDING_2D), get(gl.TEXTURE_BINDING_3D), get(gl.SAMPLER_BINDING)]; });
-  for (const i of [0, 1]) gl.bindSampler(i, null);
+  const textures = [0, 1, 2].map((i) => { gl.activeTexture(gl.TEXTURE0 + i); return [get(gl.TEXTURE_BINDING_2D), get(gl.TEXTURE_BINDING_3D), get(gl.SAMPLER_BINDING)]; });
+  for (const i of [0, 1, 2]) gl.bindSampler(i, null);
   gl.activeTexture(gl.TEXTURE0);
   try { return fn(); } finally {
     textures.forEach(([t2, t3, sampler], i) => { gl.activeTexture(gl.TEXTURE0 + i); gl.bindTexture(gl.TEXTURE_2D, t2); gl.bindTexture(gl.TEXTURE_3D, t3); gl.bindSampler(i, sampler); });
     gl.activeTexture(unit);
     gl.useProgram(s.program); gl.bindVertexArray(s.vao); gl.bindBuffer(gl.ARRAY_BUFFER, s.buffer); gl.bindFramebuffer(gl.FRAMEBUFFER, s.fbo);
     gl.viewport(...s.viewport); gl.clearColor(...s.clear); gl.colorMask(...s.mask); gl.depthMask(s.depthMask);
-    gl.blendFuncSeparate(...s.blend); gl.blendEquationSeparate(...s.equation);
+    gl.blendFuncSeparate(...s.blend); gl.blendColor(...s.blendColor); gl.blendEquationSeparate(...s.equation);
     gl.pixelStorei(gl.UNPACK_ALIGNMENT, s.align); gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL, s.flip); gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL, s.premultiply);
     flags.forEach((f, i) => gl[on[i] ? 'enable' : 'disable'](f));
   }

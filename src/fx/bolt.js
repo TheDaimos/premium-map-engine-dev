@@ -3,7 +3,7 @@
 // Keine Animation bei „Bewegung reduzieren“ oder unsichtbarer Karte; zwischen den Impulsen läuft keine Schleife.
 import { createPool, flatState, guard, isWebGL2, reducedMotion, mercator, localMatrix } from './gl.js';
 import { activityOf } from './activity.js';
-import { getCover, setFlash } from './storm-bus.js';
+import { getCover, setFlash, roofAt, flashMemory } from './storm-bus.js';
 import { createFlashQueue, flashIntensity, FLASH_PERIOD } from './flash-queue.js';
 
 export { flashIntensity, FLASH_PERIOD };
@@ -75,7 +75,7 @@ void main(){ float r=length(v_q); if(r>1.0) discard; float a=(exp(-r*r*9.0)*0.8+
 /** strikes(): [{ id, lngLat, color:[r,g,b], seed }] – nur frische Blitze, neueste zuerst. */
 export function createBoltLayer(map, id, strikes, { phase, loop = false } = {}) {
   let gl, pool = null, res = null, raf = 0, timer = 0, visible = true, opacity = 1, current = null, failed = false;
-  const queue = createFlashQueue({ loop }), activity = activityOf(map), start = performance.now();
+  const queue = createFlashQueue({ loop, memory: flashMemory(map, id) }), activity = activityOf(map), start = performance.now();
   const clock = () => (performance.now() - start) / 1000;
   const allowed = () => visible && !reducedMotion() && activity.active();
   const inView = (s) => { const b = map.getBounds?.(); return !b || b.contains(s.lngLat); };
@@ -133,7 +133,7 @@ export function createBoltLayer(map, id, strikes, { phase, loop = false } = {}) 
       guard(gl, () => {
         if (!res) init();
         if (!res) return;
-        const { strike, intensity } = current, c = mercator(strike.lngLat), height = BOLT_TOP_M * c.unit;
+        const { strike, intensity } = current, c = mercator(strike.lngLat), height = roofAt(map, c.x, c.y) ?? BOLT_TOP_M * c.unit;
         const matrix = Float32Array.from(localMatrix(args.defaultProjectionData.mainMatrix, c.x, c.y, height)), canvas = map.getCanvas();
         flatState(gl);
         gl.bindVertexArray(null);
@@ -154,10 +154,10 @@ export function createBoltLayer(map, id, strikes, { phase, loop = false } = {}) 
         // Strichstärke folgt der Bildgröße des Kanals: weit entfernt fein, nah kräftig.
         const clip = (z) => { const w = matrix[11] * z + matrix[15]; return [(matrix[8] * z + matrix[12]) / w * canvas.clientWidth / 2, (matrix[9] * z + matrix[13]) / w * canvas.clientHeight / 2]; };
         const [ax, ay] = clip(0), [bx, by] = clip(1), cover = getCover(map);
-        gl.uniform1f(u.u_size, Math.min(1, Math.max(0.12, Math.hypot(ax - bx, ay - by) / 330)));
+        gl.uniform1f(u.u_size, Math.min(1, Math.max(0.16, Math.hypot(ax - bx, ay - by) / 240)));
         gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, cover); gl.uniform1i(u.u_cloud, 0); gl.uniform1f(u.u_covered, cover ? 1 : 0);
         gl.uniform1f(u.u_px, canvas.width / Math.max(1, canvas.clientWidth)); gl.uniform1f(u.u_i, intensity * opacity);
-        gl.uniform1f(u.u_base, 0.5); gl.uniform3fv(u.u_tint, strike.color);
+        gl.uniform1f(u.u_base, 0.62); gl.uniform3fv(u.u_tint, strike.color);
         gl.drawArrays(gl.TRIANGLES, 0, res.count);
         gl.bindVertexArray(null);
       });

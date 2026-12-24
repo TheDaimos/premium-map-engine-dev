@@ -1,11 +1,11 @@
 // Kartenebene für Cluster und Einzelblitze. Zeichnet nur, wenn die Karte zeichnet – keine eigene Schleife.
 import { createPool, guard, isWebGL2, mercator, worldCopies } from '../fx/gl.js';
-import { createClusterRenderer } from './cluster-renderer.js';
+import { createClusterRenderer, pinLift } from './cluster-renderer.js';
 import { createStrikeRenderer } from './strike-renderer.js';
 
 export function createMarkerLayer(map, id) {
   let gl = null, pool = null, bubbles = null, strikes = null, data = { clusters: [], strikes: [], selectedId: null }, dirty = true, origin = null;
-  let visible = true, opacity = 1, light = false, failed = false;
+  let visible = true, opacity = 1, light = false, failed = false, pins = false;
   const world = () => 512 * 2 ** map.getZoom();
   const centre = () => { const c = map.getCenter(); return mercator([c.lng, c.lat]); };
   const layer = {
@@ -24,7 +24,7 @@ export function createMarkerLayer(map, id) {
           origin = at; dirty = false;
           bubbles.upload(data.clusters, data.selectedId, at); strikes.upload(data.strikes, at);
         }
-        const canvas = map.getCanvas(), view = { width: canvas.width, height: canvas.height, dpr: canvas.width / Math.max(1, canvas.clientWidth), light, opacity };
+        const canvas = map.getCanvas(), view = { width: canvas.width, height: canvas.height, dpr: canvas.width / Math.max(1, canvas.clientWidth), light, opacity, lift: pins ? pinLift(map.getPitch()) : 0 };
         const copies = worldCopies(map), matrix = args.defaultProjectionData.mainMatrix;
         bubbles.draw(matrix, copies, view); strikes.draw(matrix, copies, view);
       });
@@ -36,6 +36,7 @@ export function createMarkerLayer(map, id) {
     setData(next) { data = next; dirty = true; map.triggerRepaint(); },
     setVisible(v) { visible = v; map.triggerRepaint(); },
     setOpacity(k) { opacity = k; map.triggerRepaint(); },
+    setPins(v) { pins = v; map.triggerRepaint(); },
     setLight(v) { light = v; map.triggerRepaint(); },
     stats: () => ({ clusters: data.clusters.length, strikes: data.strikes.length, objects: pool?.count ?? 0 }),
   };

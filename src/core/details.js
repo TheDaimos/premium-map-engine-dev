@@ -15,6 +15,9 @@ const DESCRIBE = {
   }),
   point: (p) => ({ ...common(p), condition: p.condition ?? null, conditionLabel: p.label ?? null, forecast: p.forecast === 1, measuredAt: text(p.time) }),
   wind: (p) => ({ ...common(p), fromDeg: number(p.fromDeg), speedKmh: number(p.speedKmh), gustKmh: number(p.gustKmh) }),
+  front: (p) => ({ ...common(p), title: text(p.label), frontType: text(p.type), side: text(p.side), note: text(p.note) }),
+  'pressure-center': (p) => ({ ...common(p), title: text(p.label), hPa: number(p.hPa), derived: p.derived === true || p.derived === 1, note: text(p.note) }),
+  'track-point': (p) => ({ ...common(p), title: text(p.label), time: text(p.time), forecast: p.forecast === true || p.forecast === 1 }),
   strike: (p) => ({ id: text(p.id), title: null, source: text(p.source), ageMinutes: number(p.age), danger: p.danger === 1 }),
   cluster: (p) => ({ id: text(p.id), title: null, source: null, count: number(p.count), fresh: number(p.fresh), state: p.state, distanceKm: number(p.distance) }),
 };

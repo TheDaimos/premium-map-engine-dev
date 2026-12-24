@@ -2,14 +2,15 @@
 // Ein Layertyp beschreibt nur, welche Quellen/Ebenen er braucht und wie er Daten überträgt.
 import { normalizeMeta } from './contract.js';
 
-/** Zeichenreihenfolge von unten nach oben. Grenzen und Orientierung liegen über den Wetterflächen. */
+/** Zeichenreihenfolge von unten nach oben. Grenzen liegen über den Wetterflächen, aber unter den Wolken; Fachinformation liegt über allem. */
 export const SLOTS = Object.freeze([
   'field',      // Niederschlag und weitere Rasterfelder
   'tint',       // Füllungen der Warnflächen: unter den Wolken, damit eine Wolke nie eine Warnfarbe annimmt
+  'boundary',   // Grenzen liegen am Boden, also unter den Wolken
   'atmosphere', // Wolken, Niederschlagsvorhänge (Darstellung)
   'flash',      // räumliche Blitze (Darstellung)
   'area',       // Konturen der Warnflächen
-  'hydro', 'boundary', 'ring',
+  'hydro', 'ring',
   'hazard',     // bestätigte Gewässer- und Küstenabschnitte
   'point',      // Messpunkte, Pegel, Wind
   'cluster',    // Blitz-Cluster, darüber relevante Einzelblitze
@@ -117,6 +118,10 @@ export class LayerManager {
   ownerOf(layerId) { for (const r of this.#layers.values()) if (r.handle?.selectable?.includes(layerId)) return r.id; return null; }
   /** Treffer von Ebenen, die selbst zeichnen und deshalb nicht über MapLibre abfragbar sind. */
   pick(point) { return [...this.#layers.values()].filter((r) => r.visible && r.handle?.pick).flatMap((r) => r.handle.pick(point).map((properties) => ({ layer: r.id, properties }))); }
+  /** Originalwerte der Rasterfelder an einem Ort. */
+  inspect(lngLat) { return [...this.#layers.values()].filter((r) => r.visible && r.handle?.inspect).map((r) => ({ layer: r.id, ...r.handle.inspect(lngLat) })); }
+  /** Rechnet noch eine Ebene an ihrem Bild (z. B. Wolkenkörper im Worker)? */
+  busy() { return [...this.#layers.values()].some((r) => { const s = r.visible && r.handle?.stats?.(); return s && (s.pending > 0 || (s.refineTarget && s.areas && s.refined < s.refineTarget && !s.animating)); }); }
   has(id) { return this.#layers.has(id); }
   /** MapLibre-Ebenen-IDs, die der Nutzer anklicken kann. */
   selectableIds() { return [...this.#layers.values()].filter((r) => r.visible).flatMap((r) => r.handle?.selectable ?? []); }

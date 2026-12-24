@@ -7,6 +7,7 @@ import { createBoltLayer } from '../fx/bolt.js';
 import { createClusterEngine, readStrikes, styleStrikes } from '../lightning/cluster-engine.js';
 import { ACTIVE_MINUTES, CLUSTER_COLORS, clusterZoom, mapZoomOf, profileOf } from '../lightning/cluster-profiles.js';
 import { createMarkerLayer } from '../lightning/marker-layer.js';
+import { pinLift } from '../lightning/cluster-renderer.js';
 import { glyphOf, SHAPES } from '../lightning/strike-renderer.js';
 
 export const LIGHTNING_COLORS = Object.freeze({ fresh: CLUSTER_COLORS.active, older: CLUSTER_COLORS.older, danger: CLUSTER_COLORS.danger, extreme: CLUSTER_COLORS.extreme });
@@ -57,7 +58,7 @@ export const lightningLayer = {
     const mode = () => LIGHTNING_MODES[modeOf(opts)];
     const radii = () => opts.radii ?? ctx.radii ?? {};
     const reference = () => opts.reference ?? ctx.reference ?? null;
-    marker.setLight(ctx.dark === false);
+    marker.setLight(ctx.dark === false); marker.setPins(opts.pins === true);
 
     // Entfernung nur ergänzen, wenn die Anwendung keine liefert.
     const located = () => {
@@ -72,8 +73,9 @@ export const lightningLayer = {
     const clusterPoints = () => featureCollection(view.clusters.map((c) => ({ type: 'Feature', geometry: { type: 'Point', coordinates: [c.lon, c.lat] }, properties: { scale: c.size / 64 } })));
     /** Treffer an einer Bildschirmstelle, oberster Cluster zuerst. Rechnet direkt mit den Daten, wartet auf keine Kachel. */
     function pick(point) {
-      const near = (lon, lat, reach) => { const wrap = Math.round((map.getCenter().lng - lon) / 360) * 360, q = map.project([lon + wrap, lat]); return Math.hypot(q.x - point.x, q.y - point.y) <= reach; };
-      const clusters = view.clusters.filter((c) => near(c.lon, c.lat, c.size / 2 + 4)).sort((x, y) => x.lat - y.lat);
+      const lift = opts.pins === true ? pinLift(map.getPitch()) : 0;
+      const near = (lon, lat, reach, up = 0) => { const wrap = Math.round((map.getCenter().lng - lon) / 360) * 360, q = map.project([lon + wrap, lat]); return Math.hypot(q.x - point.x, q.y - up - point.y) <= reach; };
+      const clusters = view.clusters.filter((c) => near(c.lon, c.lat, c.size / 2 + 4, lift ? lift + c.size / 2 : 0)).sort((x, y) => x.lat - y.lat);
       const strikes = view.items.filter((i) => near(i.lon, i.lat, 10)).slice(0, 12);
       return [...clusters.map((c) => ({ kind: 'cluster', id: c.id, count: c.count, state: c.state, fresh: c.fresh, distance: c.distance })), ...strikes.map((i) => ({ kind: 'strike', id: i.id, age: Math.round(i.age), danger: i.danger ? 1 : 0, color: i.color }))];
     }
@@ -143,7 +145,7 @@ export const lightningLayer = {
         if (changed) refresh();
       },
       highlight(ids) { const c = ids.find((x) => engine.clusters.some((k) => k.id === x)); if (c !== engine.selectedId && (c || !engine.selectedId)) { engine.select(c ?? null); redraw(); } },
-      update(d, o) { source = d; read = readStrikes(d); opts = { ...o }; refresh(); effect.refresh(); },
+      update(d, o) { source = d; read = readStrikes(d); opts = { ...o }; marker.setPins(opts.pins === true); refresh(); effect.refresh(); },
       detach() { release(); effect.detach(); },
       remove() { release(); effect.remove(); if (map.getLayer(id)) map.removeLayer(id); hits.remove(); },
     };

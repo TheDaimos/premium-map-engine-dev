@@ -141,3 +141,36 @@ export function clusterSwatch(color) {
   g.lineWidth = 1.2; g.strokeStyle = color; g.stroke();
   return c;
 }
+
+/** Windfieder: Schaft zeigt zur Herkunft (nach oben), Striche auf der Seite tieferen Drucks. south = Südhalbkugel, gespiegelt. */
+export function barbIcon({ calm, flags, full, half }, color, halo, south = false) {
+  const [c, g] = canvas(44, 44);
+  g.translate(22, 22); if (south) g.scale(-1, 1);
+  g.beginPath();
+  if (calm) g.arc(0, 0, 3.6, 0, Math.PI * 2);
+  else {
+    // Wind aus Norden: Schaft nach oben, auf der Nordhalbkugel liegen die Striche in Windrichtung gesehen links, also östlich.
+    g.moveTo(0, 0); g.lineTo(0, -19);
+    let y = -19;
+    for (let i = 0; i < flags; i++) { g.moveTo(0, y); g.lineTo(8.5, y + 1.6); g.lineTo(0, y + 4.4); g.closePath(); y += 5.2; }
+    if (flags) y += 0.6;
+    for (let i = 0; i < full; i++) { g.moveTo(0, y); g.lineTo(8.5, y - 3); y += 3.4; }
+    if (half) { if (!flags && !full) y += 3.4; g.moveTo(0, y); g.lineTo(4.4, y - 1.6); }
+  }
+  g.lineJoin = g.lineCap = 'round';
+  g.lineWidth = 3.6; g.strokeStyle = halo; g.stroke();
+  g.lineWidth = 1.35; g.strokeStyle = color; g.stroke();
+  if (flags) { g.fillStyle = color; g.fill(); }
+  if (!calm) { g.beginPath(); g.arc(0, 0, 1.7, 0, Math.PI * 2); g.fillStyle = color; g.fill(); }
+  return c;
+}
+
+/** Hoch-/Tiefzentrum: Buchstabe mit Serifen, darunter der Druckwert; abgeleitete Zentren tragen einen dünnen Unterstrich. */
+export function pressureIcon(letter, value, color, halo, derived) {
+  const [c, g] = canvas(58, 54), line = (text, font, y, w) => { g.font = font; g.lineWidth = w; g.strokeStyle = halo; g.strokeText(text, 29, y); g.fillStyle = color; g.fillText(text, 29, y); };
+  g.textAlign = 'center'; g.textBaseline = 'middle'; g.lineJoin = 'round';
+  line(letter, '700 33px Georgia, "Noto Serif", "DejaVu Serif", serif', 19, 5);
+  if (value !== null) line(String(Math.round(value)), '600 12px system-ui, sans-serif', 43, 4);
+  if (derived) { g.strokeStyle = color; g.lineWidth = 1; g.setLineDash([2.5, 2]); g.beginPath(); g.moveTo(17, 51.5); g.lineTo(41, 51.5); g.stroke(); }
+  return c;
+}

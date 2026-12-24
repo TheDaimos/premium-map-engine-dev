@@ -10,8 +10,8 @@ import { THEME_IDS } from '../../src/styles/themes.js';
 import { describe } from '../../src/core/details.js';
 import { prepareWarnings } from '../../src/layers/warnings.js';
 
-test('acht Wolkenarten als grafische Profile; Höhen aus Daten bleiben unzulässig', () => {
-  assert.equal(Object.keys(CLOUD_STYLES).length, 8);
+test('zehn Wolkenarten als grafische Profile; Höhen aus Daten bleiben unzulässig', () => {
+  assert.equal(Object.keys(CLOUD_STYLES).length, 10);
   assert.throws(() => validateCloudAreas({ areas: [{ center: [8, 53], radiusKm: 5, topM: 12000 }] }));
   assert.throws(() => validateCloudAreas({ areas: [{ center: [8, 53], radiusKm: 5, style: 'supercell' }] }), /Wolkenart/);
 });
@@ -84,7 +84,7 @@ test('Shaderfehler hinterlassen keine GL-Objekte', () => {
 
 test('Zeichenhierarchie: Information liegt über Darstellung, Warnfüllung unter den Wolken', () => {
   const at = (s) => { const i = SLOTS.indexOf(s); assert.ok(i >= 0, s); return i; };
-  const order = ['field', 'tint', 'atmosphere', 'flash', 'area', 'boundary', 'ring', 'hazard', 'point', 'cluster', 'selected', 'label'];
+  const order = ['field', 'tint', 'boundary', 'atmosphere', 'flash', 'area', 'ring', 'hazard', 'point', 'cluster', 'selected', 'label'];
   assert.ok(order.every((s, i) => !i || at(s) > at(order[i - 1])));
   for (const id of THEME_IDS) for (const base of ['offline', 'openfreemap']) {
     const ids = buildStyle(id, { base }).layers.map((l) => l.id), anchors = ids.filter((x) => x.startsWith('pme-anchor-')).map((x) => x.slice(11));
@@ -111,4 +111,46 @@ test('abgelaufene Warnung nur in der Historie und als abgelaufen gekennzeichnet'
   const now = '2026-01-01T12:00Z';
   assert.equal(prepareWarnings({ features: [f] }, { now }).features.length, 0);
   assert.equal(prepareWarnings({ features: [f] }, { now, showExpired: true }).features[0].properties.status, 'expired');
+});
+
+import { bakeVolume, buildBody, seedOf, sweep, BODY_STYLES, SDF_RANGE } from '../../src/fx/cloud-volume.js';
+import { cloudViewFactor, heightScale } from '../../src/layers/cloud-model.js';
+
+test('ATM-01/02: Wolkenkörper sind aus der Kennung reproduzierbar und je Profil verschieden', () => {
+  const job = { seed: seedOf('zelle-7'), rise: 0.6, sun: [0.5, 0.4, 0.6], k: 80, size: 48 }, prints = new Set();
+  assert.equal(seedOf('zelle-7'), seedOf('zelle-7')); assert.notEqual(seedOf('zelle-7'), seedOf('zelle-8'));
+  for (const style of BODY_STYLES) {
+    const a = bakeVolume({ ...job, style }), b = bakeVolume({ ...job, style });
+    assert.deepEqual(a.data, b.data, `${style}: gleiche Kennung, gleicher Körper`);
+    assert.equal(a.data.length, a.nx * a.ny * a.nz * 4);
+    let solid = 0; for (let i = 0; i < a.data.length; i += 4) if (a.data[i] > 128) solid++;
+    assert.ok(solid > 40, `${style}: Körper nicht leer`);
+    prints.add(`${a.nx}|${a.ny}|${a.nz}|${solid}`);
+  }
+  assert.equal(prints.size, BODY_STYLES.length);
+  for (const s of Object.values(CLOUD_STYLES)) assert.ok(BODY_STYLES.includes(s.body));
+});
+
+test('ATM-01: Gewitterwolke hat Turm, einseitig ausgezogenen Schirm und breite Basis', () => {
+  const { puffs, box } = buildBody('storm', 5, 0.86), top = puffs.filter((p) => p.z > 0.65 && p.soft > 0.5);
+  assert.ok(Math.max(...top.map((p) => p.x)) > 0.9, 'Amboss reicht weit in Abströmrichtung');
+  assert.ok(box.x1 > -box.x0 * 1.15, 'Silhouette ist unsymmetrisch');
+  assert.ok(puffs.filter((p) => p.z < 0.12).length > 20, 'geschlossene Basis');
+  assert.ok(Math.max(...puffs.map((p) => p.z)) > 0.8);
+});
+
+test('ATM-03: Besonnung fällt vom Licht weg ab und bleibt von der Lichtrichtung abhängig', () => {
+  const n = [8, 8, 8], mass = new Float32Array(512).fill(1), up = sweep(mass, n, [0.1, 0.1, 0.1], [0, 0, 1], 10);
+  assert.ok(up[0] > up[448] * 5, 'unten liegt mehr Wolke über dem Punkt als oben');
+  const side = sweep(mass, n, [0.1, 0.1, 0.1], [1, 0, 0.05], 10);
+  assert.ok(side[0] > side[7]);
+});
+
+test('Darstellung: hohe Bewölkung ohne Vorhang, große Gebiete gedeckelt, Deckung nach Ansicht', () => {
+  assert.ok(CLOUD_STYLES.veil.high && CLOUD_STYLES.altocumulus.high && !CLOUD_STYLES.storm.high);
+  assert.equal(heightScale(50), 1); assert.ok(heightScale(400) < 0.3);
+  assert.ok(cloudViewFactor(0) < 0.2 && cloudViewFactor(0, 0.9) === 0.9 && cloudViewFactor(60) > 0.95);
+  assert.throws(() => validateCloudAreas({ areas: [{ id: 'a', center: [8, 53], radiusKm: 5 }, { id: 'a', center: [9, 53], radiusKm: 5 }] }), /doppelt/);
+  assert.throws(() => validateCloudAreas({ areas: [{ center: [NaN, 53], radiusKm: 5 }] }));
+  assert.equal(SDF_RANGE > 0, true);
 });

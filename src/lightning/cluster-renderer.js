@@ -7,7 +7,7 @@ export const rgb = (hex) => [1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 1
 const GLYPH = 96, FONT = 72;
 
 const VS = `#version 300 es
-uniform mat4 u_matrix; uniform vec2 u_viewport;
+uniform mat4 u_matrix; uniform vec2 u_viewport; uniform float u_lift;
 in vec2 a_pos; in vec4 a_data; // Größe, Zustand, Auswahl, Anzahl
 out vec2 v_p; flat out vec4 v_s;
 void main(){
@@ -15,8 +15,18 @@ void main(){
   float half_=a_data.x*0.5+34.0;
   v_p=q*half_*vec2(1.0,-1.0); v_s=a_data;
   vec4 P=u_matrix*vec4(a_pos,0.0,1.0);
-  P.xy+=q*half_/(u_viewport*0.5)*P.w; gl_Position=P;
+  P.xy+=(q*half_+vec2(0.0,u_lift>0.0?u_lift+a_data.x*0.5:0.0))/(u_viewport*0.5)*P.w; gl_Position=P;
 }`;
+// Führungslinie: verbindet eine angehobene Bubble mit ihrem unveränderten Ort am Boden.
+const PIN_VS = `#version 300 es
+uniform mat4 u_matrix; uniform vec2 u_viewport; uniform float u_lift; in vec2 a_pos; in vec4 a_data; out vec2 v_p; flat out vec2 v_s;
+void main(){ vec2 q=vec2(float(gl_VertexID&1)*2.0-1.0,float(gl_VertexID>>1)); vec2 at=vec2(q.x*13.0,mix(-8.0,u_lift,q.y)); v_p=at; v_s=vec2(a_data.y,u_lift); vec4 P=u_matrix*vec4(a_pos,0.0,1.0); P.xy+=at/(u_viewport*0.5)*P.w; gl_Position=P; }`;
+const PIN_FS = `#version 300 es
+precision highp float; uniform vec3 u_colors[3]; uniform float u_opacity, u_dpr; in vec2 v_p; flat in vec2 v_s; out vec4 o;
+void main(){ vec3 c=u_colors[int(v_s.x+0.5)]; float g=length(v_p*vec2(1.0,2.1)), foot=exp(-g*g/34.0)*0.75+clamp((2.6-g)*u_dpr+0.5,0.0,1.0);
+  float stem=step(0.0,v_p.y)*(clamp((0.85-abs(v_p.x))*u_dpr+0.5,0.0,1.0)+exp(-v_p.x*v_p.x/5.0)*0.28); float a=clamp(max(foot,stem*mix(0.65,1.0,v_p.y/v_s.y)),0.0,1.0); o=vec4(mix(c,vec3(1.0),0.25*step(0.8,a))*a,a)*u_opacity; }`;
+/** Anhebung in Bildpunkten: in der Draufsicht 0 (Classic unverändert), ab 25° Neigung wachsend. */
+export const pinLift = (pitch) => 34 * Math.min(1, Math.max(0, (pitch - 25) / 25));
 const FS = `#version 300 es
 precision highp float;
 uniform vec3 u_colors[3]; uniform float u_light, u_opacity, u_dpr, u_advance; uniform sampler2D u_atlas;
@@ -96,10 +106,10 @@ function digitAtlas() {
 }
 
 export function createClusterRenderer(gl, pool) {
-  const { p, u } = pool.program(VS, FS), vao = pool.vertexArray(), buffer = pool.buffer(), atlas = pool.texture(), digits = digitAtlas();
-  gl.bindVertexArray(vao); gl.bindBuffer(gl.ARRAY_BUFFER, buffer);
-  for (const [name, size, offset] of [['a_pos', 2, 0], ['a_data', 4, 8]]) {
-    const loc = gl.getAttribLocation(p, name);
+  const { p, u } = pool.program(VS, FS), pin = pool.program(PIN_VS, PIN_FS), pinVao = pool.vertexArray(), vao = pool.vertexArray(), buffer = pool.buffer(), atlas = pool.texture(), digits = digitAtlas();
+  for (const [program, array] of [[p, vao], [pin.p, pinVao]]) for (const [name, size, offset] of [['a_pos', 2, 0], ['a_data', 4, 8]]) {
+    gl.bindVertexArray(array); gl.bindBuffer(gl.ARRAY_BUFFER, buffer);
+    const loc = gl.getAttribLocation(program, name);
     gl.enableVertexAttribArray(loc); gl.vertexAttribPointer(loc, size, gl.FLOAT, false, 24, offset); gl.vertexAttribDivisor(loc, 1);
   }
   gl.bindVertexArray(null);
@@ -123,12 +133,17 @@ export function createClusterRenderer(gl, pool) {
       });
       gl.bindBuffer(gl.ARRAY_BUFFER, buffer); gl.bufferData(gl.ARRAY_BUFFER, data, gl.DYNAMIC_DRAW);
     },
-    draw(matrix, copies, { width, height, dpr, light, opacity }) {
+    draw(matrix, copies, { width, height, dpr, light, opacity, lift = 0 }) {
       if (!count) return;
       flatState(gl);
+      if (lift > 0) {
+        gl.useProgram(pin.p); gl.bindVertexArray(pinVao);
+        gl.uniform2f(pin.u.u_viewport, width / dpr, height / dpr); gl.uniform1f(pin.u.u_lift, lift); gl.uniform1f(pin.u.u_opacity, opacity); gl.uniform1f(pin.u.u_dpr, dpr); gl.uniform3fv(pin.u['u_colors[0]'], colors);
+        for (const k of copies) { gl.uniformMatrix4fv(pin.u.u_matrix, false, Float32Array.from(localMatrix(matrix, origin.x + k, origin.y, 1))); gl.drawArraysInstanced(gl.TRIANGLE_STRIP, 0, 4, count); }
+      }
       gl.useProgram(p); gl.bindVertexArray(vao);
       gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, atlas); gl.uniform1i(u.u_atlas, 0);
-      gl.uniform2f(u.u_viewport, width / dpr, height / dpr); gl.uniform1f(u.u_opacity, opacity); gl.uniform1f(u.u_advance, digits.advance);
+      gl.uniform1f(u.u_lift, lift); gl.uniform2f(u.u_viewport, width / dpr, height / dpr); gl.uniform1f(u.u_opacity, opacity); gl.uniform1f(u.u_advance, digits.advance);
       gl.uniform3fv(u['u_colors[0]'], colors); gl.uniform1f(u.u_light, light ? 1 : 0); gl.uniform1f(u.u_dpr, dpr);
       for (const k of copies) {
         gl.uniformMatrix4fv(u.u_matrix, false, Float32Array.from(localMatrix(matrix, origin.x + k, origin.y, 1)));

@@ -2,7 +2,7 @@
 // ausdrücklichen Wunsch (Simulation, Vorschau). Höchstens zwei Impulse je 2,4 s.
 export const FLASH_PERIOD = 2.4;
 export const FLASH_LENGTH = 0.6;
-const LIMIT = 6;
+const LIMIT = 6, MEMORY = 20000;
 
 /** Helligkeit 0..1 im Verlauf eines Blitzes (Sekunden seit Beginn). */
 export function flashIntensity(s) {
@@ -13,8 +13,8 @@ export function flashIntensity(s) {
   return 0.85 * (1 - (s - 0.26) / 0.34) ** 2;
 }
 
-export function createFlashQueue({ loop = false } = {}) {
-  let list = [], queue = [], seen = new Set(), current = null, start = -Infinity, cursor = 0;
+export function createFlashQueue({ loop = false, memory = new Set() } = {}) {
+  let list = [], queue = [], current = null, start = -Infinity, cursor = 0;
   return {
     setLoop(v) { loop = v; },
     /** strikes: frische Blitze, neueste zuerst. */
@@ -22,9 +22,10 @@ export function createFlashQueue({ loop = false } = {}) {
       list = strikes;
       const ids = new Set(strikes.map((s) => s.id));
       queue = queue.filter((s) => ids.has(s.id));
-      for (const s of strikes) if (!seen.has(s.id)) queue.push(s);
+      for (const s of strikes) if (!memory.has(s.id)) { memory.add(s.id); queue.push(s); }
       queue = queue.slice(0, LIMIT);
-      seen = ids; // nur aktuelle IDs merken, damit nichts anwächst
+      // Zuletzt gezeigte IDs behalten: Eine Lieferlücke darf denselben Blitz nicht erneut auslösen. Das Gedächtnis bleibt begrenzt.
+      for (const id of memory) { if (memory.size <= MEMORY) break; if (!ids.has(id)) memory.delete(id); }
       if (current && !ids.has(current.id)) current = null;
     },
     /** Startet bei Bedarf den nächsten Blitz. visible(strike) entscheidet, ob er im Bild liegt. */
