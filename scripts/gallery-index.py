@@ -5,9 +5,9 @@ ROOT = pathlib.Path(__file__).resolve().parents[1]
 VERSION = re.search(r"'([^']+)'", (ROOT / "src/version.js").read_text()).group(1)
 OUT = ROOT / "docs/bilder" / VERSION
 RAW = f"https://raw.githubusercontent.com/TheDaimos/premium-map-engine-dev/main/docs/bilder/{VERSION}/"
-TITLES = {"konzeptvergleich": "Zielbilder und Umsetzung", "atmosphaere": "Atmosphäre", "synoptik": "Synoptik", "zeitreise": "Zeitreise", "niederschlag": "Niederschlag", "ansichten": "Ansichtsfamilie", "gefahren": "Gefahrenlage und Küste", "geraete": "Handy und Tablet", "vergleich": "Vergleiche (Profile, Licht, Winkel, Technik, 0.6 zu 0.7)", "stile": "Zehn Kartenstile", "filme": "Filme"}
+TITLES = {"konzeptvergleich": "Zielbilder und Umsetzung", "atmosphaere": "Atmosphäre", "blitze": "Blitze in, zwischen und unter Wolken", "gelaende": "Gelände aus echten Höhen", "wasser": "Wasser", "synoptik": "Synoptik", "zeitreise": "Zeitreise", "niederschlag": "Niederschlag", "ansichten": "Ansichtsfamilie", "gefahren": "Gefahrenlage und Küste", "geraete": "Handy und Tablet", "vergleich": "Vergleiche (Profile, Licht, Winkel, Technik, 0.7 zu 0.8)", "stile": "Zehn Kartenstile", "filme": "Filme"}
 meta = json.loads((OUT / "index.json").read_text())
-lines = [f"# Bildgalerie {VERSION}", "", "Alle Aufnahmen stammen aus dem Labor dieses Repositorys und zeigen **Simulation**: erfundene Wetterdaten, Warnungen und Pegel. Grundkarte: Offline (Natural Earth). Gerendert mit **Software-WebGL ohne Grafikkarte**. Neu erzeugen: `python3 scripts/gallery.py`.", ""]
+lines = [f"# Bildgalerie {VERSION}", "", "Alle Aufnahmen stammen aus dem Labor dieses Repositorys und zeigen **Simulation**: erfundene Wetterdaten, Warnungen und Pegel. Grundkarte: Offline (Natural Earth), Höhen: NASA SRTM30; beide echt. Gerendert mit **Software-WebGL ohne Grafikkarte**. Neu erzeugen: `python3 scripts/gallery.py`.", ""]
 sheets = sorted((OUT / "uebersicht").glob("*.jpg"))
 if sheets:
     lines += ["## Übersichtsbögen", "", "Alle Bilder auf wenigen Bögen, zum schnellen Weitergeben:", "", *[f"- [{p.name}](uebersicht/{p.name}) · <{RAW}uebersicht/{p.name}>" for p in sheets], ""]

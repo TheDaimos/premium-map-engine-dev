@@ -103,6 +103,11 @@ with sync_playwright() as p:
         other, e2 = open_lab(browser, url, f"still=1&embed=1&quality=eco&scenario=x12&{q}theme=platin", viewport={"width": 600, "height": 420}); other.wait_for_timeout(1500)
         check(not other.evaluate("pmeLab.map.getScene().terrainActive") and not other.evaluate("pmeLab.map.getCapabilities().terrain") and not e2, "P0-04: ohne Höhenquelle flache Karte mit Schummerung, ehrlich gemeldet"); other.close()
 
+    # PERF8-02: Kontextverlust mit 3D-Gelände, ohne Reste des alten Kontexts
+    other, e2 = open_lab(browser, url, "still=1&embed=1&quality=eco&scenario=x12&theme=horizont", viewport={"width": 600, "height": 420}); other.evaluate(HIDE); rest(other, 1500); full = picture(other)
+    for _ in range(2): other.evaluate("(()=>{const x=pmeLab.map.map.painter.context.gl.getExtension('WEBGL_lose_context');x.loseContext();setTimeout(()=>x.restoreContext(),400)})()"); other.wait_for_timeout(3500); rest(other, 1500)
+    d = difference(full, picture(other)); check(other.evaluate("pmeLab.map.getScene().terrainActive") and d < 1.0 and not e2, f"PERF8-02: Gelände kommt nach Kontextverlust gleich zurück, ohne GL-Fehler ({d:.2f}, {e2[:1]})"); other.close()
+
     # UX8: Schalterblock
     js("document.querySelector('#tools').style.visibility='visible'"); page.click("#fxOpen"); check(page.locator("#fxQuick select[data-effect=motion]").is_visible(), "UX8-01: Kurzwahl öffnet")
     page.select_option("#fxQuick select[data-effect=motion]", "lively"); check(js("pmeLab.state.fx.motion") == "lively" and js("document.querySelector('#fxPanel [data-effect=motion]').value") == "lively", "UX8-01: Schalter wirken und bleiben gleich")

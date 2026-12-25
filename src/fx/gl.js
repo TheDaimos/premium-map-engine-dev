@@ -48,6 +48,7 @@ export function createPool(gl) {
  * Scissor, 3D-Texturen und Pufferbindung verfolgt es aber nicht. Deshalb hier vollständig.
  */
 export function guard(gl, fn) {
+  if (gl.isContextLost()) return undefined; // verlorener Kontext liefert nur null
   const get = (k) => gl.getParameter(k), flags = [gl.BLEND, gl.DEPTH_TEST, gl.STENCIL_TEST, gl.SCISSOR_TEST, gl.CULL_FACE];
   const on = flags.map((f) => gl.isEnabled(f));
   const unit = get(gl.ACTIVE_TEXTURE);
@@ -60,7 +61,7 @@ export function guard(gl, fn) {
   const textures = [0, 1, 2, 3].map((i) => { gl.activeTexture(gl.TEXTURE0 + i); return [get(gl.TEXTURE_BINDING_2D), get(gl.TEXTURE_BINDING_3D), get(gl.SAMPLER_BINDING)]; });
   for (const i of [0, 1, 2, 3]) gl.bindSampler(i, null);
   gl.activeTexture(gl.TEXTURE0);
-  try { return fn(); } finally {
+  try { return fn(); } finally { if (!gl.isContextLost()) {
     textures.forEach(([t2, t3, sampler], i) => { gl.activeTexture(gl.TEXTURE0 + i); gl.bindTexture(gl.TEXTURE_2D, t2); gl.bindTexture(gl.TEXTURE_3D, t3); gl.bindSampler(i, sampler); });
     gl.activeTexture(unit);
     gl.useProgram(s.program); gl.bindVertexArray(s.vao); gl.bindBuffer(gl.ARRAY_BUFFER, s.buffer); gl.bindFramebuffer(gl.FRAMEBUFFER, s.fbo);
@@ -68,7 +69,7 @@ export function guard(gl, fn) {
     gl.blendFuncSeparate(...s.blend); gl.blendColor(...s.blendColor); gl.blendEquationSeparate(...s.equation);
     gl.pixelStorei(gl.UNPACK_ALIGNMENT, s.align); gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL, s.flip); gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL, s.premultiply);
     flags.forEach((f, i) => gl[on[i] ? 'enable' : 'disable'](f));
-  }
+  } }
 }
 
 /** Grundzustand für flache, vormultipliziert überblendete Zeichnung. */

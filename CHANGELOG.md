@@ -25,6 +25,7 @@ Auftrag „Cinematic Weather & Terrain“ (`docs/design-master/PME-0.8/`). Rück
 **Sonstiges**
 - Schalterblock für Effekte, Labor mit X01–X20
 - Windsymbol auch bei Sturm über 4×; Windströmung hält jetzt auch in einer weggescrollten Karte an
+- Behoben: Bei Verlust des Grafikkontexts während des Zeichnens blieb eine Ausnahme zurück; mit 3D-Gelände griff die Karte danach auf Objekte des alten Kontexts zu
 - **Verhalten geändert:** Blitze ohne `strikeType` zeigen keinen Kanal mehr. Wolken bewegen sich ohne Angabe sanft; bisher standen sie still.
 
 ## 0.7.0-dev – 2026-12-25

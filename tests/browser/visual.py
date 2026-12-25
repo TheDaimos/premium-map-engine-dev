@@ -8,7 +8,7 @@ from common import ARGS, check, failures, open_lab, serve
 
 BASE = pathlib.Path(__file__).with_name("baseline.json")
 GRID = (24, 16)
-VIEWS = {**{f"szenario-{s}": f"scenario={s}" for s in ["rain", "winter", "storm", "surge", "gaps", "europe", "extreme", "danger", "night", "front", "water", "volume", "w01", "w02", "w05", "w06", "w08", "w09", "w13", "w14"]},
+VIEWS = {**{f"szenario-{s}": f"scenario={s}" for s in ["rain", "winter", "storm", "surge", "gaps", "europe", "extreme", "danger", "night", "front", "water", "volume", "w01", "w02", "w05", "w06", "w08", "w09", "w13", "w14", "x01", "x04", "x06", "x11", "x12", "x13"]},
          **{f"stil-{t}": f"scenario=danger&theme={t}" for t in ["platin", "bronze", "graphit", "meteo-light", "meteo-dark", "aurora-dark", "aurora-light", "aurora-color", "horizont"]}}
 
 def signature(page):

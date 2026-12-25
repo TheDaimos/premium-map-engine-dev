@@ -179,18 +179,88 @@
   "size": "1920×1080",
   "dpr": 1
  },
+ "gefahren/03-gefahrenblitze": {
+  "text": "Aktuelle Gefahr bleibt einzeln und rot (Szenario M)",
+  "version": "0.8.0-dev",
+  "scenario": "M · Gewitter im Gefahrenradius",
+  "theme": "mitternacht",
+  "quality": null,
+  "mode": "Cluster",
+  "size": "1440×860",
+  "dpr": 1
+ },
  "gelaende/01-kueste-abend": {
   "text": "Küste im Abendlicht: Wasserglanz, flaches Gelände, Gewitter",
   "version": "0.8.0-dev",
   "scenario": "X01 · Hauptszene im Abendlicht",
   "theme": "horizont",
   "quality": "Hoch",
-  "mode": "Kombiniert",
+  "mode": "Atmosphäre",
+  "size": "1920×1080",
+  "dpr": 1
+ },
+ "gelaende/02-alpen": {
+  "text": "Alpen aus echten Höhen (NASA SRTM30), nicht überhöht",
+  "version": "0.8.0-dev",
+  "scenario": "X12 · Gelände: Alpen",
+  "theme": "horizont",
+  "quality": "Hoch",
+  "mode": null,
   "size": "1920×1080",
   "dpr": 1
  },
  "gelaende/03-mittelgebirge": {
   "text": "Harz und Thüringer Wald, nicht überhöht",
+  "version": "0.8.0-dev",
+  "scenario": "X12 · Gelände: Alpen",
+  "theme": "horizont",
+  "quality": "Hoch",
+  "mode": null,
+  "size": "1440×860",
+  "dpr": 1
+ },
+ "gelaende/04-norddeutschland-flach": {
+  "text": "Norddeutschland bleibt flach",
+  "version": "0.8.0-dev",
+  "scenario": "X12 · Gelände: Alpen",
+  "theme": "horizont",
+  "quality": "Hoch",
+  "mode": null,
+  "size": "1440×860",
+  "dpr": 1
+ },
+ "gelaende/05-ueberhoehung-gekennzeichnet": {
+  "text": "Zweifach überhöht: sichtbar gekennzeichnet",
+  "version": "0.8.0-dev",
+  "scenario": "X12 · Gelände: Alpen",
+  "theme": "horizont",
+  "quality": "Hoch",
+  "mode": null,
+  "size": "1440×860",
+  "dpr": 1
+ },
+ "gelaende/06-ohne-hoehenquelle": {
+  "text": "Ohne Höhenquelle: flache Karte mit Natural-Earth-Schummerung",
+  "version": "0.8.0-dev",
+  "scenario": "X12 · Gelände: Alpen",
+  "theme": "horizont",
+  "quality": "Hoch",
+  "mode": null,
+  "size": "1440×860",
+  "dpr": 1
+ },
+ "gelaende/07-platin": {
+  "text": "Alpen auf Platin",
+  "version": "0.8.0-dev",
+  "scenario": "X12 · Gelände: Alpen",
+  "theme": "platin",
+  "quality": "Hoch",
+  "mode": null,
+  "size": "1440×860",
+  "dpr": 1
+ },
+ "gelaende/08-draufsicht": {
+  "text": "Alpen in der Draufsicht: deckungsgleich mit der flachen Karte",
   "version": "0.8.0-dev",
   "scenario": "X12 · Gelände: Alpen",
   "theme": "horizont",
@@ -209,6 +279,46 @@
   "size": "390×844",
   "dpr": 2
  },
+ "synoptik/01-tief-nacht": {
+  "text": "Tiefdrucksystem: Isobaren, vier Fronten, Windfiedern, Niederschlag",
+  "version": "0.8.0-dev",
+  "scenario": "W08 · Synoptik: Tiefdrucksystem",
+  "theme": "horizont",
+  "quality": null,
+  "mode": null,
+  "size": "1920×1080",
+  "dpr": 1
+ },
+ "synoptik/02-tief-platin": {
+  "text": "Dieselbe Lage auf Platin",
+  "version": "0.8.0-dev",
+  "scenario": "W08 · Synoptik: Tiefdrucksystem",
+  "theme": "platin",
+  "quality": null,
+  "mode": null,
+  "size": "1920×1080",
+  "dpr": 1
+ },
+ "synoptik/03-fronttypen": {
+  "text": "Fronttypen; unten ohne gelieferte Zugseite: neutrale Linie",
+  "version": "0.8.0-dev",
+  "scenario": "W09 · Fronttypen",
+  "theme": "platin",
+  "quality": null,
+  "mode": null,
+  "size": "1440×860",
+  "dpr": 1
+ },
+ "vergleich/31-gelaende": {
+  "text": "Gleiche Karte, echte Höhen: Küste, Harz, Alpen",
+  "version": "0.8.0-dev",
+  "scenario": "X12 · Gelände: Alpen",
+  "theme": "horizont",
+  "quality": "Mittel",
+  "mode": null,
+  "size": "640×440",
+  "dpr": 1
+ },
  "wasser/01-abendglanz": {
   "text": "Sonnenbahn auf der Nordsee, nur auf den Wasserflächen der Grundkarte",
   "version": "0.8.0-dev",
@@ -217,6 +327,26 @@
   "quality": null,
   "mode": null,
   "size": "1920×1080",
+  "dpr": 1
+ },
+ "wasser/02-sturmflut": {
+  "text": "Sturmflut: rote Abschnitte nur mit amtlicher Grundlage (simuliert), Glanz zurückgenommen",
+  "version": "0.8.0-dev",
+  "scenario": "X13 · Wasserlicht und Sturmflut",
+  "theme": "horizont",
+  "quality": null,
+  "mode": null,
+  "size": "1920×1080",
+  "dpr": 1
+ },
+ "wasser/03-nacht": {
+  "text": "Mondlicht auf dem Wasser",
+  "version": "0.8.0-dev",
+  "scenario": "A · Ruhige Wetterlage",
+  "theme": "horizont",
+  "quality": null,
+  "mode": null,
+  "size": "1440×860",
   "dpr": 1
  }
 }

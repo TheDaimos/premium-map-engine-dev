@@ -3,6 +3,8 @@
 ## Gemeinsam
 Festes Paket (`scripts/build.py`) mit Version + SHA-256 in die Anwendung kopieren. Keine automatische Aktualisierung, kein CDN. MapLibre 6.6.0 ist dieselbe Version wie in WSP.
 
+**Neu in 0.8, alles abschaltbar:** `createEffectsPanel` (Bewegung, Blitzeffekte, Vorhänge, Licht, Gelände, Wasser, Qualität), Höhenquelle über `dem` (ohne Quelle bleibt die Karte flach). Produktiv braucht die Anwendung eigene Höhenkacheln mit geklärter Lizenz; die mitgelieferten sind auf Europa und rund 900 m begrenzt.
+
 ## Weather Station Premium
 1. PME-Karte nur im PRO-Modus hinter einer Einstellung; `dwd-map.js` bleibt Vorgabe und Rückfall.
 2. Zuerst Grundkarte, Ringe, Standortmarker; dann Warnflächen (Anbindung ans Warnungscenter über `select`); danach Radar.

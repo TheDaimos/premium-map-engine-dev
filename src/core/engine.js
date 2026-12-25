@@ -118,7 +118,7 @@ export function createPremiumMap({ maplibre, container, themeId = 'mitternacht',
   }
 
   // MapLibre kann eigene Ebenen nach einem Kontextverlust nicht selbst wiederherstellen: alles aus dem Speicher neu aufbauen.
-  map.on('webglcontextlost', () => { if (!layers || state.destroyed) return; state.ready = false; layers.detachAll({ contextLost: true }); emit('context', 'lost'); });
+  map.on('webglcontextlost', () => { if (!layers || state.destroyed) return; state.ready = false; layers.detachAll({ contextLost: true }); if (map.terrain) { try { map.terrain.destroy(); } catch { /* Kontext ist schon weg */ } map.terrain = null; if (map._camera) map._camera.terrain = null; } emit('context', 'lost'); });
   map.on('webglcontextrestored', () => {
     if (!layers || state.destroyed) return;
     map.once('style.load', () => { onStyle(); emit('context', 'restored'); });

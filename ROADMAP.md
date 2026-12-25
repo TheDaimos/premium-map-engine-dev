@@ -22,7 +22,25 @@
 | PME-017 | Wind, Temperatur | REVIEW | echte Felder |
 | PME-018 | Synoptik, Fronten | REVIEW | Datenquelle, fachliche Sichtprüfung |
 | PME-019 | Qualität, Performance | IMPLEMENTED | Messung auf echten Geräten |
+| PME-020 | Gelände in 3D | REVIEW | Höhenquelle für den Betrieb, feinere Auflösung |
 | PME-FUTURE-001 | Earth 3D | FUTURE | |
+
+## Auftrag „Cinematic Weather & Terrain“ 0.8 (25.12.2026)
+| Paket | Status | Offen |
+|---|---|---|
+| AP1 Ausgangslage | REVIEW | |
+| AP2 Wolkenform | REVIEW | Sichtabnahme |
+| AP3 Wolkenbewegung | REVIEW | Bildrate auf echten Geräten |
+| AP4 Blitzeffekte | REVIEW | Quelle mit echtem Blitztyp |
+| AP5 Gemeinsames Licht | REVIEW | |
+| AP6 Regenvorhänge | REVIEW | echte Radarkacheln |
+| AP7 Gelände | REVIEW | feinere Höhen, Quelle für den Betrieb |
+| AP8 Wasser | REVIEW | Ansicht mit OpenFreeMap |
+| AP9 Zeitreise und sechs Ansichten | REVIEW | echte Historie |
+| AP10 Grafik und Barrierefreiheit | REVIEW | echte Touch-Geräte |
+| AP11 Leistung und Lebenszyklus | IMPLEMENTED | Messung auf Grafikhardware |
+| AP12 Galerie, Überarbeitungen, Übergabe | REVIEW | |
+| AP13 Abschluss | REVIEW | |
 
 ## Auftrag „Next Generation“ 0.7 (24./25.12.2026)
 | Paket | Status | Offen |
