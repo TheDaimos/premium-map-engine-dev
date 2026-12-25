@@ -114,7 +114,7 @@ export function planEffect(strike, bodies, { groundAt = () => 0, topHeight = 0 }
   let z = b.lo[2] + H * (0.30 + 0.16 * rand());
   for (let i = 0; i < 24 && depthAt(b, [px, py, z]) < 0.01; i++) z = b.lo[2] + H * (0.5 - i * 0.02);
   const start = [px, py, z], turn = Math.atan2(py, px) + (rand() - 0.5) * 0.8;
-  if (kind === 'diffuse') return { ...base, lights: [light(b, start, 1), light(b, [px + (rand() - 0.5) * 0.34, py + (rand() - 0.5) * 0.34, z + H * 0.16 * rand()], 0.7), light(b, [px + (rand() - 0.5) * 0.5, py + (rand() - 0.5) * 0.5, z - H * 0.08], 0.5)] };
+  if (kind === 'diffuse') return { ...base, lights: [light(b, start, 1.7), light(b, [px + (rand() - 0.5) * 0.34, py + (rand() - 0.5) * 0.34, z + H * 0.16 * rand()], 1.2), light(b, [px + (rand() - 0.5) * 0.5, py + (rand() - 0.5) * 0.5, z - H * 0.08], 0.9)] };
   const arms = [crawl(b, start, [Math.cos(turn), Math.sin(turn), 0.1], rand, 12, 0.46 + 0.16 * rand()), crawl(b, start, [Math.cos(turn + 1.9), Math.sin(turn + 1.9), 0.25 * rand()], rand, 9, 0.30 + 0.12 * rand())];
   const O = toMap(b, start), rel = (p) => { const m = toMap(b, p); return [(m.x - O.x) / b.radius, (m.y - O.y) / b.radius, (m.z - O.z) / b.radius]; };
   const segments = arms.flatMap((arm, i) => channel(jag(arm.map(rel), rand, 0.22, 3), rand, { width: i ? 0.75 : 1, forks: i ? 4 : 6, forkLength: 0.34, taper: 0.3, floor: rel([px, py, b.lo[2] + 0.02])[2] }));

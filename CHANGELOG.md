@@ -1,5 +1,32 @@
 # Änderungen
 
+## 0.8.0-dev – 2026-12-25
+
+Auftrag „Cinematic Weather & Terrain“ (`docs/design-master/PME-0.8/`). Rückfallstand: 0.7.0-dev, Commit `cdde5e2`.
+
+**Wolken**
+- Zusammenhängende Körper: ungleich große Türme wachsen weich aus einer Masse, der Schirm geht ohne Absatz aus dem Turm hervor; glatte und stark quellende Partien wechseln
+- Weit gestreutes Licht formt den Turm im Ganzen, Schatten bleiben kühl und gezeichnet statt schwarz
+- Ruhige Binnenbewegung (Aus, Sanft, Lebendig), wiederholbar und in der Zeitreise an die betrachtete Zeit gebunden; „Sanft“ ist Vorgabe
+
+**Blitze**
+- Vier Erscheinungen: in der Wolke, Wolke zu Wolke, zum Boden, diffuses Leuchten – nur nach geliefertem Typ und gelieferter Zuordnung
+- Der Kanal liegt im Volumen und wird davon verdeckt; das Licht dringt örtlich durch die Quellungen
+- Ein weicher Impuls statt zweier; gleichzeitige Ereignisse leuchten schwach mit
+- Behoben: Nach verborgenem Tab oder Rücksprung aus der Zeitreise konnten ältere Blitze nachträglich aufleuchten
+
+**Karte**
+- Ein gemeinsames Licht für Himmel, Dunst, Wolken, Regen, Gelände und Wasser; „Automatisch“ nach Sonnenstand zur betrachteten Zeit
+- Himmel und Horizont ohne Kante, lange Schatten laufen weich aus
+- Gelände in 3D mit gelieferter Höhenquelle; im Labor NASA SRTM30 von der Nordsee bis zu den Alpen
+- Himmelsspiegelung und Sonnenbahn auf den Wasserflächen der Grundkarte
+- Regenvorhänge silbergrau statt streifig; „Weich“ mit deutlicherem Saum bei unverändertem Kern
+
+**Sonstiges**
+- Schalterblock für Effekte, Labor mit X01–X20
+- Windsymbol auch bei Sturm über 4×; Windströmung hält jetzt auch in einer weggescrollten Karte an
+- **Verhalten geändert:** Blitze ohne `strikeType` zeigen keinen Kanal mehr. Wolken bewegen sich ohne Angabe sanft; bisher standen sie still.
+
 ## 0.7.0-dev – 2026-12-25
 
 Auftrag „Premium Map Engine Next Generation“ (`docs/design-master/PME-0.7/`). Rückfallstand: 0.6.0-dev, Commit `486181a`.

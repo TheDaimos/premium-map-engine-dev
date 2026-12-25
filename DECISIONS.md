@@ -53,3 +53,18 @@ Ersetzt die Reihenfolge aus 0.6. Grenzen gehören auf den Boden; über der Wolke
 
 ## D-22 · Prognosen nur mit Modelllauf (25.12.2026)
 Ohne `runTime` wird eine Prognose abgelehnt. Vergangene Zeitpunkte zeigen nur Messung oder Analyse; alte Prognosen nur auf ausdrücklichen Wunsch.
+
+## D-23 · Bewegung aus festen Loben und Feinrauschen (25.12.2026)
+Verglichen wurden Verformung allein im Shader, Überblendung vorgerechneter Körper und die Mischform aus wenigen festen „Loben“ (Prozessor) mit wandernder Feinstruktur (Grafik); Bild: `docs/bilder/0.8.0-dev/vergleich/20-bewegungsverfahren.jpg`, Zahlen: `tests/bench/bewegung.json`. Die Mischform hat bei gleichen Kosten die kleinsten Sprünge von Bild zu Bild, lässt sich je Wolkenart dämpfen und braucht keine Nachrechnung im Betrieb. Das reine Shaderverfahren schiebt auch Basis und Rand, die Überblendung rechnet je Wolke alle 15 s einen neuen Körper.
+
+## D-24 · Blitztyp nur aus der Quelle (25.12.2026)
+Bis 0.7 zeigte jeder Blitz einen gestalteten Bodenkanal. Das legt einen Typ nahe, den die Daten nicht enthalten. Jetzt entscheidet allein `strikeType`; ohne Typ leuchtet höchstens die gelieferte Wolke, ohne Wolke nichts.
+
+## D-25 · Gelände nur mit gelieferter Höhenquelle (25.12.2026)
+PME verlangt Kacheln, Kodierung und Quellenangabe von der Anwendung. Das Labor nutzt NASA SRTM30 (30 Bogensekunden, frei weitergebbar). Feinere freie Kacheln (CGIAR, Viewfinder Panoramas, JAXA) scheiden wegen Einschränkungen oder ungeklärter Weitergabe aus. Überhöhung ist nie Vorgabe und wird gekennzeichnet.
+
+## D-26 · Wasser aus der gezeichneten Grundkarte (25.12.2026)
+Der Glanz erkennt Wasser an der unmittelbar davor gezeichneten Wasserfarbe. So stimmt die Uferlinie bei jeder Grundkarte auf den Bildpunkt, ohne eigene Wasserflächen.
+
+## D-27 · Paketgrenze bleibt 400 kB (25.12.2026)
+Der eigene Code liegt bei rund 396 kB unkomprimiert mit Kommentaren. Die Grenze wurde nicht angehoben; für 0.9 ist kaum Spielraum.

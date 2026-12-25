@@ -6,15 +6,15 @@ Anwendung (WSP, GewitterRadar, Labor)
   ▼
 src/adapters      Formumwandlung, keine Abrufe, keine Bewertung
   ▼
-src/core          contract · engine · layer-manager · timeline · time-machine · geo · details
+src/core          contract · engine · layer-manager · lighting · timeline · time-machine · geo · details
 src/views         Ansichtsprofile, Fähigkeiten, Einbettungsprofile (nur Sichtbarkeit und Optionen)
   ▼
 src/lightning     Cluster-Engine: Profile, Gruppierung, Identität (reine Rechnung) + Zeichner
 src/layers        ein Modul je Darstellungsart
 src/synoptic      Vertrag, Isolinien, Frontsymbole, Windfiedern (reine Rechnung)
 src/fallback      Ersatzkarte ohne WebGL
-src/ui            Ansichtsleiste, Zeitleiste, Vorschaubilder (DOM-Bausteine, freiwillig)
-src/fx            WebGL-Helfer, Wolkenkörper, Blitzkanal, Blitzfolge, Rauschen, Qualität, Aktivität
+src/ui            Ansichtsleiste, Zeitleiste, Vorschaubilder, Schalterblock (DOM-Bausteine, freiwillig)
+src/fx            WebGL-Helfer, Wolkenkörper, Wolkenbewegung, Blitzkanal, Blitzfolge, Rauschen, Qualität, Aktivität
 src/styles        Themen + Stilerzeugung
   ▼
 MapLibre GL JS    wird von außen übergeben
@@ -26,13 +26,14 @@ MapLibre GL JS    wird von außen übergeben
 | A gelieferte Daten einlesen | `lightning/cluster-engine.js` (`readStrikes`) |
 | B Gruppierung, Identität | `cluster-engine.js`, `cluster-identity.js`, Regeln in `cluster-profiles.js` |
 | C Zeichnung | `cluster-renderer.js`, `strike-renderer.js`, `marker-layer.js` |
-| D atmosphärischer Effekt | `fx/bolt.js`, `fx/flash-queue.js` |
+| D Wahl der Erscheinung und Verlauf | `lightning/strike-effects.js` (reine Rechnung) |
+| D Effekt zeichnen, Reihenfolge | `fx/bolt.js`, `fx/flash-queue.js` |
 | E Bedienung | Anwendung, über die Cluster-API der Karte |
 
 ## Zeichenhierarchie (von unten)
 | Slot | Inhalt | Art |
 |---|---|---|
-| – | Grundkarte, Aura der Radien, Nachtschleier | Orientierung |
+| – | Grundkarte, Wasserglanz, Schummerung, Nachtschleier, Aura der Radien, Himmel und Dunst | Orientierung |
 | `field` | Niederschlag | Information |
 | `tint` | Füllung und Muster der Warnflächen | Information |
 | – | Gewässer, Küstenlinie, Verwaltungsgrenzen | Orientierung |
@@ -62,9 +63,17 @@ Geprüft gegen MapLibre GL JS 6.6.0: Nach eigenen Ebenen markiert MapLibre seine
 ## Wolken
 1. `fx/cloud-volume.js` baut aus Profil und Kennung einen Verbund von Quellkörpern und rechnet daraus im Worker ein Volumen: Abstand zur Oberfläche, Besonnung, Himmelslicht, Faserigkeit. Reines Rechnen, in Node getestet, bitgleich wiederholbar. Vorrat: 24 Volumen je Seite.
 2. `layers/cloud-shader.js` verfolgt den Sehstrahl, überspringt leeren Raum mithilfe des Abstandsfelds und ergänzt Feinstruktur, Streuung, Vorhang, Bodenschatten und Blitzlicht.
-3. `layers/clouds.js` mittelt bei ruhender Kamera wenige leicht versetzte Bilder. Jede Änderung an Kamera, Daten, Licht oder Blitz beginnt neu, daher kein Nachziehen.
+3. `fx/cloud-motion.js` liefert ein grobes Verformungsfeld (28×28×16) aus 37 festen Loben je Wolke; der Shader verschiebt damit nur seine Lesestelle. Je Loben steht die Wirkung fest, zeitlich ändern sich wenige Zahlen. Das Volumen wird nie neu gerechnet. Basis und Rand ruhen.
+4. `layers/clouds.js` mittelt bei ruhender Kamera wenige leicht versetzte Bilder. Jede Änderung an Kamera, Daten oder Licht beginnt neu, daher kein Nachziehen.
+5. **Blitzlicht** hat eine eigene Shaderfassung und ein eigenes Bild in halber Auflösung. Es wird je Ereignis höchstens dreimal gerechnet und danach nur gedimmt; die ruhende Wolke bleibt unangetastet. Der Kanal prüft seine Verdeckung im selben Volumen.
 
 Beim Lichtwechsel bleibt der alte Körper stehen, bis der neue fertig ist.
+
+## Licht, Gelände, Wasser
+- `core/lighting.js` liefert **einen** Zustand (Richtung, Farben, Himmel, Dunst, Schleier) mit Herkunft `caller` oder `style`. Zwischen den Stimmungen wird nach Sonnenhöhe stetig überblendet.
+- `layers/horizon.js` zeichnet Himmel und Dunst aus derselben Formel, unter allen Wetterdaten.
+- `layers/water.js` liest die eben gezeichnete Grundkarte und legt Spiegelung nur auf deren Wasserfarbe.
+- **Gelände:** MapLibre `raster-dem` mit `setTerrain`. Flächen, Linien und Raster legt MapLibre selbst auf das Gelände. Eigene Ebenen fragen die Höhe ab (`groundZ`): Cluster, Blitze, Bodenpunkte, Wolkengebiet. Die Aura nimmt die Höhe des Standorts. Jede eigene Ebene zwischen Kartenebenen kostet bei Gelände einen weiteren Texturensatz; deshalb liegen sie gebündelt.
 
 ## Zeit
 `core/time-machine.js` entscheidet, welches Bild zu einem Zeitpunkt gilt; `core/timeline.js` spielt ab. Ein Bild gilt höchstens `maxAgeMs` lang weiter, danach ist Lücke. `asOf` verbirgt alles, was später empfangen oder gerechnet wurde. Die Kamera gehört nie zum Zeitzustand.
@@ -77,6 +86,7 @@ Beim Lichtwechsel bleibt der alte Körper stehen, bis der neue fertig ist.
 - `offline`: Natural Earth, weltweit vereinfacht und im Detailgebiet Mitteleuropa genau. Ohne Straßen und Landkreise, Ortsnamen als gezeichnete Kartensymbole. Für Labor, Tests und als Rückfall.
 
 ## Noch offen
-- Die Geländeschummerung gilt nur für Europa und ist für den Überblick gedacht (rund 55 Bildpunkte je Grad); ab Zoom 7 blendet sie aus.
+- Ohne Höhenquelle gilt die Schummerung aus Natural Earth, nur für Europa und nur für den Überblick; ab Zoom 7 blendet sie aus.
+- Die Höhen im Labor sind grob (rund 900 m) und reichen von 3° bis 17° Ost, 44° bis 57° Nord.
 - Shadow DOM ungeprüft; Globusansicht wird von den eigenen WebGL-Ebenen nicht unterstützt.
 - Earth 3D: FUTURE. Der Vertrag enthält keine MapLibre-Typen, damit ein Globus-Renderer dahinter passt.

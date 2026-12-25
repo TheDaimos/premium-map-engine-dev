@@ -8,10 +8,15 @@ Das Paket enthält **keine Rastergrafiken**; alles wird zur Laufzeit gezeichnet 
 | Ziffern der Cluster | `cluster-renderer.js` | 72 px → höchstens 13,6 CSS-px | 5,3× | Systemschrift, zur Laufzeit |
 | Einzelblitze (X, +, Stern) | `lightning/strike-renderer.js` | je Bildschirmpixel gerechnet | jede Dichte | nach GewitterRadar |
 | Gefahrenzeichen, Plaketten | `layers/icons.js` | Canvas ×4 | 4× | eigen |
-| Pegel, Messpunkte, Wind | `layers/icons.js` | 96 px → 24 CSS-px (bis 31 bei starkem Wind) | 4× (Wind bei Sturm 3,1×) | eigen |
+| Pegel, Messpunkte | `layers/icons.js` | 96 px → 24 CSS-px | 4× | eigen |
+| Wind | `layers/icons.js` | 144 px → 24 CSS-px, bei Sturm bis 31 | 6×, bei Sturm 4,6× | eigen |
 | Warnschraffuren | `layers/warnings.js` | 128 px → 32 CSS-px | 4× | eigen, Code |
 | Radien und Aura | `layers/observation.js`, `radius-aura.js` | Geometrie | jede Dichte | Kennlinie nach GewitterRadar |
-| Räumliche Blitze | `fx/bolt.js` | Geometrie | jede Dichte | eigen, illustrativ |
+| Räumliche Blitze | `fx/bolt.js`, `lightning/strike-effects.js` | Geometrie | jede Dichte | eigen, illustrativ |
+| Blitzlicht in der Wolke | `layers/cloud-shader.js` | halbe Auflösung der Wolkenstufe | adaptiv, **keine** 4×-Vorlage | eigen, illustrativ |
+| Himmel, Dunst, Wasserglanz | `layers/horizon.js`, `water.js` | je Bildschirmpixel gerechnet | jede Dichte | eigen, illustrativ |
+| Windströmung (Partikel) | `layers/wind.js` | Leinwand bis 2× | adaptiver Effekt, **keine** 4×-Vorlage | eigen |
+| Schalterblock | `ui/effects-panel.js` | CSS | jede Dichte | eigen |
 | Volumenwolken | `layers/clouds.js` | 0,4–1,75× CSS je Stufe, ruhend über mehrere Bilder verfeinert | adaptiv, **keine** 4×-Vorlage | eigen, illustrativ |
 | Isobaren, Fronten, Frontsymbole | `synoptic/symbols.js` | Geometrie | jede Dichte | eigen, übliche Kartenzeichen |
 | Isobarenzahlen, H/T, Windfiedern | `layers/icons.js` | Canvas ×4 | 4× | eigen |
@@ -19,6 +24,7 @@ Das Paket enthält **keine Rastergrafiken**; alles wird zur Laufzeit gezeichnet 
 | Führungslinie der Cluster | `lightning/cluster-renderer.js` | je Bildschirmpixel gerechnet | jede Dichte | eigen |
 | Symbole der Ansichts- und Zeitleiste | `ui/*.js` | SVG | jede Dichte | eigen |
 | Geländeschummerung (nur Labor/Offline) | `fixtures/geo/relief-europe.webp` | 4096×3907 für 74°×39° | Überblicksgrafik bis etwa Zoom 7, **nicht** 4× | Natural Earth, gemeinfrei |
+| Höhen für Schummerung und 3D (nur Labor) | `fixtures/dem/` | 30″, rund 900 m; Kachelstufen 3–6 | Messraster, **nicht** 4×, bewusst nicht hochgerechnet | NASA SRTM30 |
 | Standortmarker | `pme.css` | CSS | jede Dichte | vorläufig |
 
 Prüfsummen: Da keine Bilddateien ausgeliefert werden, stehen die SHA-256-Werte der erzeugenden Quelltexte im Paketmanifest (`scripts/build.py`).

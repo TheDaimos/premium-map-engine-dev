@@ -125,7 +125,7 @@
   "scenario": "X07 · Typ unbekannt",
   "theme": "horizont",
   "quality": "Hoch",
-  "mode": "Kombiniert",
+  "mode": "Atmosphäre",
   "size": "1920×1080",
   "dpr": 1
  },
@@ -169,6 +169,16 @@
   "size": "1440×860",
   "dpr": 1
  },
+ "gefahren/02-alles": {
+  "text": "Alle Ebenen zugleich, mit Gelände und Wasser",
+  "version": "0.8.0-dev",
+  "scenario": "X15 · Alles zugleich",
+  "theme": "horizont",
+  "quality": "Hoch",
+  "mode": "Kombiniert",
+  "size": "1920×1080",
+  "dpr": 1
+ },
  "gelaende/01-kueste-abend": {
   "text": "Küste im Abendlicht: Wasserglanz, flaches Gelände, Gewitter",
   "version": "0.8.0-dev",
@@ -176,6 +186,36 @@
   "theme": "horizont",
   "quality": "Hoch",
   "mode": "Kombiniert",
+  "size": "1920×1080",
+  "dpr": 1
+ },
+ "gelaende/03-mittelgebirge": {
+  "text": "Harz und Thüringer Wald, nicht überhöht",
+  "version": "0.8.0-dev",
+  "scenario": "X12 · Gelände: Alpen",
+  "theme": "horizont",
+  "quality": "Hoch",
+  "mode": null,
+  "size": "1440×860",
+  "dpr": 1
+ },
+ "geraete/08-handy-schalter": {
+  "text": "Handy hoch: Schalterblock",
+  "version": "0.8.0-dev",
+  "scenario": "X16 · Handy und Tablet",
+  "theme": "horizont",
+  "quality": "Hoch",
+  "mode": "Kombiniert",
+  "size": "390×844",
+  "dpr": 2
+ },
+ "wasser/01-abendglanz": {
+  "text": "Sonnenbahn auf der Nordsee, nur auf den Wasserflächen der Grundkarte",
+  "version": "0.8.0-dev",
+  "scenario": "A · Ruhige Wetterlage",
+  "theme": "horizont",
+  "quality": null,
+  "mode": null,
   "size": "1920×1080",
   "dpr": 1
  }

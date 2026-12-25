@@ -30,7 +30,7 @@ void main(){
   P.xy+=(nrm*a_corner.y*half_+dir*(a_corner.x*2.0-1.0)*u_px*0.6)/(u_viewport*0.5)*P.w;
   // Sichtbarkeit: Wolkendichte zwischen Kanal und Auge
   float t=1.0;
-  if(u_has.x+u_has.y>0.0){ vec3 e=normalize(u_eye-p); float s=0.012; for(int i=0;i<14;i++){ t*=exp(-density(p+e*s)*0.55*(1.0+float(i)*0.22)); s+=0.012*(1.0+float(i)*0.45); if(t<0.02) break; } }
+  if(u_has.x+u_has.y>0.0){ vec3 e=normalize(u_eye-p); float s=0.012; for(int i=0;i<14;i++){ t*=exp(-density(p+e*s)*0.30*(1.0+float(i)*0.20)); s+=0.012*(1.0+float(i)*0.45); if(t<0.02) break; } }
   v_t=t*(u_fade>0.0?1.0-smoothstep(0.55,1.0,p.z):1.0);
   v_d=a_corner.y*half_/u_px/mix(0.45,1.0,u_size); v_w=w; gl_Position=P;
 }`;
@@ -41,7 +41,7 @@ void main(){
   float d=abs(v_d), core=exp(-d*d/(0.10+v_w*0.30)), inner=exp(-d*d/(0.9+v_w*2.6))*0.42, halo=exp(-d/(0.9+v_w*2.2))*0.26*v_w;
   halo*=1.0-smoothstep(1.5+v_w*6.0,3.0+v_w*9.0,d);
   vec3 c=vec3(1.0,0.99,0.98)*core+mix(u_tint,vec3(1.0),0.35)*inner*(1.0-core)+u_tint*halo;
-  float k=v_t*u_i*(0.35+0.65*min(1.0,v_w*1.6));
+  float k=v_t*u_i*(0.45+0.55*min(1.0,v_w*1.8));
   o=vec4(c*k,min(1.0,core+inner*0.6)*k);
 }`;
 const GLOW_VS = `#version 300 es

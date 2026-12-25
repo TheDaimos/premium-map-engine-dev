@@ -28,5 +28,5 @@ for z in ZOOMS:
             f = out / str(z) / str(x) / f"{y}.webp"; f.parent.mkdir(parents=True, exist_ok=True)
             Image.fromarray(rgb).save(f, lossless=True, quality=100, method=6); total += f.stat().st_size; n += 1
 (out / "dem.json").write_text(json.dumps({"tiles": ["{z}/{x}/{y}.webp"], "encoding": "terrarium", "tileSize": SIZE, "minzoom": min(ZOOMS), "maxzoom": max(ZOOMS), "bounds": [W, S, E, N],
-  "attribution": "Gelände: NASA SRTM30 (30″, rund 900 m)", "resolutionM": 900, "note": "Echte Höhen, grobe Auflösung. Einzelne Gipfel und Deiche sind darin nicht enthalten."}, ensure_ascii=False, indent=1) + "\n")
+  "attribution": "Höhen: NASA SRTM30", "resolutionM": 900, "note": "Echte Höhen, grobe Auflösung. Einzelne Gipfel und Deiche sind darin nicht enthalten."}, ensure_ascii=False, indent=1) + "\n")
 print(n, "Kacheln", total, "Byte")

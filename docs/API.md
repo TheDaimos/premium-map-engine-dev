@@ -18,7 +18,7 @@ map.destroy();
 Zusätzlich nötig: `vendor/maplibre/maplibre-gl.css` und `src/pme.css`.
 
 ## Methoden
-`setCamera` `getCamera` `getBounds` `fitBounds` `fitRadius` `recenter` `setViewMode(flat|tilt|perspective|atmosphere|horizon)` · `setReference` `setObservationRadius` `setRadii({observation, storm, danger, aura})` · `setLighting(day|golden|dusk|night|storm|overcast, {altitudeDeg, azimuthDeg}?)` · `addLayer` `updateLayer` `setLayerVisible` `setLayerOpacity` `moveLayer` `removeLayer` `hasLayer` `listLayers` · `setTheme(id, base?)` · `applyView(id, {camera, overrides})` `getCapabilities()` `inspect(lngLat)` `snapshot({width, height})` · `getDiagnostics` `resize` `destroy`
+`setCamera` `getCamera` `getBounds` `fitBounds` `fitRadius` `recenter` `setViewMode(flat|tilt|perspective|atmosphere|horizon)` · `setReference` `setObservationRadius` `setRadii({observation, storm, danger, aura})` · `setLighting(auto|day|golden|dusk|night|storm|overcast, {altitudeDeg, azimuthDeg}?)` `getLight()` · `setScene({terrain, exaggeration, shading, water})` `getScene()` · `addLayer` `updateLayer` `setLayerVisible` `setLayerOpacity` `moveLayer` `removeLayer` `hasLayer` `listLayers` · `setTheme(id, base?)` · `applyView(id, {camera, overrides})` `getCapabilities()` `inspect(lngLat)` `snapshot({width, height})` · `getDiagnostics` `resize` `destroy`
 
 `aura`: `{width: 15–60, intensity: 0–70}` oder `false`.
 
@@ -45,22 +45,54 @@ Zusätzlich nötig: `vendor/maplibre/maplibre-gl.css` und `src/pme.css`.
 | `warnings` | GeoJSON-Flächen: `level 1–4`, `phenomenon`, `onset`, `expires`, `headline`, `description`, `instruction` | `now`, `showExpired` (Historie), `patterns: selected\|always` |
 | `water-sections` | GeoJSON-Linien: `basis: official_warning\|official_section`, `status: confirmed\|forecast`, `water: river\|coast` | |
 | `gauges` | GeoJSON-Punkte: `level`, `unit`, `datum`, `trend`, `time`, `forecast`, `forecastAt`, `classification`, `sourceHealth` | `stale` |
-| `lightning` | GeoJSON-Punkte: `id`, `time` (ISO oder ms), `distance` (km), `danger` (von der Anwendung) | `now`, `mode: cluster\|single\|combined\|atmosphere`, `profile: classic\|early\|balanced\|late`, `radii`, `phase: live\|replay\|simulation`, `effects`, `effectLoop`, `pins` (angehobene Cluster in 3D) |
+| `lightning` | GeoJSON-Punkte: `id`, `time` (ISO oder ms), `distance` (km), `danger` (von der Anwendung); optional `strikeType: ic\|cc\|cg` und Zuordnung, siehe [Blitzarten](#blitzarten) | `now`, `mode: cluster\|single\|combined\|atmosphere`, `profile: classic\|early\|balanced\|late`, `radii`, `phase: live\|replay\|simulation`, `effects`, `damped` (nur gedämpftes Wolkenlicht), `effectLoop`, `pins` (angehobene Cluster in 3D) |
 | `points` | GeoJSON-Punkte: `condition`, `semantics` | |
 | `motion` | `[{from,bearingDeg,speedKmh,minutes,spreadDeg}]` | |
 | `wind-arrows` | GeoJSON-Punkte: `fromDeg`, `speedKmh` | |
 | `wind-flow` | `{west,south,east,north,width,height,u,v}` m/s | `count`, `color` |
-| `clouds` | `{areas:[{id,center,radiusKm,density,style?,bearingDeg?}], precipitation?}` stilisiert | `style: cumulus\|broken\|storm\|showers\|front\|nimbostratus\|stratus\|stratocumulus\|altocumulus\|veil`, `quality: auto\|eco\|low\|medium\|high\|ultra`, `animate`, `curtains`, `lighting`, `sun`, `presence` 0–1 (Mindestdeckung in der Draufsicht) |
+| `clouds` | `{areas:[{id,center,radiusKm,density,style?,bearingDeg?}], precipitation?}` stilisiert | `style: cumulus\|broken\|storm\|showers\|front\|nimbostratus\|stratus\|stratocumulus\|altocumulus\|veil`, `quality: auto\|eco\|low\|medium\|high\|ultra`, `motion: static\|calm\|lively`, `motionTime` (Sekunden), `curtains`, `lighting`, `sun`, `presence` 0–1 (Mindestdeckung in der Draufsicht) |
 | `synoptic` | Frame, siehe unten | `step` (hPa, Vorgabe 4), `isobars`, `centers`, `derive: {radiusDeg, prominence}`, `fronts`, `wind: barbs\|arrows\|false`, `temperature`, `letters: de\|int` |
 | `track` | `[{id,name?,observed:[{time,lngLat,label?}],forecast?,runTime?,uncertainty?}]` | `now`, `showForecast`, `maxGapMinutes`, `timeZone` |
 
+## Bewegung der Wolken
+`motion: 'calm'` ist seit 0.8 die Vorgabe; `'static'` schaltet ab (`animate: true/false` gilt weiter als calm/static). Die Bewegung verformt nur die Darstellung. Ort, Fläche, Werte und Auswahl bleiben gleich, und sie sagt nichts über Wetterentwicklung oder Wind aus.
+- **Live** läuft eine eigene Uhr, die bei verborgener Karte, „Bewegung reduzieren“ oder ausgeschalteter Ebene steht und nichts nachholt.
+- **Wiedergabe:** `motionTime: motionTimeAt(zeit)` setzen. Gleiche Zeit ergibt dasselbe Bild; ohne Zeitschritt steht die Wolke still.
+- Bewegung nutzt höchstens ein Viertel der Rechenzeit. Wären weniger als etwa zwei Schritte je Sekunde möglich, ruht die Wolke (`getDiagnostics().layers.<id>.resting`).
+
+## Blitzarten
+Der Typ kommt nur aus dem Feld `strikeType`. PME leitet ihn nie aus Ort, Polarität, Radar oder Wolke ab.
+
+| Geliefert | Darstellung |
+|---|---|
+| `ic`, Ort in einer Wolke (oder `cloudId`) | Kanal im Wolkenvolumen, teils verdeckt, nie bis zum Boden |
+| `cc` mit `cloudIds: [von, nach]` oder `to: [lon, lat]` in einer zweiten Wolke | Verbindung in der Luft, beide Wolken leuchten |
+| `cg` | Kanal bis genau zum gelieferten Ort (oder `ground: [lon, lat]`) |
+| `cc` ohne zweite Wolke, `cg` mit `ground: false`, kein Typ | nur diffuses Leuchten in der Wolke am Ort |
+| ohne gelieferte Wolke am Ort (außer `cg`) | nur das Kartenzeichen |
+
+Form, Höhe und Licht des Kanals sind Gestaltung. In der Legende steht deshalb „Wolkeneffekte illustrativ“; Anwendungen sollen das übernehmen.
+
 ## Lichteffekte
-Jeder gelieferte Blitz leuchtet live höchstens einmal, frühestens alle 2,4 s und nur im Bildausschnitt. Weicht `now` mehr als zwei Minuten von der Uhrzeit ab, blitzt nichts – außer die Anwendung setzt `phase: 'replay'` und kennzeichnet die Wiedergabe. `effectLoop` wiederholt Blitze und ist nur für Vorführungen gedacht.
+Jeder gelieferte Blitz leuchtet live höchstens einmal, frühestens alle 2,4 s und nur im Bildausschnitt. Warten mehrere, leuchten bis zu zwei weitere im selben Impuls schwach mit; gezählt werden weiter alle. Nach Pause, verborgenem Tab oder Rücksprung aus der Zeitreise wird nichts nachgeholt. Weicht `now` mehr als zwei Minuten von der Uhrzeit ab, blitzt nichts – außer die Anwendung setzt `phase: 'replay'` und kennzeichnet die Wiedergabe. `effectLoop` wiederholt Blitze und ist nur für Vorführungen gedacht.
 
 ## Niederschlagsvorhänge
 Brauchen `curtains: true` und dasselbe Raster (mm/h) in `data.precipitation`. Ohne belegten Niederschlag ab 0,5 mm/h entsteht nichts.
 
 **Wolken-Kennung:** `id` je Gebiet bestimmt die Form. Dieselbe `id` über alle Zeitschritte verwenden, sonst wechselt die Gestalt. Ohne `id` zählt die Position in der Liste.
+
+## Licht
+Himmel, Dunst, Wolken, Regen, Gelände und Wasser lesen denselben Zustand. `setLighting('auto', sunAt(zeit, [lon, lat]))` folgt dem Sonnenstand; für Rückblick und Prognose die **betrachtete** Zeit übergeben. Ohne Sonnenstand gilt eine gestaltete Stimmung. `getLight().source` sagt, was gilt (`caller` oder `style`).
+
+## Gelände und Wasser
+```js
+createPremiumMap({ …, dem: { tiles: ['/dem/{z}/{x}/{y}.webp'], encoding: 'terrarium', tileSize: 512, maxzoom: 6, bounds: [3, 44, 17, 57], attribution: 'Quelle' } });
+map.setScene({ terrain: true, exaggeration: 1, water: 0.85 });
+```
+Die Bibliothek enthält keine Höhendaten und ruft keine ab. Ohne `dem` bleibt die flache Karte mit Schummerung (`getCapabilities().terrain === false`). `exaggeration` über 1 bitte sichtbar kennzeichnen. Wasserglanz entsteht nur, wo die Grundkarte Wasser gezeichnet hat; er sagt nichts über Wellen, Wind oder Pegel. In „Gefahrenlage“ ist er zurückgenommen.
+
+## Schalterblock
+`createEffectsPanel({ root, value, onChange, only? })` liefert Schalter für Bewegung, Blitze, Vorhänge, Licht, Gelände, Wasser und Qualität. Den Zustand speichert die Anwendung. `setCapabilities(map.getCapabilities())` sperrt Nichtverfügbares mit Grund.
 
 ## Synoptischer Frame
 ```js
