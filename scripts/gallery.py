@@ -41,7 +41,7 @@ SHOTS = [
     ("blitze/06-hohe-dichte", "24.000 Ereignisse: ein Lichtimpuls, alle Blitze gezählt", "scenario=x09&flash=0.09" + H, "", W),
     ("blitze/07-gefahrenlage-gedaempft", "Gefahrenlage: Warnungen führen, Blitzlicht gedämpft", "scenario=x15&flash=0.16" + H, "", W),
     ("blitze/08-am-tag", "Blitz in der Wolke bei Tageslicht", "scenario=x04&flash=0.09" + H, full + "pmeLab.map.setLighting('storm');", W),
-    ("gelaende/01-kueste-abend", "Küste im Abendlicht: Wasserglanz, flaches Gelände, Gewitter", "scenario=x01&flash=0.09" + H, full + mode("atmosphere") + cam(center=[6.6, 54.35], zoom=7.55, pitch=74, bearing=-76), D),
+    ("gelaende/01-kueste-abend", "Küste im Abendlicht: Wasserglanz, flaches Gelände, Gewitter", "scenario=x01&flash=0.09" + H, full + mode("atmosphere") + cam(center=[6.35, 54.5], zoom=7.75, pitch=75, bearing=-80), D),
     ("gelaende/02-alpen", "Alpen aus echten Höhen (NASA SRTM30), nicht überhöht", "scenario=x12" + H, full, D),
     ("gelaende/03-mittelgebirge", "Harz und Thüringer Wald, nicht überhöht", "scenario=x12" + H, full + cam(center=[10.7, 51.3], zoom=8.1, pitch=68, bearing=15), W),
     ("gelaende/04-norddeutschland-flach", "Norddeutschland bleibt flach", "scenario=x12" + H, full + cam(center=[9.6, 53.9], zoom=8.0, pitch=68, bearing=10), W),

@@ -229,6 +229,86 @@
   "size": "1440×860",
   "dpr": 1
  },
+ "filme/01-wolke-normaltempo": {
+  "text": "Film: 36 Sekunden sanfte Binnenbewegung in Echtzeit, feste Kamera, unveränderte Daten",
+  "version": "0.8.0-dev",
+  "scenario": "scenario=x02&theme=horizont&quality=medium",
+  "theme": null,
+  "quality": null,
+  "mode": null,
+  "size": "960×600",
+  "dpr": 1
+ },
+ "filme/02-wolke-zeitraffer": {
+  "text": "Film: dieselbe Wolke im Zeitraffer (12-fach), deutlich gekennzeichnet",
+  "version": "0.8.0-dev",
+  "scenario": "scenario=x02&theme=horizont&quality=medium",
+  "theme": null,
+  "quality": null,
+  "mode": null,
+  "size": "960×600",
+  "dpr": 1
+ },
+ "filme/03-blitzarten": {
+  "text": "Film: vier Blitzarten nacheinander, jede an ein geliefertes (simuliertes) Ereignis gebunden",
+  "version": "0.8.0-dev",
+  "scenario": "scenario=x04&flash=2&theme=horizont&quality=medium",
+  "theme": null,
+  "quality": null,
+  "mode": null,
+  "size": "960×600",
+  "dpr": 1
+ },
+ "filme/04-nachtgewitter": {
+  "text": "Film: Nachtgewitter, ruhige Wolke mit örtlichem Leuchten an gelieferten Ereignissen",
+  "version": "0.8.0-dev",
+  "scenario": "scenario=x07&flash=2&theme=horizont&quality=medium",
+  "theme": null,
+  "quality": null,
+  "mode": null,
+  "size": "960×600",
+  "dpr": 1
+ },
+ "filme/05-kuestenflug": {
+  "text": "Film: Flug über die Küste mit Wasserglanz und Gewitter, am Ende Draufsicht",
+  "version": "0.8.0-dev",
+  "scenario": "scenario=x01&theme=horizont&quality=medium",
+  "theme": null,
+  "quality": null,
+  "mode": null,
+  "size": "960×600",
+  "dpr": 1
+ },
+ "filme/06-zeitreise": {
+  "text": "Film: Zeitreise vor und zurück mit Zugbahn, Radar, Wolken und Datenlücke; Licht folgt der betrachteten Zeit",
+  "version": "0.8.0-dev",
+  "scenario": "scenario=x14&theme=horizont&quality=medium",
+  "theme": null,
+  "quality": null,
+  "mode": null,
+  "size": "1100×720",
+  "dpr": 1
+ },
+ "filme/07-niederschlag": {
+  "text": "Film: Präzise, Weich, Interpoliert, danach Regenvorhang aus mehreren Blickwinkeln",
+  "version": "0.8.0-dev",
+  "scenario": "scenario=w07&theme=horizont&quality=medium",
+  "theme": null,
+  "quality": null,
+  "mode": null,
+  "size": "960×600",
+  "dpr": 1
+ },
+ "filme/09-alpenflug": {
+  "text": "Film: Flug über die Alpen aus echten Höhen, nicht überhöht",
+  "version": "0.8.0-dev",
+  "scenario": "scenario=x12&theme=horizont&quality=medium",
+  "theme": null,
+  "quality": null,
+  "mode": null,
+  "size": "960×600",
+  "dpr": 1
+ },
  "gefahren/01-kueste-nacht": {
   "text": "Küste und Sturmflut bei Nacht, Abschnitte mit amtlicher Grundlage",
   "version": "0.8.0-dev",
@@ -394,7 +474,7 @@
   "version": "0.8.0-dev",
   "scenario": "X14 · Gewitter-Zeitreise",
   "theme": "horizont",
-  "quality": "Sparsam",
+  "quality": "Eco",
   "mode": "Kombiniert",
   "size": "390×844",
   "dpr": 2
@@ -457,6 +537,106 @@
   "quality": null,
   "mode": null,
   "size": "1440×860",
+  "dpr": 1
+ },
+ "konzeptvergleich/01-atmospheric-engine": {
+  "text": "Zielbild 01 und Umsetzung",
+  "version": "0.8.0-dev",
+  "scenario": "atmosphaere/09-bildausschnitt-zielbild",
+  "theme": null,
+  "quality": null,
+  "mode": null,
+  "size": "2480×800",
+  "dpr": 1
+ },
+ "konzeptvergleich/02-synoptic-engine": {
+  "text": "Zielbild 02 und Umsetzung",
+  "version": "0.8.0-dev",
+  "scenario": "synoptik/02-tief-platin",
+  "theme": null,
+  "quality": null,
+  "mode": null,
+  "size": "2480×800",
+  "dpr": 1
+ },
+ "konzeptvergleich/03-weather-time-machine": {
+  "text": "Zielbild 03 und Umsetzung",
+  "version": "0.8.0-dev",
+  "scenario": "zeitreise/01-zeitleiste",
+  "theme": null,
+  "quality": null,
+  "mode": null,
+  "size": "2480×800",
+  "dpr": 1
+ },
+ "konzeptvergleich/04-precipitation-engine": {
+  "text": "Zielbild 04 und Umsetzung",
+  "version": "0.8.0-dev",
+  "scenario": "vergleich/05-niederschlag",
+  "theme": null,
+  "quality": null,
+  "mode": null,
+  "size": "2480×800",
+  "dpr": 1
+ },
+ "konzeptvergleich/05-atmospheric-profile-study": {
+  "text": "Zielbild 05 und Umsetzung",
+  "version": "0.8.0-dev",
+  "scenario": "vergleich/01-profile",
+  "theme": null,
+  "quality": null,
+  "mode": null,
+  "size": "2480×800",
+  "dpr": 1
+ },
+ "konzeptvergleich/06-gewitterradar-view-family": {
+  "text": "Zielbild 06 und Umsetzung",
+  "version": "0.8.0-dev",
+  "scenario": "Handyansichten",
+  "theme": null,
+  "quality": null,
+  "mode": null,
+  "size": "2480×800",
+  "dpr": 1
+ },
+ "konzeptvergleich/07-night-and-coastal-hazards": {
+  "text": "Zielbild 07 und Umsetzung",
+  "version": "0.8.0-dev",
+  "scenario": "gefahren/01-kueste-nacht",
+  "theme": null,
+  "quality": null,
+  "mode": null,
+  "size": "2480×800",
+  "dpr": 1
+ },
+ "konzeptvergleich/08-lightning-inside-clouds": {
+  "text": "Zielbild 08 und Umsetzung",
+  "version": "0.8.0-dev",
+  "scenario": "vergleich/09-blitzarten",
+  "theme": null,
+  "quality": null,
+  "mode": null,
+  "size": "2480×800",
+  "dpr": 1
+ },
+ "konzeptvergleich/09-cinematic-terrain-and-light": {
+  "text": "Zielbild 09 und Umsetzung",
+  "version": "0.8.0-dev",
+  "scenario": "gelaende/01-kueste-abend",
+  "theme": null,
+  "quality": null,
+  "mode": null,
+  "size": "2480×800",
+  "dpr": 1
+ },
+ "konzeptvergleich/10-organic-cloud-motion": {
+  "text": "Zielbild 10 und Umsetzung",
+  "version": "0.8.0-dev",
+  "scenario": "vergleich/08-bewegung-0-30s",
+  "theme": null,
+  "quality": null,
+  "mode": null,
+  "size": "2480×800",
   "dpr": 1
  },
  "niederschlag/01-interpoliert": {
@@ -817,6 +997,26 @@
   "quality": null,
   "mode": null,
   "size": "1240×760",
+  "dpr": 1
+ },
+ "vergleich/20-bewegungsverfahren": {
+  "text": "Drei Verfahren für die Binnenbewegung bei gleicher Wolke, Kamera und Auflösung",
+  "version": "0.8.0-dev",
+  "scenario": "X02",
+  "theme": "horizont",
+  "quality": "Mittel",
+  "mode": null,
+  "size": "2480×1425",
+  "dpr": 1
+ },
+ "vergleich/21-ueberarbeitungen": {
+  "text": "Vier sichtbare Entwicklungsstände der Gewitterwolke (Arbeitsaufnahmen vom 25.12.2026)",
+  "version": "0.8.0-dev",
+  "scenario": "X01, Arbeitsstände",
+  "theme": "horizont",
+  "quality": "Mittel",
+  "mode": null,
+  "size": "2400×1384",
   "dpr": 1
  },
  "vergleich/30-kanal-vier-winkel": {
