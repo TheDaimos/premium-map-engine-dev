@@ -57,8 +57,8 @@ export function guard(gl, fn) {
     blend: [gl.BLEND_SRC_RGB, gl.BLEND_DST_RGB, gl.BLEND_SRC_ALPHA, gl.BLEND_DST_ALPHA].map(get), equation: [gl.BLEND_EQUATION_RGB, gl.BLEND_EQUATION_ALPHA].map(get),
     blendColor: get(gl.BLEND_COLOR), align: get(gl.UNPACK_ALIGNMENT), flip: get(gl.UNPACK_FLIP_Y_WEBGL), premultiply: get(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL),
   };
-  const textures = [0, 1, 2].map((i) => { gl.activeTexture(gl.TEXTURE0 + i); return [get(gl.TEXTURE_BINDING_2D), get(gl.TEXTURE_BINDING_3D), get(gl.SAMPLER_BINDING)]; });
-  for (const i of [0, 1, 2]) gl.bindSampler(i, null);
+  const textures = [0, 1, 2, 3].map((i) => { gl.activeTexture(gl.TEXTURE0 + i); return [get(gl.TEXTURE_BINDING_2D), get(gl.TEXTURE_BINDING_3D), get(gl.SAMPLER_BINDING)]; });
+  for (const i of [0, 1, 2, 3]) gl.bindSampler(i, null);
   gl.activeTexture(gl.TEXTURE0);
   try { return fn(); } finally {
     textures.forEach(([t2, t3, sampler], i) => { gl.activeTexture(gl.TEXTURE0 + i); gl.bindTexture(gl.TEXTURE_2D, t2); gl.bindTexture(gl.TEXTURE_3D, t3); gl.bindSampler(i, sampler); });
@@ -96,12 +96,22 @@ export function mercator([lon, lat]) {
   return { x: (lon + 180) / 360, y: (1 - Math.log(Math.tan(Math.PI / 4 + rad / 2)) / Math.PI) / 2, unit: 1 / (40075016.686 * Math.cos(rad)) };
 }
 
-/** m * Verschiebung(x,y,0) * Skalierung(s) – spaltenweise wie in WebGL. */
-export function localMatrix(m, x, y, s) {
+/** Höhe des dargestellten Geländes an einem Ort in Kartenkoordinaten; ohne Gelände 0. */
+export function groundZ(map, lngLat) {
+  const t = map.terrain;
+  if (!t) return 0;
+  const c = map.getCenter(), at = new c.constructor(lngLat[0], lngLat[1]), z = t.tileManager?.maxzoom;
+  // Eine Kachel gezielt abfragen: Die öffentliche Abfrage sucht jedes Mal alle sichtbaren Kacheln ab.
+  const m = (t.getElevationForLngLatZoom && Number.isFinite(z) ? t.getElevationForLngLatZoom(at, Math.min(z, Math.max(0, Math.floor(map.getZoom())))) : 0) || map.queryTerrainElevation?.(at) || 0;
+  return m * mercator([0, c.lat]).unit;
+}
+
+/** m * Verschiebung(x,y,z) * Skalierung(s) – spaltenweise wie in WebGL. */
+export function localMatrix(m, x, y, s, z = 0) {
   const out = new Float64Array(16);
   for (let r = 0; r < 4; r++) {
     out[r] = m[r] * s; out[4 + r] = m[4 + r] * s; out[8 + r] = m[8 + r] * s;
-    out[12 + r] = m[r] * x + m[4 + r] * y + m[12 + r];
+    out[12 + r] = m[r] * x + m[4 + r] * y + m[8 + r] * z + m[12 + r];
   }
   return out;
 }

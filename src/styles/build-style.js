@@ -2,6 +2,7 @@
 //  'openfreemap' – Vektorkacheln (OpenMapTiles-Schema) im Browser, mit Straßen und Landkreisen
 //  'offline'     – mitgelieferte Natural-Earth-Daten, ohne Straßen und ohne Landkreise
 import { theme } from './themes.js';
+import { hexOf, resolveLight, skyColors } from '../core/lighting.js';
 import { anchorId } from '../core/layer-manager.js';
 
 export const ATTRIBUTION = Object.freeze({
@@ -37,14 +38,23 @@ function boundaryLayers(t, src) {
 /** Unsichtbare Markierungsebenen: Fachlayer werden jeweils direkt darunter eingehängt. */
 const anchor = (slot) => ({ id: anchorId(slot), type: 'background', layout: { visibility: 'none' } });
 
-const SKY = { golden: ['#1d3355', '#c2a08a'], dusk: ['#11173a', '#a0665c'], night: ['#02040b', '#0d1a30'], storm: ['#1d2733', '#66727f'], overcast: ['#7d8a96', '#b9c1c9'], day: ['#2f6fb0', '#b9d3e8'] };
-/** Himmel bei stark geneigter Karte. Ohne besondere Lichtstimmung gilt die Farbe des Kartenstils. */
-export function skyOf(themeId, lighting = null) {
-  const t = theme(themeId), [top, low] = SKY[lighting === 'day' && t.dark ? 'none' : lighting] ?? t.sky;
-  return { 'sky-color': top, 'horizon-color': low, 'fog-color': low, 'sky-horizon-blend': 0.38, 'horizon-fog-blend': 0.6, 'fog-ground-blend': 0.86, 'atmosphere-blend': 0 };
+/** Himmel der Karte als Rückfall; bei geneigter Karte zeichnet die Engine Himmel und Dunst selbst (horizon.js). */
+export function skyOf(themeId, light = resolveLight('day')) {
+  const { top, low } = skyColors(theme(themeId), light), h = hexOf(low);
+  return { 'sky-color': hexOf(top), 'horizon-color': h, 'fog-color': h, 'sky-horizon-blend': 0.38, 'horizon-fog-blend': 0.6, 'fog-ground-blend': 1, 'atmosphere-blend': 0 };
 }
 
-export function buildStyle(themeId, { base = 'offline', geoBase = './fixtures/geo/' } = {}) {
+/** Prüft eine gelieferte Höhenquelle. PME bringt keine mit und ruft keinen Dienst von sich aus ab. */
+export function validateDem(dem) {
+  if (!dem) return null;
+  if (!Array.isArray(dem.tiles) || !dem.tiles.length || !dem.tiles.every((t) => typeof t === 'string')) throw new TypeError('Höhenquelle braucht tiles');
+  if (!['terrarium', 'mapbox'].includes(dem.encoding)) throw new TypeError(`Höhenquelle: Kodierung unbekannt: ${dem.encoding}`);
+  if (typeof dem.attribution !== 'string' || !dem.attribution) throw new TypeError('Höhenquelle braucht eine Quellenangabe (attribution)');
+  const { tiles, encoding, attribution, tileSize = 512, minzoom = 0, maxzoom = 12, bounds } = dem;
+  return { type: 'raster-dem', tiles, encoding, attribution, tileSize, minzoom, maxzoom, ...(bounds ? { bounds } : {}) };
+}
+
+export function buildStyle(themeId, { base = 'offline', geoBase = './fixtures/geo/', dem = null } = {}) {
   const t = theme(themeId);
   const online = base === 'openfreemap';
   if (!online && base !== 'offline') throw new Error(`Unbekannte Grundkarte: ${base}`);
@@ -115,7 +125,17 @@ export function buildStyle(themeId, { base = 'offline', geoBase = './fixtures/ge
   if (t.relief && geoBase) {
     sources.relief = { type: 'image', url: `${geoBase}relief-europe.webp`, coordinates: [[-28, 72], [46, 72], [46, 33], [-28, 33]] };
     const at = ground.findIndex((l) => l.id === 'built');
-    ground.splice(at < 0 ? ground.length : at, 0, { id: 'relief', source: 'relief', type: 'raster', paint: { 'raster-opacity': zoom(2.5, 0, 4, t.relief, 6.6, t.relief, 8.4, t.relief * 0.45, 10, 0), 'raster-fade-duration': 0 } });
+    ground.splice(at < 0 ? ground.length : at, 0, { id: 'relief', source: 'relief', type: 'raster', paint: { 'raster-opacity': dem ? zoom(2.5, 0, 4, t.relief, 5.2, t.relief * 0.7, 6.4, 0) : zoom(2.5, 0, 4, t.relief, 6.6, t.relief, 8.4, t.relief * 0.45, 10, 0), 'raster-fade-duration': 0 } });
+  }
+
+  // Gelieferte Höhen: Schummerung im Licht der Szene und zurückhaltende Höhenfarben. Getrennte Quellen für Schummerung und 3D, wie MapLibre es empfiehlt.
+  const relief = validateDem(dem);
+  if (relief) {
+    sources['pme-dem'] = relief; sources['pme-dem-shade'] = { ...relief };
+    const at = ground.findIndex((l) => l.id === 'built'), k = t.dark ? 1 : 0.55;
+    ground.splice(at < 0 ? ground.length : at, 0,
+      { id: 'terrain-tint', source: 'pme-dem-shade', type: 'color-relief', paint: { 'color-relief-opacity': 0.55 * k, 'color-relief-color': ['interpolate', ['linear'], ['elevation'], 0, 'rgba(120,150,96,0)', 120, 'rgba(104,128,78,0.10)', 500, 'rgba(98,112,66,0.42)', 1100, 'rgba(124,112,78,0.62)', 1900, 'rgba(142,130,112,0.78)', 2600, 'rgba(196,196,196,0.88)', 3400, 'rgba(238,243,248,0.95)'] } },
+      { id: 'terrain-shade', source: 'pme-dem-shade', type: 'hillshade', paint: { 'hillshade-method': 'combined', 'hillshade-exaggeration': 0.62, 'hillshade-illumination-anchor': 'map', 'hillshade-illumination-direction': 315, 'hillshade-shadow-color': 'rgba(4,8,20,0.80)', 'hillshade-highlight-color': 'rgba(255,240,215,0.34)', 'hillshade-accent-color': 'rgba(10,14,20,0.35)' } });
   }
 
   if (t.graticule) {

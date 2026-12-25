@@ -3,14 +3,15 @@
 import { CONTRACT_VERSION } from './contract.js';
 import { LayerManager } from './layer-manager.js';
 import { assertLngLat, boundsOfRing, circleRing } from './geo.js';
-import { buildStyle, skyOf } from '../styles/build-style.js';
+import { buildStyle, skyOf, validateDem } from '../styles/build-style.js';
+import { LIGHT_PROFILES, resolveLight, rgbOf, skyColors } from './lighting.js';
 import { theme } from '../styles/themes.js';
 import { LAYER_TYPES } from '../layers/index.js';
 import { createPlaces } from '../layers/places.js';
 import { createHorizon } from '../layers/horizon.js';
+import { createWater } from '../layers/water.js';
 import { createObservation } from '../layers/observation.js';
 import { createCloudsLayerType } from '../layers/clouds.js';
-import { LIGHT_PROFILES } from '../layers/cloud-model.js';
 import { planView, capabilities } from '../views/profiles.js';
 import { describe } from './details.js';
 import { reducedMotion } from '../fx/gl.js';
@@ -24,13 +25,14 @@ export const VIEW_MODES = Object.freeze({
 });
 export const MAX_PITCH = 78;
 
-export function createPremiumMap({ maplibre, container, themeId = 'mitternacht', base = 'offline', geoBase, center = [8.48, 53.33], zoom = 7, radiusKm = 50, interactive = true, lighting = 'day' }) {
+export function createPremiumMap({ maplibre, container, themeId = 'mitternacht', base = 'offline', geoBase, center = [8.48, 53.33], zoom = 7, radiusKm = 50, interactive = true, lighting = 'day', dem = null, scene = {} }) {
   if (!maplibre?.Map) throw new Error('MapLibre GL fehlt');
   assertLngLat(center, 'center');
-  const state = { radii: { storm: null, danger: null }, aura: null, lighting, sun: null, themeId, base, geoBase, reference: [...center], radiusKm, ready: false, destroyed: false };
+  validateDem(dem);
+  const state = { dem, scene: { terrain: false, exaggeration: 1, shading: true, water: 0.85, ...scene }, radii: { storm: null, danger: null }, aura: null, lighting, sun: null, themeId, base, geoBase, reference: [...center], radiusKm, ready: false, destroyed: false };
   const listeners = new Map();
   const emit = (name, detail) => { for (const fn of listeners.get(name) ?? []) fn(detail); };
-  const styleOf = () => buildStyle(state.themeId, { base: state.base, ...(state.geoBase ? { geoBase: state.geoBase } : {}) });
+  const styleOf = () => buildStyle(state.themeId, { base: state.base, ...(state.geoBase ? { geoBase: state.geoBase } : {}), dem: state.dem });
   const reduced = reducedMotion;
   /** Von der Anwendung vorgegebene Radien; PME leitet daraus keine Gefahrenstufe ab. */
   const contextOf = () => ({ dark: theme(state.themeId).dark, lighting: state.lighting, sun: state.sun, reference: [...state.reference], radii: { observation: state.radiusKm, ...state.radii } });
@@ -46,7 +48,14 @@ export function createPremiumMap({ maplibre, container, themeId = 'mitternacht',
   sizes?.observe(map.getContainer());
   map.addControl(new maplibre.ScaleControl({ unit: 'metric' }), 'bottom-left');
 
-  let layers = null, observation = null, places = null, horizon = null;
+  let layers = null, observation = null, places = null, horizon = null, water = null;
+  /** Ein Licht für alles: Himmel, Dunst, Wasser und Gelände lesen denselben Zustand wie die Wolken. */
+  const light = () => resolveLight(state.lighting, state.sun);
+  const look = () => { const l = light(), t = theme(state.themeId); return { ...skyColors(t, l), dir: l.dir, sun: l.sun, strength: (state.view === 'hazard' ? 0.45 : 1) * Number(state.scene.water), water: rgbOf(t.water) }; };
+  const addWater = () => {
+    const order = map.getStyle().layers.map((l) => l.id), key = state.base !== 'offline';
+    water = createWater(map, look, { key, before: order[(key ? order.indexOf('water') : order.indexOf('sea')) + 1] });
+  };
   const queue = [];
   const whenReady = (fn) => (state.ready ? fn() : queue.push(fn));
 
@@ -59,7 +68,8 @@ export function createPremiumMap({ maplibre, container, themeId = 'mitternacht',
       applyLighting();
       observation = createObservation(maplibre, map, state);
       places = createPlaces(maplibre, map, state);
-      horizon = createHorizon(map, () => skyOf(state.themeId, state.lighting)['horizon-color']);
+      horizon = createHorizon(map, look);
+      addWater(); applyScene();
       state.ready = true;
       queue.splice(0).forEach((fn) => fn());
       emit('ready');
@@ -70,6 +80,7 @@ export function createPremiumMap({ maplibre, container, themeId = 'mitternacht',
       observation.remount();
       places.remount();
       horizon.mount();
+      addWater(); applyScene();
       state.ready = true;
       emit('theme', state.themeId);
       while (state.ready && queue.length) queue.shift()();
@@ -79,10 +90,25 @@ export function createPremiumMap({ maplibre, container, themeId = 'mitternacht',
 
   /** Nachtstimmung: Schleier über der Grundkarte, unter allen Wetterdaten. Fachfarben bleiben unverändert. */
   function applyLighting() {
-    map.setSky?.(skyOf(state.themeId, state.lighting));
-    const veil = { night: 0.42, dusk: 0.20, storm: 0.12 }[state.lighting] ?? 0, dark = theme(state.themeId).dark;
+    const l = light(), veil = l.veil, dark = theme(state.themeId).dark, night = Math.min(1, Math.max(0, (veil - 0.2) / 0.22));
+    map.setSky?.(skyOf(state.themeId, l));
     if (map.getLayer('pme-night')) map.setPaintProperty('pme-night', 'background-opacity', veil * (dark ? 1 : 0.8));
-    if (map.getLayer('built-lights')) map.setPaintProperty('built-lights', 'fill-opacity', state.lighting === 'night' ? 0.17 : 0);
+    if (map.getLayer('built-lights')) map.setPaintProperty('built-lights', 'fill-opacity', night * 0.17);
+    if (map.getLayer('terrain-shade')) { // Schummerung aus derselben Richtung wie Wolken und Schatten
+      const warm = l.sun, top = Math.max(...warm), c = warm.map((v) => Math.round(255 * (0.35 + 0.65 * v / top)));
+      map.setPaintProperty('terrain-shade', 'hillshade-illumination-direction', ((l.azimuth % 360) + 360) % 360);
+      map.setPaintProperty('terrain-shade', 'hillshade-illumination-altitude', Math.min(60, Math.max(18, l.altitude)));
+      map.setPaintProperty('terrain-shade', 'hillshade-highlight-color', `rgba(${c.join()},${(0.40 - 0.30 * night).toFixed(2)})`);
+    }
+  }
+
+  /** Gelände in 3D (nur mit gelieferter Höhenquelle), Schummerung und Wasserglanz. Ohne Quelle bleibt die flache Karte – nichts wird ersetzt. */
+  function applyScene() {
+    const s = state.scene, on = !!state.dem && s.terrain && !!map.getSource('pme-dem');
+    for (const id of ['terrain-tint', 'terrain-shade']) if (map.getLayer(id)) map.setLayoutProperty(id, 'visibility', s.shading ? 'visible' : 'none');
+    const now = map.getTerrain?.() ?? null;
+    if (on ? now?.exaggeration !== s.exaggeration : now) map.setTerrain(on ? { source: 'pme-dem', exaggeration: s.exaggeration } : null);
+    map.triggerRepaint();
   }
 
   // MapLibre kann eigene Ebenen nach einem Kontextverlust nicht selbst wiederherstellen: alles aus dem Speicher neu aufbauen.
@@ -146,11 +172,22 @@ export function createPremiumMap({ maplibre, container, themeId = 'mitternacht',
 
     /** Lichtstimmung der Darstellung; sun = optional { altitudeDeg, azimuthDeg } der Anwendung. */
     setLighting(profile, sun = null) {
-      if (!LIGHT_PROFILES[profile]) throw new Error(`Unbekannte Lichtstimmung: ${profile}`);
+      if (profile !== 'auto' && !LIGHT_PROFILES[profile]) throw new Error(`Unbekannte Lichtstimmung: ${profile}`);
       state.lighting = profile; state.sun = sun;
       whenReady(() => { applyLighting(); layers.setContext(contextOf()); });
     },
     get lighting() { return state.lighting; },
+    /** Der wirksame gemeinsame Lichtzustand; source 'caller' = gelieferte Sonne, 'style' = gestaltete Stimmung. */
+    getLight() { const { label, source, altitude, azimuth, dir, exposure } = light(); return { profile: state.lighting, label, source, altitudeDeg: altitude, azimuthDeg: azimuth, dir: [...dir], exposure }; },
+    /** Räumliche Szene: { terrain, exaggeration (1 = echte Höhen), shading, water 0..1 }. */
+    setScene(patch = {}) {
+      const next = { ...state.scene, ...patch };
+      if (!(next.exaggeration >= 1 && next.exaggeration <= 6)) throw new RangeError('Überhöhung nur von 1 bis 6');
+      next.water = Math.min(1, Math.max(0, Number(next.water))); next.terrain = !!next.terrain; next.shading = !!next.shading;
+      state.scene = next;
+      whenReady(applyScene);
+    },
+    getScene() { return { ...state.scene, terrainAvailable: !!state.dem, terrainActive: !!map.getTerrain?.(), relief: state.dem ? 'Höhenquelle' : 'Natural-Earth-Schummerung' }; },
 
     // Blitz-Cluster: Daten und Aktionen für die Navigation der Anwendung. id = Layername, Vorgabe „lightning“.
     getClusters(id = 'lightning') { return layers?.handle(id)?.lightning?.clusters() ?? []; },
@@ -185,7 +222,7 @@ export function createPremiumMap({ maplibre, container, themeId = 'mitternacht',
         state.ready = false;
         layers.detachAll();
         observation.detach();
-        horizon.detach();
+        horizon.detach(); water?.detach();
         map.once('style.load', onStyle);
         map.setStyle(styleOf(), { diff: false });
       });
@@ -206,7 +243,7 @@ export function createPremiumMap({ maplibre, container, themeId = 'mitternacht',
       return plan;
     },
     get view() { return state.view ?? null; },
-    getCapabilities() { return capabilities(api.listLayers(), { webgl2: typeof WebGL2RenderingContext !== 'undefined', reducedMotion: reduced() }); },
+    getCapabilities() { return capabilities(api.listLayers(), { terrain: !!state.dem, webgl2: typeof WebGL2RenderingContext !== 'undefined', reducedMotion: reduced() }); },
     /** Originalwerte der Rasterfelder an einem Ort (nicht der eingefärbte oder geglättete Bildwert). */
     inspect(lngLat) { assertLngLat(lngLat); return layers?.inspect(lngLat) ?? []; },
     /** Kleines Standbild der fertigen Karte, z. B. für Zeitvorschauen. */
@@ -237,7 +274,7 @@ export function createPremiumMap({ maplibre, container, themeId = 'mitternacht',
       sizes?.disconnect();
       observation?.destroy();
       places?.destroy();
-      horizon?.detach();
+      horizon?.detach(); water?.detach();
       layers?.destroy();
       listeners.clear();
       map.remove();

@@ -22,11 +22,13 @@ export function layerSpec(type, data, meta, options) { return { type, data, meta
 // ---------------------------------------------------------------------------------------------
 const finite = (v) => (typeof v === 'number' && Number.isFinite(v) ? v : null);
 const place = (p) => (finite(p?.lat) !== null && finite(p?.lon) !== null ? assertLngLat([p.lon, p.lat]) : null);
+const pick = (o, keys) => Object.fromEntries(keys.filter((k) => o[k] !== undefined && o[k] !== null).map((k) => [k, o[k]]));
 const semanticsOf = (o, fallback) => (o.simulated ? 'simulation' : fallback);
 
 /**
  * GewitterRadar: { home:{lat,lon}, radii:{observation,storm,danger}, profile, grouped, now, replay, aura,
- *   strikes:[{ id, lat, lon, firstSeen (ms), distance?, danger? }], source, quality }
+ *   strikes:[{ id, lat, lon, firstSeen (ms), distance?, danger?, strikeType?: 'ic'|'cc'|'cg', cloudId?, cloudIds?, to?, ground? }], source, quality }
+ * strikeType und Zuordnungen nur weitergeben, wenn die Quelle sie ausdrücklich liefert. Fehlt der Typ, bleibt er unbekannt.
  * firstSeen, distance und die Radien entsprechen den Begriffen der GewitterRadar-Karte.
  */
 export function fromGewitterRadar(input) {
@@ -34,7 +36,7 @@ export function fromGewitterRadar(input) {
   const features = (input.strikes ?? []).flatMap((s) => {
     const at = place(s);
     if (!at || finite(s.firstSeen) === null || s.id === undefined) { rejected.push({ what: `Blitz ${s.id ?? '?'}`, reason: 'Ort, Zeit oder ID fehlt' }); return []; }
-    return [feature({ type: 'Point', coordinates: at }, { id: String(s.id), time: s.firstSeen, ...(finite(s.distance) !== null ? { distance: s.distance } : {}), ...(typeof s.danger === 'boolean' ? { danger: s.danger } : {}) })];
+    return [feature({ type: 'Point', coordinates: at }, { id: String(s.id), time: s.firstSeen, ...(finite(s.distance) !== null ? { distance: s.distance } : {}), ...(typeof s.danger === 'boolean' ? { danger: s.danger } : {}), ...pick(s, ['strikeType', 'cloudId', 'cloudIds', 'to', 'ground']) })];
   });
   return {
     ...(home ? { reference: home } : {}), ...(input.radii ? { radii: { ...input.radii, ...(input.aura !== undefined ? { aura: input.aura } : {}) } } : {}),

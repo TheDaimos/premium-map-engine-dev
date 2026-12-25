@@ -2,18 +2,18 @@
 // dadurch identisch auf Offline- und Netzgrundkarte.
 const RATIO = 4;
 
-function canvas(w, h) {
+function canvas(w, h, ratio = RATIO) {
   const c = document.createElement('canvas');
-  c.width = Math.ceil(w * RATIO); c.height = Math.ceil(h * RATIO);
+  c.width = Math.ceil(w * ratio); c.height = Math.ceil(h * ratio);
   const g = c.getContext('2d');
-  g.scale(RATIO, RATIO);
+  g.scale(ratio, ratio);
   return [c, g];
 }
 const pixels = (c) => c.getContext('2d').getImageData(0, 0, c.width, c.height);
 
 /** Legt ein Bild einmalig an (nach Stilwechseln erneut) und gibt seine ID zurück. */
-export function ensureImage(map, id, make) {
-  if (!map.hasImage(id)) map.addImage(id, pixels(make()), { pixelRatio: RATIO });
+export function ensureImage(map, id, make, ratio = RATIO) {
+  if (!map.hasImage(id)) map.addImage(id, pixels(make()), { pixelRatio: ratio });
   return id;
 }
 
@@ -122,9 +122,10 @@ export function conditionIcon(kind, color, forecast) {
   return c;
 }
 
+export const WIND_RATIO = 6; // bis 1,3-fach (Sturm) gezeigt: auch dann noch über 4 Bildpunkte je CSS-Pixel
 /** Schlanker Windpfeil (zeigt nach Norden, Drehung durch die Karte). */
 export function windIcon() {
-  const [c, g] = canvas(24, 24);
+  const [c, g] = canvas(24, 24, WIND_RATIO);
   const path = () => { g.beginPath(); g.moveTo(12, 3); g.lineTo(16.5, 11); g.lineTo(12.9, 9.6); g.lineTo(12.9, 20); g.lineTo(11.1, 20); g.lineTo(11.1, 9.6); g.lineTo(7.5, 11); g.closePath(); };
   path(); g.lineJoin = 'round'; g.lineWidth = 2.6; g.strokeStyle = 'rgba(8,19,31,0.85)'; g.stroke();
   path(); g.fillStyle = '#eef8ff'; g.fill();

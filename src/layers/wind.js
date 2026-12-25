@@ -1,8 +1,9 @@
 // Wind. Pfeile für Punktmessungen; Partikel nur für echte Vektorfelder.
 // Vektorfeld: { west,south,east,north,width,height,u:[],v:[] } in m/s, Zeile 0 = Norden, u=Ost, v=Nord.
 import { featureCollection } from '../core/geo.js';
+import { activityOf } from '../fx/activity.js';
 import { bind, geojson, setData } from './base.js';
-import { ensureImage, chipImage, windIcon, zoomSize } from './icons.js';
+import { ensureImage, chipImage, windIcon, WIND_RATIO, zoomSize } from './icons.js';
 
 export function sampleField(f, lon, lat) {
   if (lon < f.west || lon > f.east || lat < f.south || lat > f.north) return null;
@@ -22,7 +23,7 @@ export function sampleField(f, lon, lat) {
 export const windArrowsLayer = {
   slot: 'point',
   mount({ map, id, before, data }) {
-    ensureImage(map, 'pme-arrow', windIcon);
+    ensureImage(map, 'pme-arrow', windIcon, WIND_RATIO);
     const prep = (m, fc) => featureCollection((fc?.features ?? []).filter((f) => Number.isFinite(f.properties?.fromDeg)).map((f) => {
       const speed = f.properties.speedKmh;
       return { ...f, properties: { ...f.properties, kind: 'wind', to: (f.properties.fromDeg + 180) % 360, ...(Number.isFinite(speed) ? { chip: chipImage(m, [`${Math.round(speed)} km/h`], '#9fd8ff') } : {}) } };
@@ -44,6 +45,7 @@ export const windFlowLayer = {
   slot: 'point',
   mount({ map, data, options, context }) {
     let field = data, visible = true, raf = 0, last = 0;
+    const activity = activityOf(map);
     const count = options.count ?? 140;
     const canvas = document.createElement('canvas');
     canvas.className = 'pme-wind';
@@ -75,20 +77,19 @@ export const windFlowLayer = {
     };
     const loop = (t) => {
       raf = 0;
-      if (!visible || document.hidden) return;
+      if (!visible || !activity.active()) return;
       if (t - last > 33) { last = t; draw(420, true); }
       raf = requestAnimationFrame(loop);
     };
-    const run = () => { if (!visible || document.hidden) return; if (reduced) draw(1500, false); else if (!raf) raf = requestAnimationFrame(loop); };
+    const run = () => { if (!visible || !activity.active()) return; if (reduced) draw(1500, false); else if (!raf) raf = requestAnimationFrame(loop); };
     const stop = () => { cancelAnimationFrame(raf); raf = 0; };
     const clear = () => g.clearRect(0, 0, canvas.width, canvas.height);
     const onResize = () => { size(); run(); };
-    const onVis = () => (document.hidden ? stop() : run());
+    const unsubscribe = activity.subscribe((on) => (on ? run() : stop()));
     const onMove = () => { clear(); if (reduced) run(); };
     map.on('resize', onResize); map.on('move', onMove);
-    document.addEventListener('visibilitychange', onVis);
     size(); run();
-    const remove = () => { stop(); map.off('resize', onResize); map.off('move', onMove); document.removeEventListener('visibilitychange', onVis); canvas.remove(); };
+    const remove = () => { stop(); map.off('resize', onResize); map.off('move', onMove); unsubscribe(); canvas.remove(); };
     return {
       layerIds: [], selectable: [],
       setVisible(v) { visible = v; canvas.style.display = v ? '' : 'none'; v ? run() : stop(); },

@@ -1,16 +1,18 @@
 // Volumenwolken: plastische Körper (Abstandsfeld im Worker gerechnet) mit Streulicht, Selbst- und Bodenschatten,
 // Niederschlagsvorhängen nur aus geliefertem Raster und örtlichem Aufleuchten bei gelieferten Blitzen.
 // Gerechnet wird in ein eigenes, begrenztes Bild; eine ruhende Ansicht verfeinert sich über wenige Bilder und steht dann still.
-// GRAFIK, KEINE MESSUNG: Form, Höhe und Dicke sind Gestaltung, keine Wetterdaten.
+// Die ruhige Binnenbewegung verformt nur die Darstellung; Ort und Fläche des gelieferten Gebiets bleiben stehen.
+// GRAFIK, KEINE MESSUNG: Form, Höhe, Dicke und Bewegung sind Gestaltung, keine Wetterdaten.
 // Daten: { areas: [{ id?, center:[lon,lat], radiusKm, density 0..1, style?, bearingDeg? }], precipitation?: Raster (mm/h) }
 import { validateCloudAreas, cloudViewFactor, cloudZoomFactor, lowerTier, bufferSize, stepBudget, resolveLight, curtainImage, heightScale, CLOUD_STYLES, CLOUD_TIERS } from './cloud-model.js';
-import { createPool, flatState, guard, isWebGL2, reducedMotion, mercator, localMatrix, invert } from '../fx/gl.js';
+import { createPool, flatState, groundZ, guard, isWebGL2, reducedMotion, mercator, localMatrix, invert } from '../fx/gl.js';
 import { activityOf } from '../fx/activity.js';
 import { createGovernor, createGpuTimer } from '../fx/quality.js';
 import { loadNoise, NOISE_SIZE } from '../fx/noise3d.js';
 import { loadVolume, volumeKey, seedOf } from '../fx/cloud-volume.js';
-import { getFlash, setCover, setRoofs } from '../fx/storm-bus.js';
-import { MARCH_VS, MARCH_FS, BLIT_VS, BLIT_FS } from './cloud-shader.js';
+import { createMotion, driftAt, motionHash, MOTION_PROFILES, WARP } from '../fx/cloud-motion.js';
+import { getFlash, notifyBodies, setBodies } from '../fx/storm-bus.js';
+import { MARCH_VS, MARCH_FS, GLOW_FS, BLIT_VS, BLIT_FS } from './cloud-shader.js';
 
 const RAD = Math.PI / 180;
 const halton = (i, b) => { let f = 1, r = 0; while (i > 0) { f /= b; r += f * (i % b); i = Math.floor(i / b); } return r; };
@@ -21,44 +23,57 @@ export function createCloudsLayerType() {
     mount({ map, id, before, data, options, context }) {
       let areas = validateCloudAreas(data), rain = curtainImage(data?.precipitation), rainDirty = true;
       let opts = { style: 'cumulus', quality: 'auto', ...options }, ctx = context ?? {};
-      let opacity = 1, visible = true, raf = 0, last = 0, clock = 0, version = 0, failed = false, noise = null, gone = false, frames = 0, lastFrame = 0;
+      let opacity = 1, visible = true, raf = 0, last = 0, clock = 0, amount = 1, version = 0, failed = false, noise = null, gone = false, frames = 0, lastFrame = '';
       const volumes = new Map(); // Schlüssel -> { volume, texture }
-      let gl, pool = null, res = null, timer = null, drawn = '', pending = 0, scene = '', info = { ms: null, marches: 0 };
+      let gl, pool = null, res = null, timer = null, drawn = '', pending = 0, scene = '', lit = '', info = { ms: null, marches: 0, glows: 0, updates: 0 };
       const governor = createGovernor(), activity = activityOf(map);
       const level = () => (opts.quality === 'auto' ? governor.level : CLOUD_TIERS[opts.quality] ? opts.quality : 'medium');
       // Während der Kamerabewegung eine Stufe sparsamer, danach wieder in voller Güte.
       const tier = () => (activity.moving ? lowerTier(CLOUD_TIERS[level()]) : CLOUD_TIERS[level()]);
       loadNoise().then((v) => { noise = v; if (!gone) map.triggerRepaint(); });
 
-      const animating = () => visible && opacity > 0 && opts.animate === true && areas.length > 0 && !reducedMotion() && activity.active();
+      // Bewegung: ruhig als Vorgabe, abschaltbar. motionTime (Sekunden) legt den Zustand fest – für Wiedergabe, Filme und Prüfungen.
+      const profile = () => MOTION_PROFILES[reducedMotion() ? 'static' : opts.motion ?? (opts.animate === false ? 'static' : 'calm')] ?? MOTION_PROFILES.calm;
+      const fixed = () => Number.isFinite(opts.motionTime);
+      const now = () => (fixed() ? opts.motionTime : clock);
+      const reach = () => (fixed() ? profile().amount || 1 : amount);
+      // Höchstens ein Viertel der Zeit für Bewegung. Wäre das seltener als etwa zweimal je Sekunde, ruht die Wolke lieber.
+      const interval = () => Math.max(1000 / (profile().rate || 1), (info.ms ?? 0) * 4);
+      const resting = () => interval() > 560;
+      const animating = () => visible && opacity > 0 && !fixed() && profile().rate > 0 && areas.length > 0 && !resting() && activity.active();
       const tick = (t) => {
         raf = 0;
         if (!animating()) return;
-        if (t - last > 66) { clock += Math.min(0.1, (t - last) / 1000); last = t; map.triggerRepaint(); } // höchstens 15 Bilder/s
+        const dt = t - last;
+        if (dt >= interval() && !activity.moving) {
+          const s = Math.min(0.3, dt / 1000), goal = profile().amount; // nach einer Pause wird nichts nachgeholt
+          clock += s * profile().speed; amount += (goal - amount) * Math.min(1, s / 1.5); last = t; info.updates++;
+          map.triggerRepaint();
+        }
         raf = requestAnimationFrame(tick);
       };
-      const run = () => { if (!raf && animating()) raf = requestAnimationFrame(tick); };
+      const run = () => { if (!raf && animating()) { last = performance.now(); raf = requestAnimationFrame(tick); } };
       const stop = () => { cancelAnimationFrame(raf); raf = 0; };
       const unsubscribe = activity.subscribe((on) => (on ? run() : stop()));
 
       function init() {
         const next = createPool(gl);
         try {
-          const noise3 = next.texture(), rainMap = next.texture(), target = next.texture(), history = next.texture();
+          const noise3 = next.texture(), rainMap = next.texture(), target = next.texture(), history = next.texture(), light = next.texture();
           pixelStore();
           gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_3D, noise3);
           gl.texImage3D(gl.TEXTURE_3D, 0, gl.RG8, NOISE_SIZE, NOISE_SIZE, NOISE_SIZE, 0, gl.RG, gl.UNSIGNED_BYTE, noise);
           for (const k of [gl.TEXTURE_WRAP_S, gl.TEXTURE_WRAP_T, gl.TEXTURE_WRAP_R]) gl.texParameteri(gl.TEXTURE_3D, k, gl.REPEAT);
           for (const k of [gl.TEXTURE_MIN_FILTER, gl.TEXTURE_MAG_FILTER]) gl.texParameteri(gl.TEXTURE_3D, k, gl.LINEAR);
-          for (const t of [rainMap, target, history]) {
+          for (const t of [rainMap, target, history, light]) {
             gl.bindTexture(gl.TEXTURE_2D, t);
             for (const k of [gl.TEXTURE_WRAP_S, gl.TEXTURE_WRAP_T]) gl.texParameteri(gl.TEXTURE_2D, k, gl.CLAMP_TO_EDGE);
             for (const k of [gl.TEXTURE_MIN_FILTER, gl.TEXTURE_MAG_FILTER]) gl.texParameteri(gl.TEXTURE_2D, k, gl.LINEAR);
           }
           // Mittelung über mehrere Bilder braucht feinere Abstufung als 8 Bit, wo der Browser sie anbietet.
           const half = !!(gl.getExtension('EXT_color_buffer_float') || gl.getExtension('EXT_color_buffer_half_float'));
-          res = { noise: noise3, rain: rainMap, target, history, half, fbo: next.framebuffer(), march: next.program(MARCH_VS, MARCH_FS), blit: next.program(BLIT_VS, BLIT_FS), width: 0, height: 0 };
-          pool = next; timer = createGpuTimer(gl); rainDirty = true; frames = 0;
+          res = { noise: noise3, rain: rainMap, target, history, light, half, fbo: next.framebuffer(), march: next.program(MARCH_VS, MARCH_FS), blit: next.program(BLIT_VS, BLIT_FS), width: 0, height: 0, glow: null, warp: new Map() };
+          pool = next; timer = createGpuTimer(gl); rainDirty = true; frames = 0; lit = '';
         } catch (error) { next.dispose(); res = null; failed = true; map.fire?.('error', { error }); }
       }
       function pixelStore() { gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL, false); gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL, false); gl.pixelStorei(gl.UNPACK_ALIGNMENT, 1); }
@@ -73,19 +88,19 @@ export function createCloudsLayerType() {
         const light = lightNow(), size = CLOUD_TIERS[level()].size, wanted = new Set();
         for (const area of areas) {
           const st = styleOf(area), [ax, ay] = axisOf(area), [sx, sy, sz] = light.dir, step = (v) => Math.round(v * 20) / 20;
-          const job = { style: st.body, seed: seedOf(area.id) % 100000, rise: Math.round(st.rise * heightScale(area.radiusKm) * 100) / 100, sun: [step(sx * ax + sy * ay), step(-sx * ay + sy * ax), Math.max(0.15, step(sz))], k: st.k, size };
+          const job = { style: st.body, seed: seedOf(area.id) % 100000, rise: Math.round(st.rise * heightScale(area.radiusKm) * 100) / 100, sun: [step(sx * ax + sy * ay), step(-sx * ay + sy * ax), Math.max(0.15, step(sz))], k: st.k, size, relief: st.relief };
           const key = volumeKey(job);
           wanted.add(key);
           if (volumes.has(key)) { if (volumes.get(key).volume) bodies.set(area.id, key); continue; }
           volumes.set(key, { volume: null, texture: null }); pending++;
-          loadVolume(job).then((volume) => { pending--; const slot = volumes.get(key); if (gone || !slot) return; slot.volume = volume; bodies.set(area.id, key); version++; order(); map.triggerRepaint(); });
+          loadVolume(job).then((volume) => { pending--; const slot = volumes.get(key); if (gone || !slot) return; slot.volume = volume; bodies.set(area.id, key); version++; order(); notifyBodies(map); map.triggerRepaint(); });
         }
-        setRoofs(map, !visible ? [] : areas.filter((a) => !styleOf(a).high).map((a) => { const c = mercator(a.center), st = styleOf(a), radius = a.radiusKm * 1000 * c.unit; return { x: c.x, y: c.y, radius, top: radius * heightScale(a.radiusKm) * (st.base + st.rise * 0.22) }; }));
         const ids = new Set(areas.map((a) => a.id));
-        for (const id of bodies.keys()) if (!ids.has(id)) bodies.delete(id);
+        for (const id of bodies.keys()) if (!ids.has(id)) { bodies.delete(id); moves.delete(id); }
         const used = new Set([...wanted, ...bodies.values()]);
         for (const [key, slot] of volumes) if (!used.has(key)) { if (slot.texture) dead.push(slot.texture); volumes.delete(key); }
       }
+      const moves = new Map(); // Gebiets-ID -> { key, motion, field, at }
       const dead = []; // freizugebende Texturen; gelöscht wird nur mit gültigem Kontext
 
       function bodyTexture(slot) {
@@ -95,8 +110,34 @@ export function createCloudsLayerType() {
         gl.activeTexture(gl.TEXTURE2); gl.bindTexture(gl.TEXTURE_3D, t);
         gl.texImage3D(gl.TEXTURE_3D, 0, gl.RGBA8, v.nx, v.ny, v.nz, 0, gl.RGBA, gl.UNSIGNED_BYTE, v.data);
         for (const k of [gl.TEXTURE_WRAP_S, gl.TEXTURE_WRAP_T, gl.TEXTURE_WRAP_R]) gl.texParameteri(gl.TEXTURE_3D, k, gl.CLAMP_TO_EDGE);
-        for (const k of [gl.TEXTURE_MIN_FILTER, gl.TEXTURE_MAG_FILTER]) gl.texParameteri(gl.TEXTURE_3D, k, gl.LINEAR);
+        gl.texParameteri(gl.TEXTURE_3D, gl.TEXTURE_MAG_FILTER, gl.LINEAR); gl.texParameteri(gl.TEXTURE_3D, gl.TEXTURE_MIN_FILTER, gl.LINEAR_MIPMAP_LINEAR);
+        gl.generateMipmap(gl.TEXTURE_3D); // grobe Stufen = weit gestreutes Licht
         return (slot.texture = t);
+      }
+
+      /** Verformungsfeld einer Wolke zur aktuellen Bewegungszeit. */
+      function motionOf(e) {
+        const key = `${e.area.id}|${e.slot.volume.nx}|${e.slot.volume.nz}`;
+        let m = moves.get(e.area.id);
+        if (m?.key !== key) moves.set(e.area.id, (m = { key, motion: createMotion(seedOf(e.area.id) % 100000, e.slot.volume.box), at: null }));
+        const at = `${now()}|${reach()}|${e.style.move}`;
+        if (m.at !== at) { m.field = m.motion.at(now() * e.style.pace, reach() * e.style.move); m.at = at; }
+        return m;
+      }
+      function warpTexture(e) {
+        const m = motionOf(e);
+        let w = res.warp.get(e.area.id);
+        gl.activeTexture(gl.TEXTURE3);
+        if (!w) {
+          w = { texture: pool.texture(), at: null }; res.warp.set(e.area.id, w);
+          gl.bindTexture(gl.TEXTURE_3D, w.texture);
+          gl.texStorage3D(gl.TEXTURE_3D, 1, gl.RGBA16F, ...WARP);
+          for (const k of [gl.TEXTURE_WRAP_S, gl.TEXTURE_WRAP_T, gl.TEXTURE_WRAP_R]) gl.texParameteri(gl.TEXTURE_3D, k, gl.CLAMP_TO_EDGE);
+          for (const k of [gl.TEXTURE_MIN_FILTER, gl.TEXTURE_MAG_FILTER]) gl.texParameteri(gl.TEXTURE_3D, k, gl.LINEAR);
+        }
+        gl.bindTexture(gl.TEXTURE_3D, w.texture);
+        const at = `${m.key}|${m.at}`;
+        if (w.at !== at) { pixelStore(); gl.texSubImage3D(gl.TEXTURE_3D, 0, 0, 0, 0, ...WARP, gl.RGBA, gl.FLOAT, m.field); w.at = at; }
       }
 
       function uploadRain() {
@@ -112,25 +153,39 @@ export function createCloudsLayerType() {
         const t = tier(), canvas = map.getCanvas(), flash = getFlash(map);
         const view = cloudViewFactor(map.getPitch(), opts.presence) * cloudZoomFactor(map.getZoom());
         const [width, height] = bufferSize(canvas.clientWidth, canvas.clientHeight, t, canvas.width / Math.max(1, canvas.clientWidth));
-        const curtain = opts.curtains && rain ? Math.min(1, Math.max(0, (map.getPitch() - 12) / 22)) : 0, light = lightNow();
-        // Position des Blitzes gehört in den Schlüssel: zwei gleich helle Blitze an verschiedenen Orten sind zwei Bilder.
-        const still = [...matrix, width, height, version, opacity, view, curtain, light.dir, light.label, flash ? [flash.intensity, flash.x, flash.y] : 0, t.steps].join();
-        if (still !== scene) { scene = still; frames = 0; } else if (clock === lastFrame && frames >= (activity.moving ? 1 : t.refine)) return null;
-        frames++; lastFrame = clock; drawn = still;
-        return () => draw({ matrix, t, view, width, height, curtain, light, flash });
+        const curtain = opts.curtains && rain ? Math.min(1, Math.max(0, (map.getPitch() - 12) / 22)) : 0, light = lightNow(), time = `${now()}|${reach()}`;
+        const base = [...matrix, width, height, version, view, curtain, map.terrain ? 1 : 0].join();
+        const still = [base, light.dir, light.label, light.exposure, fixed() ? time : '', t.steps].join();
+        const job = { matrix, t, view, width, height, curtain, light };
+        // Blitzlicht liegt in einem eigenen Bild: Die ruhende Wolke bleibt stehen, das Licht wird je Ereignis nur wenige Male gerechnet.
+        const flashing = flash?.lights?.length > 0 && flash.intensity > 0, wanted = flashing ? `${base}|${flash.key}|${time}` : '';
+        if (flashing && lit.split('#')[0] !== wanted) lit = `${wanted}#0`;
+        const passes = Number(lit.split('#')[1] ?? 0), glow = flashing && passes < (activity.moving ? 1 : 3) ? () => { draw({ ...job, flash, pass: passes }); lit = `${wanted}#${passes + 1}`; } : null;
+        if (still !== scene) { scene = still; frames = 0; } else if (time === lastFrame && frames >= (activity.moving ? 1 : t.refine)) return glow;
+        frames++; lastFrame = time; drawn = still;
+        return () => { draw(job); glow?.(); };
       }
 
-      function draw({ matrix, t, view, width, height, curtain, light, flash }) {
-        while (dead.length) gl.deleteTexture(dead.pop());
-        const [sx, sy, sz] = light.dir, throwX = sx / sz, throwY = sy / sz;
-        const list = areas.map((area) => {
+      /** Lage aller Wolken im Kartenraum; auch der Blitz braucht sie, um im Körper zu liegen und verdeckt zu werden. */
+      function placed() {
+        return areas.map((area) => {
           const slot = volumes.get(bodies.get(area.id)), style = styleOf(area);
           if (!slot?.volume) return null;
-          const c = mercator(area.center), radius = area.radiusKm * 1000 * c.unit, axis = axisOf(area), tall = heightScale(area.radiusKm), { box } = slot.volume;
-          // Eigenes Koordinatensystem je Wolke: x zeigt in Abströmrichtung.
-          const m = localMatrix(matrix, c.x, c.y, radius), local = Float64Array.from(m);
+          const c = mercator(area.center), radius = area.radiusKm * 1000 * c.unit, tall = heightScale(area.radiusKm), { box } = slot.volume, zb = style.base * tall;
+          return { area, slot, style, c, radius, axis: axisOf(area), ground: groundZ(map, area.center), zb, lo: [box.x0, box.y0, zb], hi: [box.x1, box.y1, zb + box.z1] };
+        }).filter(Boolean);
+      }
+      setBodies(map, () => (visible && opacity > 0 ? placed().map((e) => ({ ...e, id: e.area.id, high: e.style.high, volume: e.slot.volume, texture: () => (res && gl ? bodyTexture(e.slot) : null) })) : []));
+
+      function draw({ matrix, t, view, width, height, curtain, light, flash = null, pass = 0 }) {
+        while (dead.length) gl.deleteTexture(dead.pop());
+        const [sx, sy, sz] = light.dir, throwX = sx / sz, throwY = sy / sz;
+        const list = placed().map((e) => {
+          const { area, slot, c, radius, axis, lo, hi } = e;
+          // Eigenes Koordinatensystem je Wolke: x zeigt in Abströmrichtung, z = 0 liegt auf dem Gelände unter der Wolke.
+          const m = localMatrix(matrix, c.x, c.y, radius, e.ground), local = Float64Array.from(m);
           for (let r = 0; r < 4; r++) { local[r] = m[r] * axis[0] + m[4 + r] * axis[1]; local[4 + r] = -m[r] * axis[1] + m[4 + r] * axis[0]; }
-          const zb = style.base * tall, lo = [box.x0, box.y0, zb], hi = [box.x1, box.y1, zb + box.z1], sun = [sx * axis[0] + sy * axis[1], -sx * axis[1] + sy * axis[0], sz];
+          const sun = [sx * axis[0] + sy * axis[1], -sx * axis[1] + sy * axis[0], sz];
           // Bildausschnitt aus Wolkenkörper, Vorhang und Schattenwurf
           let x0 = 1, y0 = 1, x1 = -1, y1 = -1, behind = false;
           const cast = Math.min(2.2, Math.hypot(throwX, throwY) * hi[2]) / Math.max(1e-6, Math.hypot(throwX, throwY)), ox = -(throwX * axis[0] + throwY * axis[1]) * cast, oy = -(-throwX * axis[1] + throwY * axis[0]) * cast;
@@ -142,7 +197,7 @@ export function createCloudsLayerType() {
           }
           if (behind) { x0 = y0 = -1; x1 = y1 = 1; }
           const rect = [Math.max(-1, x0), Math.max(-1, y0), Math.min(1, x1), Math.min(1, y1)];
-          return { area, slot, style, c, radius, axis, local, lo, hi, zb, sun, depth: local[15], rect, pixels: Math.max(0, rect[2] - rect[0]) * Math.max(0, rect[3] - rect[1]) * width * height / 4 };
+          return { ...e, local, sun, depth: local[15], rect, pixels: Math.max(0, rect[2] - rect[0]) * Math.max(0, rect[3] - rect[1]) * width * height / 4 };
         }).filter((e) => e && e.rect[2] > e.rect[0] && e.rect[3] > e.rect[1] && e.pixels > 4)
           .sort((x, y) => y.pixels - x.pixels).slice(0, t.areas).sort((x, y) => y.depth - x.depth); // größte behalten, hinten zuerst
         const steps = stepBudget(list.map((e) => e.pixels), t), mid = map.getCenter(), at = mercator([mid.lng, mid.lat]), centre = matrix[3] * at.x + matrix[7] * at.y + matrix[15];
@@ -150,34 +205,40 @@ export function createCloudsLayerType() {
         if (rainDirty) uploadRain();
         if (width !== res.width || height !== res.height) {
           res.width = width; res.height = height; frames = 1;
-          for (const tex of [res.target, res.history]) {
+          for (const tex of [res.target, res.history, res.light]) {
+            const k = tex === res.light ? 2 : 1;
             gl.bindTexture(gl.TEXTURE_2D, tex);
-            gl.texImage2D(gl.TEXTURE_2D, 0, res.half ? gl.RGBA16F : gl.RGBA8, width, height, 0, gl.RGBA, res.half ? gl.HALF_FLOAT : gl.UNSIGNED_BYTE, null);
+            gl.texImage2D(gl.TEXTURE_2D, 0, res.half ? gl.RGBA16F : gl.RGBA8, Math.ceil(width / k), Math.ceil(height / k), 0, gl.RGBA, res.half ? gl.HALF_FLOAT : gl.UNSIGNED_BYTE, null);
           }
         }
         gl.bindTexture(gl.TEXTURE_2D, null);
         gl.bindFramebuffer(gl.FRAMEBUFFER, res.fbo);
-        gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0, gl.TEXTURE_2D, res.target, 0);
-        gl.viewport(0, 0, width, height);
+        if (flash) res.glow ??= pool.program(MARCH_VS, GLOW_FS);
+        const w2 = flash ? Math.ceil(width / 2) : width, h2 = flash ? Math.ceil(height / 2) : height, n = flash ? pass + 1 : frames;
+        gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0, gl.TEXTURE_2D, flash ? res.light : res.target, 0);
+        gl.viewport(0, 0, w2, h2);
         flatState(gl);
         gl.clearColor(0, 0, 0, 0); gl.clear(gl.COLOR_BUFFER_BIT);
-        const { p, u } = res.march, uv3 = (k, v) => gl.uniform3fv(u[k], v), f1 = (k, v) => gl.uniform1f(u[k], v);
+        const { p, u } = flash ? res.glow : res.march, uv3 = (k, v) => gl.uniform3fv(u[k], v), f1 = (k, v) => gl.uniform1f(u[k], v);
         gl.useProgram(p); gl.bindVertexArray(null);
-        gl.activeTexture(gl.TEXTURE1); gl.bindTexture(gl.TEXTURE_2D, res.rain); gl.uniform1i(u.u_rain, 1); gl.uniform1i(u.u_vol, 2);
+        gl.activeTexture(gl.TEXTURE1); gl.bindTexture(gl.TEXTURE_2D, res.rain); gl.uniform1i(u.u_rain, 1); gl.uniform1i(u.u_vol, 2); gl.uniform1i(u.u_warp, 3);
         gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_3D, res.noise); gl.uniform1i(u.u_noise, 0);
-        gl.uniform1i(u.u_steps, steps); gl.uniform1i(u.u_light, t.light);
-        f1('u_shade', (ctx.dark === false ? 0.36 : 0.62) * light.ground); f1('u_time', clock); f1('u_frame', frames - 1);
+        gl.uniform1i(u.u_steps, flash ? Math.max(24, Math.round(steps * 0.7)) : steps); gl.uniform1i(u.u_light, t.light);
+        f1('u_shade', (ctx.dark === false ? 0.36 : 0.62) * light.ground); gl.uniform4fv(u.u_drift, driftAt(now())); f1('u_frame', n - 1);
         f1('u_near', Math.min(1, Math.max(0, (map.getZoom() - 6.9) / 1.4)));
-        gl.uniform2f(u.u_jitter, (halton(frames, 2) - 0.5) * 2 / width, (halton(frames, 3) - 0.5) * 2 / height);
+        gl.uniform2f(u.u_jitter, (halton(n, 2) - 0.5) * 2 / w2, (halton(n, 3) - 0.5) * 2 / h2);
+        if (flash) { uv3('u_flashColor', flash.color ?? [0.72, 0.74, 1.0]); f1('u_fall', 5.2); }
         uv3('u_sunColor', light.sun); uv3('u_sky', light.sky); uv3('u_bounce', light.bounce); uv3('u_haze', light.haze);
         for (const e of list) {
           const inverse = invert(e.local), { style, area, axis, c, radius } = e;
           if (!inverse) continue;
-          const texture = bodyTexture(e.slot);
-          gl.activeTexture(gl.TEXTURE2); gl.bindTexture(gl.TEXTURE_3D, texture); gl.activeTexture(gl.TEXTURE0);
+          const texture = bodyTexture(e.slot), warped = reach() > 0 && e.style.move > 0;
+          gl.activeTexture(gl.TEXTURE2); gl.bindTexture(gl.TEXTURE_3D, texture);
+          if (warped) warpTexture(e); else { gl.activeTexture(gl.TEXTURE3); gl.bindTexture(gl.TEXTURE_3D, res.noise); }
+          gl.activeTexture(gl.TEXTURE0); f1('u_move', warped ? 1 : 0); f1('u_fan', style.fan);
           gl.uniform4fv(u.u_rect, e.rect); gl.uniformMatrix4fv(u.u_inv, false, Float32Array.from(inverse));
           uv3('u_lo', e.lo); uv3('u_hi', e.hi); uv3('u_sun', e.sun); uv3('u_tint', style.tint); uv3('u_look', [style.relief, style.fine, style.shade]);
-          f1('u_zb', e.zb); f1('u_k', style.k); f1('u_seed', (seedOf(area.id) % 97) / 97); f1('u_edge', style.k > 60 ? 0.020 : 0.045); f1('u_puff', style.puff); f1('u_curtain', style.high ? 0 : curtain);
+          f1('u_zb', e.zb); f1('u_k', style.k); f1('u_seed', (seedOf(area.id) % 97) / 97); f1('u_edge', style.k > 60 ? 0.014 : 0.045); f1('u_puff', style.puff); f1('u_curtain', style.high ? 0 : curtain);
           f1('u_shrink', (1 - area.density) * 0.035); f1('u_thin', 0.45 + 0.55 * area.density);
           f1('u_fog', Math.min(0.42, Math.max(0, e.depth / Math.max(1e-9, centre) - 1.15) * 0.22));
           gl.uniform2fv(u.u_axis, axis);
@@ -186,17 +247,20 @@ export function createCloudsLayerType() {
             gl.uniform4f(u.u_rainUv, (c.x - w) / (x1 - w), c.y, radius / (x1 - w), radius);
             gl.uniform2f(u.u_rainY, rain.north * RAD, rain.south * RAD);
           }
-          f1('u_opacity', view * opacity * style.alpha);
-          const lit = flash && flash.intensity > 0, fx = lit ? (flash.x - c.x) / radius : 9, fy = lit ? (flash.y - c.y) / radius : 9;
-          f1('u_flash', lit ? flash.intensity : 0);
-          gl.uniform3f(u.u_flashPos, fx * axis[0] + fy * axis[1], -fx * axis[1] + fy * axis[0], e.zb + (e.hi[2] - e.zb) * 0.26);
+          f1('u_opacity', view * style.alpha);
+          if (flash) {
+            const v = new Float32Array(16);
+            flash.lights.slice(0, 4).forEach((q, i) => { const fx = (q.x - c.x) / radius, fy = (q.y - c.y) / radius; v.set([fx * axis[0] + fy * axis[1], -fx * axis[1] + fy * axis[0], (q.z - e.ground) / radius, q.power], i * 4); });
+            gl.uniform4fv(u['u_flash[0]'], v);
+          }
           gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
         }
+        if (flash) { info.glows++; if (pass < 2 && !activity.moving) map.triggerRepaint(); return; }
         // Neues Bild in den ruhenden Bestand mitteln; bei bewegten Wolken bleibt ein kurzes Gedächtnis.
-        const keep = opts.animate && frames > 5 ? 0.2 : 1 / frames;
+        const keep = raf && frames > 4 ? 0.24 : 1 / frames;
         gl.bindTexture(gl.TEXTURE_2D, null); gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0, gl.TEXTURE_2D, res.history, 0);
         if (keep >= 1) gl.disable(gl.BLEND); else { gl.enable(gl.BLEND); gl.blendColor(0, 0, 0, keep); gl.blendFunc(gl.CONSTANT_ALPHA, gl.ONE_MINUS_CONSTANT_ALPHA); }
-        gl.useProgram(res.blit.p); gl.bindTexture(gl.TEXTURE_2D, res.target); gl.uniform1i(res.blit.u.u_image, 0); gl.uniform1f(res.blit.u.u_blur, 0);
+        gl.useProgram(res.blit.p); gl.bindTexture(gl.TEXTURE_2D, res.target); gl.uniform1i(res.blit.u.u_image, 0); gl.uniform1f(res.blit.u.u_blur, 0); gl.uniform1f(res.blit.u.u_gain, 0); gl.uniform1f(res.blit.u.u_opacity, 1);
         gl.drawArrays(gl.TRIANGLES, 0, 3);
         info = { ...info, marches: info.marches + 1, width, height, steps, areas: list.length };
         if (frames < t.refine && !activity.moving) map.triggerRepaint();
@@ -204,7 +268,7 @@ export function createCloudsLayerType() {
 
       const custom = {
         id, type: 'custom', renderingMode: '3d',
-        onAdd(_map, context2) { gl = context2; pool = res = null; drawn = scene = ''; failed = false; for (const v of volumes.values()) v.texture = null; dead.length = 0; },
+        onAdd(_map, context2) { gl = context2; pool = res = null; drawn = scene = lit = ''; failed = false; for (const v of volumes.values()) v.texture = null; dead.length = 0; },
         prerender(_gl, args) {
           if (!visible || opacity <= 0 || failed || !noise || !areas.length || !isWebGL2(gl)) return;
           guard(gl, () => {
@@ -219,29 +283,35 @@ export function createCloudsLayerType() {
           });
         },
         render() {
-          if (!visible || opacity <= 0 || !res || !drawn || !areas.length) { setCover(map, null); return; }
+          if (!visible || opacity <= 0 || !res || !drawn || !areas.length) return;
           guard(gl, () => {
             flatState(gl);
             gl.useProgram(res.blit.p); gl.bindVertexArray(null);
             gl.bindTexture(gl.TEXTURE_2D, res.history);
             gl.uniform1i(res.blit.u.u_image, 0); gl.uniform2f(res.blit.u.u_texel, 1 / res.width, 1 / res.height);
             gl.uniform1f(res.blit.u.u_blur, Math.max(0, 1 - (frames - 1) / 5)); // einzelne Bilder entkörnen, verfeinerte unverändert zeigen
+            gl.uniform1f(res.blit.u.u_gain, 0); gl.uniform1f(res.blit.u.u_opacity, opacity);
             gl.drawArrays(gl.TRIANGLES, 0, 3);
-            setCover(map, res.history);
+            const flash = getFlash(map);
+            if (lit && flash?.intensity > 0) { // Licht addiert sich weich, ohne je eine Fläche auszubrennen
+              gl.bindTexture(gl.TEXTURE_2D, res.light); gl.uniform2f(res.blit.u.u_texel, 2 / res.width, 2 / res.height); gl.uniform1f(res.blit.u.u_blur, 1); gl.uniform1f(res.blit.u.u_gain, flash.intensity * 1.6);
+              gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_COLOR);
+              gl.drawArrays(gl.TRIANGLES, 0, 3);
+            }
           });
         },
-        onRemove() { setCover(map, null); setRoofs(map, []); timer?.close(); for (const v of volumes.values()) if (v.texture) { gl.deleteTexture(v.texture); v.texture = null; } while (dead.length) gl.deleteTexture(dead.pop()); pool?.dispose(); pool = res = timer = null; drawn = scene = ''; },
+        onRemove() { setBodies(map, null); timer?.close(); for (const v of volumes.values()) if (v.texture) { gl.deleteTexture(v.texture); v.texture = null; } while (dead.length) gl.deleteTexture(dead.pop()); pool?.dispose(); pool = res = timer = null; drawn = scene = lit = ''; },
       };
       map.addLayer(custom, before);
       order(); run();
       const release = () => { gone = true; stop(); unsubscribe(); };
       return {
         layerIds: [id], selectable: [],
-        stats: () => ({ ...info, quality: opts.quality, level: level(), changes: governor.changes, measuredBy: timer?.source ?? null, animating: raf !== 0, objects: (pool?.count ?? 0) + [...volumes.values()].filter((v) => v.texture).length, pending, refined: frames, refineTarget: tier().refine }),
-        setVisible(v) { visible = v; v ? run() : stop(); order(); map.triggerRepaint(); },
+        stats: () => ({ ...info, quality: opts.quality, level: level(), changes: governor.changes, measuredBy: timer?.source ?? null, animating: raf !== 0, motion: profile().label, resting: profile().rate > 0 && resting(), motionTime: now(), motionHash: [...moves].map(([k, m]) => `${k}:${motionHash(m.field)}`).join(), objects: (pool?.count ?? 0) + [...volumes.values()].filter((v) => v.texture).length, pending, refined: frames, refineTarget: tier().refine }),
+        setVisible(v) { if (v !== visible) { visible = v; notifyBodies(map); } v ? run() : stop(); order(); map.triggerRepaint(); },
         setOpacity(k) { opacity = k; k > 0 ? run() : stop(); map.triggerRepaint(); },
         context(next) { if (next.dark !== ctx.dark || next.lighting !== ctx.lighting || next.sun !== ctx.sun) { version++; ctx = next; order(); map.triggerRepaint(); } ctx = next; },
-        update(next, o) { areas = validateCloudAreas(next); rain = curtainImage(next?.precipitation); rainDirty = true; opts = { style: 'cumulus', quality: 'auto', ...o }; version++; order(); stop(); run(); map.triggerRepaint(); },
+        update(next, o) { areas = validateCloudAreas(next); rain = curtainImage(next?.precipitation); rainDirty = true; opts = { style: 'cumulus', quality: 'auto', ...o }; version++; order(); notifyBodies(map); stop(); run(); map.triggerRepaint(); },
         detach() { release(); timer?.close(); },
         remove() { release(); if (map.getLayer(id)) map.removeLayer(id); },
       };

@@ -1,20 +1,17 @@
 // Verbindet Blitzeffekt und Wolken derselben Karte: Der Blitz meldet, wo er gerade leuchtet,
-// die Wolken geben ihr Bild frei, damit der Blitzkanal hinter ihnen zurücktritt.
-const flashes = new WeakMap(), covers = new WeakMap();
+// die Wolken melden ihre Körper, damit ein Kanal darin liegen und von ihnen verdeckt werden kann.
+const flashes = new WeakMap(), bodies = new WeakMap();
+/** flash = { key, intensity 0..1, color, lights: [{ x, y, z, power }] } in Kartenkoordinaten oder null. */
 export const setFlash = (map, flash) => flashes.set(map, flash);
 export const getFlash = (map) => flashes.get(map) ?? null;
-export const setCover = (map, texture) => covers.set(map, texture);
-export const getCover = (map) => covers.get(map) ?? null;
+export const setBodies = (map, provide) => (provide ? bodies.set(map, provide) : bodies.delete(map));
+/** Gelieferte Wolkengebiete mit fertigem Körper: { id, area, c, radius, axis, ground, zb, lo, hi, high, volume, texture() }. */
+const watchers = new WeakMap();
+/** Meldet, dass sich Wolkengebiete oder Körper geändert haben. */
+export const notifyBodies = (map) => { for (const fn of watchers.get(map) ?? []) fn(); };
+export function onBodies(map, fn) { if (!watchers.has(map)) watchers.set(map, new Set()); watchers.get(map).add(fn); return () => watchers.get(map)?.delete(fn); }
+export const getBodies = (map) => bodies.get(map)?.() ?? [];
 
-// Wolkenunterseiten derselben Karte: Ein Blitz über einem Wolkengebiet beginnt dort, sonst in fester Gestaltungshöhe.
-const roofs = new WeakMap();
-export const setRoofs = (map, list) => roofs.set(map, list);
-/** Höhe (Kartenkoordinaten) der Wolke über einem Ort oder null. */
-export function roofAt(map, x, y) {
-  let best = null;
-  for (const r of roofs.get(map) ?? []) if (Math.hypot(r.x - x, r.y - y) < r.radius * 0.95 && (best === null || r.top > best)) best = r.top;
-  return best;
-}
 // Bereits gezeigte Blitze je Ebene. Überdauert Stilwechsel und Neuaufbau, damit kein Ereignis ein zweites Mal leuchtet.
 const memories = new WeakMap();
 export function flashMemory(map, id) {

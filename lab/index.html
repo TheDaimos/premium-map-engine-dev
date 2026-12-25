@@ -24,7 +24,6 @@
     </details>
     <details open id="lightningPanel"><summary>Blitze</summary>
       <label>Cluster-Auflösung <select id="profile"></select></label>
-      <label class="check"><input type="checkbox" id="effects" checked> Räumlicher Lichteffekt (illustrativ)</label>
       <label>Beobachtungsradius <output></output><input type="range" id="radius" min="10" max="500" step="5" value="50"></label>
       <label>Gewitterradius <output></output><input type="range" id="stormRadius" min="0" max="250" step="5" value="0"></label>
       <label>Gefahrenradius <output></output><input type="range" id="dangerRadius" min="0" max="100" step="5" value="0"></label>
@@ -41,13 +40,10 @@
       <label>Neigung <output></output><input type="range" id="pitch" min="0" max="70" step="1"></label>
       <label>Ausrichtung <output></output><input type="range" id="bearing" min="-180" max="180" step="1"></label>
       <label>Zoom <output></output><input type="range" id="zoom" min="1" max="13" step="0.1"></label>
-      <label>Lichtstimmung <select id="lighting"></select></label>
     </details>
-    <details open><summary>Atmosphäre</summary>
+    <details open><summary>Darstellung &amp; Effekte</summary>
       <label>Wolkenart <select id="cloudStyle"></select></label>
-      <label>Qualität <select id="cloudQuality"></select></label>
-      <label class="check"><input type="checkbox" id="cloudAnim" checked> Wolkenbewegung</label>
-      <label class="check"><input type="checkbox" id="curtains" checked> Niederschlagsvorhänge (nur aus Raster)</label>
+      <div id="fxPanel"></div>
     </details>
     <details open><summary>Wetterebenen</summary><ul id="layers"></ul>
       <label>Niederschlag <select id="precipMode"><option value="smooth">Interpoliert</option><option value="soft">Weich</option><option value="precise">Präzise (Rohraster)</option></select></label>
@@ -73,6 +69,7 @@
     <div id="topleft">
       <div id="sim" role="note">SIMULATION<span class="long"> · keine echten Wetterdaten oder Warnungen</span></div>
       <div id="replay" role="note" hidden>WIEDERGABE</div>
+      <div id="exaggerated" role="note" hidden></div>
       <div id="note" hidden></div>
       <ul id="status" hidden aria-label="Datenstand"></ul>
     </div>
@@ -80,7 +77,9 @@
       <button id="full" aria-label="Vollbild" title="Vollbild">⛶</button>
       <button id="home" aria-label="Zum Standort" title="Zum Standort">◎</button>
       <button id="tilt" aria-label="2D oder 3D" title="2D / 3D">3D</button>
+      <button id="fxOpen" aria-label="Effekte" title="Effekte" aria-expanded="false" aria-controls="fxQuick">✦</button>
     </div>
+    <div id="fxQuick" hidden></div>
     <div id="dock">
       <div id="clusterNav" hidden><button id="clusterPrev" aria-label="Vorheriger Cluster">‹</button><button id="clusterText" aria-live="polite">Cluster</button><button id="clusterNext" aria-label="Nächster Cluster">›</button></div>
       <div id="precipModes" class="seg" role="group" aria-label="Darstellung des Niederschlags" hidden></div>

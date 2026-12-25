@@ -9,6 +9,7 @@ import { ACTIVE_MINUTES, CLUSTER_COLORS, clusterZoom, mapZoomOf, profileOf } fro
 import { createMarkerLayer } from '../lightning/marker-layer.js';
 import { pinLift } from '../lightning/cluster-renderer.js';
 import { glyphOf, SHAPES } from '../lightning/strike-renderer.js';
+import { strikeType } from '../lightning/strike-effects.js';
 
 export const LIGHTNING_COLORS = Object.freeze({ fresh: CLUSTER_COLORS.active, older: CLUSTER_COLORS.older, danger: CLUSTER_COLORS.danger, extreme: CLUSTER_COLORS.extreme });
 export const FRESH_MINUTES = ACTIVE_MINUTES;
@@ -33,14 +34,14 @@ export function prepareStrikes(fc, { now = Date.now() } = {}) {
   return featureCollection(out);
 }
 
-const TINTS = { fresh: [0.58, 0.66, 1], danger: [1, 0.42, 0.5] };
+const TINTS = { fresh: [0.66, 0.66, 1], danger: [1, 0.42, 0.5] };
 const seedOf = (text) => [...String(text)].reduce((a, c) => (Math.imul(a, 31) + c.charCodeAt(0)) | 0, 7) >>> 0;
 
 /** Frische Einschläge für den Blitzeffekt, neueste zuerst. */
 export function effectStrikes(prepared) {
   return prepared.features.filter((f) => f.properties.fresh === 1)
     .sort((a, b) => a.properties.age - b.properties.age)
-    .map((f) => { const id = String(f.properties.id ?? f.geometry.coordinates.join()); return { id, lngLat: f.geometry.coordinates, color: f.properties.danger ? TINTS.danger : TINTS.fresh, seed: seedOf(id) }; });
+    .map((f) => { const id = String(f.properties.id ?? f.geometry.coordinates.join()); const p = f.properties; return { id, lngLat: f.geometry.coordinates, type: strikeType(p), ...(p.cloudId !== undefined ? { cloudId: p.cloudId } : {}), ...(Array.isArray(p.cloudIds) ? { cloudIds: p.cloudIds } : {}), ...(Array.isArray(p.to) ? { to: p.to } : {}), ...(p.ground === false || Array.isArray(p.ground) ? { ground: p.ground } : {}), color: f.properties.danger ? TINTS.danger : TINTS.fresh, seed: seedOf(id) }; });
 }
 
 /**
@@ -71,7 +72,7 @@ export const lightningLayer = {
     const effect = createBoltLayer(map, `${id}-fx`, () => {
       if (!mode().effects || opts.effects === false || !effectsAllowed({ phase: opts.phase, now: nowOf() })) return [];
       return effectStrikes(prepareStrikes({ features: source?.features ?? [] }, { now: nowOf() }));
-    }, { phase: () => opts.effectPhase, loop: opts.effectLoop === true });
+    }, { phase: () => opts.effectPhase, loop: opts.effectLoop === true, soft: () => opts.damped === true });
 
     const clusterPoints = () => featureCollection(view.clusters.map((c) => ({ type: 'Feature', geometry: { type: 'Point', coordinates: [c.lon, c.lat] }, properties: { scale: c.size / 64 } })));
     /** Treffer an einer Bildschirmstelle, oberster Cluster zuerst. Rechnet direkt mit den Daten, wartet auf keine Kachel. */
@@ -132,7 +133,7 @@ export const lightningLayer = {
         return true;
       },
       counts: () => ({ delivered: source?.features?.length ?? 0, invalid: read.invalid, duplicates: read.duplicates, clustered: view.clusters.reduce((n, c) => n + c.count, 0), individual: view.items.length }),
-      stats: () => ({ ...marker.stats(), effectRunning: effect.running, zoom }),
+      stats: () => ({ ...marker.stats(), effectRunning: effect.running, effect: effect.state, zoom }),
     };
     refresh(); effect.refresh();
 

@@ -1,7 +1,7 @@
 // Innenaura der drei Radien als stufenloser Verlauf (Kennlinie wie GewitterRadar: Breite 15–60 %, Intensität 0–70 %).
 // Liegt unter allen Wetterdaten, damit keine Fachfarbe verfälscht wird.
 import { circleRing } from '../core/geo.js';
-import { createPool, flatState, guard, isWebGL2, localMatrix, mercator } from '../fx/gl.js';
+import { createPool, flatState, groundZ, guard, isWebGL2, localMatrix, mercator } from '../fx/gl.js';
 import { rgb } from '../lightning/cluster-renderer.js';
 
 export const AURA_DEFAULT = Object.freeze({ width: 40, intensity: 40 });
@@ -25,7 +25,7 @@ precision mediump float; in vec4 v_c; out vec4 o; void main(){ o=v_c; }`;
 const STEPS = 128;
 
 export function createRadiusAura(map, id) {
-  let gl, pool = null, res = null, items = [], origin = { x: 0, y: 0 }, vertices = new Float32Array(), dirty = true;
+  let gl, pool = null, res = null, home = [0, 0], items = [], origin = { x: 0, y: 0 }, vertices = new Float32Array(), dirty = true;
   const layer = {
     id, type: 'custom', renderingMode: '2d',
     onAdd(_m, context) { gl = context; pool = res = null; dirty = true; },
@@ -41,7 +41,7 @@ export function createRadiusAura(map, id) {
         gl.bindVertexArray(res.vao);
         if (dirty) { gl.bindBuffer(gl.ARRAY_BUFFER, res.buffer); gl.bufferData(gl.ARRAY_BUFFER, vertices, gl.STATIC_DRAW); dirty = false; }
         flatState(gl); gl.useProgram(res.p);
-        gl.uniformMatrix4fv(res.u.u_matrix, false, Float32Array.from(localMatrix(args.defaultProjectionData.mainMatrix, origin.x, origin.y, 1)));
+        gl.uniformMatrix4fv(res.u.u_matrix, false, Float32Array.from(localMatrix(args.defaultProjectionData.mainMatrix, origin.x, origin.y, 1, groundZ(map, home))));
         gl.drawArrays(gl.TRIANGLES, 0, vertices.length / 7);
         gl.bindVertexArray(null);
       });
@@ -52,7 +52,7 @@ export function createRadiusAura(map, id) {
     layer,
     /** items: [{ km, color, danger }] */
     setData(reference, next, options) {
-      items = next; origin = mercator(reference); dirty = true;
+      home = reference; items = next; origin = mercator(reference); dirty = true;
       const out = [];
       for (const { km, color, danger } of items) {
         const c = rgb(color), stops = auraStops(options, danger);

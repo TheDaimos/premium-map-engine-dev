@@ -1,8 +1,9 @@
 import * as maplibre from '../vendor/maplibre/maplibre-gl.mjs';
-import { createPremiumMap, createTimeline, buildStyle, PME_VERSION, THEMES, FAMILIES, FUTURE_THEMES, VIEW_MODES, CLOUD_STYLES, PRECIP_SCALE, LEVELS, SEMANTICS, QUALITY, POINT_KINDS, LIGHTNING_COLORS, LIGHTNING_MODES, RESOLUTION_PROFILES, LIGHT_PROFILES, QUALITY_LEVELS, FRESH_MINUTES, SECTION_STATUS, conditionIcon, gaugeIcon, clusterSwatch, createViewBar, createTimeBar, createSnapshots, createFallbackMap, hasWebGL2, formatTime, VIEW_PROFILES, FRONT_TYPES, TEMPERATURE_SCALE, CELL_STATES } from '../src/index.js';
+import { createPremiumMap, createTimeline, buildStyle, PME_VERSION, THEMES, FAMILIES, FUTURE_THEMES, VIEW_MODES, CLOUD_STYLES, PRECIP_SCALE, LEVELS, SEMANTICS, QUALITY, POINT_KINDS, LIGHTNING_COLORS, LIGHTNING_MODES, RESOLUTION_PROFILES, LIGHT_PROFILES, QUALITY_LEVELS, FRESH_MINUTES, SECTION_STATUS, conditionIcon, gaugeIcon, clusterSwatch, createViewBar, createTimeBar, createSnapshots, createFallbackMap, hasWebGL2, formatTime, createEffectsPanel, EFFECT_DEFAULTS, STRIKE_TYPES, motionTimeAt, sunAt, VIEW_PROFILES, FRONT_TYPES, TEMPERATURE_SCALE, CELL_STATES } from '../src/index.js';
 import { SCENARIOS as BASE_SCENARIOS, REFERENCE, NOW, TIMES } from './scenarios.js';
 import { NEXT_SCENARIOS, synopticMachine } from './scenarios-next.js';
-const SCENARIOS = { ...BASE_SCENARIOS, ...NEXT_SCENARIOS };
+import { CINEMA_SCENARIOS } from './scenarios-cinema.js';
+const SCENARIOS = { ...BASE_SCENARIOS, ...NEXT_SCENARIOS, ...CINEMA_SCENARIOS };
 
 const $ = (id) => document.getElementById(id);
 const el = (tag, props = {}, ...kids) => { const n = Object.assign(document.createElement(tag), props); n.append(...kids); return n; };
@@ -16,8 +17,8 @@ const state = {
   theme: THEMES[params.get('theme')] ? params.get('theme') : 'mitternacht',
   base: params.get('base') === 'openfreemap' ? 'openfreemap' : 'offline',
   scenario: SCENARIOS[params.get('scenario')] ? params.get('scenario') : 'rain',
-  precip: 'smooth', cloudStyle: null, cloudQuality: QUALITY_LEVELS[params.get('quality')] ? params.get('quality') : 'auto', cloudAnim: !params.has('still'),
-  mode: 'combined', profile: 'classic', effects: !params.has('still') || params.has('flash'), curtains: true, patterns: 'selected', // ?still: ruhiges Bild für Prüfungen; mit ?flash zusätzlich ein eingefrorener Blitz
+  precip: 'smooth', cloudStyle: null, fx: { ...EFFECT_DEFAULTS, quality: QUALITY_LEVELS[params.get('quality')] ? params.get('quality') : 'auto', motion: params.has('still') ? 'static' : 'calm', flashes: !params.has('still') || params.has('flash') },
+  mode: 'combined', profile: 'classic', patterns: 'selected', // ?still: ruhiges Bild für Prüfungen; mit ?flash zusätzlich ein eingefrorener Blitz
   radii: { observation: 50, storm: null, danger: null }, aura: 40, view: null, viewOptions: {}, run: null, step: 0, wind: '', temperature: false, zone: 'UTC',
 };
 const small = matchMedia('(max-width:820px),(max-height:500px)');
@@ -28,7 +29,8 @@ const geo = {};
 await Promise.all(['rivers', 'coastline'].map(async (n) => { geo[n] = await (await fetch(`${geoBase}${n}.geojson`)).json(); }));
 
 const noGl = params.has('nogl') || !hasWebGL2(); // ?nogl: Ersatzkarte prüfen
-const make = (container, themeId) => (noGl ? createFallbackMap : createPremiumMap)({ maplibre: lib, container, themeId, base: state.base, geoBase, center: REFERENCE.lngLat, zoom: 7, radiusKm: 50 });
+const dem = params.has("nodem") ? null : await (await fetch(new URL("../fixtures/dem/dem.json", import.meta.url))).json(); if (dem) dem.tiles = dem.tiles.map((t) => new URL("../fixtures/dem/", import.meta.url).href + t);
+const make = (container, themeId) => (noGl ? createFallbackMap : createPremiumMap)({ maplibre: lib, container, themeId, base: state.base, geoBase, center: REFERENCE.lngLat, zoom: 7, radiusKm: 50, dem });
 const map = make('map', state.theme);
 let mapB = null, syncing = false, specs = [];
 
@@ -51,16 +53,16 @@ const flashPreview = params.has('flash') ? Number(params.get('flash')) : null;
 function optionsFor(spec, minutes, precipMode) {
   const own = typeof spec.options === 'function' ? spec.options(minutes) : { ...spec.options };
   if (spec.type === 'precipitation') own.mode = precipMode;
-  if (spec.type === 'clouds') { own.style = state.cloudStyle ?? own.style; own.quality = state.cloudQuality; own.animate = state.cloudAnim; own.curtains = state.curtains; }
+  if (spec.type === 'clouds') { own.style = state.cloudStyle ?? own.style; own.quality = state.fx.quality; own.motion = state.fx.motion; own.motionTime = state.motionTime ?? (timeline.state().phase === 'live' ? undefined : motionTimeAt(timeline.state().time)); }
   if (spec.type === 'lightning') {
     // Erfundene Daten dürfen blitzen, weil das Labor dauerhaft als Simulation gekennzeichnet ist; Wiederholung nur hier.
-    Object.assign(own, { mode: state.mode, profile: state.profile, effects: state.effects, effectLoop: true, phase: timeline.state().phase === 'live' ? 'simulation' : 'replay' });
+    Object.assign(own, { mode: state.mode, profile: state.profile, effects: state.fx.flashes, effectLoop: true, phase: timeline.state().phase === 'live' ? 'simulation' : 'replay' });
     if (flashPreview !== null) own.effectPhase = flashPreview;
   }
   if (spec.type === 'synoptic') Object.assign(own, state.step ? { step: state.step } : {}, state.wind ? { wind: state.wind === 'off' ? false : state.wind } : {}, { temperature: state.temperature });
   if (spec.type === 'track') own.timeZone = zoneName();
   Object.assign(own, state.viewOptions[spec.type]); // Vorgaben der gewählten Ansicht
-  if (spec.type === 'clouds') own.curtains = state.curtains;
+  if (spec.type === 'clouds') own.curtains = state.fx.curtains;
   if (spec.type === 'warnings') own.patterns = state.patterns;
   if (spec.type === 'gauges') own.stale = spec.meta.quality === 'stale';
   return own;
@@ -97,13 +99,20 @@ function loadScenario(id) {
   const cloud = specs.find((s) => s.type === 'clouds');
   if (cloud) $('cloudStyle').value = cloud.options.style;
   map.setCamera({ center: sc.view?.center ?? REFERENCE.lngLat, zoom: sc.view?.zoom ?? 7, pitch: sc.view?.pitch ?? 0, bearing: sc.view?.bearing ?? 0 }, { animate: false });
-  $('lighting').value = sc.lighting ?? 'day';
-  for (const t of [map, mapB]) t?.setLighting($('lighting').value);
+  Object.assign(state.fx, { lighting: sc.lighting ?? 'day', terrain: !!sc.scene?.terrain, exaggeration: sc.scene?.exaggeration ?? 1 }, sc.motion && !params.has('still') ? { motion: sc.motion } : {}); fxPanel.set(state.fx); fxQuick.set(state.fx);
+  applyLook();
   syncRadii(); applyRadii();
   $('info').hidden = true;
   if (sc.compare !== undefined && sc.compare !== $('compare').checked) { $('compare').checked = sc.compare; $('compare').onchange(); }
   if (sc.timeOpen !== undefined && !small.matches) bar.setOpen(sc.timeOpen); else if (bar.isOpen) bar.setOpen(!!sc.timeOpen);
   syncViews(); applyTime();
+}
+
+/** Licht, Gelände und Wasser. „Automatisch“ rechnet mit dem Sonnenstand zur BETRACHTETEN Zeit, nicht mit der Uhr des Geräts. */
+function applyLook() {
+  const { lighting, terrain, exaggeration, water } = state.fx, sun = lighting === 'auto' ? sunAt(timeline.state().time, map.getCamera().center) : null;
+  for (const t of [map, mapB]) { t?.setLighting(lighting, sun); t?.setScene?.({ terrain, exaggeration, water: water ? 0.85 : 0 }); }
+  $('exaggerated').hidden = !(terrain && exaggeration > 1); $('exaggerated').textContent = `Gelände ${exaggeration}-fach überhöht (Darstellung)`;
 }
 
 /** Inkrementell: nur Daten tauschen, Layer bleiben bestehen. */
@@ -125,6 +134,7 @@ function applyTime() {
   $('note').textContent = noFrame ? 'Für diesen Zeitpunkt liegt keine Analyse oder Prognose vor.' : 'Zeitlücke: für diesen Zeitpunkt liegen keine Niederschlagsdaten vor.';
   renderStatus(inGap);
   $('replay').hidden = st.phase !== 'history';
+  if (state.fx.lighting === 'auto') applyLook();
   syncDock();
 }
 
@@ -167,11 +177,11 @@ function renderLegend(list) {
     rows.push(el('b', { textContent: 'Synoptik' }), swatch('linear-gradient(#0000 40%,#c9d9ea 40% 60%,#0000 60%)', 'Isobare (hPa, Meereshöhe)'), ...Object.values(FRONT_TYPES).map((f) => swatch(f.night, f.label)), el('div', { className: 'hint', textContent: 'H/T gestrichelt unterstrichen = aus dem Druckfeld abgeleitet. Windfieder: 5 / 10 / 50 Knoten, Schaft zeigt zur Herkunft.' }));
     if (state.temperature) rows.push(el('div', { style: `height:8px;border-radius:4px;background:linear-gradient(90deg,${TEMPERATURE_SCALE.map(([, c]) => `rgb(${c})`)})` }), el('div', { textContent: '−30 °C … +40 °C' }));
   }
-  if (list.some((l) => l.type === 'clouds')) rows.push(el('div', { className: 'hint', textContent: 'Wolken und Niederschlagsvorhänge: stilisiert, keine Messung von Art, Höhe oder Dichte. Vorhänge nur, wo das Raster Niederschlag belegt.' }));
+  if (list.some((l) => l.type === 'clouds')) rows.push(el('div', { className: 'hint', textContent: 'Wolken, ihre Binnenbewegung und Regenvorhänge: stilisiert, keine Messung von Art, Höhe, Dichte oder Entwicklung. Vorhänge nur, wo das Raster Niederschlag belegt.' }));
   if (list.some((l) => l.type === 'track')) rows.push(el('b', { textContent: 'Zugbahn' }), swatch('#fff', 'beobachtet'), swatch('#b79cff', 'Prognose, Fläche = gelieferte Unsicherheit'));
   if (list.some((l) => l.type === 'warnings')) rows.push(el('b', { textContent: 'Warnstufen' }), ...Object.values(LEVELS).map((v) => swatch(v.color, v.label)));
   const icon = (canvas, text) => { const img = el('img', { src: canvas.toDataURL(), alt: '', width: 16, height: 16 }); return el('div', {}, img, text); };
-  if (list.some((l) => l.type === 'lightning')) rows.push(el('b', { textContent: 'Blitze' }), icon(clusterSwatch(LIGHTNING_COLORS.fresh), `aktiv, bis ${FRESH_MINUTES} min`), icon(clusterSwatch(LIGHTNING_COLORS.older), '10–120 min'), icon(clusterSwatch(LIGHTNING_COLORS.extreme), 'extreme Aktivität'), icon(clusterSwatch(LIGHTNING_COLORS.danger), 'aktuell im Gefahrenradius (Vorgabe der App)'), el('div', { className: 'hint', textContent: 'Räumliche Blitze: Ort und Zeit aus den Daten, Form und Höhe illustrativ.' }));
+  if (list.some((l) => l.type === 'lightning')) rows.push(el('b', { textContent: 'Blitze' }), icon(clusterSwatch(LIGHTNING_COLORS.fresh), `aktiv, bis ${FRESH_MINUTES} min`), icon(clusterSwatch(LIGHTNING_COLORS.older), '10–120 min'), icon(clusterSwatch(LIGHTNING_COLORS.extreme), 'extreme Aktivität'), icon(clusterSwatch(LIGHTNING_COLORS.danger), 'aktuell im Gefahrenradius (Vorgabe der App)'), el('div', { className: 'hint', textContent: `Wolkeneffekte illustrativ: Ort, Zeit und Typ aus den Daten (${Object.values(STRIKE_TYPES).join(', ')}); Kanal, Höhe und Licht sind Gestaltung.` }));
   if (list.some((l) => l.type === 'points')) rows.push(el('b', { textContent: 'Messpunkte' }), ...Object.entries(POINT_KINDS).map(([k, v]) => icon(conditionIcon(k, v.color, false), v.label)), icon(conditionIcon('ice', POINT_KINDS.ice.color, true), 'gestrichelt = Prognose'));
   if (list.some((l) => l.type === 'gauges')) rows.push(el('b', { textContent: 'Pegel' }), icon(gaugeIcon(true), 'mit Wert'), icon(gaugeIcon(false), 'ohne Wert'));
   if (list.some((l) => l.type === 'water-sections')) rows.push(el('b', { textContent: 'Gewässerabschnitte' }), ...Object.values(SECTION_STATUS).map((v) => swatch(v.color, v.label)));
@@ -302,19 +312,19 @@ function setView(id) {
   if (synoptic && map.getCamera().zoom > 5.4) { state.zoomBefore = map.getCamera(); map.setCamera({ zoom: 4.6, pitch: 0, bearing: 0 }); } else if (!synoptic && state.zoomBefore) { map.setCamera({ ...state.zoomBefore, pitch: VIEW_PROFILES[id].camera.pitch }); state.zoomBefore = null; }
   syncViews(); applyTime(); renderLegend(map.listLayers());
 }
-function syncViews() { const c = map.getCapabilities(); for (const b of viewBars) { b.set(state.view, { timeOpen: bar?.isOpen }); b.setCapabilities(c); } }
+function syncViews() { const c = map.getCapabilities(); for (const b of viewBars) { b.set(state.view, { timeOpen: bar?.isOpen }); b.setCapabilities(c); } fxPanel.setCapabilities(c); fxQuick.setCapabilities(c); }
 
 /** Vorschaubilder: eine einzige kleine Hilfskarte, nacheinander gezeichnet und danach abgebaut. */
 async function thumbnails() {
   shots?.cancel();
   const live = times.findLastIndex((t) => Date.parse(t) <= NOW), pick = [...new Set([0, Math.round(live / 3), Math.round((live * 2) / 3), live, Math.round((live + times.length - 1) / 2)])].map((i) => times[i]);
   bar.setThumbnails(pick.map((time) => ({ time })));
-  const job = shots = createSnapshots({ times: pick, make: (host) => { const m = make(host, state.theme); m.setLighting($('lighting').value); return m; },
+  const job = shots = createSnapshots({ times: pick, make: (host) => { const m = make(host, state.theme); m.setLighting(state.fx.lighting, state.fx.lighting === 'auto' ? sunAt(timeline.state().time, map.getCamera().center) : null); return m; },
     draw: (m, time, first) => {
       const min = (Date.parse(time) - NOW) / 60000, gap = SCENARIOS[state.scenario].gap, hidden = gap && min >= gap[0] && min <= gap[1];
       for (const sp of specs) {
         if (sp.type === 'warnings' || sp.type === 'gauges' || sp.type === 'points') continue;
-        const o = { data: sp.at(min, state.run), options: { ...optionsFor(sp, min, state.precip), quality: 'eco', animate: false, effects: false } };
+        const o = { data: sp.at(min, state.run), options: { ...optionsFor(sp, min, state.precip), quality: 'eco', motion: 'static', effects: false } };
         if (first) m.addLayer(sp.id, { type: sp.type, meta: sp.meta, ...o }); else m.updateLayer(sp.id, o);
         m.setLayerVisible(sp.id, shown(sp) && !(hidden && sp.type === 'precipitation'));
       }
@@ -344,21 +354,17 @@ $('clusterText').onclick = () => { map.selectCluster(null); map.endClusterBrowse
 $('stage').addEventListener('keydown', (e) => { if (e.key === 'n') stepCluster(1); if (e.key === 'p') stepCluster(-1); });
 for (const [id, p] of Object.entries(RESOLUTION_PROFILES)) $('profile').append(el('option', { value: id, textContent: p.label }));
 $('profile').onchange = () => { state.profile = $('profile').value; applyTime(); };
-$('effects').onchange = () => { state.effects = $('effects').checked; applyTime(); };
+// Ein Schalterblock, zweimal gezeigt: in der Steuerung und als Kurzwahl über der Karte
+const onFx = (value) => { state.fx = value; fxPanel.set(value); fxQuick.set(value); applyLook(); applyTime(); };
+const fxPanel = createEffectsPanel({ root: $('fxPanel'), value: state.fx, onChange: onFx }), fxQuick = createEffectsPanel({ root: $('fxQuick'), value: state.fx, onChange: onFx });
+$('fxOpen').onclick = () => { const open = $('fxQuick').hidden; $('fxQuick').hidden = !open; $('fxOpen').setAttribute('aria-expanded', String(open)); if (open) $('fxQuick').querySelector('select:not(:disabled),input:not(:disabled)')?.focus(); };
+$('fxQuick').addEventListener('keydown', (e) => { if (e.key === 'Escape') { $('fxQuick').hidden = true; $('fxOpen').setAttribute('aria-expanded', 'false'); $('fxOpen').focus(); } });
 
 // --- Ebenenoptionen ---
 for (const [id, s] of Object.entries(CLOUD_STYLES)) $('cloudStyle').append(el('option', { value: id, textContent: s.label }));
 $('precipMode').onchange = () => { state.precip = $('precipMode').value; applyTime(); };
 $('cloudStyle').onchange = () => { state.cloudStyle = $('cloudStyle').value; applyTime(); };
-for (const [id, label] of Object.entries(QUALITY_LEVELS)) $('cloudQuality').append(el('option', { value: id, textContent: label }));
-$('cloudQuality').value = state.cloudQuality;
-$('cloudQuality').onchange = () => { state.cloudQuality = $('cloudQuality').value; applyTime(); };
-$('cloudAnim').checked = state.cloudAnim;
-$('cloudAnim').onchange = () => { state.cloudAnim = $('cloudAnim').checked; applyTime(); };
-$('curtains').onchange = () => { state.curtains = $('curtains').checked; applyTime(); };
 $('patterns').onchange = () => { state.patterns = $('patterns').value; loadScenario(state.scenario); };
-for (const [id, l] of Object.entries(LIGHT_PROFILES)) $('lighting').append(el('option', { value: id, textContent: l.label }));
-$('lighting').onchange = () => { for (const t of [map, mapB]) t?.setLighting($('lighting').value); };
 
 // --- Vergleich ---
 for (const [id, t] of Object.entries(THEMES)) $('compareTheme').append(el('option', { value: id, textContent: t.label }));
@@ -371,7 +377,7 @@ $('compare').onchange = () => {
     $('mapB').hidden = false; map.resize();
     mapB = make('mapB', $('compareTheme').value);
     fill(mapB, $('compareMode').value);
-    mapB.setLighting($('lighting').value); applyRadii();
+    applyLook(); applyRadii();
     const b = mapB;
     b.on('ready', () => { b.setCamera(map.getCamera(), { animate: false }); if (noGl) return applyTime(); follow(b, map); follow({ map: map.map, getCamera: () => map.getCamera() }, { map: { jumpTo: (c) => mapB === b && b.map.jumpTo(c) } }); applyTime(); });
   } else { mapB?.destroy(); mapB = null; $('mapB').hidden = true; map.resize(); }
@@ -409,8 +415,9 @@ setInterval(() => {
   if (!$('perf').open || document.body.classList.contains('closed') || document.hidden) { frames = 0; return; }
   const d = map.getDiagnostics(), c = d.layers.clouds, l = d.layers.lightning, n = map.getLightningCounts();
   const rows = [['Kartenbilder je Sekunde', frames], ['Zeichenfläche', d.canvas.join(' × ')]];
-  if (c) rows.push(['Wolkenstufe', `${QUALITY_LEVELS[c.level]}${c.quality === 'auto' ? ' (auto)' : ''}`], ['Wolkenbild', c.width ? `${c.width} × ${c.height}` : '–'], ['Schritte / Gebiete', `${c.steps ?? '–'} / ${c.areas ?? '–'}`], ['Rechenzeit', c.ms === null ? '–' : `${c.ms.toFixed(1)} ms`], ['Messung', c.measuredBy ?? '–'], ['GPU-Objekte Wolken', c.objects]);
+  if (c) rows.push(['Wolkenstufe', `${QUALITY_LEVELS[c.level]}${c.quality === 'auto' ? ' (auto)' : ''}`], ['Wolkenbild', c.width ? `${c.width} × ${c.height}` : '–'], ['Schritte / Gebiete', `${c.steps ?? '–'} / ${c.areas ?? '–'}`], ['Rechenzeit', c.ms === null ? '–' : `${c.ms.toFixed(1)} ms`], ['Wolkenbewegung', c.animating ? `${c.motion}, ${c.updates} Schritte` : c.resting ? `${c.motion}, ruht (Gerät zu langsam)` : 'ruht'], ['Blitzlicht gerechnet', c.glows], ['Messung', c.measuredBy ?? '–'], ['GPU-Objekte Wolken', c.objects]);
   if (l) rows.push(['Cluster / Einzelblitze', `${l.clusters} / ${l.strikes}`], ['Blitze gezählt', n ? `${n.clustered + n.individual} von ${n.delivered}` : '–'], ['GPU-Objekte Blitze', l.objects]);
+  const sc = map.getScene?.(); if (sc) rows.push(['Gelände', sc.terrainActive ? `3D, ${sc.exaggeration}-fach` : sc.relief]);
   $('perfBody').replaceChildren(...rows.flatMap(([k, v]) => [el('dt', { textContent: k }), el('dd', { textContent: String(v) })]));
   frames = 0;
 }, 1000);
@@ -422,4 +429,4 @@ $('scenario').onchange = () => loadScenario($('scenario').value);
 useTimes(TIMES);
 map.on('ready', () => { loadScenario(state.scenario); syncCamera(map.getCamera()); document.body.dataset.ready = '1'; });
 map.on('error', (e) => console.warn('Karte:', e?.message ?? e));
-window.pmeLab = { map, get timeline() { return timeline; }, get bar() { return bar; }, setView, loadScenario, setTheme, state, applyTime, specs: () => specs };
+window.pmeLab = { map, get timeline() { return timeline; }, get bar() { return bar; }, setView, loadScenario, setTheme, state, applyTime, applyLook, specs: () => specs };

@@ -5,16 +5,16 @@ import { STRIKE_COLORS } from './cluster-profiles.js';
 import { rgb } from './cluster-renderer.js';
 
 export const SHAPES = Object.freeze({ cross: 0, plus: 1, star: 2 });
-const STRIDE = 11;
+const STRIDE = 12;
 const VS = `#version 300 es
 uniform mat4 u_matrix; uniform vec2 u_viewport;
-in vec2 a_pos; in vec4 a_color; in vec4 a_form; in float a_extreme; // Form: Radius, Strich, Leuchten, Gestalt
+in vec3 a_pos; in vec4 a_color; in vec4 a_form; in float a_extreme; // Form: Radius, Strich, Leuchten, Gestalt
 out vec2 v_p; flat out vec4 v_c, v_f; flat out float v_x;
 void main(){
   vec2 q=vec2(float(gl_VertexID&1), float(gl_VertexID>>1))*2.0-1.0;
   float half_=a_form.w<0.5?a_form.x*(a_extreme>0.5?1.92:1.0)*1.5+(a_extreme>0.5?8.0:a_form.z*1.6+1.5):17.0;
   v_p=q*half_; v_c=a_color; v_f=a_form; v_x=a_extreme;
-  vec4 P=u_matrix*vec4(a_pos,0.0,1.0); P.xy+=q*half_/(u_viewport*0.5)*P.w; gl_Position=P;
+  vec4 P=u_matrix*vec4(a_pos,1.0); P.xy+=q*half_/(u_viewport*0.5)*P.w; gl_Position=P;
 }`;
 const FS = `#version 300 es
 precision highp float; uniform float u_opacity, u_dpr, u_light; uniform vec3 u_purple, u_halo;
@@ -55,7 +55,7 @@ void main(){
 export function createStrikeRenderer(gl, pool) {
   const { p, u } = pool.program(VS, FS), vao = pool.vertexArray(), buffer = pool.buffer();
   gl.bindVertexArray(vao); gl.bindBuffer(gl.ARRAY_BUFFER, buffer);
-  for (const [name, size, offset] of [['a_pos', 2, 0], ['a_color', 4, 8], ['a_form', 4, 24], ['a_extreme', 1, 40]]) {
+  for (const [name, size, offset] of [['a_pos', 3, 0], ['a_color', 4, 12], ['a_form', 4, 28], ['a_extreme', 1, 44]]) {
     const loc = gl.getAttribLocation(p, name);
     gl.enableVertexAttribArray(loc); gl.vertexAttribPointer(loc, size, gl.FLOAT, false, STRIDE * 4, offset); gl.vertexAttribDivisor(loc, 1);
   }
@@ -64,13 +64,13 @@ export function createStrikeRenderer(gl, pool) {
   const cache = new Map(), color = (hex) => { if (!cache.has(hex)) cache.set(hex, rgb(hex)); return cache.get(hex); };
   return {
     /** Ältere zuerst, Gefahr zuletzt: aktuelle Gefahr liegt immer oben. */
-    upload(items, at) {
+    upload(items, at, ground = () => 0) {
       origin = at; count = items.length;
       const data = new Float32Array(count * STRIDE);
       const rank = (i) => (i.danger ? 2 : 0) + (i.extreme ? 1 : 0);
       [...items].sort((a, b) => rank(a) - rank(b) || b.age - a.age).forEach((i, n) => {
         const m = mercator([i.lon, i.lat]), c = color(i.color);
-        data.set([m.x - at.x, m.y - at.y, c[0], c[1], c[2], i.opacity ?? 1, i.radius, i.weight, i.glow ?? 0, i.shape, i.extreme ? 1 : 0], n * STRIDE);
+        data.set([m.x - at.x, m.y - at.y, ground([i.lon, i.lat]), c[0], c[1], c[2], i.opacity ?? 1, i.radius, i.weight, i.glow ?? 0, i.shape, i.extreme ? 1 : 0], n * STRIDE);
       });
       gl.bindBuffer(gl.ARRAY_BUFFER, buffer); gl.bufferData(gl.ARRAY_BUFFER, data, gl.DYNAMIC_DRAW);
     },

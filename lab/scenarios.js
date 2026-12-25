@@ -67,11 +67,13 @@ export const warning = (id, phenomenon, level, center, km, onsetMin, expiresMin,
  * Zusammenhängende Blitzzelle: wandert, wird stärker und schwächer. Jeder Blitz hat eine feste ID und Zeit;
  * alle Szenarien liefern nur Ereignisse bis zum gewählten Zeitpunkt.
  */
+/** Erfundene Typen (nur im Labor): rund die Hälfte in der Wolke, ein Drittel zum Boden, der Rest bewusst ohne Angabe. */
+const kindOf = (i, seed) => { const h = hash(i * 3.7 + seed * 11); return h < 0.5 ? { strikeType: 'ic' } : h < 0.84 ? { strikeType: 'cg' } : {}; };
 function cellStrikes(c, prefix) {
   const from = c.from ?? -240, to = c.to ?? 60, out = [];
   for (let i = 0; i < c.n; i++) {
     const at = from + hash(i * 1.37 + c.seed) * (to - from), angle = hash(i + c.seed * 3) * Math.PI * 2, r = Math.sqrt(-Math.log(1 - hash(i * 2.1 + c.seed * 7) * 0.96)) * 0.62;
-    out.push(feature({ type: 'Point', coordinates: [((c.lon + (c.dLon ?? 0) * (at / 60) + Math.cos(angle) * r * c.rx + 540) % 360) - 180, c.lat + (c.dLat ?? 0) * (at / 60) + Math.sin(angle) * r * c.ry] }, { id: `${prefix}${i}`, time: NOW + Math.round(at * 60000), source: 'Simulation' }));
+    out.push(feature({ type: 'Point', coordinates: [((c.lon + (c.dLon ?? 0) * (at / 60) + Math.cos(angle) * r * c.rx + 540) % 360) - 180, c.lat + (c.dLat ?? 0) * (at / 60) + Math.sin(angle) * r * c.ry] }, { id: `${prefix}${i}`, time: NOW + Math.round(at * 60000), source: 'Simulation', ...kindOf(i, c.seed) }));
   }
   return out;
 }

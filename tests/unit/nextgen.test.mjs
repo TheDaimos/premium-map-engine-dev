@@ -8,7 +8,7 @@ import { trackData } from '../../src/layers/track.js';
 import { cellAt, mergeGrids, toMercator, toMercatorValues, renderPrecise, renderSoft, validateGrid } from '../../src/layers/raster-field.js';
 import { VIEW_PROFILES, planView, capabilities } from '../../src/views/profiles.js';
 import { createFlashQueue } from '../../src/fx/flash-queue.js';
-import { flashMemory, setRoofs, roofAt } from '../../src/fx/storm-bus.js';
+import { flashMemory, setBodies, getBodies } from '../../src/fx/storm-bus.js';
 import { pinLift } from '../../src/lightning/cluster-renderer.js';
 
 const grid = (w, h, fn, box = {}) => ({ west: 0, east: w, south: 40, north: 40 + h, width: w, height: h, unit: 'hPa', level: 'msl', values: Array.from({ length: w * h }, (_, i) => fn(i % w, Math.floor(i / w))), ...box });
@@ -197,13 +197,12 @@ test('UX-01: Ansichten ändern nur Darstellung; Classic ohne neue Effekte; Fehle
 });
 
 test('ATM-06: Blitz-Gedächtnis übersteht Neuaufbau und Lieferlücken; Wolkenbasis begrenzt den Kanal', () => {
-  const map = {}, list = [{ id: 'a' }, { id: 'b' }], play = (q, from = 0) => { const out = []; for (let t = from; t < from + 20; t += 0.1) { const r = q.at(t); if (r.strike && r.intensity === 1 && !out.includes(r.strike.id)) out.push(r.strike.id); } return out; };
+  const map = {}, list = [{ id: 'a' }, { id: 'b' }], play = (q, from = 0) => { const out = []; for (let t = from; t < from + 20; t += 0.1) { const r = q.at(t); if (r.strike && r.age === 0 && !out.includes(r.strike.id)) out.push(r.strike.id); } return out; };
   const first = createFlashQueue({ memory: flashMemory(map, 'x') }); first.sync(list);
   assert.deepEqual(play(first), ['a', 'b']);
   first.sync([]); first.sync(list); assert.deepEqual(play(first, 40), []);
   const again = createFlashQueue({ memory: flashMemory(map, 'x') }); again.sync(list); assert.deepEqual(play(again), [], 'Stilwechsel löst nichts erneut aus');
-  setRoofs(map, [{ x: 0.5, y: 0.5, radius: 0.01, top: 0.003 }]);
-  assert.equal(roofAt(map, 0.501, 0.5), 0.003); assert.equal(roofAt(map, 0.6, 0.5), null);
+  setBodies(map, () => [{ id: 'a' }]); assert.equal(getBodies(map).length, 1); setBodies(map, null); assert.deepEqual(getBodies(map), []);
 });
 
 import { geometryProblem } from '../../src/core/geo.js';

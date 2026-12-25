@@ -8,19 +8,19 @@ const GLYPH = 96, FONT = 72;
 
 const VS = `#version 300 es
 uniform mat4 u_matrix; uniform vec2 u_viewport; uniform float u_lift;
-in vec2 a_pos; in vec4 a_data; // Größe, Zustand, Auswahl, Anzahl
+in vec3 a_pos; in vec4 a_data; // Größe, Zustand, Auswahl, Anzahl
 out vec2 v_p; flat out vec4 v_s;
 void main(){
   vec2 q=vec2(float(gl_VertexID&1), float(gl_VertexID>>1))*2.0-1.0;
   float half_=a_data.x*0.5+34.0;
   v_p=q*half_*vec2(1.0,-1.0); v_s=a_data;
-  vec4 P=u_matrix*vec4(a_pos,0.0,1.0);
+  vec4 P=u_matrix*vec4(a_pos,1.0);
   P.xy+=(q*half_+vec2(0.0,u_lift>0.0?u_lift+a_data.x*0.5:0.0))/(u_viewport*0.5)*P.w; gl_Position=P;
 }`;
 // Führungslinie: verbindet eine angehobene Bubble mit ihrem unveränderten Ort am Boden.
 const PIN_VS = `#version 300 es
-uniform mat4 u_matrix; uniform vec2 u_viewport; uniform float u_lift; in vec2 a_pos; in vec4 a_data; out vec2 v_p; flat out vec2 v_s;
-void main(){ vec2 q=vec2(float(gl_VertexID&1)*2.0-1.0,float(gl_VertexID>>1)); vec2 at=vec2(q.x*13.0,mix(-8.0,u_lift,q.y)); v_p=at; v_s=vec2(a_data.y,u_lift); vec4 P=u_matrix*vec4(a_pos,0.0,1.0); P.xy+=at/(u_viewport*0.5)*P.w; gl_Position=P; }`;
+uniform mat4 u_matrix; uniform vec2 u_viewport; uniform float u_lift; in vec3 a_pos; in vec4 a_data; out vec2 v_p; flat out vec2 v_s;
+void main(){ vec2 q=vec2(float(gl_VertexID&1)*2.0-1.0,float(gl_VertexID>>1)); vec2 at=vec2(q.x*13.0,mix(-8.0,u_lift,q.y)); v_p=at; v_s=vec2(a_data.y,u_lift); vec4 P=u_matrix*vec4(a_pos,1.0); P.xy+=at/(u_viewport*0.5)*P.w; gl_Position=P; }`;
 const PIN_FS = `#version 300 es
 precision highp float; uniform vec3 u_colors[3]; uniform float u_opacity, u_dpr; in vec2 v_p; flat in vec2 v_s; out vec4 o;
 void main(){ vec3 c=u_colors[int(v_s.x+0.5)]; float g=length(v_p*vec2(1.0,2.1)), foot=exp(-g*g/34.0)*0.75+clamp((2.6-g)*u_dpr+0.5,0.0,1.0);
@@ -107,10 +107,10 @@ function digitAtlas() {
 
 export function createClusterRenderer(gl, pool) {
   const { p, u } = pool.program(VS, FS), pin = pool.program(PIN_VS, PIN_FS), pinVao = pool.vertexArray(), vao = pool.vertexArray(), buffer = pool.buffer(), atlas = pool.texture(), digits = digitAtlas();
-  for (const [program, array] of [[p, vao], [pin.p, pinVao]]) for (const [name, size, offset] of [['a_pos', 2, 0], ['a_data', 4, 8]]) {
+  for (const [program, array] of [[p, vao], [pin.p, pinVao]]) for (const [name, size, offset] of [['a_pos', 3, 0], ['a_data', 4, 12]]) {
     gl.bindVertexArray(array); gl.bindBuffer(gl.ARRAY_BUFFER, buffer);
     const loc = gl.getAttribLocation(program, name);
-    gl.enableVertexAttribArray(loc); gl.vertexAttribPointer(loc, size, gl.FLOAT, false, 24, offset); gl.vertexAttribDivisor(loc, 1);
+    gl.enableVertexAttribArray(loc); gl.vertexAttribPointer(loc, size, gl.FLOAT, false, 28, offset); gl.vertexAttribDivisor(loc, 1);
   }
   gl.bindVertexArray(null);
   gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, atlas);
@@ -124,12 +124,12 @@ export function createClusterRenderer(gl, pool) {
 
   return {
     /** Südlichere Cluster liegen vorn, der ausgewählte ganz oben – wie im Original. */
-    upload(clusters, selectedId, at) {
+    upload(clusters, selectedId, at, ground = () => 0) {
       origin = at; count = clusters.length;
-      const sorted = [...clusters].sort((a, b) => (a.id === selectedId) - (b.id === selectedId) || b.lat - a.lat), data = new Float32Array(count * 6);
+      const sorted = [...clusters].sort((a, b) => (a.id === selectedId) - (b.id === selectedId) || b.lat - a.lat), data = new Float32Array(count * 7);
       sorted.forEach((c, i) => {
         const m = mercator([c.lon, c.lat]);
-        data.set([m.x - at.x, m.y - at.y, Math.round(c.size), c.state === 'active' ? 0 : c.state === 'extreme' ? 2 : 1, c.id === selectedId ? 1 : 0, c.count], i * 6);
+        data.set([m.x - at.x, m.y - at.y, ground([c.lon, c.lat]), Math.round(c.size), c.state === 'active' ? 0 : c.state === 'extreme' ? 2 : 1, c.id === selectedId ? 1 : 0, c.count], i * 7);
       });
       gl.bindBuffer(gl.ARRAY_BUFFER, buffer); gl.bufferData(gl.ARRAY_BUFFER, data, gl.DYNAMIC_DRAW);
     },

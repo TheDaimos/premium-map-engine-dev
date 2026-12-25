@@ -53,3 +53,10 @@
 @media (max-width:400px){.pme-time:not([data-open]) .pme-time-back,.pme-time:not([data-open]) .pme-time-forward{display:none}}
 @media (max-height:500px){.pme-views button{flex-direction:row;min-height:36px;padding:3px 8px}.pme-time-thumbs{display:none!important}.pme-time-ticks{display:none}.pme-time-scale{height:27px}.pme-time button{min-height:36px;height:36px}.pme-time .pme-time-play{width:36px;height:36px}.pme-time-label{max-width:none}}
 @media (prefers-reduced-motion:reduce){.pme-views button,.pme-time svg{transition:none}}
+.pme-effects{display:grid;gap:6px;font:13px/1.35 system-ui,sans-serif;color:#dfe6ee}
+.pme-effects label{display:flex;align-items:center;justify-content:space-between;gap:10px;min-height:34px;margin:0}
+.pme-effects select{flex:0 1 56%;min-width:0;min-height:34px;padding:5px 8px;border-radius:8px;border:1px solid #24405f;background:#11263f;color:#dfe6ee;font:inherit}
+.pme-effects input[type=checkbox]{appearance:none;flex:none;width:38px;height:22px;margin:0;border-radius:99px;border:1px solid #35516f;background:#0c1c2f radial-gradient(circle at 10px 50%,#8fa4bd 0 7px,transparent 7.5px);cursor:pointer}
+.pme-effects input[type=checkbox]:checked{border-color:#d9b76a;background:#3a3018 radial-gradient(circle at 26px 50%,#f0d08c 0 7px,transparent 7.5px)}
+.pme-effects :focus-visible{outline:2px solid #f0d08c;outline-offset:2px}
+.pme-effects :disabled{opacity:.4;cursor:not-allowed}

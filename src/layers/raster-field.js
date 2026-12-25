@@ -144,7 +144,7 @@ function boxBlur(src, w, h, r) {
 }
 
 /** Weich: Kern unverändert (Farbe und Deckung), außen ein auslaufender Saum. Nie in Gebiete ohne Abdeckung. */
-export function renderSoft(field, { radius = 10 } = {}) {
+export function renderSoft(field, { radius = 14 } = {}) {
   const { width: w, height: h, mask } = field;
   const core = renderPrecise(field);
   const planes = [0, 1, 2, 3].map(() => new Float32Array(w * h));
@@ -160,7 +160,7 @@ export function renderSoft(field, { radius = 10 } = {}) {
     const a = blurred[3][i];
     if (a <= 0.004) continue;
     for (let k = 0; k < 3; k++) out[i * 4 + k] = blurred[k][i] / a;
-    out[i * 4 + 3] = Math.min(140, a * 255 * 1.15);
+    out[i * 4 + 3] = Math.min(165, 255 * (1 - (1 - a) ** 1.9) * 0.92);
   }
   return out;
 }
@@ -245,7 +245,7 @@ export const precipitationLayer = {
       validateGrid(grid);
       const scale = opts.scale ?? Math.min(8, Math.max(2, Math.floor(1100 / Math.max(grid.width, grid.height))));
       const field = opts.mode === 'smooth' ? toMercatorSmooth(grid, scale) : toMercator(grid, scale);
-      const rgba = opts.mode === 'precise' ? renderPrecise(field) : opts.mode === 'smooth' ? renderSmooth(field, { radius: Math.max(2, Math.round(scale * 0.6)) }) : renderSoft(field, { radius: opts.radius ?? 9 });
+      const rgba = opts.mode === 'precise' ? renderPrecise(field) : opts.mode === 'smooth' ? renderSmooth(field, { radius: Math.max(2, Math.round(scale * 0.6)) }) : renderSoft(field, { radius: opts.radius ?? Math.max(6, Math.round(scale * 2.1)) });
       const gaps = renderNoData(field);
       for (let i = 3; i < rgba.length; i += 4) if (!field.mask[(i - 3) / 4]) rgba.set(gaps.subarray(i - 3, i + 1), i - 3);
       return { url: toDataUrl(rgba, field.width, field.height), coordinates: corners(grid) };

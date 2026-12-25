@@ -1,0 +1,18 @@
+{
+ "tiles": [
+  "{z}/{x}/{y}.webp"
+ ],
+ "encoding": "terrarium",
+ "tileSize": 512,
+ "minzoom": 3,
+ "maxzoom": 6,
+ "bounds": [
+  3.0,
+  44.0,
+  17.0,
+  57.0
+ ],
+ "attribution": "Gelände: NASA SRTM30 (30″, rund 900 m)",
+ "resolutionM": 900,
+ "note": "Echte Höhen, grobe Auflösung. Einzelne Gipfel und Deiche sind darin nicht enthalten."
+}
