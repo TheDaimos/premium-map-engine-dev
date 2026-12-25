@@ -90,6 +90,7 @@ body.full header,body.full #panel,body.full #timeline,body.full #viewsBottom{dis
   #clusterText{min-width:96px}
   #tools button{width:42px;height:42px}
   #info{position:absolute;right:8px;left:8px;top:auto;bottom:8px;width:auto;max-height:46%;z-index:5;background:#0a1a2ef5;border:1px solid var(--gold);border-radius:12px}
+  .maplibregl-ctrl.maplibregl-ctrl-attrib{font-size:11px}
   #legend{right:auto;left:calc(8px + var(--sl));bottom:40px;max-height:calc(100% - 120px)}
   #maps{flex-direction:column}.map+.map{border-left:0;border-top:2px solid var(--gold)}
 }

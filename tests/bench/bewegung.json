@@ -1,23 +1,23 @@
 {
  "A": {
-  "ms": 331,
-  "aenderung10s": 3.45,
-  "aenderung30s": 4.41,
+  "ms": 239,
+  "aenderung10s": 2.4,
+  "aenderung30s": 3.29,
   "bildschritt": 0.09,
   "vorrechnen_ms": 0
  },
  "B": {
-  "ms": 326,
-  "aenderung10s": 1.67,
-  "aenderung30s": 3.57,
-  "bildschritt": 0.34,
-  "vorrechnen_ms": 234
+  "ms": 259,
+  "aenderung10s": 1.17,
+  "aenderung30s": 2.49,
+  "bildschritt": 0.23,
+  "vorrechnen_ms": 338
  },
  "C": {
-  "ms": 316,
-  "aenderung10s": 1.55,
-  "aenderung30s": 2.5,
-  "bildschritt": 0.04,
+  "ms": 232,
+  "aenderung10s": 1.07,
+  "aenderung30s": 1.79,
+  "bildschritt": 0.05,
   "vorrechnen_ms": 0
  }
 }

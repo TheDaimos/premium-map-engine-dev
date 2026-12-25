@@ -7,7 +7,7 @@ import { anchorId } from '../core/layer-manager.js';
 
 export const ATTRIBUTION = Object.freeze({
   openfreemap: '<a href="https://openfreemap.org" target="_blank" rel="noopener">OpenFreeMap</a> © <a href="https://www.openmaptiles.org/" target="_blank" rel="noopener">OpenMapTiles</a> Daten von <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a>',
-  offline: 'Geografie: Natural Earth (gemeinfrei)',
+  offline: 'Karte: Natural Earth',
 });
 
 /** Gradnetz: rechnerisch erzeugt, keine Kartendaten. */

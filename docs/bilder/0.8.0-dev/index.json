@@ -50,7 +50,7 @@
   "dpr": 1
  },
  "ansichten/06-schalter": {
-  "text": "Schalterblock für Bewegung, Blitze, Gelände, Licht und Qualität",
+  "text": "Schalterblock für Bewegung, Blitze, Gelände, Licht und Qualität (Aufnahme im Standbildmodus, daher Bewegung aus)",
   "version": "0.8.0-dev",
   "scenario": "X01 · Hauptszene im Abendlicht",
   "theme": "horizont",
@@ -410,7 +410,7 @@
   "dpr": 2
  },
  "geraete/08-handy-schalter": {
-  "text": "Handy hoch: Schalterblock",
+  "text": "Handy hoch: Schalterblock (Standbildmodus)",
   "version": "0.8.0-dev",
   "scenario": "X16 · Handy und Tablet",
   "theme": "horizont",
@@ -418,6 +418,46 @@
   "mode": "Kombiniert",
   "size": "390×844",
   "dpr": 2
+ },
+ "geraete/09-tablet-hoch": {
+  "text": "Tablet hoch: alles zugleich",
+  "version": "0.8.0-dev",
+  "scenario": "X15 · Alles zugleich",
+  "theme": "horizont",
+  "quality": "Hoch",
+  "mode": "Kombiniert",
+  "size": "820×1180",
+  "dpr": 1.5
+ },
+ "geraete/10-tablet-quer": {
+  "text": "Tablet quer: Alpen",
+  "version": "0.8.0-dev",
+  "scenario": "X12 · Gelände: Alpen",
+  "theme": "horizont",
+  "quality": "Hoch",
+  "mode": null,
+  "size": "1180×820",
+  "dpr": 1.5
+ },
+ "geraete/11-symbole-4x": {
+  "text": "Wind bei Sturm, Pegel, Messstellen und Warnzeichen bei 4-facher Pixeldichte",
+  "version": "0.8.0-dev",
+  "scenario": "X19 · Symbole in 4×",
+  "theme": "horizont",
+  "quality": null,
+  "mode": null,
+  "size": "420×330",
+  "dpr": 4
+ },
+ "geraete/12-ersatzkarte": {
+  "text": "Ersatzkarte ohne WebGL: Fachdaten bleiben sichtbar",
+  "version": "0.8.0-dev",
+  "scenario": "W14 · Küste und Sturmflut",
+  "theme": "horizont",
+  "quality": null,
+  "mode": null,
+  "size": "1440×860",
+  "dpr": 1
  },
  "niederschlag/01-interpoliert": {
   "text": "Radaransicht, interpoliert",
@@ -457,6 +497,106 @@
   "quality": "Hoch",
   "mode": null,
   "size": "1920×1080",
+  "dpr": 1
+ },
+ "stile/01-platin": {
+  "text": "Kartenstil Platin",
+  "version": "0.8.0-dev",
+  "scenario": "X01 · Hauptszene im Abendlicht",
+  "theme": "platin",
+  "quality": "Mittel",
+  "mode": "Kombiniert",
+  "size": "1000×640",
+  "dpr": 1
+ },
+ "stile/02-bronze": {
+  "text": "Kartenstil Bronze",
+  "version": "0.8.0-dev",
+  "scenario": "X01 · Hauptszene im Abendlicht",
+  "theme": "bronze",
+  "quality": "Mittel",
+  "mode": "Kombiniert",
+  "size": "1000×640",
+  "dpr": 1
+ },
+ "stile/03-graphit": {
+  "text": "Kartenstil Graphit",
+  "version": "0.8.0-dev",
+  "scenario": "X01 · Hauptszene im Abendlicht",
+  "theme": "graphit",
+  "quality": "Mittel",
+  "mode": "Kombiniert",
+  "size": "1000×640",
+  "dpr": 1
+ },
+ "stile/04-mitternacht": {
+  "text": "Kartenstil Mitternachtsblau",
+  "version": "0.8.0-dev",
+  "scenario": "X01 · Hauptszene im Abendlicht",
+  "theme": "mitternacht",
+  "quality": "Mittel",
+  "mode": "Kombiniert",
+  "size": "1000×640",
+  "dpr": 1
+ },
+ "stile/05-meteo-light": {
+  "text": "Kartenstil Meteo Light",
+  "version": "0.8.0-dev",
+  "scenario": "X01 · Hauptszene im Abendlicht",
+  "theme": "meteo-light",
+  "quality": "Mittel",
+  "mode": "Kombiniert",
+  "size": "1000×640",
+  "dpr": 1
+ },
+ "stile/06-meteo-dark": {
+  "text": "Kartenstil Meteo Dark",
+  "version": "0.8.0-dev",
+  "scenario": "X01 · Hauptszene im Abendlicht",
+  "theme": "meteo-dark",
+  "quality": "Mittel",
+  "mode": "Kombiniert",
+  "size": "1000×640",
+  "dpr": 1
+ },
+ "stile/07-aurora-dark": {
+  "text": "Kartenstil Aurora Dark",
+  "version": "0.8.0-dev",
+  "scenario": "X01 · Hauptszene im Abendlicht",
+  "theme": "aurora-dark",
+  "quality": "Mittel",
+  "mode": "Kombiniert",
+  "size": "1000×640",
+  "dpr": 1
+ },
+ "stile/08-aurora-light": {
+  "text": "Kartenstil Aurora Light",
+  "version": "0.8.0-dev",
+  "scenario": "X01 · Hauptszene im Abendlicht",
+  "theme": "aurora-light",
+  "quality": "Mittel",
+  "mode": "Kombiniert",
+  "size": "1000×640",
+  "dpr": 1
+ },
+ "stile/09-aurora-color": {
+  "text": "Kartenstil Aurora Color",
+  "version": "0.8.0-dev",
+  "scenario": "X01 · Hauptszene im Abendlicht",
+  "theme": "aurora-color",
+  "quality": "Mittel",
+  "mode": "Kombiniert",
+  "size": "1000×640",
+  "dpr": 1
+ },
+ "stile/10-horizont": {
+  "text": "Kartenstil Horizont",
+  "version": "0.8.0-dev",
+  "scenario": "X01 · Hauptszene im Abendlicht",
+  "theme": "horizont",
+  "quality": "Mittel",
+  "mode": "Kombiniert",
+  "size": "1000×640",
   "dpr": 1
  },
  "synoptik/01-tief-nacht": {
@@ -659,6 +799,26 @@
   "size": "1240×760",
   "dpr": 1
  },
+ "vergleich/17-vorher-nachher-alpen": {
+  "text": "0.7.0-dev und 0.8.0-dev, gleiches Szenario und gleiche Kamera: alpen",
+  "version": "0.8.0-dev",
+  "scenario": "calm",
+  "theme": "horizont",
+  "quality": null,
+  "mode": null,
+  "size": "1240×760",
+  "dpr": 1
+ },
+ "vergleich/18-vorher-nachher-classic-cluster": {
+  "text": "0.7.0-dev und 0.8.0-dev, gleiches Szenario und gleiche Kamera: classic-cluster",
+  "version": "0.8.0-dev",
+  "scenario": "europe",
+  "theme": "mitternacht",
+  "quality": null,
+  "mode": null,
+  "size": "1240×760",
+  "dpr": 1
+ },
  "vergleich/30-kanal-vier-winkel": {
   "text": "Derselbe Kanal in der Wolke aus vier Neigungen: Teile verschwinden im Volumen",
   "version": "0.8.0-dev",
@@ -710,7 +870,7 @@
   "dpr": 1
  },
  "wasser/03-nacht": {
-  "text": "Mondlicht auf dem Wasser",
+  "text": "Nacht: Das Wasser bleibt dunkel, nur ein schwacher Schimmer",
   "version": "0.8.0-dev",
   "scenario": "A · Ruhige Wetterlage",
   "theme": "horizont",
