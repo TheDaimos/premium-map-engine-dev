@@ -41,11 +41,12 @@ Vollständigkeit: In jeder Stufe ist die Summe aus Clustermitgliedern und Einzel
 ## Dauerlauf
 `python3 tests/bench/soak.py 15` und `30`: Bewegung, Blitze, Gelände und Wiedergabe im Minutenwechsel, dazu Stil- und Ansichtswechsel und ein Kontextverlust; 480×420, Eco. Protokoll je Minute.
 
-| | 15 Minuten | 30 Minuten |
+| | 15 Minuten, Endstand | 30 Minuten, vorletzter Stand |
 |---|---|---|
-| Skriptspeicher mit Wolken | 142–155 MB | 142–156 MB; ab Minute 11 von 154,3 auf 155,6 MB |
-| Bilder in 4 s: bewegt / verborgen / Effekte aus | 9 / 0 / 0 | 10 / 0 / 0 |
-| Fehler | 2 bei Kontextverlust, danach behoben | 0 |
+| Skriptspeicher mit bewegten Wolken | 142–154 MB; Minute 11 und 13 gleich | 142–156 MB; ab Minute 11 von 154,3 auf 155,6 MB |
+| Bilder in 4 s: bewegt / verborgen / Effekte aus | 11 / 0 / 0 | 10 / 0 / 0 |
+| Fehler | 0 | 0 |
 
-- Der 15-Minuten-Lauf deckte den Fehler beim Kontextverlust mit 3D-Gelände auf; der 30-Minuten-Lauf lief mit der Behebung. Danach änderten sich nur noch Schrittweiten im Wolkenshader, das Gewicht des Regenvorhangs, eine Diagnosezahl und Texte.
-- **Stilwechsel:** Zwischen Minute 11 und 30 wuchsen Texturen von 231 auf 273, Puffer von 253 auf 312 und Vertexlisten von 169 auf 258. Solche kleinen Reste hinterlässt MapLibre auch ohne PME; sie werden erst mit `destroy()` frei. Programme (14) und Zeichenziele (6) von PME bleiben gleich.
+- Ein erster 15-Minuten-Lauf deckte einen Fehler beim Kontextverlust mit 3D-Gelände auf; beide Läufe der Tabelle enthalten die Behebung.
+- Nach dem 30-Minuten-Lauf änderten sich nur Schrittweiten und Regenvorhang im Wolkenshader, eine Diagnosezahl, die Quellenzeile und Abstände im Labor.
+- **Stilwechsel:** Im 30-Minuten-Lauf wuchsen zwischen Minute 11 und 30 Texturen von 231 auf 273, Puffer von 253 auf 312 und Vertexlisten von 169 auf 258. Solche kleinen Reste hinterlässt MapLibre auch ohne PME; sie werden erst mit `destroy()` frei. Programme (14) und Zeichenziele (6) von PME bleiben gleich.
