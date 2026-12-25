@@ -34,5 +34,14 @@ export function boundsOfRing(ring) {
   return [[w, s], [e, n]];
 }
 
+/** Prüft Koordinaten einer GeoJSON-Geometrie; liefert null oder den Grund der Ablehnung. */
+export function geometryProblem(geometry) {
+  if (!geometry) return 'keine Fläche geliefert';
+  const depth = { Point: 0, LineString: 1, MultiPoint: 1, Polygon: 2, MultiLineString: 2, MultiPolygon: 3 }[geometry.type];
+  if (depth === undefined) return `Geometrie ${geometry.type} wird nicht unterstützt`;
+  const ok = (c, d) => (d === 0 ? Array.isArray(c) && Number.isFinite(c[0]) && Number.isFinite(c[1]) && Math.abs(c[0]) <= 540 && Math.abs(c[1]) <= 90 : Array.isArray(c) && c.length > 0 && c.every((x) => ok(x, d - 1)));
+  return ok(geometry.coordinates, depth) ? null : 'ungültige Koordinaten';
+}
+
 export const featureCollection = (features = []) => ({ type: 'FeatureCollection', features });
 export const feature = (geometry, properties = {}, id) => (id === undefined ? { type: 'Feature', geometry, properties } : { type: 'Feature', id, geometry, properties });

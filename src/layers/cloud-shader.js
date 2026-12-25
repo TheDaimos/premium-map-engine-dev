@@ -52,7 +52,8 @@ void main(){
       if(i>=u_steps||t>t1||alpha>0.985) break;
       vec3 p=ro+rd*t; vec4 v=vol(p);
       float far=-((v.r-0.5)*2.0*R-u_shrink)-slack;                          // sicherer leerer Abstand
-      if(far>0.0){ t+=max(far,ds); continue; }
+      // Nach dem Sprung wieder auf das versetzte Schrittraster: sonst träfen alle Strahlen gleich auf und es entstünde eine Maserung.
+      if(far>0.0){ float next=t0+(floor((t+far-t0)/ds-dither)+dither)*ds; t=next>t+ds*0.25?next:t+ds; continue; }
       float d=shape(p,v,true);
       if(d<=0.004){ t+=ds; continue; }
       if(first<0.0) first=t;

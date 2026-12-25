@@ -13,6 +13,17 @@ export const VIEW_PROFILES = Object.freeze({
 });
 export const VIEW_IDS = Object.freeze(Object.keys(VIEW_PROFILES));
 
+/**
+ * Vorschläge für Anwendungen: welche Ansichten, Bedienteile und Vorgaben zu einer Einbettung passen.
+ * Reine Empfehlung – die Anwendung entscheidet. Classic bleibt in GewitterRadar der Startzustand.
+ */
+export const CONSUMER_PROFILES = Object.freeze({
+  gewitterradar: { label: 'GewitterRadar', start: 'classic', views: ['classic', 'storm3d', 'radar', 'synoptic', 'hazard', 'time'], timeline: 'compact', interactive: true, clouds: { quality: 'auto' } },
+  'wsp-compact': { label: 'Weather Station Premium, kompakt', start: 'radar', views: [], timeline: 'none', interactive: false, clouds: { quality: 'eco', animate: false } },
+  'wsp-expanded': { label: 'Weather Station Premium, aufgeklappt', start: 'hazard', views: ['radar', 'hazard', 'synoptic', 'time'], timeline: 'compact', interactive: true, clouds: { quality: 'auto' } },
+  'wsp-pro': { label: 'WSP PRO, Vollansicht', start: 'storm3d', views: ['storm3d', 'radar', 'synoptic', 'hazard', 'time'], timeline: 'expanded', interactive: true, clouds: { quality: 'auto' } },
+});
+
 /** Berechnet Sichtbarkeit und Optionen je Ebene. Fehlende Daten werden benannt, nicht ersetzt. */
 export function planView(id, layers, overrides = new Map()) {
   const p = VIEW_PROFILES[id];

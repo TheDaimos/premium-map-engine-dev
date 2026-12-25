@@ -2,6 +2,7 @@
 // Die WeatherRouter-Formen sind noch NICHT an echten Antworten geprüft (siehe docs/ADAPTER.md).
 import { feature, featureCollection, assertLngLat } from '../core/geo.js';
 import { normalizeMeta } from '../core/contract.js';
+import { normalizeFrame } from '../synoptic/frame.js';
 
 /** Stationsliste [{lat,lon,...}] -> Punkt-FeatureCollection. */
 export function stationsToPoints(list = [], semantics = 'observation') {
@@ -77,12 +78,23 @@ export function fromWeatherStationPro(input) {
 
 const HEALTH = { ok: 'ok', fresh: 'ok', stale: 'stale', partial: 'partial', missing: 'missing', error: 'missing' };
 /**
+ * Synoptik: Frame laut src/synoptic/frame.js. Ungültige Angaben (Stationsdruck, falsche Einheit, fehlender Lauf) werden abgelehnt, nicht geraten.
+ */
+export function synopticToLayer(frame, { simulated = false, options } = {}) {
+  let f;
+  try { f = normalizeFrame(frame); } catch (error) { return { layers: [], rejected: [{ what: frame?.product ?? 'Synoptik', reason: error.message }] }; }
+  const rejected = f.fronts.filter((x) => !x.side).map((x) => ({ what: `Front ${x.id}`, reason: 'Zugseite fehlt – neutrale Linie ohne Symbole' }));
+  return { layers: [{ id: 'synoptic', ...layerSpec('synoptic', frame, { title: f.product || 'Synoptik', source: f.source, semantics: semanticsOf({ simulated }, f.kind === 'forecast' ? 'forecast' : 'observation'), quality: f.quality, validAt: f.validTime, issuedAt: f.runTime, coverage: f.coverage }, options) }], rejected };
+}
+
+/**
  * WeatherRouter-Daten in neutraler Form: { fields: [{ kind:'precipitation_rate', grid, validAt, issuedAt?, provider, health, coverage, forecast? }] }.
  * Die Anwendung übersetzt die Antwort des Routers in diese Form; Providerwahl, Frische und Fallback bleiben beim Router.
  */
 export function fromWeatherRouter({ fields = [], simulated = false }) {
   const layers = [], rejected = [];
   fields.forEach((f, i) => {
+    if (f.kind === 'synoptic') { const s = synopticToLayer(f.frame, { simulated }); layers.push(...s.layers); rejected.push(...s.rejected); return; }
     if (f.kind !== 'precipitation_rate') { rejected.push({ what: f.kind ?? `Feld ${i}`, reason: 'keine passende Ebene' }); return; }
     if (f.grid?.unit !== 'mm/h') { rejected.push({ what: 'precipitation_rate', reason: `Einheit ${f.grid?.unit ?? 'fehlt'} statt mm/h` }); return; }
     layers.push({ id: `precip${layers.length || ''}`, ...layerSpec('precipitation', f.grid, { title: 'Niederschlag (mm/h)', source: f.provider, semantics: semanticsOf({ simulated }, f.forecast ? 'forecast' : 'observation'), quality: HEALTH[f.health] ?? 'partial', validAt: f.validAt, issuedAt: f.issuedAt, coverage: f.coverage }) });

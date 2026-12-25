@@ -25,14 +25,15 @@ H = "&theme=horizont&quality=high"
 SHOTS = [
     ("atmosphaere/01-hauptszene", "Hauptszene: Cumulonimbus mit Amboss, Nebenzellen, angehobene Cluster", "scenario=w01" + H, "", D),
     ("atmosphaere/02-hauptszene-ohne-leisten", "Hauptszene, Karte ohne Bedienleisten", "scenario=w01" + H, full, D),
-    ("atmosphaere/03-nah", "Blumenkohl-Struktur, Selbstschatten und Fallstreifen aus der Nähe", "scenario=w01" + H, full + mode("atmosphere") + "pmeLab.setView('storm3d');" + mode("atmosphere") + cam(center=[8.35, 53.62], zoom=8.5, pitch=72, bearing=-18), D),
+    ("atmosphaere/03-nah", "Blumenkohl-Struktur, Selbstschatten und Fallstreifen aus der Nähe", "scenario=w01" + H, full + "pmeLab.map.setLayerVisible('lightning',false);" + cam(center=[8.35, 53.62], zoom=8.5, pitch=72, bearing=-18), D),
     ("atmosphaere/04-mehrzellig", "Mehrzelliger Komplex in Gewitterlicht", "scenario=w05" + H, "", D),
     ("atmosphaere/05-platin", "Hauptszene auf Platin bei Tag", "scenario=w03&theme=platin&quality=high", "", D),
     ("atmosphaere/06-front", "Gewitterfront (Szenario P aus 0.6)", "scenario=front" + H, "", W),
     ("atmosphaere/07-nachtblitz", "Nacht: örtliches Aufleuchten an einem gelieferten Ereignis", "scenario=w04&flash=0.05" + H, "", D),
     ("atmosphaere/08-nacht-ruhe", "Dieselbe Ansicht zwischen zwei Impulsen", "scenario=w04" + H, "", W),
-    ("synoptik/01-tief-nacht", "Tiefdrucksystem: Isobaren, vier Fronten, Windfiedern, Niederschlag", "scenario=w08&theme=horizont", "", D),
-    ("synoptik/02-tief-platin", "Dieselbe Lage auf Platin", "scenario=w08&theme=platin", "", D),
+    ("atmosphaere/09-bildausschnitt-zielbild", "Hauptszene im engen Ausschnitt des Zielbilds, ohne Cluster", "scenario=w01" + H, full + "pmeLab.map.setLayerVisible('lightning',false);" + cam(center=[8.55, 54.0], zoom=8.05, pitch=75), D),
+    ("synoptik/01-tief-nacht", "Tiefdrucksystem: Isobaren, vier Fronten, Windfiedern, Niederschlag", "scenario=w08&theme=horizont", cam(zoom=4.1, center=[8, 54]), D),
+    ("synoptik/02-tief-platin", "Dieselbe Lage auf Platin", "scenario=w08&theme=platin", cam(zoom=4.1, center=[8, 54]), D),
     ("synoptik/03-temperatur", "Temperaturfeld aus Flächendaten", "scenario=w08&theme=platin", "document.querySelector('#temperature').click();", W),
     ("synoptik/04-fronttypen", "Fronttypen; unten ohne gelieferte Zugseite: neutrale Linie", "scenario=w09&theme=platin", "", W),
     ("synoptik/05-fronten-geneigt", "Fronttypen gedreht und geneigt", "scenario=w09&theme=horizont", cam(bearing=130, pitch=50), W),
@@ -67,7 +68,7 @@ SHOTS = [
     ("geraete/09-tablet-quer", "Tablet quer: Synoptik", "scenario=w08&theme=platin", "", (1180, 820, 1.5)),
     ("geraete/10-details-4x", "Cluster und Zahlen bei 4-facher Pixeldichte (Ausschnitt)", "scenario=europe", "document.head.insertAdjacentHTML('beforeend','<style>header,#timeline,#dock,#tools,#legend{display:none!important}</style>');" + cam(center=[14.6, 41.6], zoom=4.6), (420, 330, 4)),
     ("geraete/11-ersatzkarte", "Ersatzkarte ohne WebGL: Fachdaten bleiben sichtbar", "scenario=w14&nogl=1&theme=horizont", "", W),
-    *[(f"stile/{i + 1:02d}-{t}", f"Kartenstil {n}", f"scenario=w03&theme={t}&quality=medium", "", (1000, 640, 1)) for i, (t, n) in enumerate([("platin", "Platin"), ("bronze", "Bronze"), ("graphit", "Graphit"), ("mitternacht", "Mitternachtsblau"), ("meteo-light", "Meteo Light"), ("meteo-dark", "Meteo Dark"), ("aurora-dark", "Aurora Dark"), ("aurora-light", "Aurora Light"), ("aurora-color", "Aurora Color"), ("horizont", "Horizont")])],
+    *[(f"stile/{i + 1:02d}-{t}", f"Kartenstil {n}", f"scenario=w03&theme={t}&quality=medium", cam(zoom=7.05, center=[8.45, 53.75]), (1000, 640, 1)) for i, (t, n) in enumerate([("platin", "Platin"), ("bronze", "Bronze"), ("graphit", "Graphit"), ("mitternacht", "Mitternachtsblau"), ("meteo-light", "Meteo Light"), ("meteo-dark", "Meteo Dark"), ("aurora-dark", "Aurora Dark"), ("aurora-light", "Aurora Light"), ("aurora-color", "Aurora Color"), ("horizont", "Horizont")])],
 ]
 CLOUDS = [("cumulus", "Cumulus"), ("broken", "Aufgelockert"), ("storm", "Cumulonimbus"), ("showers", "Schauerkomplex"), ("front", "Front"), ("nimbostratus", "Nimbostratus"), ("stratus", "Stratus"), ("stratocumulus", "Stratocumulus"), ("altocumulus", "Altocumulus"), ("veil", "Cirrus")]
 LIGHTS = [("day", "Tag"), ("golden", "Goldenes Licht"), ("dusk", "Dämmerung"), ("night", "Nacht"), ("storm", "Gewitter"), ("overcast", "Bedeckt")]
@@ -91,7 +92,7 @@ def grab(browser, url, query, js, size, wait=None):
         page.evaluate(f"() => {{ {js} }}")
     page.wait_for_timeout(1800)
     page.wait_for_function(SETTLED, timeout=180000)
-    if 'scenario=w11' in query and ('setView' in js or not js): page.wait_for_function("document.querySelectorAll('.pme-time-thumbs canvas').length >= 4", timeout=120000)
+    if 'scenario=w11' in query: page.wait_for_function("document.querySelectorAll('.pme-time-thumbs canvas').length >= 5", timeout=120000)
     page.wait_for_timeout(wait or 1200)
     img = Image.open(io.BytesIO(page.screenshot(timeout=120000)))
     info = page.evaluate("(()=>{const s=pmeLab.state,d=pmeLab.map.getDiagnostics().layers;return {scenario:document.querySelector('#scenario').selectedOptions[0].textContent,theme:pmeLab.map.themeId,view:s.view,mode:d.lightning?(s.viewOptions.lightning?.mode??s.mode):null,level:d.clouds?.marches?d.clouds.level:null}})()") if "BEFORE" not in js else {}
@@ -151,7 +152,7 @@ with sync_playwright() as p:
         old = http.server.ThreadingHTTPServer(("127.0.0.1", 0), functools.partial(Quiet, directory=args.before))
         threading.Thread(target=old.serve_forever, daemon=True).start()
         for i, (name, sc, extra, view) in enumerate(BEFORE):
-            full = f"comparison/{i + 10}-vorher-nachher-{name}"
+            full = f"vergleich/{i + 10}-vorher-nachher-{name}"
             if not wanted(full): continue
             cells = []
             for label, base in (("0.6.0-dev (vorher)", f"http://127.0.0.1:{old.server_port}/lab/"), (f"{VERSION} (nachher)", url)):
@@ -170,7 +171,7 @@ with sync_playwright() as p:
             out = OUT / f"{name}.mp4"; out.parent.mkdir(parents=True, exist_ok=True)
             enc = subprocess.Popen(["ffmpeg", "-loglevel", "error", "-y", "-f", "image2pipe", "-framerate", str(fps), "-c:v", "mjpeg", "-i", "-", "-c:v", "libx264", "-crf", "23", "-pix_fmt", "yuv420p", "-movflags", "+faststart", str(out)], stdin=subprocess.PIPE)
             for i in range(frames):
-                page.evaluate(step(i)); page.evaluate("new Promise(r=>{const m=pmeLab.map.map;m.once('render',()=>requestAnimationFrame(r));m.triggerRepaint()})")
+                page.evaluate(f"(()=>{{{step(i)}}})()"); page.evaluate("new Promise(r=>{const m=pmeLab.map.map;m.once('render',()=>requestAnimationFrame(r));m.triggerRepaint()})")
                 page.wait_for_timeout(settle); enc.stdin.write(page.screenshot(type="jpeg", quality=90, timeout=120000))
             enc.stdin.close(); enc.wait(); page.close()
             note(name, text, {"scenario": query}, (*size, 1))

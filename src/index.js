@@ -4,7 +4,7 @@ export { createPremiumMap, VIEW_MODES, MAX_PITCH } from './core/engine.js';
 export { CONTRACT_VERSION, SEMANTICS, QUALITY, RENDERER_METHODS, normalizeMeta, implementsContract } from './core/contract.js';
 export { createTimeline, frameAt } from './core/timeline.js';
 export { createTimeMachine, createFrameLoader, formatTime } from './core/time-machine.js';
-export { VIEW_PROFILES, VIEW_IDS, planView, capabilities } from './views/profiles.js';
+export { VIEW_PROFILES, VIEW_IDS, CONSUMER_PROFILES, planView, capabilities } from './views/profiles.js';
 export { normalizeFrame, FRONT_TYPES } from './synoptic/frame.js';
 export { isolines, deriveCenters } from './synoptic/isobars.js';
 export { TEMPERATURE_SCALE, SYNOPTIC_DEFAULTS } from './layers/synoptic.js';

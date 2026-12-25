@@ -28,7 +28,7 @@ with sync_playwright() as p:
     page.wait_for_timeout(1500); first = picture(page)
     js("pmeLab.map.setCamera({pitch:20,bearing:90},{animate:false})"); rest(page)
     js("pmeLab.timeline.step(-3)"); page.wait_for_timeout(300)
-    js("pmeLab.timeline.live();pmeLab.map.setCamera({center:[8.45,53.4],zoom:7.5,pitch:72,bearing:0},{animate:false})"); hide(); rest(page)
+    js("pmeLab.timeline.live();pmeLab.map.setCamera({center:[8.45,53.4],zoom:7.45,pitch:72,bearing:0},{animate:false})"); hide(); rest(page)
     second = picture(page); d = difference(first, second)
     if d >= 0.6: first.save("/tmp/first.png"); second.save("/tmp/second.png")
     check(d < 0.6, f"ATM-05/TIME-01: gleiche Kamera und Zeit ergeben dasselbe Bild, kein Nachbild ({d:.2f})")

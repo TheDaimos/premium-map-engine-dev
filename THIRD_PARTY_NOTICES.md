@@ -6,6 +6,7 @@ Die Gemeinschaftslizenz in `LICENSE` gilt nur für die eigenen Bestandteile. Fol
 |---|---|---|
 | MapLibre GL JS 6.6.0 (`vendor/maplibre/`, unverändert) | npm `maplibre-gl@6.6.0` | BSD-3-Clause, siehe `vendor/maplibre/LICENSE.txt` |
 | Offline-Geografie (`fixtures/geo/`, zugeschnitten und gerundet) | [Natural Earth](https://github.com/nvkelso/natural-earth-vector) | gemeinfrei |
+| Geländeschummerung (`fixtures/geo/relief-europe.webp`, umgerechnet mit `scripts/relief.py`) | [Natural Earth](https://github.com/nvkelso/natural-earth-raster), `SR_HR` | gemeinfrei |
 | Kacheln, Schriften (nur zur Laufzeit geladen) | [OpenFreeMap](https://openfreemap.org) | Attribution „OpenFreeMap © OpenMapTiles, Daten von OpenStreetMap“ |
 | Kartendaten hinter den Kacheln | OpenStreetMap-Mitwirkende | ODbL |
 

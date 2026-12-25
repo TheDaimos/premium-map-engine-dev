@@ -1,4 +1,114 @@
 {
+ "ansichten/01-classic": {
+  "text": "Ansichtsfamilie: Classic",
+  "version": "0.7.0-dev",
+  "scenario": "W18 · Ansichtsfamilie",
+  "theme": "horizont",
+  "quality": null,
+  "mode": "Cluster",
+  "size": "1440×860",
+  "dpr": 1
+ },
+ "ansichten/02-storm3d": {
+  "text": "Ansichtsfamilie: Storm 3D",
+  "version": "0.7.0-dev",
+  "scenario": "W18 · Ansichtsfamilie",
+  "theme": "horizont",
+  "quality": "Hoch",
+  "mode": "Kombiniert",
+  "size": "1440×860",
+  "dpr": 1
+ },
+ "ansichten/03-radar": {
+  "text": "Ansichtsfamilie: Radar",
+  "version": "0.7.0-dev",
+  "scenario": "W18 · Ansichtsfamilie",
+  "theme": "horizont",
+  "quality": null,
+  "mode": "Kombiniert",
+  "size": "1440×860",
+  "dpr": 1
+ },
+ "ansichten/04-synoptik": {
+  "text": "Ansichtsfamilie: Synoptik",
+  "version": "0.7.0-dev",
+  "scenario": "W18 · Ansichtsfamilie",
+  "theme": "horizont",
+  "quality": null,
+  "mode": "Kombiniert",
+  "size": "1440×860",
+  "dpr": 1
+ },
+ "ansichten/05-gefahrenlage": {
+  "text": "Ansichtsfamilie: Gefahrenlage",
+  "version": "0.7.0-dev",
+  "scenario": "W18 · Ansichtsfamilie",
+  "theme": "horizont",
+  "quality": "Hoch",
+  "mode": "Kombiniert",
+  "size": "1440×860",
+  "dpr": 1
+ },
+ "atmosphaere/01-hauptszene": {
+  "text": "Hauptszene: Cumulonimbus mit Amboss, Nebenzellen, angehobene Cluster",
+  "version": "0.7.0-dev",
+  "scenario": "W01 · Atmosphären-Hauptszene",
+  "theme": "horizont",
+  "quality": "Hoch",
+  "mode": "Kombiniert",
+  "size": "1920×1080",
+  "dpr": 1
+ },
+ "atmosphaere/02-hauptszene-ohne-leisten": {
+  "text": "Hauptszene, Karte ohne Bedienleisten",
+  "version": "0.7.0-dev",
+  "scenario": "W01 · Atmosphären-Hauptszene",
+  "theme": "horizont",
+  "quality": "Hoch",
+  "mode": "Kombiniert",
+  "size": "1920×1080",
+  "dpr": 1
+ },
+ "atmosphaere/03-nah": {
+  "text": "Blumenkohl-Struktur, Selbstschatten und Fallstreifen aus der Nähe",
+  "version": "0.7.0-dev",
+  "scenario": "W01 · Atmosphären-Hauptszene",
+  "theme": "horizont",
+  "quality": "Hoch",
+  "mode": "Kombiniert",
+  "size": "1920×1080",
+  "dpr": 1
+ },
+ "atmosphaere/04-mehrzellig": {
+  "text": "Mehrzelliger Komplex in Gewitterlicht",
+  "version": "0.7.0-dev",
+  "scenario": "W05 · Mehrzelliger Komplex",
+  "theme": "horizont",
+  "quality": "Hoch",
+  "mode": "Kombiniert",
+  "size": "1920×1080",
+  "dpr": 1
+ },
+ "atmosphaere/05-platin": {
+  "text": "Hauptszene auf Platin bei Tag",
+  "version": "0.7.0-dev",
+  "scenario": "W03 · Lichtstimmungen",
+  "theme": "platin",
+  "quality": "Hoch",
+  "mode": null,
+  "size": "1920×1080",
+  "dpr": 1
+ },
+ "atmosphaere/06-front": {
+  "text": "Gewitterfront (Szenario P aus 0.6)",
+  "version": "0.7.0-dev",
+  "scenario": "P · Gewitterfront",
+  "theme": "horizont",
+  "quality": "Hoch",
+  "mode": "Kombiniert",
+  "size": "1440×860",
+  "dpr": 1
+ },
  "atmosphaere/07-nachtblitz": {
   "text": "Nacht: örtliches Aufleuchten an einem gelieferten Ereignis",
   "version": "0.7.0-dev",
@@ -9,6 +119,566 @@
   "size": "1920×1080",
   "dpr": 1
  },
+ "atmosphaere/08-nacht-ruhe": {
+  "text": "Dieselbe Ansicht zwischen zwei Impulsen",
+  "version": "0.7.0-dev",
+  "scenario": "W04 · Nachtblitz",
+  "theme": "horizont",
+  "quality": "Hoch",
+  "mode": "Atmosphäre",
+  "size": "1440×860",
+  "dpr": 1
+ },
+ "atmosphaere/09-bildausschnitt-zielbild": {
+  "text": "Hauptszene im engen Ausschnitt des Zielbilds, ohne Cluster",
+  "version": "0.7.0-dev",
+  "scenario": "W01 · Atmosphären-Hauptszene",
+  "theme": "horizont",
+  "quality": "Hoch",
+  "mode": "Kombiniert",
+  "size": "1920×1080",
+  "dpr": 1
+ },
+ "filme/01-kamerafahrt": {
+  "text": "Film: Kamerafahrt um die Hauptszene (Drehen, Neigen, Zoomen)",
+  "version": "0.7.0-dev",
+  "scenario": "scenario=w01&theme=horizont&quality=low",
+  "theme": null,
+  "quality": null,
+  "mode": null,
+  "size": "960×600",
+  "dpr": 1
+ },
+ "filme/02-tageslauf": {
+  "text": "Film: Tageslauf – Sonnenstand wandert, danach Nacht",
+  "version": "0.7.0-dev",
+  "scenario": "scenario=w03&theme=horizont&quality=low",
+  "theme": null,
+  "quality": null,
+  "mode": null,
+  "size": "960×600",
+  "dpr": 1
+ },
+ "filme/03-nachtblitz": {
+  "text": "Film: örtliches Aufleuchten bei gelieferten Ereignissen",
+  "version": "0.7.0-dev",
+  "scenario": "scenario=w04&theme=horizont&quality=low&flash=1",
+  "theme": null,
+  "quality": null,
+  "mode": null,
+  "size": "960×600",
+  "dpr": 1
+ },
+ "filme/04-zeitreise": {
+  "text": "Film: Zeitreise vor und zurück, mit Datenlücke",
+  "version": "0.7.0-dev",
+  "scenario": "scenario=w11&theme=horizont&quality=low",
+  "theme": null,
+  "quality": null,
+  "mode": null,
+  "size": "1100×720",
+  "dpr": 1
+ },
+ "filme/05-radarmodi": {
+  "text": "Film: Präzise, Weich, Interpoliert im Wechsel",
+  "version": "0.7.0-dev",
+  "scenario": "scenario=w07&theme=platin",
+  "theme": null,
+  "quality": null,
+  "mode": null,
+  "size": "960×600",
+  "dpr": 1
+ },
+ "filme/06-ansichten": {
+  "text": "Film: sechs Ansichten auf einer Karte",
+  "version": "0.7.0-dev",
+  "scenario": "scenario=w18&theme=horizont&quality=low",
+  "theme": null,
+  "quality": null,
+  "mode": null,
+  "size": "1100×720",
+  "dpr": 1
+ },
+ "filme/07-synoptik": {
+  "text": "Film: Tief zieht durch, Analyse und Prognose",
+  "version": "0.7.0-dev",
+  "scenario": "scenario=w08&theme=horizont",
+  "theme": null,
+  "quality": null,
+  "mode": null,
+  "size": "1100×720",
+  "dpr": 1
+ },
+ "filme/08-desktop-handy": {
+  "text": "Film: Wechsel vom Desktop zum Handyformat",
+  "version": "0.7.0-dev",
+  "scenario": "w18",
+  "theme": null,
+  "quality": null,
+  "mode": null,
+  "size": "1280×760",
+  "dpr": 1
+ },
+ "gefahren/01-kueste-nacht": {
+  "text": "Küste und Sturmflut bei Nacht, Abschnitte mit amtlicher Grundlage",
+  "version": "0.7.0-dev",
+  "scenario": "W14 · Küste und Sturmflut",
+  "theme": "horizont",
+  "quality": "Hoch",
+  "mode": "Kombiniert",
+  "size": "1920×1080",
+  "dpr": 1
+ },
+ "gefahren/02-alles": {
+  "text": "Alle Ebenen zugleich",
+  "version": "0.7.0-dev",
+  "scenario": "W15 · Alle Ebenen zugleich",
+  "theme": "horizont",
+  "quality": "Hoch",
+  "mode": "Kombiniert",
+  "size": "1920×1080",
+  "dpr": 1
+ },
+ "gefahren/03-winter": {
+  "text": "Schnee, Glätte, Blitzeis (Szenario Q)",
+  "version": "0.7.0-dev",
+  "scenario": "Q · Schnee, Glätte, Blitzeis",
+  "theme": "platin",
+  "quality": null,
+  "mode": null,
+  "size": "1440×860",
+  "dpr": 1
+ },
+ "gefahren/04-gefahrenblitze": {
+  "text": "Aktuelle Gefahr bleibt einzeln und rot (Szenario M)",
+  "version": "0.7.0-dev",
+  "scenario": "M · Gewitter im Gefahrenradius",
+  "theme": "mitternacht",
+  "quality": null,
+  "mode": "Cluster",
+  "size": "1440×860",
+  "dpr": 1
+ },
+ "gefahren/05-wasser": {
+  "text": "Nordsee, Ostsee, Weser, Elbe (Szenario R)",
+  "version": "0.7.0-dev",
+  "scenario": "R · Sturmflut und Hochwasser",
+  "theme": "platin",
+  "quality": null,
+  "mode": null,
+  "size": "1440×860",
+  "dpr": 1
+ },
+ "geraete/01-handy-storm3d": {
+  "text": "Handy hoch: Storm 3D",
+  "version": "0.7.0-dev",
+  "scenario": "W01 · Atmosphären-Hauptszene",
+  "theme": "horizont",
+  "quality": "Hoch",
+  "mode": "Kombiniert",
+  "size": "390×844",
+  "dpr": 2
+ },
+ "geraete/02-handy-synoptik": {
+  "text": "Handy hoch: Synoptik",
+  "version": "0.7.0-dev",
+  "scenario": "W08 · Synoptik: Tiefdrucksystem",
+  "theme": "horizont",
+  "quality": null,
+  "mode": null,
+  "size": "390×844",
+  "dpr": 2
+ },
+ "geraete/03-handy-radar": {
+  "text": "Handy hoch: Radar",
+  "version": "0.7.0-dev",
+  "scenario": "W07 · Niederschlag dreifach",
+  "theme": "horizont",
+  "quality": null,
+  "mode": null,
+  "size": "390×844",
+  "dpr": 2
+ },
+ "geraete/04-handy-gefahren": {
+  "text": "Handy hoch: Gefahrenlage",
+  "version": "0.7.0-dev",
+  "scenario": "W14 · Küste und Sturmflut",
+  "theme": "horizont",
+  "quality": "Hoch",
+  "mode": "Kombiniert",
+  "size": "390×844",
+  "dpr": 2
+ },
+ "geraete/05-handy-classic": {
+  "text": "Handy hoch: Classic",
+  "version": "0.7.0-dev",
+  "scenario": "W18 · Ansichtsfamilie",
+  "theme": "horizont",
+  "quality": null,
+  "mode": "Cluster",
+  "size": "390×844",
+  "dpr": 2
+ },
+ "geraete/06-handy-zeit": {
+  "text": "Handy hoch: Zeitleiste aufgeklappt",
+  "version": "0.7.0-dev",
+  "scenario": "W11 · Zeitreise mit Lücke",
+  "theme": "horizont",
+  "quality": "Eco",
+  "mode": "Kombiniert",
+  "size": "390×844",
+  "dpr": 2
+ },
+ "geraete/07-handy-quer": {
+  "text": "Handy quer: Storm 3D",
+  "version": "0.7.0-dev",
+  "scenario": "W01 · Atmosphären-Hauptszene",
+  "theme": "horizont",
+  "quality": "Hoch",
+  "mode": "Kombiniert",
+  "size": "844×390",
+  "dpr": 2
+ },
+ "geraete/08-tablet-hoch": {
+  "text": "Tablet hoch: Gefahrenlage",
+  "version": "0.7.0-dev",
+  "scenario": "W15 · Alle Ebenen zugleich",
+  "theme": "horizont",
+  "quality": "Hoch",
+  "mode": "Kombiniert",
+  "size": "820×1180",
+  "dpr": 1.5
+ },
+ "geraete/09-tablet-quer": {
+  "text": "Tablet quer: Synoptik",
+  "version": "0.7.0-dev",
+  "scenario": "W08 · Synoptik: Tiefdrucksystem",
+  "theme": "platin",
+  "quality": null,
+  "mode": null,
+  "size": "1180×820",
+  "dpr": 1.5
+ },
+ "geraete/10-details-4x": {
+  "text": "Cluster und Zahlen bei 4-facher Pixeldichte (Ausschnitt)",
+  "version": "0.7.0-dev",
+  "scenario": "K · Gewitterlage Europa",
+  "theme": "mitternacht",
+  "quality": null,
+  "mode": "Cluster",
+  "size": "420×330",
+  "dpr": 4
+ },
+ "geraete/11-ersatzkarte": {
+  "text": "Ersatzkarte ohne WebGL: Fachdaten bleiben sichtbar",
+  "version": "0.7.0-dev",
+  "scenario": "W14 · Küste und Sturmflut",
+  "theme": "horizont",
+  "quality": null,
+  "mode": null,
+  "size": "1440×860",
+  "dpr": 1
+ },
+ "konzeptvergleich/01-atmospheric-engine": {
+  "text": "Zielbild 01 und Umsetzung",
+  "version": "0.7.0-dev",
+  "scenario": "atmosphaere/02-hauptszene-ohne-leisten",
+  "theme": null,
+  "quality": null,
+  "mode": null,
+  "size": "2480×800",
+  "dpr": 1
+ },
+ "konzeptvergleich/02-synoptic-engine": {
+  "text": "Zielbild 02 und Umsetzung",
+  "version": "0.7.0-dev",
+  "scenario": "synoptik/02-tief-platin",
+  "theme": null,
+  "quality": null,
+  "mode": null,
+  "size": "2480×800",
+  "dpr": 1
+ },
+ "konzeptvergleich/03-weather-time-machine": {
+  "text": "Zielbild 03 und Umsetzung",
+  "version": "0.7.0-dev",
+  "scenario": "zeitreise/01-zeitleiste",
+  "theme": null,
+  "quality": null,
+  "mode": null,
+  "size": "2480×800",
+  "dpr": 1
+ },
+ "konzeptvergleich/04-precipitation-engine": {
+  "text": "Zielbild 04 und Umsetzung",
+  "version": "0.7.0-dev",
+  "scenario": "vergleich/05-niederschlag",
+  "theme": null,
+  "quality": null,
+  "mode": null,
+  "size": "2480×800",
+  "dpr": 1
+ },
+ "konzeptvergleich/05-atmospheric-profile-study": {
+  "text": "Zielbild 05 und Umsetzung",
+  "version": "0.7.0-dev",
+  "scenario": "vergleich/01-profile",
+  "theme": null,
+  "quality": null,
+  "mode": null,
+  "size": "2480×800",
+  "dpr": 1
+ },
+ "konzeptvergleich/06-gewitterradar-view-family": {
+  "text": "Zielbild 06 und Umsetzung",
+  "version": "0.7.0-dev",
+  "scenario": "Handyansichten",
+  "theme": null,
+  "quality": null,
+  "mode": null,
+  "size": "2480×800",
+  "dpr": 1
+ },
+ "konzeptvergleich/07-night-and-coastal-hazards": {
+  "text": "Zielbild 07 und Umsetzung",
+  "version": "0.7.0-dev",
+  "scenario": "gefahren/01-kueste-nacht",
+  "theme": null,
+  "quality": null,
+  "mode": null,
+  "size": "2480×800",
+  "dpr": 1
+ },
+ "niederschlag/01-interpoliert": {
+  "text": "Radaransicht, interpoliert",
+  "version": "0.7.0-dev",
+  "scenario": "W07 · Niederschlag dreifach",
+  "theme": "platin",
+  "quality": null,
+  "mode": null,
+  "size": "1440×860",
+  "dpr": 1
+ },
+ "niederschlag/02-kacheln-luecke": {
+  "text": "Zwei Kacheln ohne Naht, Bereich ohne Messung schraffiert",
+  "version": "0.7.0-dev",
+  "scenario": "W06 · Radar: Kacheln und Lücke",
+  "theme": "platin",
+  "quality": null,
+  "mode": null,
+  "size": "1440×860",
+  "dpr": 1
+ },
+ "niederschlag/03-keine-daten": {
+  "text": "Keine Messung: weder „trocken“ noch „keine Gefahr“",
+  "version": "0.7.0-dev",
+  "scenario": "W16 · Keine Daten",
+  "theme": "platin",
+  "quality": null,
+  "mode": null,
+  "size": "1440×860",
+  "dpr": 1
+ },
+ "stile/01-platin": {
+  "text": "Kartenstil Platin",
+  "version": "0.7.0-dev",
+  "scenario": "W03 · Lichtstimmungen",
+  "theme": "platin",
+  "quality": "Mittel",
+  "mode": null,
+  "size": "1000×640",
+  "dpr": 1
+ },
+ "stile/02-bronze": {
+  "text": "Kartenstil Bronze",
+  "version": "0.7.0-dev",
+  "scenario": "W03 · Lichtstimmungen",
+  "theme": "bronze",
+  "quality": "Mittel",
+  "mode": null,
+  "size": "1000×640",
+  "dpr": 1
+ },
+ "stile/03-graphit": {
+  "text": "Kartenstil Graphit",
+  "version": "0.7.0-dev",
+  "scenario": "W03 · Lichtstimmungen",
+  "theme": "graphit",
+  "quality": "Mittel",
+  "mode": null,
+  "size": "1000×640",
+  "dpr": 1
+ },
+ "stile/04-mitternacht": {
+  "text": "Kartenstil Mitternachtsblau",
+  "version": "0.7.0-dev",
+  "scenario": "W03 · Lichtstimmungen",
+  "theme": "mitternacht",
+  "quality": "Mittel",
+  "mode": null,
+  "size": "1000×640",
+  "dpr": 1
+ },
+ "stile/05-meteo-light": {
+  "text": "Kartenstil Meteo Light",
+  "version": "0.7.0-dev",
+  "scenario": "W03 · Lichtstimmungen",
+  "theme": "meteo-light",
+  "quality": "Mittel",
+  "mode": null,
+  "size": "1000×640",
+  "dpr": 1
+ },
+ "stile/06-meteo-dark": {
+  "text": "Kartenstil Meteo Dark",
+  "version": "0.7.0-dev",
+  "scenario": "W03 · Lichtstimmungen",
+  "theme": "meteo-dark",
+  "quality": "Mittel",
+  "mode": null,
+  "size": "1000×640",
+  "dpr": 1
+ },
+ "stile/07-aurora-dark": {
+  "text": "Kartenstil Aurora Dark",
+  "version": "0.7.0-dev",
+  "scenario": "W03 · Lichtstimmungen",
+  "theme": "aurora-dark",
+  "quality": "Mittel",
+  "mode": null,
+  "size": "1000×640",
+  "dpr": 1
+ },
+ "stile/08-aurora-light": {
+  "text": "Kartenstil Aurora Light",
+  "version": "0.7.0-dev",
+  "scenario": "W03 · Lichtstimmungen",
+  "theme": "aurora-light",
+  "quality": "Mittel",
+  "mode": null,
+  "size": "1000×640",
+  "dpr": 1
+ },
+ "stile/09-aurora-color": {
+  "text": "Kartenstil Aurora Color",
+  "version": "0.7.0-dev",
+  "scenario": "W03 · Lichtstimmungen",
+  "theme": "aurora-color",
+  "quality": "Mittel",
+  "mode": null,
+  "size": "1000×640",
+  "dpr": 1
+ },
+ "stile/10-horizont": {
+  "text": "Kartenstil Horizont",
+  "version": "0.7.0-dev",
+  "scenario": "W03 · Lichtstimmungen",
+  "theme": "horizont",
+  "quality": "Mittel",
+  "mode": null,
+  "size": "1000×640",
+  "dpr": 1
+ },
+ "synoptik/01-tief-nacht": {
+  "text": "Tiefdrucksystem: Isobaren, vier Fronten, Windfiedern, Niederschlag",
+  "version": "0.7.0-dev",
+  "scenario": "W08 · Synoptik: Tiefdrucksystem",
+  "theme": "horizont",
+  "quality": null,
+  "mode": null,
+  "size": "1920×1080",
+  "dpr": 1
+ },
+ "synoptik/02-tief-platin": {
+  "text": "Dieselbe Lage auf Platin",
+  "version": "0.7.0-dev",
+  "scenario": "W08 · Synoptik: Tiefdrucksystem",
+  "theme": "platin",
+  "quality": null,
+  "mode": null,
+  "size": "1920×1080",
+  "dpr": 1
+ },
+ "synoptik/03-temperatur": {
+  "text": "Temperaturfeld aus Flächendaten",
+  "version": "0.7.0-dev",
+  "scenario": "W08 · Synoptik: Tiefdrucksystem",
+  "theme": "platin",
+  "quality": null,
+  "mode": null,
+  "size": "1440×860",
+  "dpr": 1
+ },
+ "synoptik/04-fronttypen": {
+  "text": "Fronttypen; unten ohne gelieferte Zugseite: neutrale Linie",
+  "version": "0.7.0-dev",
+  "scenario": "W09 · Fronttypen",
+  "theme": "platin",
+  "quality": null,
+  "mode": null,
+  "size": "1440×860",
+  "dpr": 1
+ },
+ "synoptik/05-fronten-geneigt": {
+  "text": "Fronttypen gedreht und geneigt",
+  "version": "0.7.0-dev",
+  "scenario": "W09 · Fronttypen",
+  "theme": "horizont",
+  "quality": null,
+  "mode": null,
+  "size": "1440×860",
+  "dpr": 1
+ },
+ "synoptik/06-prognose": {
+  "text": "Prognose mit sichtbarem Modelllauf und Windpfeilen",
+  "version": "0.7.0-dev",
+  "scenario": "W12 · Wechsel des Modelllaufs",
+  "theme": "horizont",
+  "quality": null,
+  "mode": null,
+  "size": "1440×860",
+  "dpr": 1
+ },
+ "synoptik/07-luecke": {
+  "text": "Fehlende Analyse bleibt eine Lücke",
+  "version": "0.7.0-dev",
+  "scenario": "W08 · Synoptik: Tiefdrucksystem",
+  "theme": "horizont",
+  "quality": null,
+  "mode": null,
+  "size": "1440×860",
+  "dpr": 1
+ },
+ "synoptik/08-nur-stationsdruck": {
+  "text": "Einzelne Druckmesswerte: keine Isobaren",
+  "version": "0.7.0-dev",
+  "scenario": "W10 · Nur Stationsdruck",
+  "theme": "platin",
+  "quality": null,
+  "mode": null,
+  "size": "1440×860",
+  "dpr": 1
+ },
+ "vergleich/01-profile": {
+  "text": "Zehn Wolkenprofile, gleiche Kennung, Kamera und Licht",
+  "version": "0.7.0-dev",
+  "scenario": "W03 · Lichtstimmungen",
+  "theme": "horizont",
+  "quality": "Hoch",
+  "mode": null,
+  "size": "640×440",
+  "dpr": 1
+ },
+ "vergleich/02-licht": {
+  "text": "Sechs Lichtstimmungen derselben Zelle",
+  "version": "0.7.0-dev",
+  "scenario": "W03 · Lichtstimmungen",
+  "theme": "horizont",
+  "quality": "Hoch",
+  "mode": null,
+  "size": "640×440",
+  "dpr": 1
+ },
  "vergleich/03-neigung": {
   "text": "Dieselbe Zelle bei 0°, 30°, 55° und 70°",
   "version": "0.7.0-dev",
@@ -17,6 +687,166 @@
   "quality": "Hoch",
   "mode": null,
   "size": "640×440",
+  "dpr": 1
+ },
+ "vergleich/04-himmelsrichtungen": {
+  "text": "Dieselbe Zelle aus vier Richtungen",
+  "version": "0.7.0-dev",
+  "scenario": "W03 · Lichtstimmungen",
+  "theme": "horizont",
+  "quality": "Hoch",
+  "mode": null,
+  "size": "640×440",
+  "dpr": 1
+ },
+ "vergleich/05-niederschlag": {
+  "text": "Präzise, Weich, Interpoliert: ein Raster, ein Ausschnitt",
+  "version": "0.7.0-dev",
+  "scenario": "W07 · Niederschlag dreifach",
+  "theme": "platin",
+  "quality": null,
+  "mode": null,
+  "size": "640×440",
+  "dpr": 1
+ },
+ "vergleich/06-vorhang": {
+  "text": "Niederschlagsvorhang bei 25°, 50° und 74°",
+  "version": "0.7.0-dev",
+  "scenario": "W03 · Lichtstimmungen",
+  "theme": "horizont",
+  "quality": "Hoch",
+  "mode": null,
+  "size": "640×440",
+  "dpr": 1
+ },
+ "vergleich/07-qualitaet": {
+  "text": "Qualitätsstufen: nur die Wolke ändert sich",
+  "version": "0.7.0-dev",
+  "scenario": "W01 · Atmosphären-Hauptszene",
+  "theme": "horizont",
+  "quality": null,
+  "mode": "Kombiniert",
+  "size": "640×440",
+  "dpr": 1
+ },
+ "vergleich/10-vorher-nachher-gewitter": {
+  "text": "0.6.0-dev und 0.7.0-dev, gleiches Szenario und gleiche Kamera: gewitter",
+  "version": "0.7.0-dev",
+  "scenario": "storm",
+  "theme": "mitternacht",
+  "quality": null,
+  "mode": null,
+  "size": "1240×760",
+  "dpr": 1
+ },
+ "vergleich/11-vorher-nachher-front": {
+  "text": "0.6.0-dev und 0.7.0-dev, gleiches Szenario und gleiche Kamera: front",
+  "version": "0.7.0-dev",
+  "scenario": "front",
+  "theme": "mitternacht",
+  "quality": null,
+  "mode": null,
+  "size": "1240×760",
+  "dpr": 1
+ },
+ "vergleich/12-vorher-nachher-nacht": {
+  "text": "0.6.0-dev und 0.7.0-dev, gleiches Szenario und gleiche Kamera: nacht",
+  "version": "0.7.0-dev",
+  "scenario": "night",
+  "theme": "mitternacht",
+  "quality": null,
+  "mode": null,
+  "size": "1240×760",
+  "dpr": 1
+ },
+ "vergleich/13-vorher-nachher-mehrere-zellen": {
+  "text": "0.6.0-dev und 0.7.0-dev, gleiches Szenario und gleiche Kamera: mehrere-zellen",
+  "version": "0.7.0-dev",
+  "scenario": "crossing",
+  "theme": "mitternacht",
+  "quality": null,
+  "mode": null,
+  "size": "1240×760",
+  "dpr": 1
+ },
+ "vergleich/14-vorher-nachher-draufsicht": {
+  "text": "0.6.0-dev und 0.7.0-dev, gleiches Szenario und gleiche Kamera: draufsicht",
+  "version": "0.7.0-dev",
+  "scenario": "storm",
+  "theme": "mitternacht",
+  "quality": null,
+  "mode": null,
+  "size": "1240×760",
+  "dpr": 1
+ },
+ "vergleich/15-vorher-nachher-classic-cluster": {
+  "text": "0.6.0-dev und 0.7.0-dev, gleiches Szenario und gleiche Kamera: classic-cluster",
+  "version": "0.7.0-dev",
+  "scenario": "europe",
+  "theme": "mitternacht",
+  "quality": null,
+  "mode": null,
+  "size": "1240×760",
+  "dpr": 1
+ },
+ "vergleich/20-technikvarianten": {
+  "text": "Vier technische Varianten derselben Gewitterwolke bei gleicher Kamera",
+  "version": "0.7.0-dev",
+  "scenario": "eigene Prüfszene",
+  "theme": "mitternacht",
+  "quality": "Hoch",
+  "mode": null,
+  "size": "900×620",
+  "dpr": 1
+ },
+ "vergleich/21-ueberarbeitungen": {
+  "text": "Vier sichtbare Überarbeitungen der Gewitterwolke während der Entwicklung (Zwischenstände, Labor zeigte noch die alte Versionsnummer)",
+  "version": "0.7.0-dev (Entwicklung)",
+  "scenario": "Entwicklungsszene",
+  "theme": "mitternacht / horizont",
+  "quality": "Hoch",
+  "mode": null,
+  "size": "1440×810",
+  "dpr": 1
+ },
+ "zeitreise/01-zeitleiste": {
+  "text": "Zeitreise mit Vorschaubildern, Zugbahn und Datenlücke",
+  "version": "0.7.0-dev",
+  "scenario": "W11 · Zeitreise mit Lücke",
+  "theme": "horizont",
+  "quality": "Hoch",
+  "mode": "Kombiniert",
+  "size": "1920×1080",
+  "dpr": 1
+ },
+ "zeitreise/02-rueckblick": {
+  "text": "Rückblick −4 h",
+  "version": "0.7.0-dev",
+  "scenario": "W11 · Zeitreise mit Lücke",
+  "theme": "horizont",
+  "quality": "Hoch",
+  "mode": "Kombiniert",
+  "size": "1440×860",
+  "dpr": 1
+ },
+ "zeitreise/03-luecke": {
+  "text": "Radarlücke: kein Raster, deutlicher Hinweis",
+  "version": "0.7.0-dev",
+  "scenario": "W11 · Zeitreise mit Lücke",
+  "theme": "horizont",
+  "quality": "Hoch",
+  "mode": "Kombiniert",
+  "size": "1440×860",
+  "dpr": 1
+ },
+ "zeitreise/04-zugbahnen": {
+  "text": "Beobachtet, Prognose mit Unsicherheit, Bahn mit Messlücke",
+  "version": "0.7.0-dev",
+  "scenario": "W13 · Zugbahnen",
+  "theme": "horizont",
+  "quality": null,
+  "mode": null,
+  "size": "1440×860",
   "dpr": 1
  }
 }

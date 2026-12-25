@@ -76,7 +76,7 @@ const heroClouds = [
 const HISTORY = { from: -480, to: 130 };
 const heroStrikes = field([{ lon: 8.25, lat: 53.5, rx: 0.30, ry: 0.16, n: 1500, ...HISTORY, ...move }, { lon: 9.85, lat: 53.25, rx: 0.07, ry: 0.045, n: 190, ...HISTORY, dLon: 0.1, dLat: 0.02 }, { lon: 7.25, lat: 52.85, rx: 0.07, ry: 0.045, n: 150, ...HISTORY, dLon: 0.1, dLat: 0.02 }, { lon: 9.2, lat: 52.65, rx: 0.06, ry: 0.04, n: 90, ...HISTORY, dLon: 0.1, dLat: 0.02 }]);
 const nightStrikes = field([{ lon: 8.2, lat: 53.36, rx: 0.16, ry: 0.05, n: 160, from: -90, to: 60 }]);
-const heroView = { center: [8.45, 53.4], zoom: 7.5, pitch: 72, bearing: 0 };
+const heroView = { center: [8.45, 53.4], zoom: 7.45, pitch: 72, bearing: 0 };
 const radii = { observation: 120, storm: 45, danger: 15 };
 const MULTI = [{ lon: 7.0, lat: 53.0, rx: 0.36, ry: 0.24, peak: 34, ...move }, { lon: 8.6, lat: 53.75, rx: 0.42, ry: 0.28, peak: 52, ...move }, { lon: 9.9, lat: 52.9, rx: 0.34, ry: 0.22, peak: 28, ...move }, { lon: 8.2, lat: 52.45, rx: 0.3, ry: 0.2, peak: 18, ...move }];
 const multiStrikes = field(MULTI.map((c, i) => ({ ...c, rx: c.rx * 0.7, ry: c.ry * 0.7, from: -90, n: [180, 420, 140, 60][i] })));

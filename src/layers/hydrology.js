@@ -1,6 +1,6 @@
 // Hydrologie: hervorgehobene Gewässer-/Küstenabschnitte und Pegel.
 // Eine Linie entsteht nur mit ausdrücklicher fachlicher Grundlage – nie aus einem einzelnen Pegelwert.
-import { featureCollection } from '../core/geo.js';
+import { featureCollection, geometryProblem } from '../core/geo.js';
 import { bind, geojson, setData } from './base.js';
 import { ensureImage, chipImage, gaugeIcon, zoomSize } from './icons.js';
 
@@ -15,7 +15,7 @@ export function prepareSections(fc) {
   for (const f of fc?.features ?? []) {
     const p = f.properties ?? {};
     if (!['LineString', 'MultiLineString'].includes(f.geometry?.type)) continue;
-    if (!SECTION_BASES[p.basis] || !SECTION_STATUS[p.status]) continue;
+    if (geometryProblem(f.geometry) || !SECTION_BASES[p.basis] || !SECTION_STATUS[p.status]) continue;
     out.push({ type: 'Feature', geometry: f.geometry, properties: { ...p, kind: p.water === 'coast' ? 'coast' : 'river', color: SECTION_STATUS[p.status].color, statusLabel: SECTION_STATUS[p.status].label, basisLabel: SECTION_BASES[p.basis] } });
   }
   return featureCollection(out);

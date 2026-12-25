@@ -210,7 +210,7 @@ export function createPremiumMap({ maplibre, container, themeId = 'mitternacht',
     /** Originalwerte der Rasterfelder an einem Ort (nicht der eingefärbte oder geglättete Bildwert). */
     inspect(lngLat) { assertLngLat(lngLat); return layers?.inspect(lngLat) ?? []; },
     /** Kleines Standbild der fertigen Karte, z. B. für Zeitvorschauen. */
-    snapshot({ width = 240, height = 135, timeout = 8000 } = {}) {
+    snapshot({ width = 240, height = 135, timeout = 20000 } = {}) {
       return new Promise((resolve) => {
         const done = () => { clearTimeout(timer); map.off('idle', take); };
         const take = () => {

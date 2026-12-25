@@ -8,6 +8,7 @@ Adapter wandeln Daten einer Anwendung in PME-Ebenen. Sie holen nichts ab und bew
 | `fromWeatherStation` | `station`, `radiusKm`, `radar`, `radarMeta`, `warnings`, `stations`, `gauges` | Niederschlag, Warnungen, Punkte, Pegel | Unit-Test |
 | `fromWeatherStationPro` | zusätzlich `lightning`, `wind`, `windField`, `motion`, `sections` | alle Ebenen | Unit-Test |
 | `fromWeatherRouter` | `fields[{kind:'precipitation_rate',grid,provider,health,validAt,…}]` | Niederschlag mit Quellenzustand | Unit-Test |
+| `synopticToLayer` | Frame laut [API](API.md#synoptischer-frame) | Ebene `synoptic`; ungültige Angaben in `rejected` | Unit-Test |
 | `gaugesToLayer` | Pegelliste mit Einheit, Bezug, Messzeit | Ebene `gauges`, Aktualität | Unit-Test |
 | `pegelonlineToGauges` | geladene Stationsliste der PEGELONLINE-REST-API v2 | Pegelliste | Feldnamen laut [Dokumentation](https://www.pegelonline.wsv.de/webservice/dokuRestapi), **nicht an einer Live-Antwort** |
 
@@ -25,23 +26,21 @@ Ohne amtliche Zuordnung zeigt PME nur die Messstelle.
 ---
 
 ## WeatherRouter (nicht an echten Antworten geprüft)
+`fromWeatherRouter` nimmt eine hier festgelegte, neutrale Form an. Die Übersetzung der Router-Antwort gehört in die Anwendung; der Router bleibt allein für Providerwahl, Frische und Rückfall zuständig. Interne Befehle und Feldnamen des privaten Repositorys stehen hier bewusst nicht.
 
-Gesichtet: `TheDaimos/weather-router-dev`, Zweig `WR-1.0.7.xx`, Commit `c421d7c` (nur gelesen). Frontend-Befehle über den HA-WebSocket:
-
-| Befehl `weather_router/consumer/…` | PME-Layer | Stand in PME |
+| Neutrale Angabe | PME | Was der Router dafür liefern muss |
 |---|---|---|
-| `discovery`, `capabilities` | Freischaltung in der Anwendung | Aufgabe der Anwendung |
-| `resolve`, `resolve_mosaic` | `precipitation` (bzw. Bildkacheln), `warnings` | TODO: Raster-/Kachelvertrag lesen und abbilden |
-| `precipitation_motion`, `precipitation_nowcast` | `motion`, Zeitachse | TODO |
-| `station_ring`, `station_series` | `points`, `wind-arrows` | `stationsToPoints` vorhanden |
-| `gauges` | `gauges` | TODO: Feldnamen, Pegelbezug prüfen |
-| `resolve_wind_field` | `wind-flow` | TODO: Gitterformat prüfen |
-| `resolve_temperature_field` | – | Layer fehlt (PME-017) |
-| `resolve_synoptic` | – | Layer fehlt (PME-018) |
+| `precipitation_rate` | `precipitation` | Rate in mm/h als Gitter oder aneinanderpassende Kacheln, Abdeckungsmaske, eigener Wert für „kein Echo“ |
+| `synoptic` | `synoptic` | Druck auf Meereshöhe als Gitter, optional Temperatur und Wind; Lauf, Gültigkeit, Quelle |
+| Fronten | `synoptic.fronts` | Linien mit Typ **und Zugseite** aus einer amtlichen oder freigegebenen Analyse |
+| Zeitreihen | `createTimeMachine` | Gültigkeit, Lauf und Empfangszeit je Bild |
+| Zugbahnen | `track` | beobachtete Punkte mit Zeit; Prognose und Unsicherheit nur, wenn berechnet |
 
-`docs/INTEGRATION_CONTRACT.md` im Router ist älter als diese Befehle und friert keine Payloads ein. Deshalb nimmt `fromWeatherRouter` eine neutrale, hier festgelegte Form an; die Übersetzung der Router-Antwort gehört in die Anwendung.
-
-### Bekannte Anforderungen an später
-- WMS-Radar: PME kann heute Gitter (mm/h) zeichnen. Für DWD-Kacheln braucht es einen Kacheltyp; WSP hat dafür `radar-composite.js` / `radar-halo.js` als Vorlage.
-- Flussabschnitte: Es braucht eine amtliche Zuordnung Warnung → Liniengeometrie. Ohne diese nur Warnfläche oder Pegel zeigen.
-- Keine Abrufe in PME; der Router bleibt allein für Providerwahl, Frische und Fallback zuständig.
+## Fehlende produktive Daten
+| Für | Fehlt | Bis dahin |
+|---|---|---|
+| Synoptik | geprüftes Druckfeld, freigegebene Frontenanalyse mit Zugseite | Ansicht gesperrt, Labor mit Simulation |
+| Storm 3D | Vorgabe der Anwendung, wo welche Wolkenart gezeigt wird | keine Wolken; PME leitet nichts ab |
+| Radar | Gitter oder Kacheln in mm/h, Abdeckung | nur Gitter |
+| Küste/Fluss | amtliche Zuordnung Warnung → Linie | Warnfläche oder Pegel |
+| Zeitreise | gespeicherte Bilder mit Empfangszeit | nur vorhandene Historie |

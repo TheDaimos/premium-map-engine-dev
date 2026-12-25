@@ -1,5 +1,31 @@
 # Änderungen
 
+## 0.7.0-dev – 2026-12-25
+
+Auftrag „Premium Map Engine Next Generation“ (`docs/design-master/PME-0.7/`). Rückfallstand: 0.6.0-dev, Commit `486181a`.
+
+**Atmosphäre**
+- Neue Wolkentechnik: plastische Körper aus Quelltürmen, deren Besonnung und Himmelslicht im Worker vorgerechnet werden; Feinstruktur, Selbstschatten und Streuung im Shader
+- Zehn Profile (neu: aufgelockert, Schauerkomplex), sechs Lichtstimmungen (neu: Goldenes Licht); gleiche Kennung ergibt immer dieselbe Wolke
+- Ruhende Ansichten verfeinern sich über wenige Bilder und stehen dann still
+- Niederschlagsvorhänge mit Fallstreifen, nur unter dem Wolkenkörper und nur aus dem Raster
+- Blitzkanal beginnt an der Wolkenunterseite; örtliches Licht enger begrenzt
+- Himmel, Horizontdunst, Geländeschummerung, Stil „Horizont“; Neigung bis 78°
+- Grenzen und Ortsnamen liegen unter den Wolken
+
+**Neu**
+- Synoptik: Isobaren, Druckzentren, vier Fronttypen, Windfiedern oder -pfeile, Temperaturfeld
+- Zeitmodell mit Messung, Analyse, Prognose, Modelllauf, Kenntnisstand und Lücken; Zeitleiste mit Vorschaubildern; Zugbahnen
+- Niederschlag: Originalwert-Abfrage mit fünf Zuständen, Kacheln ohne Naht
+- Ansichtsfamilie: Classic, Storm 3D, Radar, Synoptik, Gefahrenlage, Zeitreise; angehobene Cluster mit Führungslinie in 3D
+- Ersatzkarte ohne WebGL
+- Labor: Szenarien W01–W20, Ansichtsleiste, Details neben der Karte
+
+**Behoben**
+- Ein Blitz konnte nach einem Stilwechsel oder einer Lieferlücke ein zweites Mal leuchten
+- Gelieferte Entfernungen galten nach einem Wechsel des Bezugsorts weiter
+- Warnungen mit unbrauchbarer Geometrie verschwanden still; jetzt Ereignis `rejected`
+
 ## 0.6.0-dev – 2026-12-24
 
 Auftrag „PME-002 – Atmospheric & Lightning Experience“. Rückfallstand: 0.5.0-dev, Commit `0ac44e5`.

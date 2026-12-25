@@ -6,8 +6,8 @@ ROOT = pathlib.Path(__file__).resolve().parents[1]
 VERSION = re.search(r"'([^']+)'", (ROOT / "src/version.js").read_text()).group(1)
 OUT = ROOT / "docs/bilder" / VERSION
 meta = json.loads((OUT / "index.json").read_text())
-SHEETS = [("01-cluster-und-einzelblitze", ["lightning-clusters", "lightning-individual"], 3, 800, 520), ("02-wolken-nacht-niederschlag", ["atmospheric", "night", "precipitation"], 3, 800, 520), ("03-warnungen-gewaesser", ["warnings", "hydrology"], 3, 800, 520),
-          ("04-kartenstile", ["styles"], 3, 800, 520), ("05-handy-tablet-desktop", ["mobile", "tablet", "desktop", "performance"], 4, 600, 720), ("06-vergleiche", ["comparison"], 2, 1200, 640)]
+SHEETS = [("01-atmosphaere", ["atmosphaere"], 2, 1100, 640), ("02-synoptik-zeitreise", ["synoptik", "zeitreise"], 3, 800, 500), ("03-niederschlag-ansichten-gefahren", ["niederschlag", "ansichten", "gefahren"], 3, 800, 500), ("04-geraete", ["geraete"], 4, 600, 720),
+          ("05-vergleiche", ["vergleich"], 2, 1200, 700), ("06-stile", ["stile"], 3, 800, 540), ("07-konzeptvergleich", ["konzeptvergleich"], 1, 1800, 590)]
 font = ImageFont.truetype("/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf", 15)
 (OUT / "uebersicht").mkdir(exist_ok=True)
 for name, groups, cols, w, h in SHEETS:

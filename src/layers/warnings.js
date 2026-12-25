@@ -1,6 +1,6 @@
 // Amtliche Warngebiete. Geometrie wird unverändert durchgereicht: kein Puffern, Glätten oder Weichzeichnen.
 // Farbe = amtliche Stufe, Muster = Gefahrenart (getrennte Kanäle).
-import { featureCollection } from '../core/geo.js';
+import { featureCollection, geometryProblem } from '../core/geo.js';
 import { bind, geojson, setData } from './base.js';
 import { chipImage } from './icons.js';
 
@@ -30,7 +30,7 @@ export function prepareWarnings(fc, { now = Date.now(), showExpired = false } = 
   const out = [];
   for (const f of fc?.features ?? []) {
     const p = f.properties ?? {};
-    if (!LEVELS[p.level] || !['Polygon', 'MultiPolygon'].includes(f.geometry?.type)) continue;
+    if (!LEVELS[p.level] || !['Polygon', 'MultiPolygon'].includes(f.geometry?.type) || geometryProblem(f.geometry)) continue;
     const status = warningStatus(p, now);
     if (status === 'expired' && !showExpired) continue;
     const phenomenon = PHENOMENA[p.phenomenon] ? p.phenomenon : 'other';
@@ -38,6 +38,14 @@ export function prepareWarnings(fc, { now = Date.now(), showExpired = false } = 
   }
   out.sort((a, b) => a.properties.level - b.properties.level);
   return featureCollection(out);
+}
+
+/** Nicht darstellbare Warnungen mit Grund, damit die Anwendung sie als Text zeigen kann und keine verschwindet. */
+export function rejectedWarnings(fc) {
+  return (fc?.features ?? []).flatMap((f) => {
+    const p = f.properties ?? {}, reason = !LEVELS[p.level] ? `Stufe ${p.level ?? 'fehlt'} unbekannt` : geometryProblem(f.geometry) ?? (['Polygon', 'MultiPolygon'].includes(f.geometry.type) ? null : 'keine Fläche');
+    return reason ? [{ id: p.id ?? null, headline: p.headline ?? null, reason }] : [];
+  });
 }
 
 /** Zeichnet die Schraffuren als RGBA-Kacheln (ohne DOM, daher testbar). */
@@ -72,7 +80,9 @@ export function warningAnchors(fc) {
 
 export const warningsLayer = {
   slot: 'area',
-  mount({ map, id, before, data, options, context }) {
+  mount({ map, id, before, data, options, context, emit }) {
+    const report = (d) => { const list = rejectedWarnings(d); if (list.length) emit?.('rejected', list); };
+    report(data);
     for (const kind of Object.keys(PHENOMENA)) if (!map.hasImage(`pme-pattern-${kind}`)) map.addImage(`pme-pattern-${kind}`, patternPixels(kind, 128, context?.dark ? [235, 240, 248, 130] : [20, 24, 34, 120]), { pixelRatio: 4 });
     const layout = { 'line-join': 'miter' };
     const announced = ['==', ['get', 'status'], 'announced'], expired = ['==', ['get', 'status'], 'expired'], active = ['==', ['get', 'status'], 'active'];
@@ -103,7 +113,7 @@ export const warningsLayer = {
         { id: `${id}-selected-line`, slot: 'selected', type: 'line', source: id, layout, filter: ['in', ['get', 'id'], ['literal', []]], paint: { 'line-color': ['get', 'color'], 'line-width': 3.2 } },
         { id: `${id}-label`, slot: 'label', type: 'symbol', source: `${id}-anchors`, layout: { 'icon-image': ['get', 'chip'], 'icon-anchor': 'top', 'icon-offset': [0, 5], 'symbol-sort-key': ['-', 5, ['get', 'level']] } },
       ],
-      apply: (m, d, o) => { const next = prepareWarnings(d, o); setData(m, id, next); setData(m, `${id}-anchors`, labels(m, next)); },
+      apply: (m, d, o) => { report(d); const next = prepareWarnings(d, o); setData(m, id, next); setData(m, `${id}-anchors`, labels(m, next)); },
     });
     handle.highlight = (ids) => {
       const chosen = ['in', ['get', 'id'], ['literal', ids]];

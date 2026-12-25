@@ -49,6 +49,13 @@ export function effectStrikes(prepared) {
  */
 export const effectsAllowed = ({ phase = 'live', now }, wallClock = Date.now()) => phase === 'replay' || phase === 'simulation' || Math.abs(wallClock - new Date(now ?? wallClock).getTime()) <= 2 * 60000;
 
+/** Entfernungen ergänzen. Gelieferte Werte gelten nur für den Bezugsort, zu dem sie geliefert wurden (stale = Ort seither geändert). */
+export const locate = (strikes, home, stale = false) => (home ? strikes.map((s) => (s.distance === null || stale ? { ...s, distance: distanceKm(home, [s.lon, s.lat]) } : s)) : strikes);
+
+// Bezugsort je gelieferter Datenmenge; übersteht auch den Neuaufbau nach einem Stilwechsel.
+const deliveredFor = new WeakMap();
+const homeOf = (data, home) => { if (!data) return String(home); if (!deliveredFor.has(data)) deliveredFor.set(data, String(home)); return deliveredFor.get(data); };
+
 export const lightningLayer = {
   slot: 'cluster',
   mount({ map, id, before, data, options, context, emit }) {
@@ -60,11 +67,7 @@ export const lightningLayer = {
     const reference = () => opts.reference ?? ctx.reference ?? null;
     marker.setLight(ctx.dark === false); marker.setPins(opts.pins === true);
 
-    // Entfernung nur ergänzen, wenn die Anwendung keine liefert.
-    const located = () => {
-      const home = reference();
-      return home ? read.strikes.map((s) => (s.distance === null ? { ...s, distance: distanceKm(home, [s.lon, s.lat]) } : s)) : read.strikes;
-    };
+    const located = () => locate(read.strikes, reference(), String(reference()) !== homeOf(source, reference()));
     const effect = createBoltLayer(map, `${id}-fx`, () => {
       if (!mode().effects || opts.effects === false || !effectsAllowed({ phase: opts.phase, now: nowOf() })) return [];
       return effectStrikes(prepareStrikes({ features: source?.features ?? [] }, { now: nowOf() }));

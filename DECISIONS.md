@@ -33,3 +33,23 @@ Live gilt die gedämpfte Identität des Originals. In der Wiedergabe folgt die I
 
 ## D-16 · Qualität nach Messung (24.12.2026)
 „Automatisch“ regelt nach gemessener Renderzeit. Nur Wolken werden reduziert, nie Fachinformationen.
+
+## D-17 · ADR: Fachlogik bleibt in der Anwendung, PME zeichnet (25.12.2026)
+**Lage:** Mit Synoptik, Zeitreise und Gefahrenlage wächst die Versuchung, in PME zu bewerten.
+**Entscheidung:** Die Anwendung liefert Daten samt Quelle, Zeit, Lauf, Abdeckung und Bewertung (Gefahr, Radien, Wolkenprofil). PME prüft die Form, lehnt Unzulässiges mit Grund ab und zeichnet. Einzige Ableitung: Druckzentren aus einem gelieferten Feld, immer als „abgeleitet“ gekennzeichnet und abschaltbar.
+**Folge:** Classic hängt von keiner neuen Datenquelle ab. Fehlende Daten sperren eine Ansicht sichtbar (`getCapabilities`), statt sie zu füllen.
+
+## D-18 · Vorgerechnete Wolkenkörper statt Rauschfeld (25.12.2026)
+Verglichen wurden Rauschfeld (0.6), sortierte 2D-Scheiben, glattes Volumen und Volumen mit Feinstruktur (`docs/bilder/0.7.0-dev/vergleich/20-technikvarianten.jpg`). Das Volumen hat als einziges eine lesbare Silhouette aus jeder Richtung und kostet je Bildpunkt weniger als das Rauschfeld, weil das Sonnenlicht nur einmal gerechnet wird. Die Scheiben bleiben für die Ersatzkarte.
+
+## D-19 · Paketgrenze 400 kB (25.12.2026)
+Die selbst gesetzte Grenze für eigenen Code stieg von 300 auf 400 kB (Ist: rund 340 kB unkomprimiert). Synoptik, Zeitmodell, Bedienleisten und Ersatzkarte sind dazugekommen.
+
+## D-20 · Grenzen unter den Wolken (25.12.2026)
+Ersetzt die Reihenfolge aus 0.6. Grenzen gehören auf den Boden; über der Wolke gezeichnet wirkten sie aufgemalt. Warnkonturen, Cluster und amtliche Linien bleiben darüber.
+
+## D-21 · Angehobene Cluster nur in 3D-Ansichten (25.12.2026)
+`pins` hebt die Bubble ab 25° Neigung an; Ort, Kennung, Zahl, Farbe und Regeln bleiben unverändert. Classic setzt `pins: false`.
+
+## D-22 · Prognosen nur mit Modelllauf (25.12.2026)
+Ohne `runTime` wird eine Prognose abgelehnt. Vergangene Zeitpunkte zeigen nur Messung oder Analyse; alte Prognosen nur auf ausdrücklichen Wunsch.

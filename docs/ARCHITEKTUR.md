@@ -6,11 +6,15 @@ Anwendung (WSP, GewitterRadar, Labor)
   ▼
 src/adapters      Formumwandlung, keine Abrufe, keine Bewertung
   ▼
-src/core          contract · engine · layer-manager · timeline · geo · details
+src/core          contract · engine · layer-manager · timeline · time-machine · geo · details
+src/views         Ansichtsprofile, Fähigkeiten, Einbettungsprofile (nur Sichtbarkeit und Optionen)
   ▼
 src/lightning     Cluster-Engine: Profile, Gruppierung, Identität (reine Rechnung) + Zeichner
 src/layers        ein Modul je Darstellungsart
-src/fx            WebGL-Helfer, Blitzkanal, Blitzfolge, Rauschen, Qualität, Aktivität
+src/synoptic      Vertrag, Isolinien, Frontsymbole, Windfiedern (reine Rechnung)
+src/fallback      Ersatzkarte ohne WebGL
+src/ui            Ansichtsleiste, Zeitleiste, Vorschaubilder (DOM-Bausteine, freiwillig)
+src/fx            WebGL-Helfer, Wolkenkörper, Blitzkanal, Blitzfolge, Rauschen, Qualität, Aktivität
 src/styles        Themen + Stilerzeugung
   ▼
 MapLibre GL JS    wird von außen übergeben
@@ -31,16 +35,15 @@ MapLibre GL JS    wird von außen übergeben
 | – | Grundkarte, Aura der Radien, Nachtschleier | Orientierung |
 | `field` | Niederschlag | Information |
 | `tint` | Füllung und Muster der Warnflächen | Information |
-| – | Gewässer, Küstenlinie | Orientierung |
+| – | Gewässer, Küstenlinie, Verwaltungsgrenzen | Orientierung |
+| `boundary` | Ringzahlen, dann Ortsnamen | Orientierung |
 | `atmosphere` | Wolken, Vorhänge | **Darstellung** |
 | `flash` | räumliche Blitze | **Darstellung** |
 | `area` | Konturen der Warnflächen | Information |
-| `hydro` | frei | |
-| – | Verwaltungsgrenzen | Orientierung |
-| `boundary` | Ringzahlen, dann Ortsnamen | Orientierung |
+| `hydro` | Isobaren, Windfiedern | Information |
 | `ring` | Beobachtungs-, Gewitter-, Gefahrenradius, Zugrichtung | Information |
-| `hazard` | bestätigte Gewässerabschnitte | Information |
-| `point` | Messpunkte, Pegel, Wind | Information |
+| `hazard` | bestätigte Gewässerabschnitte, Fronten | Information |
+| `point` | Messpunkte, Pegel, Wind, Zugbahnen | Information |
 | `cluster` | Cluster, darüber Einzelblitze | Information |
 | `selected` | ausgewählte Warnung oder Abschnitt | Information |
 | `label` | Warnbeschriftung, „Keine Daten“ | Information |
@@ -56,6 +59,16 @@ Geprüft gegen MapLibre GL JS 6.6.0: Nach eigenen Ebenen markiert MapLibre seine
 - **Kontextverlust:** MapLibre kann eigene Ebenen nicht wiederherstellen; die Engine baut Stil und Ebenen aus dem Speicher neu auf (Ereignis `context`: `lost`, `restored`).
 - **Stilwechsel:** MapLibre ruft `onRemove` eigener Ebenen dabei nicht auf. Die Engine entfernt sie vorher selbst; bis 0.5.0-dev blieben bei jedem Wechsel GPU-Objekte liegen.
 
+## Wolken
+1. `fx/cloud-volume.js` baut aus Profil und Kennung einen Verbund von Quellkörpern und rechnet daraus im Worker ein Volumen: Abstand zur Oberfläche, Besonnung, Himmelslicht, Faserigkeit. Reines Rechnen, in Node getestet, bitgleich wiederholbar. Vorrat: 24 Volumen je Seite.
+2. `layers/cloud-shader.js` verfolgt den Sehstrahl, überspringt leeren Raum mithilfe des Abstandsfelds und ergänzt Feinstruktur, Streuung, Vorhang, Bodenschatten und Blitzlicht.
+3. `layers/clouds.js` mittelt bei ruhender Kamera wenige leicht versetzte Bilder. Jede Änderung an Kamera, Daten, Licht oder Blitz beginnt neu, daher kein Nachziehen.
+
+Beim Lichtwechsel bleibt der alte Körper stehen, bis der neue fertig ist.
+
+## Zeit
+`core/time-machine.js` entscheidet, welches Bild zu einem Zeitpunkt gilt; `core/timeline.js` spielt ab. Ein Bild gilt höchstens `maxAgeMs` lang weiter, danach ist Lücke. `asOf` verbirgt alles, was später empfangen oder gerechnet wurde. Die Kamera gehört nie zum Zeitzustand.
+
 ## Lebenszyklus
 `createPremiumMap` → `ready` → Layer anlegen/aktualisieren → `destroy()`. Aufrufe vor `ready` werden eingereiht. Ein Stilwechsel baut nur die Kartenebenen neu auf; Daten, Sichtbarkeit, Deckkraft, Reihenfolge und Kamera bleiben.
 
@@ -64,7 +77,6 @@ Geprüft gegen MapLibre GL JS 6.6.0: Nach eigenen Ebenen markiert MapLibre seine
 - `offline`: Natural Earth, weltweit vereinfacht und im Detailgebiet Mitteleuropa genau. Ohne Straßen und Landkreise, Ortsnamen als gezeichnete Kartensymbole. Für Labor, Tests und als Rückfall.
 
 ## Noch offen
-- Kein echter Geländerelief-Layer (Aurora Color unterscheidet Land/Wasser/Vegetation nur farblich).
+- Die Geländeschummerung gilt nur für Europa und ist für den Überblick gedacht (rund 55 Bildpunkte je Grad); ab Zoom 7 blendet sie aus.
 - Shadow DOM ungeprüft; Globusansicht wird von den eigenen WebGL-Ebenen nicht unterstützt.
-- Temperaturfelder, Isobaren, Fronten: nicht begonnen (PME-017/018).
 - Earth 3D: FUTURE. Der Vertrag enthält keine MapLibre-Typen, damit ein Globus-Renderer dahinter passt.

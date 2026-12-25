@@ -205,3 +205,34 @@ test('ATM-06: Blitz-Gedächtnis übersteht Neuaufbau und Lieferlücken; Wolkenba
   setRoofs(map, [{ x: 0.5, y: 0.5, radius: 0.01, top: 0.003 }]);
   assert.equal(roofAt(map, 0.501, 0.5), 0.003); assert.equal(roofAt(map, 0.6, 0.5), null);
 });
+
+import { geometryProblem } from '../../src/core/geo.js';
+import { prepareWarnings, rejectedWarnings } from '../../src/layers/warnings.js';
+import { prepareSections } from '../../src/layers/hydrology.js';
+import { locate } from '../../src/layers/lightning.js';
+import { fromWeatherRouter, synopticToLayer } from '../../src/adapters/index.js';
+import { CONSUMER_PROFILES, VIEW_IDS } from '../../src/views/profiles.js';
+
+test('P0-04/05: ungültige Warnung wird gemeldet statt still verworfen; Löcher und Mehrfachflächen bleiben unverändert', () => {
+  const ring = [[8, 53], [9, 53], [9, 54], [8, 53]], hole = [[8.4, 53.2], [8.5, 53.2], [8.5, 53.3], [8.4, 53.2]], geometry = { type: 'MultiPolygon', coordinates: [[ring, hole], [[[1, 1], [2, 1], [2, 2], [1, 1]]]] };
+  const w = (id, g, level = 2) => ({ type: 'Feature', geometry: g, properties: { id, level, phenomenon: 'wind' } }), list = { features: [w('gut', geometry), w('leer', null), w('nan', { type: 'Polygon', coordinates: [[[8, NaN], [9, 53], [9, 54], [8, 53]]] }), w('stufe', geometry, 9)] };
+  const out = prepareWarnings(list, { now: 0 });
+  assert.deepEqual(out.features.map((f) => f.properties.id), ['gut']); assert.equal(out.features[0].geometry, geometry);
+  assert.deepEqual(rejectedWarnings(list).map((r) => r.id), ['leer', 'nan', 'stufe']);
+  assert.equal(geometryProblem({ type: 'Point', coordinates: [181, 53] }), null, 'Länge über die Datumsgrenze ist erlaubt');
+  assert.equal(prepareSections({ features: [{ geometry: { type: 'LineString', coordinates: [[8, Infinity], [9, 53]] }, properties: { basis: 'official_warning', status: 'confirmed' } }] }).features.length, 0);
+});
+
+test('Härtung: gelieferte Entfernung gilt nicht mehr, wenn der Bezugsort wechselt', () => {
+  const s = [{ id: 'a', lon: 8, lat: 53, distance: 5 }, { id: 'b', lon: 8, lat: 54, distance: null }];
+  assert.equal(locate(s, [8, 53])[0].distance, 5); assert.ok(locate(s, [8, 53])[1].distance > 100);
+  assert.ok(locate(s, [10, 53], true)[0].distance > 100);
+});
+
+test('Adapter: Synoptik wird geprüft übernommen, Stationsdruck abgelehnt; Einbettungsprofile sind vollständig', () => {
+  const p = grid(4, 4, (x) => 1000 + x), ok = fromWeatherRouter({ fields: [{ kind: 'synoptic', frame: { ...base, pressure: p, fronts: [{ id: 'f', type: 'cold', coordinates: [[0, 50], [1, 51]] }] } }] });
+  assert.equal(ok.layers[0].type, 'synoptic'); assert.match(ok.rejected[0].reason, /Zugseite/);
+  assert.equal(synopticToLayer({ ...base, pressure: { ...p, level: 'station' } }).layers.length, 0);
+  assert.equal(CONSUMER_PROFILES.gewitterradar.start, 'classic');
+  for (const c of Object.values(CONSUMER_PROFILES)) { assert.ok(VIEW_IDS.includes(c.start)); assert.ok(c.views.every((v) => VIEW_IDS.includes(v))); }
+});

@@ -61,7 +61,7 @@ const RAD = Math.PI / 180;
 export function resolveLight(profile = 'day', sun = null) {
   let p = LIGHT_PROFILES[profile] ?? LIGHT_PROFILES.day;
   if (sun && Number.isFinite(sun.altitudeDeg) && Number.isFinite(sun.azimuthDeg)) {
-    const base = profile === 'storm' || profile === 'overcast' ? p : sun.altitudeDeg > 14 ? LIGHT_PROFILES.day : sun.altitudeDeg > -4 ? LIGHT_PROFILES.dusk : LIGHT_PROFILES.night;
+    const base = profile === 'storm' || profile === 'overcast' ? p : sun.altitudeDeg > 26 ? LIGHT_PROFILES.day : sun.altitudeDeg > 7 ? LIGHT_PROFILES.golden : sun.altitudeDeg > -4 ? LIGHT_PROFILES.dusk : LIGHT_PROFILES.night;
     p = sun.altitudeDeg > -4 ? { ...base, altitude: sun.altitudeDeg, azimuth: sun.azimuthDeg } : base; // nachts bleibt das gestaltete Mondlicht
   }
   const alt = Math.max(12, p.altitude) * RAD, az = p.azimuth * RAD; // sehr flaches Licht gäbe endlose Schatten
