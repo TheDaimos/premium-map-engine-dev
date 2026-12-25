@@ -11,7 +11,7 @@ Tests: U = `tests/unit/`, P = `tests/parity/`, C = `tests/browser/cinematic.py`,
 | P0-03 | belegt | U amtliche Flächen unverändert, C Datenvergleich nach 30 s Bewegung, S Radien ändern die Kamera nicht | `gefahren/01` | echte DWD-Geometrien |
 | P0-04 | belegt | U fehlender Typ, fehlende Wolke, fehlende Zuordnung; C Karte ohne Höhenquelle; N keine Abrufe nach außen | `gelaende/06`, `blitze/05` | |
 | P0-05 | belegt | [Rechte Dritter](../THIRD_PARTY_NOTICES.md), Durchsicht der Änderungen | – | alte interne Bezeichner stehen weiter in der Versionsgeschichte; keine Umschreibung, wie vorgegeben |
-| ATM8-01 | belegt | U Wiederholbarkeit aller zehn Körper | `vergleich/01`, `03`, `04`, `10` bis `15` | |
+| ATM8-01 | belegt | U Wiederholbarkeit aller zehn Körper; C Körper vollständig, unabhängig von der Kartengröße | `vergleich/01`, `03`, `04`, `10` bis `15` | |
 | ATM8-02 | belegt | U stetiger Tagesgang | `vergleich/02` | |
 | MOT8-01 | belegt | drei Verfahren gemessen (`tests/bench/bewegung.json`), D-23; drei sichtbare Stände der Bewegung und Form | `vergleich/20`, `21` | |
 | MOT8-02 | belegt | C „MOT8-02“: Form ändert sich, Daten, Kartenbezug und umgebende Karte nicht | `vergleich/08`, Filme 01, 02 | |

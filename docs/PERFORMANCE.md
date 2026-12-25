@@ -18,32 +18,16 @@ Vollständigkeit: In jeder Stufe ist die Summe aus Clustermitgliedern und Einzel
 ## Wolken: 0.7 gegen 0.8
 `python3 tests/bench/vergleich.py <0.7-Arbeitskopie>`, gleiche Szene, Kamera und Auflösung, ruhende Wolke, Median aus 14 Bildern. Rohwerte mit p95: [`tests/bench/vergleich.json`](../tests/bench/vergleich.json).
 
-| Stufe | Wolken | Bildpuffer | Grundschritte 0.7 / 0.8 | 0.7.0 | 0.8.0 | Faktor |
-|---|---|---|---|---|---|---|
-| Eco | 1 | 440×261 | 30 / 26 | 18 ms | 34 ms | 1,9 |
-| Eco | 4 | 440×261 | 30 / 26 | 24 ms | 44 ms | 1,8 |
-| Eco | 12 | 440×261 | 30 / 26 | 44 ms | 83 ms | 1,9 |
-| Sparsam | 1 | 605×359 | 42 / 35 | 48 ms | 83 ms | 1,7 |
-| Mittel | 1 | 880×522 | 64 / 50 | 133 ms | 215 ms | 1,6 |
-| Mittel | 4 | 880×522 | 64 / 50 | 177 ms | 275 ms | 1,6 |
-| Mittel | 12 | 880×522 | 64 / 50 | 367 ms | 575 ms | 1,6 |
-| Hoch | 1 | 1100×652 | 92 / 70 | 274 ms | 436 ms | 1,6 |
-| Ultra | 1 | 1100×652 | 132 / 100 | 320 ms | 533 ms | 1,7 |
+| Stufe | Wolken | Bildpuffer | Grundschritte 0.7 / 0.8 | 0.7.0 | 171 ms |
+| 0.8.0 ohne Wasserglanz | 210 ms |
+| 0.8.0 mit Wasserglanz | 247 ms |
+| 0.8.0 zusätzlich Gelände in 3D | 583 ms |
 
-Am Wolkenrand geht 0.8 in dreimal feineren Schritten, im Inneren in gröberen.
-
-| Kartenbild ohne Wetter, 1100×750 | Median |
-|---|---|
-| 0.7.0 | 168 ms |
-| 0.8.0 ohne Wasserglanz | 192 ms |
-| 0.8.0 mit Wasserglanz | 243 ms |
-| 0.8.0 zusätzlich Gelände in 3D | 579 ms |
-
-**Bewegung** (480×360, Eco): 6 Schritte je Sekunde bei 15 ms je Wolkenbild; angehalten 0 Bilder in 3 Sekunden. „Automatisch“ wählt hier ebenfalls Eco.
+**Bewegung** (480×360, Eco): 5,8 Schritte je Sekunde bei 17 ms je Wolkenbild; angehalten 0 Bilder in 3 Sekunden. „Automatisch“ wählt hier ebenfalls Eco.
 
 **Grafikspeicher** (Speicherzuwachs des Browsers, geschätzt): rund 520 MB mit Gelände, 0.7 rund 450 MB. Vor dem Bündeln der eigenen Ebenen waren es rund 1,1 GB.
 
-**Ehrliche Einordnung:** Ein Wolkenbild kostet 1,6- bis 1,9-mal so viel wie in 0.7, ein Kartenbild mit 3D-Gelände gut das Dreifache. Die Ziele (Handy 30, Desktop 60 Bilder/s) sind **nicht nachgewiesen**; dafür braucht es echte Grafikhardware. Reicht die Zeit nicht für zwei Bewegungsschritte je Sekunde, ruht die Wolke, statt zu ruckeln.
+**Ehrliche Einordnung:** Ein Wolkenbild kostet 1,6- bis 2,1-mal so viel wie in 0.7, ein Kartenbild mit 3D-Gelände gut das Dreifache. Die Ziele (Handy 30, Desktop 60 Bilder/s) sind **nicht nachgewiesen**; dafür braucht es echte Grafikhardware. Reicht die Zeit nicht für zwei Bewegungsschritte je Sekunde, ruht die Wolke, statt zu ruckeln.
 
 - **Automatisch** beginnt bei „Mittel“ und regelt nach der gemessenen GPU-Zeit (Zeitabfrage; sonst Zeit bis zum Fence). Ziel ≤ 10 ms, rasch herunter, langsam hinauf. Kernzahl und Gerätename spielen keine Rolle.
 - Während der Kamerabewegung eine Stufe sparsamer, ohne Verfeinerung. Ruhende Wolken ohne Animation: nach der Verfeinerung kein Rechnen mehr (geprüft).
