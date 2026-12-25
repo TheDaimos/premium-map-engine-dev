@@ -1,4 +1,4 @@
-# Leistung und Rechenbudgets · 0.7.0-dev
+# Leistung und Rechenbudgets · 0.8.0-dev
 
 **Messumgebung:** Cloud-Rechner, 2 Kerne, **keine Grafikkarte** (Software-WebGL, llvmpipe), Chromium per Playwright, 1100×750. Die Zeichenzeiten taugen nur zum Vergleich untereinander. Auf echten Geräten ist nichts gemessen.
 
@@ -15,40 +15,53 @@
 
 Vollständigkeit: In jeder Stufe ist die Summe aus Clustermitgliedern und Einzelblitzen gleich der Zahl der Blitze im Zeitfenster.
 
-## Zeichnen (Software-WebGL)
-`python3 tests/bench/render-bench.py`, beide Versionen am selben Tag auf demselben Rechner. Leeres Kartenbild: 0.6.0 195 ms, 0.7.0 226 ms (Geländeschummerung).
+## Wolken: 0.7 gegen 0.8
+`python3 tests/bench/vergleich.py <0.7-Arbeitskopie>`, gleiche Szene, Kamera und Auflösung, ruhende Wolke, Median aus 14 Bildern. Rohwerte mit p95: [`tests/bench/vergleich.json`](../tests/bench/vergleich.json).
 
-| Blitze | Cluster: Datenwechsel | Cluster: Mehrzeit je Bild | Einzeln: Datenwechsel | Einzeln: Mehrzeit je Bild |
-|---|---|---|---|---|
-| 100 | 5,9 ms | 13 ms | 4,0 ms | 3 ms |
-| 1.000 | 6,4 ms | 15 ms | 6,3 ms | 0 ms |
-| 5.000 | 8,7 ms | 24 ms | 8,4 ms | 14 ms |
-| 10.000 | 10,4 ms | 24 ms | 15,6 ms | 22 ms |
-| 50.000 | 60,2 ms | 19 ms | 57,2 ms | 119 ms |
+| Stufe | Wolken | Bildpuffer | Grundschritte 0.7 / 0.8 | 0.7.0 | 0.8.0 | Faktor |
+|---|---|---|---|---|---|---|
+| Eco | 1 | 440×261 | 30 / 26 | 18 ms | 34 ms | 1,9 |
+| Eco | 4 | 440×261 | 30 / 26 | 24 ms | 44 ms | 1,8 |
+| Eco | 12 | 440×261 | 30 / 26 | 44 ms | 83 ms | 1,9 |
+| Sparsam | 1 | 605×359 | 42 / 35 | 48 ms | 83 ms | 1,7 |
+| Mittel | 1 | 880×522 | 64 / 50 | 133 ms | 215 ms | 1,6 |
+| Mittel | 4 | 880×522 | 64 / 50 | 177 ms | 275 ms | 1,6 |
+| Mittel | 12 | 880×522 | 64 / 50 | 367 ms | 575 ms | 1,6 |
+| Hoch | 1 | 1100×652 | 92 / 70 | 274 ms | 436 ms | 1,6 |
+| Ultra | 1 | 1100×652 | 132 / 100 | 320 ms | 533 ms | 1,7 |
 
-Schwankungen im Bereich einiger Millisekunden sind Messrauschen.
+Am Wolkenrand geht 0.8 in dreimal feineren Schritten, im Inneren in gröberen.
 
-## Wolken: Stufen und Budgets
-| Stufe | Auflösung (CSS) | Bildpuffer höchstens | Schritte | Volumen | Verfeinerung | Zeit je Bild hier | 0.6.0 | je Mio. Bildpunkte 0.7 / 0.6 |
-|---|---|---|---|---|---|---|---|---|
-| Eco | 0,4× | 200.000 | 30 | 80 | 4 Bilder | 127 ms | 58 ms | 1,1 s / 0,9 s |
-| Sparsam | 0,55× | 400.000 | 42 | 96 | 6 | 308 ms | 160 ms | 1,4 s / 1,3 s |
-| Mittel | 0,8× | 850.000 | 64 | 112 | 8 | 834 ms | 470 ms | 1,8 s / 1,8 s |
-| Hoch | 1,1× | 1,8 Mio. | 92 | 128 | 10 | 1714 ms | 1320 ms | 2,4 s / 2,6 s |
-| Ultra | 1,75× | 4,2 Mio. | 132 | 144 | 14 | 2051 ms | 2590 ms | 2,9 s / 3,7 s |
+| Kartenbild ohne Wetter, 1100×750 | Median |
+|---|---|
+| 0.7.0 | 168 ms |
+| 0.8.0 ohne Wasserglanz | 192 ms |
+| 0.8.0 mit Wasserglanz | 243 ms |
+| 0.8.0 zusätzlich Gelände in 3D | 579 ms |
 
-**Ehrliche Einordnung:** In Eco bis Hoch kostet ein Bild mehr als in 0.6, weil jede Stufe mehr Bildpunkte rechnet. Je Bildpunkt ist der Aufwand gleich oder kleiner. Die Ziele (Handy 30, Desktop 60 Bilder/s, Effekte höchstens 10 ms) sind **nicht nachgewiesen**; dafür braucht es echte Grafikhardware.
+**Bewegung** (480×360, Eco): 6 Schritte je Sekunde bei 15 ms je Wolkenbild; angehalten 0 Bilder in 3 Sekunden. „Automatisch“ wählt hier ebenfalls Eco.
+
+**Grafikspeicher** (Speicherzuwachs des Browsers, geschätzt): rund 520 MB mit Gelände, 0.7 rund 450 MB. Vor dem Bündeln der eigenen Ebenen waren es rund 1,1 GB.
+
+**Ehrliche Einordnung:** Ein Wolkenbild kostet 1,6- bis 1,9-mal so viel wie in 0.7, ein Kartenbild mit 3D-Gelände gut das Dreifache. Die Ziele (Handy 30, Desktop 60 Bilder/s) sind **nicht nachgewiesen**; dafür braucht es echte Grafikhardware. Reicht die Zeit nicht für zwei Bewegungsschritte je Sekunde, ruht die Wolke, statt zu ruckeln.
 
 - **Automatisch** beginnt bei „Mittel“ und regelt nach der gemessenen GPU-Zeit (Zeitabfrage; sonst Zeit bis zum Fence). Ziel ≤ 10 ms, rasch herunter, langsam hinauf. Kernzahl und Gerätename spielen keine Rolle.
 - Während der Kamerabewegung eine Stufe sparsamer, ohne Verfeinerung. Ruhende Wolken ohne Animation: nach der Verfeinerung kein Rechnen mehr (geprüft).
 - Wolkenkörper: einmal je Kennung, Profil und Licht im Worker, hier 30–460 ms und 0,7–4,8 MB je Volumen; Vorrat höchstens 24.
 - Mehrere große Gebiete teilen sich ein Schrittbudget; die kleinsten Gebiete über der Obergrenze entfallen.
-- Wolkenbewegung höchstens 15 Bilder/s. Verborgener Tab, geschlossene oder weggescrollte Karte, ausgeschaltete Ebene: keine Bilder (geprüft).
+- Wolkenbewegung höchstens 15 Schritte/s und höchstens ein Viertel der Zeit. Verborgener Tab, geschlossene oder weggescrollte Karte, ausgeschaltete Ebene: keine Bilder (geprüft).
 - Vorschaubilder der Zeitleiste: eine Hilfskarte, höchstens sechs Bilder, danach abgebaut.
+- Blitzlicht wird je Ereignis höchstens dreimal in halber Auflösung gerechnet und danach nur gedimmt.
 - Fachinformationen hängen von keiner Qualitätsstufe ab.
 
 ## Dauerlauf
-`python3 tests/bench/soak.py 15`: 15 Minuten durchgehende Wiedergabe mit Wolken, Blitzen, Zugbahn, 15 Stil- und 10 Ansichtswechseln, 480×420, Eco.
-- Skriptspeicher 103–110 MB ohne ansteigenden Verlauf, keine Fehler, im anschließenden Leerlauf 0 Bilder in 4 Sekunden.
-- Reine Wiedergabe: Zahl der GPU-Objekte bleibt über acht Durchläufe exakt gleich.
-- **Stilwechsel:** je Wechsel bleiben etwa vier kleine Puffer, bis zu vier Vertexlisten und eine Textur für Strichmuster liegen. Das geschieht auch in einer nackten MapLibre-Karte ohne PME und wird erst mit `destroy()` frei. Eigene PME-Objekte wachsen nicht. Für die übliche Nutzung unerheblich; wer Stile im Sekundentakt wechselt, sollte die Karte gelegentlich neu anlegen.
+`python3 tests/bench/soak.py 15` und `30`: Bewegung, Blitze, Gelände und Wiedergabe im Minutenwechsel, dazu Stil- und Ansichtswechsel und ein Kontextverlust; 480×420, Eco. Protokoll je Minute.
+
+| | 15 Minuten | 30 Minuten |
+|---|---|---|
+| Skriptspeicher mit Wolken | 142–155 MB | 142–156 MB; ab Minute 11 von 154,3 auf 155,6 MB |
+| Bilder in 4 s: bewegt / verborgen / Effekte aus | 9 / 0 / 0 | 10 / 0 / 0 |
+| Fehler | 2 bei Kontextverlust, danach behoben | 0 |
+
+- Der 15-Minuten-Lauf deckte den Fehler beim Kontextverlust mit 3D-Gelände auf; der 30-Minuten-Lauf lief mit der Behebung. Danach änderten sich nur noch Schrittweiten im Wolkenshader, das Gewicht des Regenvorhangs, eine Diagnosezahl und Texte.
+- **Stilwechsel:** Zwischen Minute 11 und 30 wuchsen Texturen von 231 auf 273, Puffer von 253 auf 312 und Vertexlisten von 169 auf 258. Solche kleinen Reste hinterlässt MapLibre auch ohne PME; sie werden erst mit `destroy()` frei. Programme (14) und Zeichenziele (6) von PME bleiben gleich.

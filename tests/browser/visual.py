@@ -24,7 +24,7 @@ with sync_playwright() as p:
         page, errors = open_lab(browser, url, f"still=1&embed=1&quality=low&{query}", viewport={"width": 720, "height": 520})
         page.add_style_tag(content="#topleft,#tools,#dock,#legend,.maplibregl-control-container,.pme-marker{visibility:hidden!important}")
         page.wait_for_timeout(1200)
-        page.wait_for_function("() => { const c = pmeLab.map.getDiagnostics().layers.clouds; return !c || !c.areas || (c.pending === 0 && c.refined >= c.refineTarget); }", timeout=60000)
+        page.wait_for_function("() => { const c = pmeLab.map.getDiagnostics().layers.clouds, n = pmeLab.specs().find((s) => s.type === 'clouds')?.at(0)?.areas?.length; return !n || (c && c.pending === 0 && c.refined >= c.refineTarget); }", timeout=90000)
         page.wait_for_timeout(700)
         now[name] = signature(page); shots[name] = page.screenshot()
         facts[name] = page.evaluate("(()=>{const m=pmeLab.map,d=m.getDiagnostics().layers,c=m.map.getCanvas();return JSON.stringify([m.getCamera(),c.width,c.height,d.clouds&&{f:d.clouds.refined,p:d.clouds.pending,a:d.clouds.areas,h:d.clouds.motionHash},d.lightning,m.getScene()])})()")
