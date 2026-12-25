@@ -3,7 +3,7 @@
 // GRAFIK, KEINE MESSUNG: Profil und Dichte gibt die Anwendung vor; Höhe und Aufbau sind Gestaltung.
 // Einheiten: 1 = Radius des Wolkengebiets; x = Abströmrichtung (Amboss), y quer, z ab Wolkenbasis nach oben.
 import { noiseVolume, NOISE_SIZE } from './noise3d.js';
-export const SDF_RANGE = 0.13; // im Volumen darstellbarer Abstand zur Oberfläche
+export const SDF_RANGE = 0.20; // im Volumen darstellbarer Abstand zur Oberfläche: je größer, desto weiter dürfen Strahlen durch leeren Raum springen
 export const VOLUME_VERSION = 2;
 
 /** Kleiner, plattformgleicher Zufallsgenerator (nur 32-Bit-Ganzzahlen). */

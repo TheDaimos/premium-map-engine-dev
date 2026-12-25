@@ -22,6 +22,7 @@ vec4 warp(vec3 p){ return u_move>0.0?texture(u_warp,(p-u_lo)/(u_hi-u_lo))*u_move
 float shape(vec3 p, vec4 v, vec4 w, bool fine){
   float s=v.x, soft=v.w; vec3 q=p-w.xyz+vec3(u_seed,u_seed*1.7,0.0);
   if(s<-0.075) return 0.0;
+  if(s>0.075&&soft<0.04&&p.z>u_lo.z+0.06) return u_thin;                  // tief im Inneren ändert Feinstruktur nichts
   float up=min(1.0,0.30+(p.z-u_lo.z)*2.4), b=texture(u_noise,q*2.9+vec3(u_drift.x,0.31,-u_drift.y)).g;
   s+=(b-0.52)*0.040*u_look.x*up*(1.0-0.7*soft)+u_puff*soft;
   if(fine){
@@ -67,12 +68,15 @@ void main(){
   float dither=fract(52.9829189*fract(dot(gl_FragCoord.xy+5.588238*u_frame,vec2(0.06711056,0.00583715))));
   vec3 col=vec3(0.0); float alpha=0.0, first=-1.0;
   if(t1>t0){
-    float ds=max(0.0085,(t1-t0)/float(u_steps)*0.55), t=t0+ds*dither, cosA=dot(rd,u_sun), slack=0.055*u_look.x+0.015+u_puff;
+    float ds=max(0.0085,(t1-t0)/float(u_steps)*0.62), t=t0+ds*dither, held=-9.0, cosA=dot(rd,u_sun), slack=0.055*u_look.x+0.015+u_puff;
     // Zwei Keulen: Silberrand im Gegenlicht, breite Rückstreuung mit der Sonne im Rücken
     float ph1=min(2.3,mix(hg(cosA,0.64),hg(cosA,-0.24),0.55)), ph2=mix(hg(cosA,0.28),hg(cosA,-0.12),0.5);
+    vec4 w=vec4(0.0);
     for(int i=0;i<160;i++){
       if(i>=u_steps||t>t1||alpha>0.985) break;
-      vec3 p=ro+rd*t; vec4 w=warp(p), v=body(p,w);
+      vec3 p=ro+rd*t;
+      if(t-held>0.045){ w=warp(p); held=t; }                               // die Verformung ist grob: nicht jeder Schritt braucht sie neu
+      vec4 v=body(p,w);
       float far=-v.x-slack;                                                // sicherer leerer Abstand
       // Nach dem Sprung wieder auf das versetzte Schrittraster: sonst träfen alle Strahlen gleich auf und es entstünde eine Maserung.
       if(far>0.0){ float next=t0+(floor((t+far-t0)/ds-dither)+dither)*ds; t=next>t+ds*0.25?next:t+ds; continue; }
