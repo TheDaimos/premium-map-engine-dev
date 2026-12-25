@@ -17,7 +17,7 @@ with sync_playwright() as p:
         if n % 4 == 0: page.evaluate(f"pmeLab.setTheme('{['platin', 'horizont', 'mitternacht'][n // 4 % 3]}')")
         if n % 6 == 3: page.evaluate(f"pmeLab.setView('{['radar', 'storm3d', 'classic', 'storm3d'][n // 6 % 4]}')")
         if n % 4 == 2: rows.append({"min": round((time.time() - start) / 60, 1), **page.evaluate("(()=>{gc();return {heapMB:Math.round(performance.memory.usedJSHeapSize/1e5)/10,...made}})()")}); print(rows[-1], flush=True)
-    page.evaluate("pmeLab.timeline.pause();pmeLab.state.cloudAnim=false;pmeLab.state.effects=false;pmeLab.applyTime()"); page.wait_for_timeout(8000)
+    page.evaluate('pmeLab.timeline.pause();Object.assign(pmeLab.state.fx,{motion:"static",flashes:false});pmeLab.applyTime()'); page.wait_for_timeout(8000)
     idle = page.evaluate("new Promise(r=>{let n=0;const f=()=>n++;pmeLab.map.map.on('render',f);setTimeout(()=>r(n),4000)})")
     print(json.dumps({"minuten": minutes, "leerlaufbilder_4s": idle, "fehler": [e for e in errors if "could not be loaded" not in e][:3]}, ensure_ascii=False)); b.close()
 srv.shutdown()

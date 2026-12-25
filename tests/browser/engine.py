@@ -86,11 +86,11 @@ with sync_playwright() as p:
     hidden = js(count)
     js("document.querySelector('#maps').style.display=''"); page.wait_for_timeout(900)
     check(busy > 0 and hidden == 0, f"Verborgene Karte steht still: sichtbar {busy}, verborgen {hidden} Bilder in 2,5 s")
-    js("pmeLab.state.cloudAnim=false;pmeLab.state.effects=false;pmeLab.applyTime()"); page.wait_for_timeout(1500)
+    js('Object.assign(pmeLab.state.fx,{motion:"static",flashes:false});pmeLab.applyTime()'); page.wait_for_timeout(1500)
     rest = [js(count)]
     while rest[-1] and len(rest) < 4: rest.append(js(count))  # langsame Rechner zeichnen erst Angefangenes fertig
     check(rest[-1] == 0, f"Ohne Animation keine Dauerschleife {rest}")
-    js("pmeLab.state.effects=true;pmeLab.applyTime();pmeLab.map.setLayerVisible('clouds',false)"); page.wait_for_timeout(500)
+    js("pmeLab.state.fx.flashes=true;pmeLab.applyTime();pmeLab.map.setLayerVisible('clouds',false)"); page.wait_for_timeout(500)
     running = js("() => new Promise(r => { let on = 0, all = 0; const t = setInterval(() => { all++; if (pmeLab.map.getDiagnostics().layers.lightning.effectRunning) on++; if (all >= 60) { clearInterval(t); r(on / all); } }, 50); })")
     check(running < 0.6, f"Blitzeffekt schläft zwischen den Impulsen (aktiv {running:.0%})")
     page.close()

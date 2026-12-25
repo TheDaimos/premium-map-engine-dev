@@ -65,7 +65,7 @@ export function createObservation(maplibre, map, state) {
       ],
     });
     aura = createRadiusAura(map, `${id}-aura`);
-    map.addLayer(aura.layer, map.getLayer('pme-night') ? 'pme-night' : 'pme-anchor-field');
+    map.addLayer(aura.layer, map.getLayer('pme-horizon') ? 'pme-horizon' : 'pme-anchor-field');
     updateAura();
     drawMarker();
   }

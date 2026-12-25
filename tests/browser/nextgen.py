@@ -56,7 +56,7 @@ with sync_playwright() as p:
     # ATM-04: jedes Ereignis einmal, auch über Stilwechsel
     page.close()
     page, errors = open_lab(browser, url, "embed=1&quality=eco&scenario=calm", viewport={"width": 600, "height": 460}); js = page.evaluate
-    js("""() => { window.flashes = []; const now = Date.now(); window.data = { features: ['a','b'].map((id, i) => ({ type: 'Feature', geometry: { type: 'Point', coordinates: [8.3 + i * 0.3, 53.3] }, properties: { id, time: now - 1000 } })) };
+    js("""() => { window.flashes = []; const now = Date.now(); window.data = { features: ['a','b'].map((id, i) => ({ type: 'Feature', geometry: { type: 'Point', coordinates: [8.3 + i * 0.3, 53.3] }, properties: { id, time: now - 1000, strikeType: 'cg' } })) };
       pmeLab.map.addLayer('live', { type: 'lightning', data, options: { now, phase: 'live', mode: 'atmosphere' } });
       let on = false; pmeLab.map.map.on('render', () => { const r = pmeLab.map.getDiagnostics().layers.live?.effectRunning; if (r && !on) flashes.push(performance.now()); on = r; }); }""")
     page.wait_for_timeout(6500)

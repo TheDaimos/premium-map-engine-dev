@@ -53,8 +53,9 @@ export function createPremiumMap({ maplibre, container, themeId = 'mitternacht',
   const light = () => resolveLight(state.lighting, state.sun);
   const look = () => { const l = light(), t = theme(state.themeId); return { ...skyColors(t, l), dir: l.dir, sun: l.sun, strength: (state.view === 'hazard' ? 0.45 : 1) * Number(state.scene.water), water: rgbOf(t.water) }; };
   const addWater = () => {
-    const order = map.getStyle().layers.map((l) => l.id), key = state.base !== 'offline';
-    water = createWater(map, look, { key, before: order[(key ? order.indexOf('water') : order.indexOf('sea')) + 1] });
+    // Eigene Ebenen trennen bei Gelände die Zeichenstapel (je Stapel ein Texturensatz): deshalb direkt über den Gewässern, nicht unter dem Land.
+    const order = map.getStyle().layers.map((l) => l.id);
+    water = createWater(map, look, { before: order[order.indexOf('water') + 1] });
   };
   const queue = [];
   const whenReady = (fn) => (state.ready ? fn() : queue.push(fn));
@@ -107,7 +108,12 @@ export function createPremiumMap({ maplibre, container, themeId = 'mitternacht',
     const s = state.scene, on = !!state.dem && s.terrain && !!map.getSource('pme-dem');
     for (const id of ['terrain-tint', 'terrain-shade']) if (map.getLayer(id)) map.setLayoutProperty(id, 'visibility', s.shading ? 'visible' : 'none');
     const now = map.getTerrain?.() ?? null;
-    if (on ? now?.exaggeration !== s.exaggeration : now) map.setTerrain(on ? { source: 'pme-dem', exaggeration: s.exaggeration } : null);
+    if (on ? now?.exaggeration !== s.exaggeration : now) {
+      map.setTerrain(on ? { source: 'pme-dem', exaggeration: s.exaggeration } : null);
+      // Bodentexturen passend zur Anzeige statt immer 1024²: spart auf einfachen Bildschirmen fast die Hälfte des Grafikspeichers.
+      const r = on ? map.painter?.renderToTexture : null, dpr = map.getPixelRatio?.() ?? 1;
+      if (r?.rttSize) r.rttSize = Math.min(r.rttSize, dpr >= 1.5 ? 1024 : 768);
+    }
     map.triggerRepaint();
   }
 
