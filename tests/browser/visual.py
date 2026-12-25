@@ -17,7 +17,7 @@ def signature(page):
     return list(img.tobytes())
 
 srv, url = serve()
-now, shots = {}, {}
+now, shots, facts = {}, {}, {}
 with sync_playwright() as p:
     browser = p.chromium.launch(args=ARGS)
     for name, query in VIEWS.items():
@@ -27,6 +27,7 @@ with sync_playwright() as p:
         page.wait_for_function("() => { const c = pmeLab.map.getDiagnostics().layers.clouds; return !c || !c.areas || (c.pending === 0 && c.refined >= c.refineTarget); }", timeout=60000)
         page.wait_for_timeout(700)
         now[name] = signature(page); shots[name] = page.screenshot()
+        facts[name] = page.evaluate("(()=>{const m=pmeLab.map,d=m.getDiagnostics().layers,c=m.map.getCanvas();return JSON.stringify([m.getCamera(),c.width,c.height,d.clouds&&{f:d.clouds.refined,p:d.clouds.pending,a:d.clouds.areas,h:d.clouds.motionHash},d.lightning,m.getScene()])})()")
         page.close()
     browser.close()
 srv.shutdown()
@@ -39,6 +40,6 @@ for name, sig in now.items():
     diff = [abs(a - b) for a, b in zip(sig, base[name])]
     mean, worst = sum(diff) / len(diff), max(diff)
     check(mean < 5 and worst < 70, f"{name}: mittlere Abweichung {mean:.1f}, größte {worst}")
-    if mean >= 5 or worst >= 70: (ROOT / "shots").mkdir(exist_ok=True); (ROOT / "shots" / f"abweichung-{name}.png").write_bytes(shots[name])
+    if mean >= 5 or worst >= 70: (ROOT / "shots").mkdir(exist_ok=True); print("  Zustand", facts[name], "\n  Raster", bytes(sig).hex()); (ROOT / "shots" / f"abweichung-{name}.png").write_bytes(shots[name])
 print(f"\n{len(failures)} Fehler")
 sys.exit(1 if failures else 0)
