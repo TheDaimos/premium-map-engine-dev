@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Erzeugt docs/bilder/<Version>/ aus dem aktuellen Labor. Nur selbst gerenderte, simulierte Ansichten.
 Aufruf: python3 scripts/gallery.py [--before ORDNER_MIT_0.7.0] [--only TEXT] [--videos]"""
-import argparse, functools, http.server, io, json, pathlib, re, subprocess, sys, tempfile, threading
+import argparse, base64, functools, http.server, io, json, pathlib, re, subprocess, sys, tempfile, threading
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parents[1] / "tests/browser"))
 from PIL import Image, ImageDraw, ImageFont
 from playwright.sync_api import sync_playwright
@@ -189,14 +189,24 @@ with sync_playwright() as p:
     if args.videos:
         LABEL = "window.say=(t)=>{let e=document.querySelector('#say');if(!e){e=document.createElement('div');e.id='say';e.style.cssText='position:fixed;left:50%;bottom:22px;transform:translateX(-50%);z-index:9;padding:8px 18px;border-radius:10px;border:1px solid #d9b76a88;background:#07121fdd;color:#f0d08c;font:600 17px system-ui;white-space:nowrap';document.body.append(e)}e.textContent=t;e.hidden=!t};"
         SETTLE = lambda n: f"new Promise(r=>{{const m=pmeLab.map.map,t0=performance.now(),f=()=>{{const c=pmeLab.map.getDiagnostics().layers.clouds;if(performance.now()-t0>9000||!c||!c.areas||(c.pending===0&&c.refined>={n}))requestAnimationFrame(()=>r(0));else{{m.once('render',f);m.triggerRepaint()}}}};m.once('render',f);m.triggerRepaint()}})"
-        def film(name, text, query, size, frames, step, fps, setup="", refine=2, crf=22):
+        # Kartenbild unmittelbar nach dem Zeichnen aus der Leinwand; Beschriftung und Simulationshinweis als eigene Folie darüber.
+        CATCH = lambda n: f"new Promise(r=>{{const m=pmeLab.map.map,t0=performance.now(),f=()=>{{const c=pmeLab.map.getDiagnostics().layers.clouds;if(performance.now()-t0>9000||!c||!c.areas||(c.pending===0&&c.refined>={n}))r(m.getCanvas().toDataURL('image/jpeg',0.94));else{{m.once('render',f);m.triggerRepaint()}}}};m.once('render',f);m.triggerRepaint()}})"
+        def film(name, text, query, size, frames, step, fps, setup="", refine=2, crf=22, direct=False):
             if not wanted(name): return
             page, errs = open_lab(b, url, f"still=1&embed=1&{query}", viewport={"width": size[0], "height": size[1]})
             page.evaluate(f"() => {{ {hide} {LABEL} {setup} }}"); page.wait_for_timeout(5000); page.wait_for_function("pmeLab.map.map.areTilesLoaded()", timeout=60000)
             out = OUT / f"{name}.mp4"; out.parent.mkdir(parents=True, exist_ok=True)
             enc = subprocess.Popen(["ffmpeg", "-loglevel", "error", "-y", "-f", "image2pipe", "-framerate", str(fps), "-c:v", "mjpeg", "-i", "-", "-c:v", "libx264", "-preset", "slow", "-crf", str(crf), "-pix_fmt", "yuv420p", "-movflags", "+faststart", str(out)], stdin=subprocess.PIPE)
+            if direct: page.add_style_tag(content=".pme-marker,.maplibregl-ctrl-scale{display:none!important}html.folie,.folie body,.folie main,.folie #maps,.folie .map,.folie #map,.folie .maplibregl-map{background:transparent!important}.folie canvas{visibility:hidden!important}")
+            sheets = {}
             for i in range(frames):
-                page.evaluate(f"(()=>{{{step(i)};return 0}})()"); page.evaluate(SETTLE(refine)); enc.stdin.write(page.screenshot(type="jpeg", quality=92, timeout=120000))
+                page.evaluate(f"(()=>{{{step(i)};return 0}})()")
+                if not direct: page.evaluate(SETTLE(refine)); enc.stdin.write(page.screenshot(type="jpeg", quality=92, timeout=120000)); continue
+                shot = Image.open(io.BytesIO(base64.b64decode(page.evaluate(CATCH(refine)).split(",")[1]))).convert("RGB"); key = page.evaluate("document.querySelector('#say')?.textContent??''")
+                if key not in sheets:
+                    page.evaluate("document.documentElement.classList.add('folie')"); sheets[key] = Image.open(io.BytesIO(page.screenshot(type="png", omit_background=True, timeout=120000))).convert("RGBA"); page.evaluate("document.documentElement.classList.remove('folie')")
+                assert shot.size == sheets[key].size, (shot.size, sheets[key].size)
+                shot.paste(sheets[key], (0, 0), sheets[key]); buf = io.BytesIO(); shot.save(buf, "JPEG", quality=93); enc.stdin.write(buf.getvalue())
             enc.stdin.close(); enc.wait(); page.close()
             if errs: print("  Meldungen:", errs[:2])
             note(name, text, {"scenario": query}, (*size, 1))
@@ -204,16 +214,16 @@ with sync_playwright() as p:
         motion = lambda t: f"pmeLab.map.updateLayer('clouds',{{options:{{motionTime:{t:.3f}}}}})"
         nochrome = "document.head.insertAdjacentHTML('beforeend','<style>.pme-marker,.maplibregl-control-container{display:none!important}</style>');"
         close = nochrome + cam(center=[7.7, 53.65], zoom=7.35, pitch=73, bearing=-30)
-        film("filme/01-wolke-normaltempo", "Film: 36 Sekunden sanfte Binnenbewegung in Echtzeit, feste Kamera, unveränderte Daten", "scenario=x02" + M, F, 432, lambda i: motion(i / 12), 12, close + "say('Normales Tempo · Darstellung bewegt sich, Daten bleiben gleich');", 3)
-        film("filme/02-wolke-zeitraffer", "Film: dieselbe Wolke im Zeitraffer (12-fach), deutlich gekennzeichnet", "scenario=x02" + M, F, 300, lambda i: motion(i * 0.8), 15, close + "say('ZEITRAFFER 12× · Binnenbewegung illustrativ, keine Wetterentwicklung');", 3)
+        film("filme/01-wolke-normaltempo", "Film: 36 Sekunden sanfte Binnenbewegung in Echtzeit, feste Kamera, unveränderte Daten", "scenario=x02" + M, F, 432, lambda i: motion(i / 12), 12, close + "say('Normales Tempo · Darstellung bewegt sich, Daten bleiben gleich');", 3, direct=True)
+        film("filme/02-wolke-zeitraffer", "Film: dieselbe Wolke im Zeitraffer (12-fach), deutlich gekennzeichnet", "scenario=x02" + M, F, 300, lambda i: motion(i * 0.8), 15, close + "say('ZEITRAFFER 12× · Binnenbewegung illustrativ, keine Wetterentwicklung');", 3, direct=True)
         KINDS = [("x04", "Blitz in der Wolke · Typ geliefert"), ("x05", "Wolke zu Wolke · Typ und beide Wolken geliefert"), ("x06", "Wolke zum Boden · Typ und Bodenpunkt geliefert"), ("x07", "Typ nicht geliefert · nur diffuses Leuchten")]
         phase = lambda t: f"pmeLab.map.updateLayer('lightning',{{options:{{effectPhase:{t:.3f}}}}})"
-        film("filme/03-blitzarten", "Film: vier Blitzarten nacheinander, jede an ein geliefertes (simuliertes) Ereignis gebunden", "scenario=x04&flash=2" + M, F, 4 * 72, lambda i: ((f"pmeLab.loadScenario('{KINDS[i // 72][0]}');pmeLab.map.setLighting('night');pmeLab.state.viewOptions.lightning.mode='atmosphere';pmeLab.applyTime();say('{KINDS[i // 72][1]}');" if i % 72 == 0 else "") + phase(max(0, (i % 72) - 14) / 20 if i % 72 >= 14 else 2)), 20, nochrome, 3)
-        film("filme/04-nachtgewitter", "Film: Nachtgewitter, ruhige Wolke mit örtlichem Leuchten an gelieferten Ereignissen", "scenario=x07&flash=2" + M, F, 300, lambda i: phase(i / 15 + 1.7) + ";" + (motion(i / 15) if i % 3 == 0 else "0"), 15, nochrome + "pmeLab.loadScenario('x04');pmeLab.map.updateLayer('lightning',{data:{type:'FeatureCollection',features:[...pmeLab.specs().find(s=>s.type==='lightning').at(0).features,{type:'Feature',geometry:{type:'Point',coordinates:[7.5,53.5]},properties:{id:'n1',time:Date.parse('2026-01-15T11:58:00Z')}},{type:'Feature',geometry:{type:'Point',coordinates:[7.15,53.12]},properties:{id:'n2',time:Date.parse('2026-01-15T11:58:00Z'),strikeType:'cg'}}]}});" + cam(center=[8.0, 53.75], zoom=7.4, pitch=73, bearing=-8), 2)
+        film("filme/03-blitzarten", "Film: vier Blitzarten nacheinander, jede an ein geliefertes (simuliertes) Ereignis gebunden", "scenario=x04&flash=2" + M, F, 4 * 72, lambda i: ((f"pmeLab.loadScenario('{KINDS[i // 72][0]}');pmeLab.map.setLighting('night');pmeLab.state.viewOptions.lightning.mode='atmosphere';pmeLab.applyTime();say('{KINDS[i // 72][1]}');" if i % 72 == 0 else "") + phase(max(0, (i % 72) - 14) / 20 if i % 72 >= 14 else 2)), 20, nochrome, 3, direct=True)
+        film("filme/04-nachtgewitter", "Film: Nachtgewitter, ruhige Wolke mit örtlichem Leuchten an gelieferten Ereignissen", "scenario=x07&flash=2" + M, F, 300, lambda i: phase(i / 15 + 1.7) + ";" + (motion(i / 15) if i % 3 == 0 else "0"), 15, nochrome + "pmeLab.loadScenario('x04');pmeLab.map.updateLayer('lightning',{data:{type:'FeatureCollection',features:[...pmeLab.specs().find(s=>s.type==='lightning').at(0).features,{type:'Feature',geometry:{type:'Point',coordinates:[7.5,53.5]},properties:{id:'n1',time:Date.parse('2026-01-15T11:58:00Z')}},{type:'Feature',geometry:{type:'Point',coordinates:[7.15,53.12]},properties:{id:'n2',time:Date.parse('2026-01-15T11:58:00Z'),strikeType:'cg'}}]}});" + cam(center=[8.0, 53.75], zoom=7.4, pitch=73, bearing=-8), 2, direct=True)
         def coast(i):
             t = i / 239; e = lambda x: x * x * (3 - 2 * x); u = e(min(1, t / 0.72)); v = e(max(0, (t - 0.72) / 0.28))
             return f"pmeLab.map.map.jumpTo({{center:[{6.2 + 2.0 * u + 0.1 * v:.4f},{53.55 + 0.25 * u - 0.15 * v:.4f}],zoom:{7.5 + 0.35 * u - 0.6 * v:.4f},pitch:{73 * (1 - v):.2f},bearing:{(-96 + 78 * u) * (1 - v):.2f}}})"
-        film("filme/05-kuestenflug", "Film: Flug über die Küste mit Wasserglanz und Gewitter, am Ende Draufsicht", "scenario=x01" + M, F, 240, coast, 20, NOLIGHTNING, 1)
+        film("filme/05-kuestenflug", "Film: Flug über die Küste mit Wasserglanz und Gewitter, am Ende Draufsicht", "scenario=x01" + M, F, 240, coast, 20, NOLIGHTNING, 1, direct=True)
         def trip(i):
             seq = list(range(31)) + list(range(29, 11, -1)) + list(range(13, 25)); return f"pmeLab.timeline.seek({seq[i // 3]})" if i % 3 == 0 else "0"
         film("filme/06-zeitreise", "Film: Zeitreise vor und zurück mit Zugbahn, Radar, Wolken und Datenlücke; Licht folgt der betrachteten Zeit", "scenario=x14" + M, (1100, 720), 183, trip, 9, "document.head.insertAdjacentHTML('beforeend','<style>#timeline{display:block!important}.pme-time-thumbs{display:none!important}</style>');", 2)
@@ -222,8 +232,8 @@ with sync_playwright() as p:
             if i == 72: return "pmeLab.loadScenario('x11');say('Regenvorhang: grau, getrennt von den Radarfarben')"
             k = (i - 72) / 95; return f"pmeLab.map.map.jumpTo({{pitch:{30 + 46 * k:.2f},bearing:{-50 + 60 * k:.2f}}})"
         film("filme/07-niederschlag", "Film: Präzise, Weich, Interpoliert, danach Regenvorhang aus mehreren Blickwinkeln", "scenario=w07" + M, F, 168, rain, 12, "", 2)
-        film("filme/09-alpenflug", "Film: Flug über die Alpen aus echten Höhen, nicht überhöht", "scenario=x12" + M, F, 200, lambda i: f"pmeLab.map.map.jumpTo({{center:[{9.4 + 2.6 * i / 199:.4f},{46.9 + 0.35 * i / 199:.4f}],zoom:8.2,pitch:{72 - 6 * i / 199:.2f},bearing:{52 - 40 * i / 199:.2f}}})", 20, "pmeLab.map.setLayerVisible('clouds',false);", 1)
-        film("filme/10-tageslauf", "Film: ein Tag über derselben Wolke – ein Licht für Himmel, Wolke, Regen, Gelände und Wasser", "scenario=x10" + M, F, 180, lambda i: f"pmeLab.map.setLighting('auto',window.sun({6 + 13 * i / 179:.3f}));say('{int(6 + 13 * i / 179):02d}:{int((6 + 13 * i / 179) % 1 * 60):02d} UTC')", 15, "import('../src/index.js').then(m=>{window.sun=(h)=>m.sunAt(Date.parse('2026-03-20T00:00:00Z')+h*36e5,[8,53.5])});", 2)
+        film("filme/09-alpenflug", "Film: Flug über die Alpen aus echten Höhen, nicht überhöht", "scenario=x12" + M, F, 200, lambda i: f"pmeLab.map.map.jumpTo({{center:[{9.4 + 2.6 * i / 199:.4f},{46.9 + 0.35 * i / 199:.4f}],zoom:8.2,pitch:{72 - 6 * i / 199:.2f},bearing:{52 - 40 * i / 199:.2f}}})", 20, "pmeLab.map.setLayerVisible('clouds',false);", 1, direct=True)
+        film("filme/10-tageslauf", "Film: ein Tag über derselben Wolke – ein Licht für Himmel, Wolke, Regen, Gelände und Wasser", "scenario=x10" + M, F, 180, lambda i: f"pmeLab.map.setLighting('auto',window.sun({6 + 13 * i / 179:.3f}));say('{int(6 + 13 * i / 179):02d}:{int((6 + 13 * i / 179) % 1 * 60):02d} UTC')", 15, "import('../src/index.js').then(m=>{window.sun=(h)=>m.sunAt(Date.parse('2026-03-20T00:00:00Z')+h*36e5,[8,53.5])});", 2, direct=True)
         # Wechsel Desktop/Handy mit automatischer Qualität: dieselbe Seite, das Fenster wird schmaler; auf festem Grund aufgenommen.
         if wanted("filme/08-desktop-handy"):
             page, _ = open_lab(b, url, "still=1&embed=1&scenario=x16&theme=horizont&quality=auto", viewport={"width": 1280, "height": 760}); page.evaluate(f"() => {{ {LABEL} document.querySelector('#fxQuick'); }}"); page.wait_for_timeout(9000)
