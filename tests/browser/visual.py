@@ -4,7 +4,7 @@ Klein genug fürs Repository und unempfindlich gegen Schriftunterschiede; erkenn
 Aufruf: python3 tests/browser/visual.py [--write]"""
 import io, json, pathlib, sys
 from playwright.sync_api import sync_playwright
-from common import ARGS, check, failures, open_lab, serve
+from common import ARGS, ROOT, check, failures, open_lab, serve
 
 BASE = pathlib.Path(__file__).with_name("baseline.json")
 GRID = (24, 16)
@@ -17,7 +17,7 @@ def signature(page):
     return list(img.tobytes())
 
 srv, url = serve()
-now = {}
+now, shots = {}, {}
 with sync_playwright() as p:
     browser = p.chromium.launch(args=ARGS)
     for name, query in VIEWS.items():
@@ -26,7 +26,7 @@ with sync_playwright() as p:
         page.wait_for_timeout(1200)
         page.wait_for_function("() => { const c = pmeLab.map.getDiagnostics().layers.clouds; return !c || !c.areas || (c.pending === 0 && c.refined >= c.refineTarget); }", timeout=60000)
         page.wait_for_timeout(700)
-        now[name] = signature(page)
+        now[name] = signature(page); shots[name] = page.screenshot()
         page.close()
     browser.close()
 srv.shutdown()
@@ -39,5 +39,6 @@ for name, sig in now.items():
     diff = [abs(a - b) for a, b in zip(sig, base[name])]
     mean, worst = sum(diff) / len(diff), max(diff)
     check(mean < 5 and worst < 70, f"{name}: mittlere Abweichung {mean:.1f}, größte {worst}")
+    if mean >= 5 or worst >= 70: (ROOT / "shots").mkdir(exist_ok=True); (ROOT / "shots" / f"abweichung-{name}.png").write_bytes(shots[name])
 print(f"\n{len(failures)} Fehler")
 sys.exit(1 if failures else 0)

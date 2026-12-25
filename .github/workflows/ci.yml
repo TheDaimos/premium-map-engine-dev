@@ -47,6 +47,9 @@ jobs:
           mkdir -p shots
       - name: Browser-Prüfung ${{ matrix.suite }}
         run: python tests/browser/${{ matrix.suite }}.py ${{ matrix.suite == 'smoke' && '--shots shots' || '' }}
+      - if: matrix.suite == 'visual' && failure()
+        uses: actions/upload-artifact@v4
+        with: { name: pme-abweichungen, path: shots/ }
       - if: matrix.suite == 'smoke' && always()
         uses: actions/upload-artifact@v4
         with: { name: pme-previews, path: shots/ }
