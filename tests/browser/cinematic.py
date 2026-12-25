@@ -105,6 +105,14 @@ with sync_playwright() as p:
         other, e2 = open_lab(browser, url, f"still=1&embed=1&quality=eco&scenario=x12&{q}theme=platin", viewport={"width": 600, "height": 420}); other.wait_for_timeout(1500)
         check(not other.evaluate("pmeLab.map.getScene().terrainActive") and not other.evaluate("pmeLab.map.getCapabilities().terrain") and not e2, "P0-04: ohne Höhenquelle flache Karte mit Schummerung, ehrlich gemeldet"); other.close()
 
+    # ATM8-01: Flacher Blick quer durch das Volumen – große und kleine Karte zeigen bei gleichem Ausschnitt denselben ganzen Körper
+    shots = []
+    for size, zoom in (((800, 450), 6.6), ((1600, 900), 7.6)):
+        other, e2 = open_lab(browser, url, "still=1&embed=1&quality=medium&scenario=x01&theme=horizont", viewport={"width": size[0], "height": size[1]})
+        other.evaluate("document.head.insertAdjacentHTML('beforeend','<style>header,#dock,#tools,#legend,#topleft,#timeline,.maplibregl-control-container,#viewsBottom,.pme-marker{display:none!important}</style>');pmeLab.map.setLayerVisible('lightning',false);pmeLab.map.map.resize();pmeLab.map.map.jumpTo({center:[6.9,54.1],zoom:%s,pitch:73,bearing:-70});0" % zoom)
+        rest(other, 1500); w, h = size; shots.append(picture(other, (int(w * 0.06), int(h * 0.36), int(w * 0.62), int(h * 0.66))).resize((16, 8), Image.BOX)); other.close()
+    gap = max(max(p) for p in ImageChops.difference(*shots).getdata()); check(gap < 45, f"ATM8-01: Wolke ohne ausgelassene Teile, unabhängig von der Kartengröße (größte Feldabweichung {gap})")
+
     # PERF8-02: Kontextverlust mit 3D-Gelände, ohne Reste des alten Kontexts
     other, e2 = open_lab(browser, url, "still=1&embed=1&quality=eco&scenario=x12&theme=horizont", viewport={"width": 600, "height": 420}); other.evaluate(HIDE); rest(other, 1500); full = picture(other)
     for _ in range(2): other.evaluate("(()=>{const x=pmeLab.map.map.painter.context.gl.getExtension('WEBGL_lose_context');x.loseContext();setTimeout(()=>x.restoreContext(),400)})()"); other.wait_for_timeout(3500); rest(other, 1500)

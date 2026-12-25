@@ -9,6 +9,7 @@ Auftrag „Cinematic Weather & Terrain“ (`docs/design-master/PME-0.8/`). Rück
 - Weit gestreutes Licht formt den Turm im Ganzen, Schatten bleiben kühl und gezeichnet statt schwarz
 - Feinere Schritte nur am Wolkenrand: keine Rillen mehr auf steilen Flanken in den Stufen Mittel und Hoch
 - Behoben: Die Diagnose meldete kurz „verfeinert“, obwohl ein neuer Wolkenkörper noch nicht gezeichnet war
+- Volle Tiefe auch bei flachem Blick und auf großen Karten: Teile eines Körpers fehlen nicht mehr
 - Ruhige Binnenbewegung (Aus, Sanft, Lebendig), wiederholbar und in der Zeitreise an die betrachtete Zeit gebunden; „Sanft“ ist Vorgabe
 
 **Blitze**

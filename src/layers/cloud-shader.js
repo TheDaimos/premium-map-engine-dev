@@ -73,7 +73,7 @@ void main(){
     float ph1=min(2.3,mix(hg(cosA,0.64),hg(cosA,-0.24),0.55)), ph2=mix(hg(cosA,0.28),hg(cosA,-0.12),0.5);
     vec4 w=vec4(0.0);
     for(int i=0;i<220;i++){
-      if(spent>=float(u_steps)||t>t1||alpha>0.985) break;
+      if(spent>=float(u_steps)*1.7||t>t1||alpha>0.985) break;                 // das ganze Volumen durchmessen, sonst klafften bei flachem Blick Lücken
       spent+=st/ds;
       vec3 p=ro+rd*t;
       if(t-held>0.045){ w=warp(p); held=t; }                               // die Verformung ist grob: nicht jeder Schritt braucht sie neu
