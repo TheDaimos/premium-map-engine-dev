@@ -382,7 +382,7 @@
  "konzeptvergleich/01-atmospheric-engine": {
   "text": "Zielbild 01 und Umsetzung",
   "version": "0.7.0-dev",
-  "scenario": "atmosphaere/02-hauptszene-ohne-leisten",
+  "scenario": "atmosphaere/09-bildausschnitt-zielbild",
   "theme": null,
   "quality": null,
   "mode": null,

@@ -14,6 +14,7 @@ with sync_playwright() as p:
     if not page.evaluate("!!pmeLab.map.fallback"):
         page.wait_for_function("() => { const c = pmeLab.map.getDiagnostics().layers.clouds; return c.pending === 0 && c.marches > 0; }", timeout=120000)
         check(page.evaluate("pmeLab.map.getDiagnostics().layers.lightning.objects") > 0, f"{name}: Wolken und Cluster gezeichnet")
+    errors[:] = [e for e in errors if not ("WebGL context was lost" in e and "canvas-map.js" in e)]  # hasWebGL2() gibt seinen Prüfkontext absichtlich frei
     if page.evaluate("!!pmeLab.map.fallback"): errors[:] = [e for e in errors if "WebGL" not in e]  # ohne Grafik im Rechner ist diese Meldung des Browsers erwartet
     for sc in ["w07", "w08", "w14", "w18"]:
         page.evaluate(f"pmeLab.loadScenario('{sc}')"); page.wait_for_timeout(4000)

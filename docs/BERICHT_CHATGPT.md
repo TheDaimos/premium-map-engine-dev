@@ -42,6 +42,7 @@ Danach vier sichtbare Überarbeitungen (Bild unten): 1. feines „Popcorn“ ohn
 | Gelieferte Entfernung ohne Bezug | nach Ortswechsel falsche Radienzuordnung | Neuberechnung, sobald der Bezugsort abweicht |
 | Warnung mit kaputter Fläche | verschwand still | Ereignis `rejected` mit Grund |
 | Neuester Modelllauf ohne passendes Bild | ältere Prognose blieb unsichtbar | es gilt der neueste Lauf vor dem gezeigten Zeitpunkt |
+| Sehstrahlen trafen nach dem Überspringen leeren Raums gleichzeitig auf | feine Maserung auf Wolken in Nahansicht | Schrittraster bleibt versetzt |
 | Abgebrochene Zeitvorschau | Hilfskarte lebte bis zu 8 s weiter | sofortiger Abbau |
 
 ## 5. Grenzen und Schwächen
@@ -50,8 +51,9 @@ Danach vier sichtbare Überarbeitungen (Bild unten): 1. feines „Popcorn“ ohn
 3. Von schräg oben verdeckt eine große Wolke ihren eigenen Vorhang; deutlich wird er ab etwa 60° Neigung.
 4. Viele dicht stehende Cluster überlappen sich weiterhin wie im Original.
 5. Live-Cluster werden wie im Original gedämpft nachgeführt, sind nach einem Zeitsprung also einige Bildpunkte versetzt. Die Wiedergabe ist exakt wiederholbar.
-6. Die Fronten und das Tief im Labor sind konstruiert, keine echte Wetterlage.
-7. Firefox fand auf dem CI-Rechner anfangs kein WebGL und zeigte die Ersatzkarte; Stand der Browserprüfung siehe [Entwicklungsstand](../DEVELOPMENT_STATUS.md).
+6. MapLibre selbst lässt bei jedem Stilwechsel einige kleine GPU-Objekte liegen ([Dauerlauf](PERFORMANCE.md#dauerlauf)); PME-eigene Objekte wachsen nicht.
+7. Die Fronten und das Tief im Labor sind konstruiert, keine echte Wetterlage.
+8. Firefox 155 und WebKit 26.6 zeichnen Wolken, Cluster und Synoptik auf dem CI-Rechner unter Linux. Das ersetzt keine Prüfung mit Safari auf iPhone, iPad oder Mac.
 
 ## 6. Was eine Anwendung später einbindet
 ```js
@@ -78,6 +80,10 @@ Links in den Konzepttafeln steht das Zielbild; es ist kein Prüfbeleg.
 **Hauptszene**  
 ![Hauptszene](bilder/0.7.0-dev/atmosphaere/01-hauptszene.jpg)  
 <https://raw.githubusercontent.com/TheDaimos/premium-map-engine-dev/main/docs/bilder/0.7.0-dev/atmosphaere/01-hauptszene.jpg>
+
+**Hauptszene im Ausschnitt des Zielbilds**  
+![Hauptszene im Ausschnitt des Zielbilds](bilder/0.7.0-dev/atmosphaere/09-bildausschnitt-zielbild.jpg)  
+<https://raw.githubusercontent.com/TheDaimos/premium-map-engine-dev/main/docs/bilder/0.7.0-dev/atmosphaere/09-bildausschnitt-zielbild.jpg>
 
 **Nahansicht**  
 ![Nahansicht](bilder/0.7.0-dev/atmosphaere/03-nah.jpg)  

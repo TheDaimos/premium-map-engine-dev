@@ -1,24 +1,25 @@
-# Entwicklungsstand · 0.6.0-dev · 24.12.2026
+# Entwicklungsstand · 0.7.0-dev · 25.12.2026
 
-Status je Arbeitspaket: [ROADMAP.md](ROADMAP.md). Nichts ist ACCEPTED. Rückfallstand: 0.5.0-dev, Commit `0ac44e5`.
+Status je Arbeitspaket: [ROADMAP.md](ROADMAP.md) · Nachweis je Abnahmepunkt: [docs/ABNAHME_0.7.md](docs/ABNAHME_0.7.md). Nichts ist ACCEPTED. Rückfallstand: 0.6.0-dev, Commit `486181a`.
 
-## Geprüft (Cloud-Umgebung, Software-WebGL, Offline-Grundkarte)
+## Geprüft (Cloud-Umgebung, Software-WebGL, Offline-Grundkarte, erfundene Daten)
 | Prüfung | Umfang | Ergebnis |
 |---|---|---|
-| `node --test tests/unit/*.test.mjs` | Fachsperren, Cluster, Atmosphäre, Adapter | 50/50 |
+| `node --test tests/unit/*.test.mjs` | Fachsperren, Cluster, Wolkenkörper, Synoptik, Zeitmodell, Niederschlag, Ansichten, Adapter | 75/75 |
 | `node tests/parity/run.mjs --ref …` | direkter Vergleich mit dem GewitterRadar-Original | 19 Fälle, 120 Schritte, 0 Abweichungen |
-| `node --test tests/parity/golden.test.mjs` | Vergleich mit aufgezeichneter Referenz | 19/19 |
-| `python3 tests/browser/smoke.py` | 15 Fenstergrößen (DPR 1–3, hoch und quer), 22 Szenarien, 9 Stile, Bedienung | 0 Fehler |
-| `python3 tests/browser/engine.py` | Cluster-Bedienung, Zeitreise, GL-Zustand, Kontextverlust, Lebenszyklus, Pausen, Touch | 0 Fehler |
-| `python3 tests/browser/visual.py` | 20 feste Ansichten gegen Farbraster | 0 Fehler |
-| `tests/browser/openfreemap.py` (nur in CI, mit Netz) | echte Kacheln, neun Stile | 0 Fehler |
-| `tests/bench/` | bis 50.000 Blitze, fünf Wolkenstufen | [PERFORMANCE.md](docs/PERFORMANCE.md) |
+| `node --test tests/parity/golden.test.mjs` | Vergleich mit aufgezeichneter Referenz (unverändert) | 19/19 |
+| `tests/browser/smoke.py` | 15 Fenstergrößen, 42 Szenarien, 10 Stile, Bedienung | 0 Fehler |
+| `tests/browser/engine.py` | Cluster-Bedienung, Zeitreise, GL-Zustand, Kontextverlust, Lebenszyklus, Pausen, Touch | 0 Fehler |
+| `tests/browser/nextgen.py` | 28 Abnahmefälle 0.7, darunter 50.000 Blitze, Shaderfehler, zwei Karten, Ersatzkarte | 0 Fehler |
+| `tests/browser/visual.py` | 29 feste Ansichten; Referenz wegen der neuen Optik neu aufgenommen | Referenz |
+| `tests/browser/engines.py` (nur CI) | Firefox 155 und WebKit 26.6 unter Linux | zeichnet |
+| `tests/browser/openfreemap.py` (nur CI, mit Netz) | echte Kacheln | 0 Fehler |
+| `tests/bench/` | bis 50.000 Blitze, fünf Wolkenstufen, 15 Minuten Dauerlauf | [PERFORMANCE.md](docs/PERFORMANCE.md) |
 
 ## Ungeprüft – bitte auf echten Geräten
-1. Android, iPhone, iPad, Home-Assistant-Companion-App: Bildrate, Wärme, Akku mit Wolken und Blitzen; welche Stufe „Automatisch“ wählt.
-2. Safari/WebKit, Firefox, Edge: nur Chromium wurde geprüft.
-3. OpenFreeMap-Grundkarte mit den neuen Stilen ansehen. CI hat sie für alle neun Stile geladen und Gewässer, Straßen, Grenzen, Landkreise und Orte gezählt; das Aussehen hat noch niemand beurteilt.
-4. Kontextverlust auf dem Handy (App lange im Hintergrund).
-5. Safe Areas und Vollbild auf dem iPhone.
-6. Einbettung im Shadow DOM und strenge CSP.
-7. Adapter an echten Antworten.
+1. Android, iPhone, iPad, Home-Assistant-Companion-App: Bildrate, Wärme, Akku in „Storm 3D“; welche Stufe „Automatisch“ wählt.
+2. Safari auf iPhone, iPad, Mac sowie Edge.
+3. OpenFreeMap-Grundkarte mit Schummerung und dem Stil „Horizont“ ansehen.
+4. Kontextverlust auf dem Handy (App lange im Hintergrund), Safe Areas, Vollbild auf dem iPhone.
+5. Einbettung im Shadow DOM und strenge CSP (zwei Worker; ohne Worker rechnet der Hauptthread).
+6. Adapter an echten Antworten; fachliche Sichtprüfung der Synoptik.

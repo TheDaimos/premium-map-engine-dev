@@ -2,10 +2,22 @@
 
 Alle Aufnahmen stammen aus dem Labor dieses Repositorys und zeigen **Simulation**: erfundene Wetterdaten, Warnungen und Pegel. Grundkarte: Offline (Natural Earth). Gerendert mit **Software-WebGL ohne Grafikkarte**. Neu erzeugen: `python3 scripts/gallery.py`.
 
+## Übersichtsbögen
+
+Alle Bilder auf wenigen Bögen, zum schnellen Weitergeben:
+
+- [01-atmosphaere.jpg](uebersicht/01-atmosphaere.jpg) · <https://raw.githubusercontent.com/TheDaimos/premium-map-engine-dev/main/docs/bilder/0.7.0-dev/uebersicht/01-atmosphaere.jpg>
+- [02-synoptik-zeitreise.jpg](uebersicht/02-synoptik-zeitreise.jpg) · <https://raw.githubusercontent.com/TheDaimos/premium-map-engine-dev/main/docs/bilder/0.7.0-dev/uebersicht/02-synoptik-zeitreise.jpg>
+- [03-niederschlag-ansichten-gefahren.jpg](uebersicht/03-niederschlag-ansichten-gefahren.jpg) · <https://raw.githubusercontent.com/TheDaimos/premium-map-engine-dev/main/docs/bilder/0.7.0-dev/uebersicht/03-niederschlag-ansichten-gefahren.jpg>
+- [04-geraete.jpg](uebersicht/04-geraete.jpg) · <https://raw.githubusercontent.com/TheDaimos/premium-map-engine-dev/main/docs/bilder/0.7.0-dev/uebersicht/04-geraete.jpg>
+- [05-vergleiche.jpg](uebersicht/05-vergleiche.jpg) · <https://raw.githubusercontent.com/TheDaimos/premium-map-engine-dev/main/docs/bilder/0.7.0-dev/uebersicht/05-vergleiche.jpg>
+- [06-stile.jpg](uebersicht/06-stile.jpg) · <https://raw.githubusercontent.com/TheDaimos/premium-map-engine-dev/main/docs/bilder/0.7.0-dev/uebersicht/06-stile.jpg>
+- [07-konzeptvergleich.jpg](uebersicht/07-konzeptvergleich.jpg) · <https://raw.githubusercontent.com/TheDaimos/premium-map-engine-dev/main/docs/bilder/0.7.0-dev/uebersicht/07-konzeptvergleich.jpg>
+
 ## Zielbilder und Umsetzung
 
 **Zielbild 01 und Umsetzung**  
-Version 0.7.0-dev · Szenario atmosphaere/02-hauptszene-ohne-leisten · 2480×800 · DPR 1  
+Version 0.7.0-dev · Szenario atmosphaere/09-bildausschnitt-zielbild · 2480×800 · DPR 1  
 ![Zielbild 01 und Umsetzung](konzeptvergleich/01-atmospheric-engine.jpg)  
 <https://raw.githubusercontent.com/TheDaimos/premium-map-engine-dev/main/docs/bilder/0.7.0-dev/konzeptvergleich/01-atmospheric-engine.jpg>
 
@@ -80,6 +92,11 @@ Version 0.7.0-dev · Szenario W04 · Nachtblitz · Stil horizont · Qualität Ho
 Version 0.7.0-dev · Szenario W04 · Nachtblitz · Stil horizont · Qualität Hoch · Modus Atmosphäre · 1440×860 · DPR 1  
 ![Dieselbe Ansicht zwischen zwei Impulsen](atmosphaere/08-nacht-ruhe.jpg)  
 <https://raw.githubusercontent.com/TheDaimos/premium-map-engine-dev/main/docs/bilder/0.7.0-dev/atmosphaere/08-nacht-ruhe.jpg>
+
+**Hauptszene im engen Ausschnitt des Zielbilds, ohne Cluster**  
+Version 0.7.0-dev · Szenario W01 · Atmosphären-Hauptszene · Stil horizont · Qualität Hoch · Modus Kombiniert · 1920×1080 · DPR 1  
+![Hauptszene im engen Ausschnitt des Zielbilds, ohne Cluster](atmosphaere/09-bildausschnitt-zielbild.jpg)  
+<https://raw.githubusercontent.com/TheDaimos/premium-map-engine-dev/main/docs/bilder/0.7.0-dev/atmosphaere/09-bildausschnitt-zielbild.jpg>
 
 ## Synoptik
 

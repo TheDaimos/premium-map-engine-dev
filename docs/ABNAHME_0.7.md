@@ -27,7 +27,7 @@ Tests: U = `tests/unit/`, P = `tests/parity/`, E = `tests/browser/engine.py`, N 
 | TIME-02 | belegt | U Lücke, Lauf, Kenntnisstand, Sommerzeit; N Laufwechsel und Lücke | `zeitreise/03`, `synoptik/07` | |
 | TIME-03 | belegt | U Zugbahn mit Lücke, Prognose, Unsicherheit | `zeitreise/04` | |
 | TIME-04 | belegt | N schnelles Springen, abgebrochene Vorschau; U Lader | – | |
-| TIME-05 | SOAK | `B/soak.py`, N Vorschaubilder | `zeitreise/01` | Lauf auf echten Geräten |
+| TIME-05 | belegt | 15 Minuten Dauerlauf ohne Speicherzuwachs (`B/soak.py`), N Vorschaubilder | `zeitreise/01` | echte Geräte; kleine MapLibre-Reste je Stilwechsel ([Leistung](PERFORMANCE.md#dauerlauf)) |
 | PREC-01 | belegt | U fünf Zustände | `niederschlag/03` | |
 | PREC-02 | belegt | U Kern farb- und deckungsgleich | `vergleich/05` | |
 | PREC-03 | belegt | U keine neuen Extremwerte, N Abfrage in allen Darstellungen gleich | `vergleich/05` | |
@@ -38,6 +38,6 @@ Tests: U = `tests/unit/`, P = `tests/parity/`, E = `tests/browser/engine.py`, N 
 | UX-03 | belegt | zehn Stile, [Grafikinventar](GRAFIKINVENTAR.md) | `stile/`, `geraete/10` | Wolken und Schummerung sind ausdrücklich keine 4×-Grafiken |
 | PERF-01 | teilweise | [PERFORMANCE.md](PERFORMANCE.md) | – | Ziel 30/60 Bilder/s **nicht nachgewiesen**, nur ohne Grafikkarte gemessen |
 | PERF-02 | belegt | E 6 Stilzyklen, 8× öffnen/schließen; N zwei Karten | – | |
-| PERF-03 | **offen** | WebKit und Firefox unter Linux in der CI (`engines.py`) | – | Android, iPhone, iPad, Safari, Edge, echte Grafikkarte |
+| PERF-03 | **offen** | WebKit 26.6 und Firefox 155 unter Linux in der CI: Wolken, Cluster, Radar, Synoptik, Küste gezeichnet (`engines.py`) | – | Android, iPhone, iPad, Safari, Edge, echte Grafikkarte |
 | DOC-01 | belegt | [Bericht](BERICHT_CHATGPT.md), Konzepttafeln | `konzeptvergleich/` | Christians Urteil |
 | DOC-02 | belegt | CI, Paketmanifest mit SHA-256 | – | |

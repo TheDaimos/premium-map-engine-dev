@@ -48,4 +48,7 @@ Schwankungen im Bereich einiger Millisekunden sind Messrauschen.
 - Fachinformationen hängen von keiner Qualitätsstufe ab.
 
 ## Dauerlauf
-SOAKTEXT
+`python3 tests/bench/soak.py 15`: 15 Minuten durchgehende Wiedergabe mit Wolken, Blitzen, Zugbahn, 15 Stil- und 10 Ansichtswechseln, 480×420, Eco.
+- Skriptspeicher 103–110 MB ohne ansteigenden Verlauf, keine Fehler, im anschließenden Leerlauf 0 Bilder in 4 Sekunden.
+- Reine Wiedergabe: Zahl der GPU-Objekte bleibt über acht Durchläufe exakt gleich.
+- **Stilwechsel:** je Wechsel bleiben etwa vier kleine Puffer, bis zu vier Vertexlisten und eine Textur für Strichmuster liegen. Das geschieht auch in einer nackten MapLibre-Karte ohne PME und wird erst mit `destroy()` frei. Eigene PME-Objekte wachsen nicht. Für die übliche Nutzung unerheblich; wer Stile im Sekundentakt wechselt, sollte die Karte gelegentlich neu anlegen.
