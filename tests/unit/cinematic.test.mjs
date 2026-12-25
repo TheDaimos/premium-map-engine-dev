@@ -103,6 +103,7 @@ test('LGT8-04: ein weicher Impuls, begrenzte Rate, kein Ereignis verloren oder d
   let impulses = 0; for (let t = 0; t < 60; t += 0.02) { const h = q.at(t); if (h.strike && h.age === 0) { impulses++; seen.push(h.strike.id, ...h.also.map((s) => s.id)); } }
   assert.ok(impulses <= 6 && new Set(seen).size === seen.length);
   q.sync(list); assert.equal(q.at(1000).strike, null, 'kein zweites Aufleuchten');
+  const r = createFlashQueue(); r.sync([{ id: 'a' }, { id: 'b' }]); r.skip(); r.sync([{ id: 'a' }, { id: 'b' }]); assert.equal(r.at(5).strike, null, 'nach einer Pause wird nichts nachgeholt'); r.sync([{ id: 'c' }, { id: 'a' }]); assert.equal(r.at(9).strike.id, 'c', 'Neues leuchtet');
 });
 test('LGT8: Zuordnungsfelder werden unverändert durchgereicht, Zählung bleibt unberührt', () => {
   const f = (id, p) => ({ type: 'Feature', geometry: { type: 'Point', coordinates: [8, 53] }, properties: { id, time: '2026-01-01T12:00:00Z', ...p } }), fc = { features: [f('1', { strikeType: 'cc', cloudIds: ['a', 'b'] }), f('2', { strikeType: 'cg', ground: false }), f('3', {})] };

@@ -13,7 +13,7 @@ export const WARP = Object.freeze([28, 28, 16]);
 export const WARP_LIMIT = 0.075; // größte Verschiebung in Gebietsradien
 const TAU = Math.PI * 2, [NX, NY, NZ] = WARP;
 // Große Loben 34–118 s, kleine 12–44 s; je zwei nicht teilbare Perioden, damit nie ein gemeinsamer Takt entsteht.
-const GROUPS = [{ n: 11, r: [0.26, 0.46], t: [34, 118], push: 0.105, grow: 0.030 }, { n: 26, r: [0.12, 0.22], t: [12, 44], push: 0.060, grow: 0.020 }];
+const GROUPS = [{ n: 11, r: [0.26, 0.46], t: [34, 118], push: 0.135, grow: 0.038 }, { n: 26, r: [0.12, 0.22], t: [12, 44], push: 0.080, grow: 0.026 }];
 
 /** Vorbereitete Loben einer Wolke: Wirkung je Zelle steht fest, zeitlich ändern sich nur wenige Zahlen. */
 export function createMotion(seed, box) {

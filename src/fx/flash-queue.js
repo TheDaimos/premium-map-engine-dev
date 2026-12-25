@@ -50,6 +50,8 @@ export function createFlashQueue({ loop = false, memory = new Set() } = {}) {
       start = t;
       return { strike: current, also, age: 0, next: 0 };
     },
+    /** Verwirft Wartendes, z. B. nach einer Pause: Versäumte Blitze leuchten nicht nachträglich auf, bleiben aber als gezeigt gemerkt. */
+    skip() { queue = []; current = null; also = []; },
     get pending() { return loop ? list.length : queue.length; },
   };
 }

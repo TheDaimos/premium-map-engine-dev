@@ -1,0 +1,23 @@
+{
+ "A": {
+  "ms": 331,
+  "aenderung10s": 3.45,
+  "aenderung30s": 4.41,
+  "bildschritt": 0.09,
+  "vorrechnen_ms": 0
+ },
+ "B": {
+  "ms": 326,
+  "aenderung10s": 1.67,
+  "aenderung30s": 3.57,
+  "bildschritt": 0.34,
+  "vorrechnen_ms": 234
+ },
+ "C": {
+  "ms": 316,
+  "aenderung10s": 1.55,
+  "aenderung30s": 2.5,
+  "bildschritt": 0.04,
+  "vorrechnen_ms": 0
+ }
+}

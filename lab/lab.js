@@ -98,7 +98,7 @@ function loadScenario(id) {
   $('scenarioText').textContent = sc.text;
   const cloud = specs.find((s) => s.type === 'clouds');
   if (cloud) $('cloudStyle').value = cloud.options.style;
-  map.setCamera({ center: sc.view?.center ?? REFERENCE.lngLat, zoom: sc.view?.zoom ?? 7, pitch: sc.view?.pitch ?? 0, bearing: sc.view?.bearing ?? 0 }, { animate: false });
+  map.setCamera({ center: sc.view?.center ?? REFERENCE.lngLat, zoom: (sc.view?.zoom ?? 7) + (sc.fit ? Math.min(0.85, Math.max(-0.7, Math.log2($('map').clientWidth / 1100))) : 0), pitch: sc.view?.pitch ?? 0, bearing: sc.view?.bearing ?? 0 }, { animate: false });
   Object.assign(state.fx, { lighting: sc.lighting ?? 'day', terrain: !!sc.scene?.terrain, exaggeration: sc.scene?.exaggeration ?? 1 }, sc.motion && !params.has('still') ? { motion: sc.motion } : {}); fxPanel.set(state.fx); fxQuick.set(state.fx);
   applyLook();
   syncRadii(); applyRadii();

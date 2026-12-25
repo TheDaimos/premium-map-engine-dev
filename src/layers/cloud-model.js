@@ -9,11 +9,11 @@ export const CLOUD_STYLES = Object.freeze({
   storm: style({ label: 'Cumulonimbus (Gewitter)', body: 'storm', base: 0.30, rise: 0.86, k: 92, shade: 1, fan: 1 }),
   showers: style({ label: 'Schauerkomplex', body: 'showers', base: 0.26, rise: 0.60, k: 84, shade: 0.85 }),
   front: style({ label: 'Frontbewölkung', body: 'front', base: 0.22, rise: 0.52, k: 84, shade: 0.8, turn: 90 }),
-  nimbostratus: style({ label: 'Nimbostratus (Regenschicht)', body: 'nimbostratus', base: 0.15, rise: 0.28, k: 46, relief: 0.7, fine: 0.6, shade: 0.9, tint: [0.62, 0.66, 0.73], move: 0.5, pace: 0.7 }),
+  nimbostratus: style({ label: 'Nimbostratus (Regenschicht)', body: 'nimbostratus', base: 0.15, rise: 0.28, k: 46, relief: 0.4, fine: 0.7, shade: 0.9, tint: [0.70, 0.72, 0.75], move: 0.5, pace: 0.7 }),
   stratus: style({ label: 'Stratus (Schichtwolken)', body: 'stratus', base: 0.09, rise: 0.13, k: 44, puff: 0.01, relief: 0.55, fine: 0.45, shade: 0.3, alpha: 0.94, tint: [0.92, 0.95, 0.98], move: 0.35, pace: 0.55 }),
   stratocumulus: style({ label: 'Stratocumulus', body: 'stratocumulus', base: 0.12, rise: 0.16, k: 70, relief: 0.8, shade: 0.4, move: 0.6, pace: 0.8 }),
-  altocumulus: style({ label: 'Altocumulus (Schäfchen)', body: 'altocumulus', base: 0.40, rise: 0.10, k: 95, puff: 0.03, high: true, relief: 0.42, fine: 0.6, shade: 0.12, alpha: 0.94, move: 0.4, pace: 0.7 }),
-  veil: style({ label: 'Cirrus (Schleier)', body: 'veil', base: 0.50, rise: 0.16, k: 40, puff: 0.032, high: true, relief: 0.4, fine: 0.8, shade: 0, alpha: 0.85, turn: 65, move: 0.45, pace: 0.55 }),
+  altocumulus: style({ label: 'Altocumulus (Schäfchen)', body: 'altocumulus', base: 0.40, rise: 0.10, k: 95, puff: 0.03, high: true, relief: 0.85, fine: 1, shade: 0.12, alpha: 0.94, move: 0.4, pace: 0.7 }),
+  veil: style({ label: 'Cirrus (Schleier)', body: 'veil', base: 0.50, rise: 0.16, k: 46, puff: 0.032, high: true, relief: 0.4, fine: 0.8, shade: 0, alpha: 0.85, turn: 65, move: 0.45, pace: 0.55 }),
 });
 
 /** Sehr große Gebiete wachsen in der Darstellung nicht unbegrenzt in die Höhe. */

@@ -97,7 +97,7 @@ export function createBoltLayer(map, id, strikes, { phase, loop = false, soft = 
     else if (Number.isFinite(hit.next)) timer = setTimeout(step, Math.max(16, hit.next * 1000));
   };
   const wake = () => { stop(); step(); };
-  const unsubscribe = activity.subscribe(wake), unbody = onBodies(map, () => { plans.clear(); wake(); });
+  const unsubscribe = activity.subscribe((on) => { if (on) queue.skip(); wake(); }), unbody = onBodies(map, () => { plans.clear(); wake(); });
   map.on('moveend', wake);
 
   const geometry = (segments) => { const data = []; for (const [ax, ay, az, bx, by, bz, w] of segments) for (const [end, side] of [[0, -1], [0, 1], [1, -1], [1, -1], [0, 1], [1, 1]]) data.push(ax, ay, az, bx, by, bz, end, side, w); return new Float32Array(data); };
@@ -165,8 +165,9 @@ export function createBoltLayer(map, id, strikes, { phase, loop = false, soft = 
   const release = () => { stop(); unsubscribe(); unbody(); map.off('moveend', wake); setFlash(map, null); };
   return {
     layer,
-    refresh() { plans.clear(); queue.sync(strikes()); wake(); },
-    setVisible(v) { visible = v; wake(); },
+    /** skip = Bestand ohne Aufleuchten übernehmen, etwa beim Sprung aus dem Rückblick in die Gegenwart. */
+    refresh({ skip = false } = {}) { plans.clear(); queue.sync(strikes()); if (skip) queue.skip(); wake(); },
+    setVisible(v) { if (v && !visible) queue.skip(); visible = v; wake(); },
     setOpacity(k) { opacity = k; wake(); },
     get running() { return raf !== 0; },
     /** Zuletzt gezeigte Erscheinung und Zahl der Impulse – für Diagnose und Prüfungen. */

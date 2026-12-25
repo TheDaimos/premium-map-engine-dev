@@ -277,7 +277,7 @@ export function createCloudsLayerType() {
             const job = march(args.defaultProjectionData.mainMatrix);
             if (job) timer.measure(job, (ms) => {
               if (gone) return;
-              info.ms = ms;
+              info.ms = ms; run(); // eine ruhende Wolke darf nach einer schnelleren Messung wieder anlaufen
               if (opts.quality === 'auto' && governor.sample(ms, performance.now())) { order(); map.triggerRepaint(); }
             });
           });

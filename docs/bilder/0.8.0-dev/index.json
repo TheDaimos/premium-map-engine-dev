@@ -1,0 +1,182 @@
+{
+ "atmosphaere/01-hauptszene": {
+  "text": "Hauptszene im Abendlicht: Cumulonimbus vor der Küste, Regen, angehobene Cluster",
+  "version": "0.8.0-dev",
+  "scenario": "X01 · Hauptszene im Abendlicht",
+  "theme": "horizont",
+  "quality": "Hoch",
+  "mode": "Kombiniert",
+  "size": "1920×1080",
+  "dpr": 1
+ },
+ "atmosphaere/02-hauptszene-ohne-leisten": {
+  "text": "Hauptszene gegen die Abendsonne, Karte ohne Bedienleisten",
+  "version": "0.8.0-dev",
+  "scenario": "X02 · Lebendige Wolke, 30 Sekunden",
+  "theme": "horizont",
+  "quality": "Hoch",
+  "mode": null,
+  "size": "1920×1080",
+  "dpr": 1
+ },
+ "atmosphaere/03-nah": {
+  "text": "Türme, Quellungen und Selbstschatten aus der Nähe",
+  "version": "0.8.0-dev",
+  "scenario": "X01 · Hauptszene im Abendlicht",
+  "theme": "horizont",
+  "quality": "Hoch",
+  "mode": "Kombiniert",
+  "size": "1920×1080",
+  "dpr": 1
+ },
+ "atmosphaere/04-mehrzellig": {
+  "text": "Mehrzelliger Komplex in Gewitterlicht",
+  "version": "0.8.0-dev",
+  "scenario": "W05 · Mehrzelliger Komplex",
+  "theme": "horizont",
+  "quality": "Hoch",
+  "mode": "Kombiniert",
+  "size": "1920×1080",
+  "dpr": 1
+ },
+ "atmosphaere/05-platin": {
+  "text": "Hauptszene auf Platin bei Tag",
+  "version": "0.8.0-dev",
+  "scenario": "W03 · Lichtstimmungen",
+  "theme": "platin",
+  "quality": "Hoch",
+  "mode": null,
+  "size": "1920×1080",
+  "dpr": 1
+ },
+ "atmosphaere/06-front": {
+  "text": "Gewitterfront (Szenario P)",
+  "version": "0.8.0-dev",
+  "scenario": "P · Gewitterfront",
+  "theme": "horizont",
+  "quality": "Hoch",
+  "mode": "Kombiniert",
+  "size": "1440×860",
+  "dpr": 1
+ },
+ "atmosphaere/07-alle-profile": {
+  "text": "Alle zehn Wolkenprofile über Europa",
+  "version": "0.8.0-dev",
+  "scenario": "X03 · Alle Profile in Bewegung",
+  "theme": "horizont",
+  "quality": "Hoch",
+  "mode": null,
+  "size": "1920×1080",
+  "dpr": 1
+ },
+ "atmosphaere/08-daemmerung": {
+  "text": "Mehrere Zellen in der Dämmerung",
+  "version": "0.8.0-dev",
+  "scenario": "W05 · Mehrzelliger Komplex",
+  "theme": "horizont",
+  "quality": "Hoch",
+  "mode": "Kombiniert",
+  "size": "1920×1080",
+  "dpr": 1
+ },
+ "atmosphaere/09-bildausschnitt-zielbild": {
+  "text": "Hauptszene im Ausschnitt der Zielbilder 01 und 05, ohne Cluster",
+  "version": "0.8.0-dev",
+  "scenario": "X01 · Hauptszene im Abendlicht",
+  "theme": "horizont",
+  "quality": "Hoch",
+  "mode": "Kombiniert",
+  "size": "1920×1080",
+  "dpr": 1
+ },
+ "blitze/01-in-der-wolke": {
+  "text": "Typ „in der Wolke“: verzweigter Kanal im Volumen, teils verdeckt, örtliches Leuchten",
+  "version": "0.8.0-dev",
+  "scenario": "X04 · Blitz in der Wolke",
+  "theme": "horizont",
+  "quality": "Hoch",
+  "mode": "Atmosphäre",
+  "size": "1920×1080",
+  "dpr": 1
+ },
+ "blitze/02-wolke-zu-wolke": {
+  "text": "Typ „Wolke zu Wolke“ mit gelieferter Zuordnung beider Wolken",
+  "version": "0.8.0-dev",
+  "scenario": "X05 · Blitz von Wolke zu Wolke",
+  "theme": "horizont",
+  "quality": "Hoch",
+  "mode": "Atmosphäre",
+  "size": "1920×1080",
+  "dpr": 1
+ },
+ "blitze/03-wolke-zum-boden": {
+  "text": "Typ „Wolke zum Boden“: Fußpunkt am gelieferten Ort",
+  "version": "0.8.0-dev",
+  "scenario": "X06 · Bodenblitz",
+  "theme": "horizont",
+  "quality": "Hoch",
+  "mode": "Atmosphäre",
+  "size": "1920×1080",
+  "dpr": 1
+ },
+ "blitze/04-typ-unbekannt": {
+  "text": "Ohne gelieferten Typ: nur diffuses Wetterleuchten",
+  "version": "0.8.0-dev",
+  "scenario": "X07 · Typ unbekannt",
+  "theme": "horizont",
+  "quality": "Hoch",
+  "mode": "Kombiniert",
+  "size": "1920×1080",
+  "dpr": 1
+ },
+ "blitze/05-ohne-ereignis": {
+  "text": "Dieselbe Wolke ohne Ereignis bleibt dunkel",
+  "version": "0.8.0-dev",
+  "scenario": "X08 · Dunkles Gewitter ohne Ereignis",
+  "theme": "horizont",
+  "quality": "Hoch",
+  "mode": "Kombiniert",
+  "size": "1440×860",
+  "dpr": 1
+ },
+ "blitze/06-hohe-dichte": {
+  "text": "24.000 Ereignisse: ein Lichtimpuls, alle Blitze gezählt",
+  "version": "0.8.0-dev",
+  "scenario": "X09 · Sehr viele Blitze",
+  "theme": "horizont",
+  "quality": "Hoch",
+  "mode": "Kombiniert",
+  "size": "1440×860",
+  "dpr": 1
+ },
+ "blitze/07-gefahrenlage-gedaempft": {
+  "text": "Gefahrenlage: Warnungen führen, Blitzlicht gedämpft",
+  "version": "0.8.0-dev",
+  "scenario": "X15 · Alles zugleich",
+  "theme": "horizont",
+  "quality": "Hoch",
+  "mode": "Kombiniert",
+  "size": "1440×860",
+  "dpr": 1
+ },
+ "blitze/08-am-tag": {
+  "text": "Blitz in der Wolke bei Tageslicht",
+  "version": "0.8.0-dev",
+  "scenario": "X04 · Blitz in der Wolke",
+  "theme": "horizont",
+  "quality": "Hoch",
+  "mode": "Atmosphäre",
+  "size": "1440×860",
+  "dpr": 1
+ },
+ "gelaende/01-kueste-abend": {
+  "text": "Küste im Abendlicht: Wasserglanz, flaches Gelände, Gewitter",
+  "version": "0.8.0-dev",
+  "scenario": "X01 · Hauptszene im Abendlicht",
+  "theme": "horizont",
+  "quality": "Hoch",
+  "mode": "Kombiniert",
+  "size": "1920×1080",
+  "dpr": 1
+ }
+}

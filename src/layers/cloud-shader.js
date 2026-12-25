@@ -31,9 +31,9 @@ float shape(vec3 p, vec4 v, vec4 w, bool fine){
   s-=max(0.0,0.050-(p.z-u_lo.z))*1.5*(1.0-soft);                          // Unterseite liegt auf einem gemeinsamen Niveau
   float d=smoothstep(0.0,mix(u_edge,0.085,soft),s);
   if(soft>0.05){                                                           // Fasern: im Schirm strahlenförmig vom Turm weg, sonst in Bahnen
-    vec2 e=p.xy-vec2(0.10,0.0); vec3 f=u_fan>0.0?vec3(length(e)*0.42-u_drift.w,atan(e.y,e.x+1e-4)*1.05,q.z*1.6):vec3(q.x*0.50-u_drift.w,q.y*2.9,q.z*2.0);
+    vec2 e=p.xy-vec2(0.10,0.0); vec3 f=u_fan>0.0?vec3(length(e)*0.42-u_drift.w,atan(e.y,e.x+1e-4)*1.05,q.z*1.6):u_puff>0.02?vec3(q.x*0.36-u_drift.w,q.y*4.6+texture(u_noise,q*0.6).r*0.5,q.z*2.6):vec3(q.x*0.50-u_drift.w,q.y*2.9,q.z*2.0);
     float a=texture(u_noise,f).r, h=texture(u_noise,f*vec3(1.7,3.1,2.3)+0.4).r;
-    d*=mix(1.0,smoothstep(u_puff>0.02?0.34:0.10,0.86,a*0.62+h*0.42)*(u_puff>0.02?0.72:0.80)+0.06,soft);
+    d*=mix(1.0,smoothstep(u_puff>0.02?0.40:0.10,0.86,a*0.62+h*0.42)*(u_puff>0.02?0.62:0.80)+(u_puff>0.02?0.0:0.06),soft);
   }
   return d*u_thin;
 }
@@ -141,7 +141,7 @@ void main(){
   if(tg>0.0&&alpha<0.97&&u_shade>0.0){
     vec3 g=ro+rd*tg; float dark=1.0;
     for(int i=0;i<6;i++){ float z=u_lo.z+H*(float(i)+0.25+0.5*dither)/6.0; vec3 q=g+u_sun*(z/u_sun.z); if(inside(q)){ vec4 v=body(q,vec4(0.0)); dark=min(dark,mix(v.y,1.0,smoothstep(0.02,-0.05,v.x)*0.25)); } }
-    shadow=(1.0-pow(dark,1.7))*u_shade;
+    shadow=(1.0-pow(dark,1.7))*u_shade*(1.0-smoothstep(1.1,2.5,-dot(g.xy,normalize(u_sun.xy+1e-5)))); // sehr lange Schatten laufen weich aus
   }
   o=vec4(col,alpha+(1.0-alpha)*shadow)*u_opacity;
 #endif

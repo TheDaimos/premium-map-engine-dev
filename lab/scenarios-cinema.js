@@ -9,7 +9,7 @@ const HERO = [{ lon: 8.0, lat: 53.5, r: 66, d: 1, turn: 78, style: 'storm', ...m
 const PAIR = [{ lon: 7.35, lat: 53.45, r: 56, d: 1, turn: 78, style: 'storm' }, { lon: 9.35, lat: 53.5, r: 44, d: 1, style: 'cumulus' }];
 const heroView = { center: [8.1, 53.72], zoom: 7.1, pitch: 73, bearing: 0 }, sunView = { center: [7.4, 53.6], zoom: 7.0, pitch: 74, bearing: -36 }, pairView = { center: [8.05, 53.6], zoom: 7.35, pitch: 71, bearing: 0 };
 const radii = { observation: 120, storm: 45, danger: 15 };
-const x = (o) => ({ profile: 'late', mode: 'combined', radii, view3d: 'storm3d', ...o });
+const x = (o) => ({ profile: 'late', mode: 'combined', radii, view3d: 'storm3d', fit: true, ...o }); // fit = Ausschnitt passt sich der Kartenbreite an
 /** Wenige Einzelereignisse mit ausdrücklichem Typ; alle 6 Minuten kommt eines dazu. */
 export const events = (list) => (m) => featureCollection(list.flatMap(({ at, ...p }, i) => { const t = NOW - 60000 * (i * 1.5 + 0.3); return t <= NOW + m * 60000 ? [feature({ type: 'Point', coordinates: at }, { id: `sim-${p.strikeType ?? 'ohne'}-${i}`, time: t, source: 'Simulation', ...p })] : []; }));
 const ic = [[7.32, 53.18], [7.62, 53.28], [7.05, 53.27]].map((at) => ({ at, strikeType: 'ic', cloudId: '#0' }));

@@ -149,7 +149,7 @@ export const lightningLayer = {
         if (changed) refresh();
       },
       highlight(ids) { const c = ids.find((x) => engine.clusters.some((k) => k.id === x)); if (c !== engine.selectedId && (c || !engine.selectedId)) { engine.select(c ?? null); redraw(); } },
-      update(d, o) { source = d; read = readStrikes(d); opts = { ...o }; marker.setPins(opts.pins === true); refresh(); effect.refresh(); },
+      update(d, o) { const jump = o.phase !== opts.phase; source = d; read = readStrikes(d); opts = { ...o }; marker.setPins(opts.pins === true); refresh(); effect.refresh({ skip: jump }); },
       detach() { release(); effect.detach(); },
       remove() { release(); effect.remove(); if (map.getLayer(id)) map.removeLayer(id); hits.remove(); },
     };

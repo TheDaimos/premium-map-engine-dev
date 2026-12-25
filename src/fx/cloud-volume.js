@@ -31,10 +31,11 @@ function sprout(out, m, rand, { n = 8, size = 0.5, depth = 1, up = 0.35 } = {}) 
 }
 /** Ein Quellturm: ein durchgehender Stamm aus stark überlappenden Körpern, der sich nach oben verjüngt und in einer Kuppel endet. */
 function tower(out, x, y, height, width, rand, { lean = 0, n = 9, depth = 2, base = 0 } = {}) {
-  const steps = Math.max(2, Math.round((height - base) / (width * 0.55))), sway = rand() * TAU;
+  const steps = Math.max(2, Math.round((height - base) / (width * 0.50))), sway = rand() * TAU, twist = 2.6 + 1.6 * rand();
   for (let i = 0; i <= steps; i++) {
-    const h = i / steps, r = width * (1.12 - 0.46 * h ** 1.3) * (0.92 + 0.16 * rand());
-    const m = puff(x + lean * h * h + Math.cos(sway + h * 2.6) * width * 0.16, y + Math.sin(sway + h * 2.6) * width * 0.16, base + r * 0.6 + Math.max(0, height - base - r * 1.45) * h, r, 1, 1, 0.98);
+    // Stamm ungleich dick und leicht gewunden, dazu abwechselnd vortretende Etagen: keine Säule
+    const h = i / steps, r = width * (1.10 - 0.44 * h ** 1.3) * (0.76 + 0.36 * rand()), off = width * (0.20 + 0.14 * (i % 2));
+    const m = puff(x + lean * h * h + Math.cos(sway + h * twist + i * 2.1) * off, y + Math.sin(sway + h * twist + i * 2.1) * off, base + r * 0.6 + Math.max(0, height - base - r * 1.45) * h, r, 1, 1, 0.98);
     out.push(m);
     sprout(out, m, rand, { n: Math.round(n * (0.6 + 0.7 * h)), depth, up: 0.2 + 0.5 * h });
   }
@@ -66,7 +67,7 @@ const BUILD = {
     const crown = puff(0.07, 0.02, rise * 1.0, 0.17, 1.4, 1.25, 0.55); out.push(crown); sprout(out, crown, rand, { n: 14, depth: 2, size: 0.46 });
     for (let i = 0; i < 84; i++) {
       const t = i / 83, a = (rand() - 0.5) * (4.4 - 3.1 * t), d = 0.24 + 1.16 * t ** 0.85, back = Math.cos(a) < 0;
-      out.push(puff(0.10 + Math.cos(a) * d * (back ? 0.62 : 1), Math.sin(a) * d * 0.86, h + rise * 0.05 * t + (rand() - 0.5) * 0.015, (0.235 - 0.155 * t) * (0.8 + 0.4 * rand()), 1.8 + 0.9 * t, 1.5, 0.46 - 0.20 * t, Math.min(1, 0.12 + 1.15 * t)));
+      out.push(puff(0.10 + Math.cos(a) * d * (back ? 0.62 : 1), Math.sin(a) * d * 0.86, h + rise * 0.05 * t + (rand() - 0.5) * 0.015, (0.235 - 0.155 * t) * (0.8 + 0.4 * rand()), 1.8 + 0.9 * t, 1.5, 0.46 - 0.20 * t, Math.min(1, 0.26 + 1.05 * t)));
     }
     for (let i = 0; i < 30; i++) { const a = (rand() - 0.5) * 2.6, d = 0.98 + 0.44 * rand(); out.push(puff(0.10 + Math.cos(a) * d, Math.sin(a) * d * 0.86, h + rise * 0.05, 0.07 + 0.05 * rand(), 2.8, 1.3, 0.36, 1)); }
   },
@@ -108,7 +109,7 @@ const BUILD = {
     }
   },
   nimbostratus(out, rand, rise) {
-    for (let i = 0; i < 90; i++) { const a = rand() * TAU, d = Math.sqrt(rand()) * 1.02, r = 0.17 + 0.10 * rand(); out.push(puff(Math.cos(a) * d, Math.sin(a) * d, rise * (0.34 + 0.20 * rand()), r, 1.8, 1.45, Math.min(1, (rise * 0.44) / r), 0.4)); }
+    for (let i = 0; i < 90; i++) { const a = rand() * TAU, d = Math.sqrt(rand()) * 1.02, r = 0.17 + 0.10 * rand(); out.push(puff(Math.cos(a) * d, Math.sin(a) * d, rise * (0.34 + 0.20 * rand()), r, 2.1, 1.45, Math.min(1, (rise * 0.44) / r), 0.55)); }
     for (let i = 0; i < 16; i++) { const a = rand() * TAU, d = Math.sqrt(rand()) * 0.8, m = puff(Math.cos(a) * d, Math.sin(a) * d, rise * 0.62, 0.16 + 0.08 * rand(), 1.5, 1.3, 0.5, 0.2); out.push(m); sprout(out, m, rand, { n: 5, size: 0.4 }); }
   },
   altocumulus(out, rand, rise) {
@@ -188,7 +189,7 @@ export function bakeVolume({ style, seed, rise, sun, k = 60, size = 128, relief 
   const shift = (seed % 97) / 97;
   for (let l = 0, at = 0; l < nz; l++) for (let j = 0; j < ny; j++) for (let i = 0; i < nx; i++, at++) {
     const f = field[at]; if (f <= -0.09 || f >= 0.11) continue;
-    const x = (i + 0.5) * dx + box.x0, y = (j + 0.5) * dy + box.y0, z = (l + 0.5) * dz, up = Math.min(1, 0.14 + z / (0.40 * rise)), a = billow(x * 0.62 + shift, y * 0.62 + shift * 1.7, z * 0.62), b = billow(x * 1.55 + 0.31, y * 1.55 + shift, z * 1.55), rough = 0.25 + 1.5 * Math.max(0, Math.min(1, (billow(x * 0.17 + 0.6, y * 0.17 + shift, z * 0.2) - 0.36) * 4)); // glatte und stark quellende Partien wechseln
+    const x = (i + 0.5) * dx + box.x0, y = (j + 0.5) * dy + box.y0, z = (l + 0.5) * dz, up = Math.min(1, 0.14 + z / (0.40 * rise)), a = billow(x * 0.62 + shift, y * 0.62 + shift * 1.7, z * 0.62), b = billow(x * 1.55 + 0.31, y * 1.55 + shift, z * 1.55), rough = 0.6 + 1.1 * Math.max(0, Math.min(1, (billow(x * 0.17 + 0.6, y * 0.17 + shift, z * 0.2) - 0.36) * 4)); // glatte und stark quellende Partien wechseln
     field[at] = f + ((a - 0.52) * 0.13 + (b - 0.52) * 0.065 * rough) * up * relief * (1 - 0.75 * soft[at]);
   }
   // Undurchsichtigkeit je Zelle; faserige Bereiche sind dünner.

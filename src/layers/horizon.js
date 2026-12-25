@@ -9,9 +9,9 @@ const FS = `#version 300 es
 precision highp float; uniform mat4 u_inv; uniform vec3 u_top, u_low, u_glow, u_sun; uniform float u_strength; in vec2 v; out vec4 o;
 vec3 sky(vec3 d){
   float e=max(0.0,d.z), near_=max(0.0,dot(normalize(vec3(d.xy,0.0)+vec3(1e-6,0.0,0.0)),normalize(vec3(u_sun.xy,0.0)+vec3(1e-6,0.0,0.0))));
-  vec3 c=mix(u_low,u_top,1.0-exp(-e*9.5));
+  vec3 c=mix(u_low,u_top,1.0-exp(-e*12.0));
   c+=u_glow*(pow(near_,3.0)*exp(-e*9.0)*0.75+pow(max(0.0,dot(d,normalize(vec3(u_sun.xy,min(u_sun.z,0.22))))),60.0)*0.55);
-  return c+(fract(52.9829189*fract(dot(gl_FragCoord.xy,vec2(0.06711056,0.00583715))))-0.5)/255.0;    // gegen Farbstufen
+  return c+(fract(52.9829189*fract(dot(gl_FragCoord.xy,vec2(0.06711056,0.00583715))))-0.5)/170.0;    // gegen Farbstufen
 }
 void main(){
   vec4 a=u_inv*vec4(v,-1.0,1.0), b=u_inv*vec4(v,1.0,1.0); vec3 p=a.xyz/a.w, d=normalize(b.xyz/b.w-p);
