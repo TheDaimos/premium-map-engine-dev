@@ -598,7 +598,17 @@ Version 0.8.0-dev · Szenario scenario=w07&theme=horizont&quality=medium · 960�
 [Film ansehen](filme/07-niederschlag.mp4)  
 <https://raw.githubusercontent.com/TheDaimos/premium-map-engine-dev/main/docs/bilder/0.8.0-dev/filme/07-niederschlag.mp4>
 
+**Film: Wechsel zwischen Desktop und Handy mit automatischer Qualität**  
+Version 0.8.0-dev · Szenario x16 · 1280×760 · DPR 1  
+[Film ansehen](filme/08-desktop-handy.mp4)  
+<https://raw.githubusercontent.com/TheDaimos/premium-map-engine-dev/main/docs/bilder/0.8.0-dev/filme/08-desktop-handy.mp4>
+
 **Film: Flug über die Alpen aus echten Höhen, nicht überhöht**  
 Version 0.8.0-dev · Szenario scenario=x12&theme=horizont&quality=medium · 960×600 · DPR 1  
 [Film ansehen](filme/09-alpenflug.mp4)  
 <https://raw.githubusercontent.com/TheDaimos/premium-map-engine-dev/main/docs/bilder/0.8.0-dev/filme/09-alpenflug.mp4>
+
+**Film: ein Tag über derselben Wolke – ein Licht für Himmel, Wolke, Regen, Gelände und Wasser**  
+Version 0.8.0-dev · Szenario scenario=x10&theme=horizont&quality=medium · 960×600 · DPR 1  
+[Film ansehen](filme/10-tageslauf.mp4)  
+<https://raw.githubusercontent.com/TheDaimos/premium-map-engine-dev/main/docs/bilder/0.8.0-dev/filme/10-tageslauf.mp4>

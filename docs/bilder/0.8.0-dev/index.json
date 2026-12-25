@@ -299,10 +299,30 @@
   "size": "960×600",
   "dpr": 1
  },
+ "filme/08-desktop-handy": {
+  "text": "Film: Wechsel zwischen Desktop und Handy mit automatischer Qualität",
+  "version": "0.8.0-dev",
+  "scenario": "x16",
+  "theme": null,
+  "quality": null,
+  "mode": null,
+  "size": "1280×760",
+  "dpr": 1
+ },
  "filme/09-alpenflug": {
   "text": "Film: Flug über die Alpen aus echten Höhen, nicht überhöht",
   "version": "0.8.0-dev",
   "scenario": "scenario=x12&theme=horizont&quality=medium",
+  "theme": null,
+  "quality": null,
+  "mode": null,
+  "size": "960×600",
+  "dpr": 1
+ },
+ "filme/10-tageslauf": {
+  "text": "Film: ein Tag über derselben Wolke – ein Licht für Himmel, Wolke, Regen, Gelände und Wasser",
+  "version": "0.8.0-dev",
+  "scenario": "scenario=x10&theme=horizont&quality=medium",
   "theme": null,
   "quality": null,
   "mode": null,

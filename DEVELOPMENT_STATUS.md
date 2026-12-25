@@ -12,7 +12,7 @@ Status je Arbeitspaket: [ROADMAP.md](ROADMAP.md) · Nachweis je Abnahmepunkt: [d
 | `tests/browser/engine.py` | Cluster-Bedienung, Zeitreise, GL-Zustand, Kontextverlust, Lebenszyklus, Pausen, Touch | 0 Fehler |
 | `tests/browser/nextgen.py` | 28 Abnahmefälle 0.7, darunter 50.000 Blitze, zwei Karten, Ersatzkarte | 0 Fehler |
 | `tests/browser/cinematic.py` | Abnahmefälle 0.8: Bewegung, Blitzarten, Gelände, Wasser, Licht, Kontextverlust | 0 Fehler |
-| `tests/browser/visual.py` | 35 feste Ansichten; Referenz wegen der gewollten neuen Optik neu aufgenommen, Vorher/Nachher in der Galerie | @@VISUAL@@ |
+| `tests/browser/visual.py` | 35 feste Ansichten; Referenz wegen der gewollten neuen Optik neu aufgenommen, Vorher/Nachher in der Galerie | 0 Fehler |
 | `tests/browser/engines.py` (nur CI) | Firefox und WebKit unter Linux | zeichnet |
 | `tests/browser/openfreemap.py` (nur CI, mit Netz) | echte Kacheln | 0 Fehler |
 | `tests/bench/` | 0.7 gegen 0.8, Bewegungsverfahren, 15 und 30 Minuten Dauerlauf | [PERFORMANCE.md](docs/PERFORMANCE.md) |
