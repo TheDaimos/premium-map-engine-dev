@@ -1,4 +1,64 @@
 {
+ "ansichten/01-classic": {
+  "text": "Ansichtsfamilie: Classic, ohne neue Effekte",
+  "version": "0.8.0-dev",
+  "scenario": "W18 · Ansichtsfamilie",
+  "theme": "horizont",
+  "quality": null,
+  "mode": "Cluster",
+  "size": "1440×860",
+  "dpr": 1
+ },
+ "ansichten/02-storm3d": {
+  "text": "Ansichtsfamilie: Storm 3D",
+  "version": "0.8.0-dev",
+  "scenario": "W18 · Ansichtsfamilie",
+  "theme": "horizont",
+  "quality": "Hoch",
+  "mode": "Kombiniert",
+  "size": "1440×860",
+  "dpr": 1
+ },
+ "ansichten/03-radar": {
+  "text": "Ansichtsfamilie: Radar",
+  "version": "0.8.0-dev",
+  "scenario": "W18 · Ansichtsfamilie",
+  "theme": "horizont",
+  "quality": null,
+  "mode": "Kombiniert",
+  "size": "1440×860",
+  "dpr": 1
+ },
+ "ansichten/04-synoptik": {
+  "text": "Ansichtsfamilie: Synoptik",
+  "version": "0.8.0-dev",
+  "scenario": "W18 · Ansichtsfamilie",
+  "theme": "horizont",
+  "quality": null,
+  "mode": "Kombiniert",
+  "size": "1440×860",
+  "dpr": 1
+ },
+ "ansichten/05-gefahrenlage": {
+  "text": "Ansichtsfamilie: Gefahrenlage",
+  "version": "0.8.0-dev",
+  "scenario": "W18 · Ansichtsfamilie",
+  "theme": "horizont",
+  "quality": "Hoch",
+  "mode": "Kombiniert",
+  "size": "1440×860",
+  "dpr": 1
+ },
+ "ansichten/06-schalter": {
+  "text": "Schalterblock für Bewegung, Blitze, Gelände, Licht und Qualität",
+  "version": "0.8.0-dev",
+  "scenario": "X01 · Hauptszene im Abendlicht",
+  "theme": "horizont",
+  "quality": "Hoch",
+  "mode": "Kombiniert",
+  "size": "1440×860",
+  "dpr": 1
+ },
  "atmosphaere/01-hauptszene": {
   "text": "Hauptszene im Abendlicht: Cumulonimbus vor der Küste, Regen, angehobene Cluster",
   "version": "0.8.0-dev",
@@ -169,6 +229,16 @@
   "size": "1440×860",
   "dpr": 1
  },
+ "gefahren/01-kueste-nacht": {
+  "text": "Küste und Sturmflut bei Nacht, Abschnitte mit amtlicher Grundlage",
+  "version": "0.8.0-dev",
+  "scenario": "W14 · Küste und Sturmflut",
+  "theme": "horizont",
+  "quality": "Hoch",
+  "mode": "Kombiniert",
+  "size": "1920×1080",
+  "dpr": 1
+ },
  "gefahren/02-alles": {
   "text": "Alle Ebenen zugleich, mit Gelände und Wasser",
   "version": "0.8.0-dev",
@@ -269,6 +339,76 @@
   "size": "1440×860",
   "dpr": 1
  },
+ "geraete/01-handy-storm3d": {
+  "text": "Handy hoch: Storm 3D",
+  "version": "0.8.0-dev",
+  "scenario": "X16 · Handy und Tablet",
+  "theme": "horizont",
+  "quality": "Hoch",
+  "mode": "Kombiniert",
+  "size": "390×844",
+  "dpr": 2
+ },
+ "geraete/02-handy-synoptik": {
+  "text": "Handy hoch: Synoptik",
+  "version": "0.8.0-dev",
+  "scenario": "W08 · Synoptik: Tiefdrucksystem",
+  "theme": "horizont",
+  "quality": null,
+  "mode": null,
+  "size": "390×844",
+  "dpr": 2
+ },
+ "geraete/03-handy-radar": {
+  "text": "Handy hoch: Radar",
+  "version": "0.8.0-dev",
+  "scenario": "W07 · Niederschlag dreifach",
+  "theme": "horizont",
+  "quality": null,
+  "mode": null,
+  "size": "390×844",
+  "dpr": 2
+ },
+ "geraete/04-handy-gefahren": {
+  "text": "Handy hoch: Gefahrenlage",
+  "version": "0.8.0-dev",
+  "scenario": "W14 · Küste und Sturmflut",
+  "theme": "horizont",
+  "quality": "Hoch",
+  "mode": "Kombiniert",
+  "size": "390×844",
+  "dpr": 2
+ },
+ "geraete/05-handy-classic": {
+  "text": "Handy hoch: Classic",
+  "version": "0.8.0-dev",
+  "scenario": "W18 · Ansichtsfamilie",
+  "theme": "horizont",
+  "quality": null,
+  "mode": "Cluster",
+  "size": "390×844",
+  "dpr": 2
+ },
+ "geraete/06-handy-zeit": {
+  "text": "Handy hoch: Zeitleiste aufgeklappt",
+  "version": "0.8.0-dev",
+  "scenario": "X14 · Gewitter-Zeitreise",
+  "theme": "horizont",
+  "quality": "Sparsam",
+  "mode": "Kombiniert",
+  "size": "390×844",
+  "dpr": 2
+ },
+ "geraete/07-handy-quer": {
+  "text": "Handy quer: Storm 3D",
+  "version": "0.8.0-dev",
+  "scenario": "X16 · Handy und Tablet",
+  "theme": "horizont",
+  "quality": "Hoch",
+  "mode": "Kombiniert",
+  "size": "844×390",
+  "dpr": 2
+ },
  "geraete/08-handy-schalter": {
   "text": "Handy hoch: Schalterblock",
   "version": "0.8.0-dev",
@@ -278,6 +418,46 @@
   "mode": "Kombiniert",
   "size": "390×844",
   "dpr": 2
+ },
+ "niederschlag/01-interpoliert": {
+  "text": "Radaransicht, interpoliert",
+  "version": "0.8.0-dev",
+  "scenario": "W07 · Niederschlag dreifach",
+  "theme": "platin",
+  "quality": null,
+  "mode": null,
+  "size": "1440×860",
+  "dpr": 1
+ },
+ "niederschlag/02-kacheln-luecke": {
+  "text": "Zwei Kacheln ohne Naht, Bereich ohne Messung schraffiert",
+  "version": "0.8.0-dev",
+  "scenario": "W06 · Radar: Kacheln und Lücke",
+  "theme": "platin",
+  "quality": null,
+  "mode": null,
+  "size": "1440×860",
+  "dpr": 1
+ },
+ "niederschlag/03-keine-daten": {
+  "text": "Keine Messung: weder „trocken“ noch „keine Gefahr“",
+  "version": "0.8.0-dev",
+  "scenario": "W16 · Keine Daten",
+  "theme": "platin",
+  "quality": null,
+  "mode": null,
+  "size": "1440×860",
+  "dpr": 1
+ },
+ "niederschlag/04-vorhang-und-radar": {
+  "text": "Regenvorhang silbergrau, Radarfarben getrennt am Boden",
+  "version": "0.8.0-dev",
+  "scenario": "X11 · Regenvorhang und Radar",
+  "theme": "horizont",
+  "quality": "Hoch",
+  "mode": null,
+  "size": "1920×1080",
+  "dpr": 1
  },
  "synoptik/01-tief-nacht": {
   "text": "Tiefdrucksystem: Isobaren, vier Fronten, Windfiedern, Niederschlag",
@@ -304,6 +484,16 @@
   "version": "0.8.0-dev",
   "scenario": "W09 · Fronttypen",
   "theme": "platin",
+  "quality": null,
+  "mode": null,
+  "size": "1440×860",
+  "dpr": 1
+ },
+ "synoptik/04-luecke": {
+  "text": "Fehlende Analyse bleibt eine Lücke",
+  "version": "0.8.0-dev",
+  "scenario": "W08 · Synoptik: Tiefdrucksystem",
+  "theme": "horizont",
   "quality": null,
   "mode": null,
   "size": "1440×860",
@@ -346,6 +536,46 @@
   "theme": "horizont",
   "quality": null,
   "mode": null,
+  "size": "1440×860",
+  "dpr": 1
+ },
+ "zeitreise/01-zeitleiste": {
+  "text": "Zeitreise mit Vorschaubildern, Zugbahn und Datenlücke",
+  "version": "0.8.0-dev",
+  "scenario": "X14 · Gewitter-Zeitreise",
+  "theme": "horizont",
+  "quality": "Hoch",
+  "mode": "Kombiniert",
+  "size": "1920×1080",
+  "dpr": 1
+ },
+ "zeitreise/02-rueckblick": {
+  "text": "Rückblick −2 h: Licht und Wolkenform folgen der betrachteten Zeit",
+  "version": "0.8.0-dev",
+  "scenario": "X14 · Gewitter-Zeitreise",
+  "theme": "horizont",
+  "quality": "Hoch",
+  "mode": "Kombiniert",
+  "size": "1440×860",
+  "dpr": 1
+ },
+ "zeitreise/03-luecke": {
+  "text": "Radarlücke: kein Raster, kein Vorhang erfunden, deutlicher Hinweis",
+  "version": "0.8.0-dev",
+  "scenario": "X14 · Gewitter-Zeitreise",
+  "theme": "horizont",
+  "quality": "Hoch",
+  "mode": "Kombiniert",
+  "size": "1440×860",
+  "dpr": 1
+ },
+ "zeitreise/04-prognose": {
+  "text": "Prognose: gestrichelte Bahn mit gelieferter Unsicherheit",
+  "version": "0.8.0-dev",
+  "scenario": "X14 · Gewitter-Zeitreise",
+  "theme": "horizont",
+  "quality": "Hoch",
+  "mode": "Kombiniert",
   "size": "1440×860",
   "dpr": 1
  }

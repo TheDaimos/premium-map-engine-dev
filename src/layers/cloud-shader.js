@@ -124,13 +124,13 @@ void main(){
 #endif
         sum+=m; high+=m*z;
       }
-      float ra=min(0.72,1.0-exp(-sum*u_curtain*2.1/max(u_zb,0.03)))*(1.0-alpha);
+      float ra=min(0.80,1.0-exp(-sum*u_curtain*4.4/max(u_zb,0.03)))*(1.0-alpha);
 #ifdef GLOW
       col+=u_flashColor*lit/max(sum,1e-4)*ra;
 #else
       // Farbe aus Himmel und gestreutem Sonnenlicht, nie aus der Radarskala: silbergrau bei Tag, tiefblau bei Nacht.
       float lum=dot(u_sunColor,vec3(0.30,0.55,0.15)), back=0.55+0.55*pow(max(0.0,dot(rd,u_sun)),3.0);
-      vec3 silver=(u_sky*0.72+mix(vec3(lum),u_sunColor,0.30)*0.085*back+u_bounce*0.35)*mix(1.15,0.50,clamp(high/max(sum,1e-5),0.0,1.0)); // oben im Schatten der Wolke
+      vec3 silver=(u_sky*0.72+mix(vec3(lum),u_sunColor,0.30)*0.085*back+u_bounce*0.35)*mix(1.38,0.55,clamp(high/max(sum,1e-5),0.0,1.0)); // oben im Schatten der Wolke
       col+=silver*vec3(0.95,0.99,1.05)*ra;
 #endif
       alpha+=ra;
