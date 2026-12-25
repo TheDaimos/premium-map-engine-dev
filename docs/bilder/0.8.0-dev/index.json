@@ -499,12 +499,192 @@
   "size": "1440×860",
   "dpr": 1
  },
+ "vergleich/01-profile": {
+  "text": "Zehn Wolkenprofile, gleiche Kennung, Kamera und Licht",
+  "version": "0.8.0-dev",
+  "scenario": "W03 · Lichtstimmungen",
+  "theme": "horizont",
+  "quality": "Hoch",
+  "mode": null,
+  "size": "640×440",
+  "dpr": 1
+ },
+ "vergleich/02-licht": {
+  "text": "Sechs Lichtstimmungen derselben Zelle",
+  "version": "0.8.0-dev",
+  "scenario": "W03 · Lichtstimmungen",
+  "theme": "horizont",
+  "quality": "Hoch",
+  "mode": null,
+  "size": "640×440",
+  "dpr": 1
+ },
+ "vergleich/03-neigung": {
+  "text": "Dieselbe Zelle bei 0°, 30°, 55° und 70°",
+  "version": "0.8.0-dev",
+  "scenario": "W03 · Lichtstimmungen",
+  "theme": "horizont",
+  "quality": "Hoch",
+  "mode": null,
+  "size": "640×440",
+  "dpr": 1
+ },
+ "vergleich/04-himmelsrichtungen": {
+  "text": "Dieselbe Zelle aus vier Richtungen",
+  "version": "0.8.0-dev",
+  "scenario": "W03 · Lichtstimmungen",
+  "theme": "horizont",
+  "quality": "Hoch",
+  "mode": null,
+  "size": "640×440",
+  "dpr": 1
+ },
+ "vergleich/05-niederschlag": {
+  "text": "Präzise, Weich, Interpoliert: ein Raster, ein Ausschnitt",
+  "version": "0.8.0-dev",
+  "scenario": "W07 · Niederschlag dreifach",
+  "theme": "platin",
+  "quality": null,
+  "mode": null,
+  "size": "640×440",
+  "dpr": 1
+ },
+ "vergleich/06-vorhang": {
+  "text": "Regenvorhang bei 0°, 30°, 50°, 65°, 75° und bei Nacht",
+  "version": "0.8.0-dev",
+  "scenario": "X11 · Regenvorhang und Radar",
+  "theme": "horizont",
+  "quality": "Hoch",
+  "mode": null,
+  "size": "640×440",
+  "dpr": 1
+ },
+ "vergleich/07-qualitaet": {
+  "text": "Qualitätsstufen: nur die Wolke ändert sich",
+  "version": "0.8.0-dev",
+  "scenario": "X01 · Hauptszene im Abendlicht",
+  "theme": "horizont",
+  "quality": null,
+  "mode": "Kombiniert",
+  "size": "640×440",
+  "dpr": 1
+ },
+ "vergleich/08-bewegung-0-30s": {
+  "text": "Dieselbe Wolke nach 0, 10, 20 und 30 Sekunden: gleiche Kamera, gleiche Daten",
+  "version": "0.8.0-dev",
+  "scenario": "X02 · Lebendige Wolke, 30 Sekunden",
+  "theme": "horizont",
+  "quality": "Hoch",
+  "mode": null,
+  "size": "640×440",
+  "dpr": 1
+ },
+ "vergleich/09-blitzarten": {
+  "text": "In der Wolke, Wolke zu Wolke, Wolke zum Boden, Typ unbekannt",
+  "version": "0.8.0-dev",
+  "scenario": "X07 · Typ unbekannt",
+  "theme": "horizont",
+  "quality": "Hoch",
+  "mode": "Atmosphäre",
+  "size": "640×440",
+  "dpr": 1
+ },
+ "vergleich/10-vorher-nachher-hauptszene": {
+  "text": "0.7.0-dev und 0.8.0-dev, gleiches Szenario und gleiche Kamera: hauptszene",
+  "version": "0.8.0-dev",
+  "scenario": "w01",
+  "theme": "horizont",
+  "quality": null,
+  "mode": null,
+  "size": "1240×760",
+  "dpr": 1
+ },
+ "vergleich/11-vorher-nachher-gewitter": {
+  "text": "0.7.0-dev und 0.8.0-dev, gleiches Szenario und gleiche Kamera: gewitter",
+  "version": "0.8.0-dev",
+  "scenario": "storm",
+  "theme": "mitternacht",
+  "quality": null,
+  "mode": null,
+  "size": "1240×760",
+  "dpr": 1
+ },
+ "vergleich/12-vorher-nachher-front": {
+  "text": "0.7.0-dev und 0.8.0-dev, gleiches Szenario und gleiche Kamera: front",
+  "version": "0.8.0-dev",
+  "scenario": "front",
+  "theme": "mitternacht",
+  "quality": null,
+  "mode": null,
+  "size": "1240×760",
+  "dpr": 1
+ },
+ "vergleich/13-vorher-nachher-nachtblitz": {
+  "text": "0.7.0-dev und 0.8.0-dev, gleiches Szenario und gleiche Kamera: nachtblitz",
+  "version": "0.8.0-dev",
+  "scenario": "w04",
+  "theme": "horizont",
+  "quality": null,
+  "mode": null,
+  "size": "1240×760",
+  "dpr": 1
+ },
+ "vergleich/14-vorher-nachher-mehrere-zellen": {
+  "text": "0.7.0-dev und 0.8.0-dev, gleiches Szenario und gleiche Kamera: mehrere-zellen",
+  "version": "0.8.0-dev",
+  "scenario": "w05",
+  "theme": "horizont",
+  "quality": null,
+  "mode": null,
+  "size": "1240×760",
+  "dpr": 1
+ },
+ "vergleich/15-vorher-nachher-profile": {
+  "text": "0.7.0-dev und 0.8.0-dev, gleiches Szenario und gleiche Kamera: profile",
+  "version": "0.8.0-dev",
+  "scenario": "w02",
+  "theme": "horizont",
+  "quality": null,
+  "mode": null,
+  "size": "1240×760",
+  "dpr": 1
+ },
+ "vergleich/16-vorher-nachher-draufsicht": {
+  "text": "0.7.0-dev und 0.8.0-dev, gleiches Szenario und gleiche Kamera: draufsicht",
+  "version": "0.8.0-dev",
+  "scenario": "storm",
+  "theme": "mitternacht",
+  "quality": null,
+  "mode": null,
+  "size": "1240×760",
+  "dpr": 1
+ },
+ "vergleich/30-kanal-vier-winkel": {
+  "text": "Derselbe Kanal in der Wolke aus vier Neigungen: Teile verschwinden im Volumen",
+  "version": "0.8.0-dev",
+  "scenario": "X04 · Blitz in der Wolke",
+  "theme": "horizont",
+  "quality": "Hoch",
+  "mode": "Atmosphäre",
+  "size": "640×440",
+  "dpr": 1
+ },
  "vergleich/31-gelaende": {
   "text": "Gleiche Karte, echte Höhen: Küste, Harz, Alpen",
   "version": "0.8.0-dev",
   "scenario": "X12 · Gelände: Alpen",
   "theme": "horizont",
   "quality": "Mittel",
+  "mode": null,
+  "size": "640×440",
+  "dpr": 1
+ },
+ "vergleich/32-horizont": {
+  "text": "Himmel, Dunst und Horizont bei 0°, 30°, 50°, 65° und 75°",
+  "version": "0.8.0-dev",
+  "scenario": "A · Ruhige Wetterlage",
+  "theme": "horizont",
+  "quality": null,
   "mode": null,
   "size": "640×440",
   "dpr": 1

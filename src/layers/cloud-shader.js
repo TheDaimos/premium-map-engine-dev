@@ -68,22 +68,25 @@ void main(){
   float dither=fract(52.9829189*fract(dot(gl_FragCoord.xy+5.588238*u_frame,vec2(0.06711056,0.00583715))));
   vec3 col=vec3(0.0); float alpha=0.0, first=-1.0;
   if(t1>t0){
-    float ds=max(0.0085,(t1-t0)/float(u_steps)*0.62), t=t0+ds*dither, held=-9.0, cosA=dot(rd,u_sun), slack=0.055*u_look.x+0.015+u_puff;
+    float ds=max(0.0085,(t1-t0)/float(u_steps)*0.62), t=t0+ds*dither, held=-9.0, st=ds, until=-9.0, spent=0.0, cosA=dot(rd,u_sun), slack=0.055*u_look.x+0.015+u_puff;
     // Zwei Keulen: Silberrand im Gegenlicht, breite Rückstreuung mit der Sonne im Rücken
     float ph1=min(2.3,mix(hg(cosA,0.64),hg(cosA,-0.24),0.55)), ph2=mix(hg(cosA,0.28),hg(cosA,-0.12),0.5);
     vec4 w=vec4(0.0);
     for(int i=0;i<160;i++){
-      if(i>=u_steps||t>t1||alpha>0.985) break;
+      if(spent>=float(u_steps)||t>t1||alpha>0.985) break;
+      spent+=st/ds;
       vec3 p=ro+rd*t;
       if(t-held>0.045){ w=warp(p); held=t; }                               // die Verformung ist grob: nicht jeder Schritt braucht sie neu
       vec4 v=body(p,w);
       float far=-v.x-slack;                                                // sicherer leerer Abstand
       // Nach dem Sprung wieder auf das versetzte Schrittraster: sonst träfen alle Strahlen gleich auf und es entstünde eine Maserung.
-      if(far>0.0){ float next=t0+(floor((t+far-t0)/ds-dither)+dither)*ds; t=next>t+ds*0.25?next:t+ds; continue; }
+      if(far>0.0){ float next=t0+(floor((t+far-t0)/ds-dither)+dither)*ds; t=next>t+ds*0.25?next:t+ds; st=ds; continue; }
       float d=shape(p,v,w,true);
-      if(d<=0.004){ t+=ds; continue; }
+      // Am Rand eine Schrittweite zurück und dreimal feiner weiter: Dort fällt das Licht am stärksten ab, grobe Schritte zeichneten Rillen.
+      if(d>0.004&&st==ds&&t>until&&alpha<0.35){ until=t; st=ds*0.333; t-=ds-st; continue; }
+      if(d<=0.004){ t+=st; if(t>until) st=ds; continue; }
       if(first<0.0) first=t;
-      float sa=1.0-exp(-d*u_k*ds);
+      float sa=1.0-exp(-d*u_k*st);
 #ifdef GLOW
       col+=(1.0-alpha)*sa*glow(p,true);
 #else
@@ -100,7 +103,7 @@ void main(){
       vec3 c=tinted*mix(1.0,under,0.75)+(u_sky*(0.30+0.95*v.z)*mix(0.78,1.12,z)+u_bounce*(1.0-z)*(0.5+0.6*v.z))*under*crease;
       col+=(1.0-alpha)*sa*c*u_tint;
 #endif
-      alpha+=(1.0-alpha)*sa; t+=ds*mix(1.0,1.9,alpha);
+      alpha+=(1.0-alpha)*sa; if(alpha>0.55||t>until+ds) st=ds; t+=st*mix(1.0,1.9,alpha);
     }
   }
   float tg=rd.z<0.0?-ro.z*inv.z:-1.0;
