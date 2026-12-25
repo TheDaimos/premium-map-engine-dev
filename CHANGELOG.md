@@ -8,6 +8,7 @@ Auftrag „Cinematic Weather & Terrain“ (`docs/design-master/PME-0.8/`). Rück
 - Zusammenhängende Körper: ungleich große Türme wachsen weich aus einer Masse, der Schirm geht ohne Absatz aus dem Turm hervor; glatte und stark quellende Partien wechseln
 - Weit gestreutes Licht formt den Turm im Ganzen, Schatten bleiben kühl und gezeichnet statt schwarz
 - Feinere Schritte nur am Wolkenrand: keine Rillen mehr auf steilen Flanken in den Stufen Mittel und Hoch
+- Behoben: Die Diagnose meldete kurz „verfeinert“, obwohl ein neuer Wolkenkörper noch nicht gezeichnet war
 - Ruhige Binnenbewegung (Aus, Sanft, Lebendig), wiederholbar und in der Zeitreise an die betrachtete Zeit gebunden; „Sanft“ ist Vorgabe
 
 **Blitze**

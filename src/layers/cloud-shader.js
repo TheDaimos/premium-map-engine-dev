@@ -72,7 +72,7 @@ void main(){
     // Zwei Keulen: Silberrand im Gegenlicht, breite Rückstreuung mit der Sonne im Rücken
     float ph1=min(2.3,mix(hg(cosA,0.64),hg(cosA,-0.24),0.55)), ph2=mix(hg(cosA,0.28),hg(cosA,-0.12),0.5);
     vec4 w=vec4(0.0);
-    for(int i=0;i<160;i++){
+    for(int i=0;i<220;i++){
       if(spent>=float(u_steps)||t>t1||alpha>0.985) break;
       spent+=st/ds;
       vec3 p=ro+rd*t;
@@ -82,8 +82,8 @@ void main(){
       // Nach dem Sprung wieder auf das versetzte Schrittraster: sonst träfen alle Strahlen gleich auf und es entstünde eine Maserung.
       if(far>0.0){ float next=t0+(floor((t+far-t0)/ds-dither)+dither)*ds; t=next>t+ds*0.25?next:t+ds; st=ds; continue; }
       float d=shape(p,v,w,true);
-      // Am Rand eine Schrittweite zurück und dreimal feiner weiter: Dort fällt das Licht am stärksten ab, grobe Schritte zeichneten Rillen.
-      if(d>0.004&&st==ds&&t>until&&alpha<0.35){ until=t; st=ds*0.333; t-=ds-st; continue; }
+      // Am Rand eine Schrittweite zurück und dreimal feiner weiter (nicht in faserigen Bereichen): Dort fällt das Licht am stärksten ab, grobe Schritte zeichneten Rillen.
+      if(d>0.004&&st==ds&&t>until&&alpha<0.35&&v.w<0.25&&t-ds>t0){ until=t; st=ds*0.333; t-=ds-st; spent-=1.0; continue; }
       if(d<=0.004){ t+=st; if(t>until) st=ds; continue; }
       if(first<0.0) first=t;
       float sa=1.0-exp(-d*u_k*st);

@@ -23,7 +23,7 @@ export function createCloudsLayerType() {
     mount({ map, id, before, data, options, context }) {
       let areas = validateCloudAreas(data), rain = curtainImage(data?.precipitation), rainDirty = true;
       let opts = { style: 'cumulus', quality: 'auto', ...options }, ctx = context ?? {};
-      let opacity = 1, visible = true, raf = 0, last = 0, clock = 0, amount = 1, version = 0, failed = false, noise = null, gone = false, frames = 0, lastFrame = '';
+      let opacity = 1, visible = true, raf = 0, last = 0, clock = 0, amount = 1, version = 0, painted = -1, failed = false, noise = null, gone = false, frames = 0, lastFrame = '';
       const volumes = new Map(); // Schlüssel -> { volume, texture }
       let gl, pool = null, res = null, timer = null, drawn = '', pending = 0, scene = '', lit = '', info = { ms: null, marches: 0, glows: 0, updates: 0 };
       const governor = createGovernor(), activity = activityOf(map);
@@ -162,7 +162,7 @@ export function createCloudsLayerType() {
         if (flashing && lit.split('#')[0] !== wanted) lit = `${wanted}#0`;
         const passes = Number(lit.split('#')[1] ?? 0), glow = flashing && passes < (activity.moving ? 1 : 3) ? () => { draw({ ...job, flash, pass: passes }); lit = `${wanted}#${passes + 1}`; } : null;
         if (still !== scene) { scene = still; frames = 0; } else if (time === lastFrame && frames >= (activity.moving ? 1 : t.refine)) return glow;
-        frames++; lastFrame = time; drawn = still;
+        frames++; lastFrame = time; drawn = still; painted = version;
         return () => { draw(job); glow?.(); };
       }
 
@@ -307,7 +307,7 @@ export function createCloudsLayerType() {
       const release = () => { gone = true; stop(); unsubscribe(); };
       return {
         layerIds: [id], selectable: [],
-        stats: () => ({ ...info, quality: opts.quality, level: level(), changes: governor.changes, measuredBy: timer?.source ?? null, animating: raf !== 0, motion: profile().label, resting: profile().rate > 0 && resting(), motionTime: now(), motionHash: [...moves].map(([k, m]) => `${k}:${motionHash(m.field)}`).join(), objects: (pool?.count ?? 0) + [...volumes.values()].filter((v) => v.texture).length, pending, refined: frames, refineTarget: tier().refine }),
+        stats: () => ({ ...info, quality: opts.quality, level: level(), changes: governor.changes, measuredBy: timer?.source ?? null, animating: raf !== 0, motion: profile().label, resting: profile().rate > 0 && resting(), motionTime: now(), motionHash: [...moves].map(([k, m]) => `${k}:${motionHash(m.field)}`).join(), objects: (pool?.count ?? 0) + [...volumes.values()].filter((v) => v.texture).length, pending, refined: !visible || painted === version ? frames : 0, refineTarget: tier().refine }),
         setVisible(v) { if (v !== visible) { visible = v; notifyBodies(map); } v ? run() : stop(); order(); map.triggerRepaint(); },
         setOpacity(k) { opacity = k; k > 0 ? run() : stop(); map.triggerRepaint(); },
         context(next) { if (next.dark !== ctx.dark || next.lighting !== ctx.lighting || next.sun !== ctx.sun) { version++; ctx = next; order(); map.triggerRepaint(); } ctx = next; },
