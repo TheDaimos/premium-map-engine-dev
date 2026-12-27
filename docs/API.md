@@ -72,7 +72,7 @@ Der Typ kommt nur aus dem Feld `strikeType`. PME leitet ihn nie aus Ort, Polarit
 | `cc` mit `cloudIds: [von, nach]` oder `to: [lon, lat]` in einer zweiten Wolke | Verbindung in der Luft, beide Wolken leuchten |
 | `cg` | Kanal bis genau zum gelieferten Ort (oder `ground: [lon, lat]`) |
 | `cc` ohne zweite Wolke, `cg` mit `ground: false`, kein Typ | nur diffuses Leuchten in der Wolke am Ort |
-| kein Typ, Anwendung setzt `groundUnknown: true` | Erdblitz bis genau zum gelieferten Ort als **Illustration**; der Typ bleibt „nicht geliefert“. Bei `ground: false` weiter nur Leuchten |
+| kein Typ (Vorgabe; `groundUnknown: false` zeigt nur diffuses Leuchten) | Erdblitz bis genau zum gelieferten Ort als **Illustration**; der Typ bleibt „nicht geliefert“. Bei `ground: false` weiter nur Leuchten |
 | ohne gelieferte Wolke am Ort (außer `cg`) | nur das Kartenzeichen |
 
 Form, Höhe und Licht des Kanals sind Gestaltung. In der Legende steht deshalb „Wolkeneffekte illustrativ“; Anwendungen sollen das übernehmen.
@@ -111,7 +111,7 @@ data: { type: 'FeatureCollection', features: [...], activity: {
 | `dynamicActivity` | an | folgt der Stufe; aus = gleichbleibend mäßig, solange Aktivität geliefert wird |
 | `events` | an | Lichteffekte zu Ereignissen; Marken und Cluster bleiben immer |
 | `eventStrength` | 1 | 0 bis 1,4 |
-| `groundUnknown` | **aus** | Erdblitz als Illustration bei unbekanntem Typ |
+| `groundUnknown` | an | Erdblitz als Illustration bei unbekanntem Typ |
 
 Alle Schalter überstehen Ansichts- und Stilwechsel sowie neue Daten. `lightningOptions(panel.value)` übersetzt den Schalterblock in diese Optionen.
 

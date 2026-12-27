@@ -18,7 +18,7 @@ Grundlage ist der veröffentlichte WeatherRouter **1.0.7** ([weather-router-pub]
 |---|---|---|---|
 | `radarFromRouter(a, {load, mode})` | `resolve_mosaic`, Vertrag 2 | `radar-tiles` | Reihenfolge, Ausschlüsse, Kachelplan und Messmaske werden ausgeführt, nicht ersetzt |
 | `warningsFromRouter(a, {history})` | `warning_center`, Vertrag 1 | `warnings` | ohne amtliche Fläche oder Stufe keine Warnfläche |
-| `lightningFromRouter(a, {home, radii})` | Ereignisliste `weather.lightning.observed.events` | `lightning` | „cloud“ und „ground_or_unspecified“ sind **kein** Blitztyp; bei „cloud“ entsteht auch mit `groundUnknown` nie ein Erdblitz (`ground: false`) |
+| `lightningFromRouter(a, {home, radii})` | Ereignisliste `weather.lightning.observed.events` | `lightning` | „cloud“ und „ground_or_unspecified“ sind **kein** Blitztyp; bei „cloud“ entsteht nie ein Erdblitz (`ground: false`) |
 | `windFromRouter` | `resolve_wind_field` | `wind-flow` | Süd-Nord-Raster wird gedreht, fehlende Knoten bleiben leer |
 | `temperatureFromRouter` | `resolve_temperature_field` | `synoptic` | nur Einheit K, umgerechnet in °C |
 | `synopticFromRouter` | `resolve_synoptic` (Isobaren, Zentren **oder** Fronten) | `synoptic` | je Antwort eine Ebene mit eigenem Lauf; Zugseite nur bei `symbol_side_authorized` |

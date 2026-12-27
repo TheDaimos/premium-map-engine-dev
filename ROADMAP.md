@@ -35,7 +35,7 @@
 | Atmosphärische Blitze, dynamische Intensität | REVIEW | echte Aktivitätswerte einer Anwendung |
 | Ereignisblitze, Erdblitz bei unbekanntem Typ | REVIEW | echte Ereignisse; Entscheidung über die Vorgabe je Anwendung |
 | Gemeinsames Licht, Gelände, Wasser | REVIEW | Christians Urteil |
-| Einstellungen, Labor Z01–Z10 | REVIEW | |
+| Einstellungen, Labor Z01–Z11 mit Gewitterreglern | REVIEW | |
 | Leistung | IMPLEMENTED | Messlauf auf echten Geräten |
 
 ## Auftrag „Real Weather, Performance & Integration Readiness“ 0.9 (27.12.2026)

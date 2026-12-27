@@ -7,6 +7,7 @@ Auftrag „Atmospheric & Lightning Refinement“. Rückfallstand: 0.9.0-dev, Com
 **Ruhige Wolken**
 - Behoben: Krisselige Wolken beim Drehen, Schieben, Zoomen und Neigen. Das vorige Bild wird lagerichtig übernommen, die Wolke bleibt scharf (D-41)
 - Nach dem Anhalten und bei neuen Daten blendet das Bild weich über statt neu zu beginnen
+- Bei stehender Karte folgt die Feinzeichnung der Eigenbewegung der Wolke; das restliche Flimmern sinkt auf das Maß der echten Bewegung (D-46)
 - Leistungsstarke Geräte behalten in Bewegung ihre volle Stufe, solange Zeitreserve da ist
 - Behoben: Helligkeitssprung beim Anfassen der Karte in Stufe „Hoch“ (D-44)
 - Blitzlicht wird über mehrere Durchgänge gemittelt und bei bewegter Kamera mitgeführt
@@ -16,7 +17,8 @@ Auftrag „Atmospheric & Lightning Refinement“. Rückfallstand: 0.9.0-dev, Com
 - Keine Wirkung auf Zählung, Cluster, Gefahr, Warnungen oder Historie; im Bild als Illustration benannt
 
 **Ereignisblitze**
-- Neu: Erdblitz als Illustration bei unbekanntem Blitztyp, Vorgabe aus (D-43)
+- Neu: Erdblitz bis zum gemeldeten Ort als Illustration bei unbekanntem Blitztyp; seit Christians Entscheidung Vorgabe, abschaltbar (D-43, D-45)
+- Behoben: Am Wolkenrand endete der Kanal unterhalb der Wolke in der Luft
 - Neu: dezenter Schein auf dem Gelände und Lichtbahn auf dem Wasser; Wolken vor dem Kanal verdecken ihn
 - Dasselbe Ereignis mit anderer Kennung oder ohne ID leuchtet nur einmal
 - Behoben: Ereignis ohne Ort konnte den Effekt abbrechen
@@ -25,7 +27,7 @@ Auftrag „Atmospheric & Lightning Refinement“. Rückfallstand: 0.9.0-dev, Com
 **Bedienung und Adapter**
 - Sechs neue Schalter, unabhängig voneinander; sie überstehen Ansicht, Stil und neue Daten
 - `strikesFromHomeAssistant`, `activity` in `fromGewitterRadar`, `lightningOptions`, `readActivity`
-- Labor: Szenarien Z01–Z10
+- Labor: Szenarien Z01–Z11; Regler „Gewitterstärke“ und „Gemeldete Blitze“ unter ✦ und in der Steuerung
 
 **Weitere Korrekturen**
 - Behoben: Stilwechsel mit 3D-Gelände konnte einen MapLibre-Fehler auslösen, wenn gerade ein Blitz leuchtete

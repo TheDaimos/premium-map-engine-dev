@@ -24,7 +24,7 @@ Christian Köhler ist Schöpfer und Projektgründer. Sprache der Doku: Deutsch.
 - Clusterregeln nur mit Paritätstest gegen GewitterRadar ändern.
 - Kein Lichteffekt ohne Lieferung: Ereignisblitze nur zu gelieferten Ereignissen mit Ort, atmosphärische Blitze nur bei gelieferter, gültiger Gewitteraktivität und nur in gelieferten Wolken. Historie leuchtet nur im gekennzeichneten Wiedergabemodus.
 - Atmosphärische Blitze sind Illustration: keine Wirkung auf Zählung, Cluster, Gefahr, Warnungen, Historie oder Einschlagorte; sie sind im Bild als Illustration benannt.
-- Der Blitztyp kommt nur aus der Quelle. Ein Erdblitz bei unbekanntem Typ ist abschaltbare Illustration, nie Vorgabe und nie bei „Wolke“ als Quellenangabe.
+- Der Blitztyp kommt nur aus der Quelle. Ein Erdblitz bei unbekanntem Typ ist abschaltbare Illustration (Vorgabe an, D-45) und entsteht nie bei „Wolke“ als Quellenangabe.
 - Simulationsdaten sind dauerhaft sichtbar gekennzeichnet.
 
 ## Öffentliches Repository

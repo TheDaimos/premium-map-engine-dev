@@ -121,7 +121,13 @@ Bis 0.9.0 begann bei jedem Kameraschritt die Bildverfeinerung neu. Zu sehen war 
 Auftrag 0.9.1 erlaubt atmosphärische Blitze ohne einzelnes Ereignis, wenn die Anwendung Gewitteraktivität liefert. Damit ändert sich die bisherige Regel „kein Lichteffekt ohne geliefertes Ereignis“; `AGENTS.md` ist angepasst. Atmosphärische Impulse entstehen erst beim Zeichnen und sind kein Datensatz. Deshalb können sie weder gezählt noch bewertet werden. Es leuchtet immer nur eine Quelle; Ereignisse haben Vorrang. Höchstens zwei Impulse je Sekunde (unter der üblichen Schwelle von drei).
 
 ## D-43 · Erdblitz bei unbekanntem Typ ist abschaltbare Illustration (27.12.2026)
-Ergänzt D-24. Die Blitzortung nennt keinen Typ. `groundUnknown` zeichnet auf Wunsch der Anwendung trotzdem einen Kanal bis zum gelieferten Ort. Der Typ bleibt „nicht geliefert“. Vorgabe ist **aus**, damit niemand unbemerkt einen Einschlag behauptet. Nennt die Quelle „Wolke“, entsteht nie ein Erdblitz.
+Ergänzt D-24. Die Blitzortung nennt keinen Typ. `groundUnknown` zeichnet auf Wunsch der Anwendung trotzdem einen Kanal bis zum gelieferten Ort. Der Typ bleibt „nicht geliefert“. Vorgabe war zunächst **aus**; geändert durch D-45. Nennt die Quelle „Wolke“, entsteht nie ein Erdblitz.
 
 ## D-44 · Gleiche Lichtproben in Bewegung (27.12.2026)
 In Stufe „Hoch“ rechnete das Bewegtbild mit weniger Lichtproben und änderte dabei die Helligkeit der Wolke. Die Proben bleiben jetzt gleich; das kostet dort rund 10 % je Bild.
+
+## D-45 · Erdblitze bis zum gemeldeten Ort sind Vorgabe (27.12.2026)
+Entscheidung von Christian, ändert D-43. `groundUnknown` ist jetzt **an** und bleibt abschaltbar. Unverändert: Der Typ heißt weiter „nicht geliefert“, die Diagnose führt den Kanal als Illustration, ein gelieferter Typ geht vor, und bei „Wolke“ als Quellenangabe entsteht nie ein Erdblitz. Der Kanal reicht nun auch am Rand bis in die Wolke: Verschoben wird nur sein gestaltetes oberes Ende, nie der Fußpunkt.
+
+## D-46 · Ruhige Feinzeichnung auch bei stehender Karte (27.12.2026)
+Das restliche Flimmern entstand nicht durch die Kamera, sondern durch die langsame Eigenbewegung der Wolke: Jedes Bild mischte 24 % eines Rohbilds ein. Jetzt berechnet der Wolkendurchgang zusätzlich, wohin sich jeder Bildpunkt seit dem vorigen Bild bewegt hat; das vorige Bild folgt der Wolke und nur noch 12 % kommen neu hinzu. Verworfen: allein weniger übernehmen, denn das zieht nach. Ohne Eigenbewegung und nach einem Kamerahalt bleibt das Bild Bildpunkt für Bildpunkt wie zuvor.

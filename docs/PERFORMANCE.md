@@ -73,6 +73,13 @@ Die übrigen Objekte je Stilwechsel stammen von MapLibre: Eine Karte ohne PME ze
 | erhaltene Feinzeichnung Mittel / Hoch | 63 / 65 % | 80 / 85 % |
 | erstes Bild einer Bewegung, Mittel | 3,3 | 1,2 |
 
+**Stehende Karte, langsam bewegte Wolke** (420×300, Änderung der Feinzeichnung von Bild zu Bild; „echt“ ist die tatsächliche Bewegung zwischen fertig verfeinerten Bildern):
+
+| | bis 27.12. mittags | jetzt | echt |
+|---|---|---|---|
+| Mittel | 0,65 | 0,24 | 0,26 |
+| Abweichung vom Standbild, Mittel | 1,1 | 1,7 | |
+
 **Zusatzbilder durch atmosphärische Blitze** in 40 s bei stehender Wolke, Eco, auf diesem langsamen Rechner: keine 0, gering 32, mäßig 45, hoch 60, sehr hoch 84. Auf schneller Hardware entstehen je Impuls mehr Bilder, weil er dann flüssiger gezeichnet wird.
 
 **Grafikspeicher** (berechnet): bei bewegter Kamera zwei weitere Bilder in Wolkenauflösung und eine Tiefe, bei Blitzen zwei halbe. Handy 390×700, Stufe Mittel: rund 4 MB.

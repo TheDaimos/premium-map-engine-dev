@@ -38,6 +38,14 @@ Christian Köhler ist Schöpfer und Projektgründer. Verfasst von Claude für Ch
 | erhaltene Feinzeichnung, Mittel / Hoch | 63 / 65 % | 80 / 85 % |
 | Bild nach dem Anhalten | sofort Rohbild, dann Verfeinerung | weicher Übergang, am Ende bildpunktgleich |
 
+**Nachtrag, 27.12. nachmittags.** Christian sah auf seinem Smartphone nur noch ein schwaches Flimmern. Ursache war nicht die Kamera, sondern die langsame Eigenbewegung der Wolke bei stehender Karte: Jedes Bild mischte 24 % eines Rohbilds ein. Jetzt folgt das vorige Bild der Wolke, 12 % kommen neu hinzu (D-46).
+
+| Stehende Karte, Änderung der Feinzeichnung je Bild | vorher | jetzt | echte Bewegung |
+|---|---|---|---|
+| Stufe Mittel | 0,65 | 0,24 | 0,26 |
+
+Der Preis: Das bewegte Bild ist minimal weicher als ein Standbild (Abweichung 1,7 statt 1,1 von 255).
+
 Restunschärfe von etwa einem halben bis einem Bildpunkt bleibt in Bewegung. Bei sehr schnellen Schwenks kommen am Bildrand neue Bereiche zuerst geglättet herein.
 
 ## 3. Zwei Mechanismen
@@ -48,7 +56,7 @@ Restunschärfe von etwa einem halben bis einem Bildpunkt bleibt in Bewegung. Bei
 | Formen | Leuchten, in der Wolke, Wolke zu Wolke | wie bisher, dazu Erdblitz bei unbekanntem Typ |
 | Häufigkeit | nach Stufe, unregelmäßig | je Ereignis genau einmal |
 | Wirkung auf Fachdaten | keine | keine; Marken und Cluster sind davon unabhängig |
-| Vorgabe | an | an; Erdblitz bei unbekanntem Typ **aus** |
+| Vorgabe | an | an, seit Christians Entscheidung (D-45) auch der Erdblitz bei unbekanntem Typ |
 
 Beide teilen sich ein Licht. Es leuchtet immer nur eine Quelle, Ereignisse gehen vor. Höchstens zwei Impulse je Sekunde.
 
@@ -78,7 +86,7 @@ Bis Stufe „Mittel“ kostet ein Bild in Bewegung 0 bis 4 % mehr, in „Hoch“
 1. **Smartphone, Z09:** Bleibt die Wolke beim Drehen, Schieben und Zoomen ruhig und scharf?
 2. **Z07 und Z10:** Bleibt die Bedienung so flüssig wie in 0.9.0?
 3. **Z02:** Sind die fünf Stufen unterscheidbar? Ist „Sehr hoch“ zu viel oder zu wenig?
-4. **Z06:** Soll GewitterRadar den Erdblitz bei unbekanntem Typ einschalten?
+4. **Z11:** Gewitterstärke und gemeldete Blitze frei einstellen (✦ oben). Bleibt die Wolke bei stehender Karte ruhig?
 5. **Z01:** Wirken die bisherigen Wolkenblitze unverändert?
 
 ## 8. Bilder und Filme

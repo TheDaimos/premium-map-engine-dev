@@ -21,7 +21,7 @@ Prüfungen: F `tests/browser/refine.py`, U `tests/unit/refine.test.mjs`, P `test
 | 5.4 | Ohne Aktivität keine Animation | belegt | U „ATM9-01“, „ATM9-02“, F „ATM9-08“, B 0 Bilder | |
 | 6 | Fünf Stufen, organisch, weich, begrenzt, kein Stroboskop | belegt | U „ATM9-03“, „ATM9-04“, „ATM9-05“; Film 03 | echte Aktivitätswerte |
 | 7.1 | Quellen Blitzortung, WeatherRouter, GewitterRadar, Home Assistant | belegt | U „ADP9-01“, [Adapter](ADAPTER.md#ereignisse-aus-home-assistant) | laufende Installation |
-| 7.2 | Kanal aus der Wolke bis zum gelieferten Ort | belegt | U „EVT9-03“, F „EVT9-08“ bei zwei Kameras; `blitze/08` | |
+| 7.2 | Kanal aus der Wolke bis zum gelieferten Ort | belegt | U „EVT9-03“, „EVT9-10“ (auch am Wolkenrand), F „EVT9-08“ bei zwei Kameras; `blitze/08` | |
 | 7.3 | Ohne Ort kein Einschlag | belegt | U „EVT9-02“, F „EVT9-09“ | |
 | 7.4 | Gelieferter Typ gilt; unbekannt nur als Illustration | belegt | U „EVT9-03“, F „EVT9-06“; `blitze/09` | |
 | 7.5 | Keine doppelten Effekte | belegt | U „EVT9-04“, F „EVT9-07“ | |
