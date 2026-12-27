@@ -13,6 +13,7 @@ Die Gemeinschaftslizenz in `LICENSE` gilt nur für die eigenen Bestandteile. Fol
 | Kacheln, Schriften (nur zur Laufzeit geladen) | [OpenFreeMap](https://openfreemap.org) | Attribution „OpenFreeMap © OpenMapTiles, Daten von OpenStreetMap“ |
 | Kartendaten hinter den Kacheln | OpenStreetMap-Mitwirkende | ODbL |
 
+Die Mondbilder des Labors (`fixtures/sky/`) sind Zuschnitte eigener Grafiken von Christian Köhler aus GewitterRadar (Silbermond) und Weather Station Premium (Blutmond).
 Die Kartenstile (`src/styles/`) sind eigens für dieses Projekt erzeugt. Die vier Premium-Instruments-Paletten stammen aus Christian Köhlers WSP-Kartenkonzept.
 Clusterregeln, Clusterfarben, Aufbau der Cluster-Bubbles und die Kennlinie der Radius-Aura folgen dem öffentlichen Repository `TheDaimos/gewitterradar` (Zweig `feature/v4.14-monitored-areas`, Commit `27b3996`), Originalentwicklung und ursprünglicher Urheber: Christian Köhler, Gemeinschaftslizenz Modell B. Die Weltübersicht (`fixtures/geo/world-*.geojson`) ist aus Natural Earth 1:50 Mio. vereinfacht (gemeinfrei).
 

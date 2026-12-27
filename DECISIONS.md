@@ -140,3 +140,6 @@ Wunsch von Christian. 5.044 Sterne bis zur 6. Größe und 89 Linienzüge aus d3-
 
 ## D-49 · Sternschnuppen, Milchstraße, Planeten (27.12.2026)
 Wunsch von Christian. Echt sind Tage und Ausstrahlungspunkte von acht Meteorströmen, der Ort der Milchstraße und die Stellung von Merkur bis Saturn. Zeitpunkt und Bahn jeder Sternschnuppe sind erfunden und zählen nirgends mit; sie kommen im Bild viel häufiger als in der Natur (ohne Strom etwa eine je Minute, am Höhepunkt etwa alle sechs Sekunden). Planeten funkeln nicht. Die Milchstraße bleibt absichtlich zart: Ein kräftigerer Entwurf sah wie Bewölkung aus und wurde verworfen.
+
+## D-50 · Christians Mondbilder und echte Mondfinsternisse (27.12.2026)
+Wunsch von Christian. `moonImages: { silver, blood }` nimmt Bilder der Anwendung an; die Bibliothek enthält keine (D-37 bleibt für sie gültig), ohne Bilder zeichnet sie den Mond selbst. Das Labor nutzt zwei Zuschnitte seiner Hi-Res-Master aus seinen öffentlichen Repositories GewitterRadar und Weather Station (`scripts/mond.py`, 1024 × 1024). Phase, Schattengrenze und Neigung rechnet die Bibliothek, deshalb genügt je ein vollständig beleuchtetes Bild. Der Blutmond erscheint bei echten Mondfinsternissen (gegen vier bekannte auf 0,03 Größe und 4 Minuten genau geprüft); `setScene({ moon: 'blood' })` zeigt ihn jederzeit als Gestaltung.
