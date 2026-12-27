@@ -83,7 +83,7 @@ export const lightningLayer = {
     const effect = createBoltLayer(map, `${id}-fx`, () => {
       if (!mode().effects || opts.effects === false || !effectsAllowed({ phase: opts.phase, now: nowOf() })) return [];
       if (opts.events === false) return [];
-      return effectStrikes(prepareStrikes({ features: source?.features ?? [] }, { now: nowOf() }), { sketch: opts.groundUnknown === true });
+      return effectStrikes(prepareStrikes({ features: source?.features ?? [] }, { now: nowOf() }), { sketch: opts.groundUnknown !== false });
     }, { air, events: () => ({ strength: strengthOf(opts.eventStrength), ground: opts.groundLight !== false }), phase: () => opts.effectPhase, loop: opts.effectLoop === true, soft: () => opts.damped === true });
 
     const clusterPoints = () => featureCollection(view.clusters.map((c) => ({ type: 'Feature', geometry: { type: 'Point', coordinates: [c.lon, c.lat] }, properties: { scale: c.size / 64 } })));

@@ -4,7 +4,7 @@ import assert from 'node:assert/strict';
 import { follows, reprojection, settle } from '../../src/fx/steady.js';
 import { ACTIVITY_LEVELS, activityValue, levelOfBody, readActivity } from '../../src/lightning/storm-activity.js';
 import { AIR_PAUSE, airIntensity, airLength, createAtmosphere, meanGap, shares } from '../../src/fx/atmosphere.js';
-import { chooseEffect, planEffect } from '../../src/lightning/strike-effects.js';
+import { bodyPoint, chooseEffect, depthAt, planEffect } from '../../src/lightning/strike-effects.js';
 import { createFlashQueue, FLASH_LENGTH } from '../../src/fx/flash-queue.js';
 import { effectsAllowed, effectStrikes, lightningLayer, prepareStrikes, strengthOf } from '../../src/layers/lightning.js';
 import { LayerManager } from '../../src/core/layer-manager.js';
@@ -149,7 +149,7 @@ test('SET9-01: alle Schalter überstehen Ansicht, Stilwechsel und neue Daten', (
   for (const v of ['storm3d', 'hazard', 'classic']) { m.setViewOptions('l', VIEW_PROFILES[v].options.lightning); assert.deepEqual(keep(), mine, v); }
   m.update('l', deliver(2)); m.remountAll(); assert.deepEqual(keep(), mine);
   assert.equal(m.list()[0].activity, true);
-  assert.deepEqual([EFFECT_DEFAULTS.atmosphere, EFFECT_DEFAULTS.events, EFFECT_DEFAULTS.groundUnknown], [true, true, false], 'Erdblitz ohne Typ ist nie Vorgabe');
+  assert.deepEqual([EFFECT_DEFAULTS.atmosphere, EFFECT_DEFAULTS.events, EFFECT_DEFAULTS.groundUnknown], [true, true, true], 'Erdblitz zum gemeldeten Ort ist seit 27.12.2026 Vorgabe (D-45), bleibt abschaltbar');
   assert.deepEqual([strengthOf(undefined), strengthOf(9), strengthOf(-1), strengthOf(NaN)], [1, 1.4, 0, 1]);
 });
 
@@ -163,4 +163,18 @@ test('ADP9-01: Aktivität wird durchgereicht, Home Assistant und Router ohne erf
   const event = (lightning_type, id) => ({ id, event_type: 'lightning_strike', lightning_type, latitude: 53.4, longitude: 7.7, observed_at: '2026-12-27T11:59:00Z' });
   const f = lightningFromRouter({ events: [event('cloud', 'a'), event('ground_or_unspecified', 'b'), event(null, 'c')] }).layers[0].data.features.map((x) => x.properties);
   assert.deepEqual(f.map((p) => [p.ground, p.strikeType]), [[false, undefined], [undefined, undefined], [undefined, undefined]]);
+});
+
+test('EVT9-10: Der Erdblitz reicht auch am Wolkenrand bis in die Wolke, der Fußpunkt bleibt am gelieferten Ort', () => {
+  const b = cells[0], toBody = (x, y) => { const u = (x - b.c.x) / b.radius, v = (y - b.c.y) / b.radius; return [u * b.axis[0] + v * b.axis[1], -u * b.axis[1] + v * b.axis[0]]; };
+  let near = 0;
+  for (const [dx, dy] of [[0, 0], [0.5, 0], [-0.6, 0.2], [0.1, -0.75], [0.8, 0.3], [-0.5, -0.7], [0, 0.9]]) {
+    const m = bodyPoint(b, [dx, dy, 0]), n = Math.PI - 2 * Math.PI * m.y, lngLat = [m.x * 360 - 180, (180 / Math.PI) * Math.atan(Math.sinh(n))];
+    const p = planEffect({ id: 'rand', seed: 7, lngLat, type: 'cg', color: [1, 1, 1] }, [b]), [x, y, z] = p.segments[0];
+    assert.ok(Math.hypot(p.foot.x - m.x, p.foot.y - m.y) < b.radius * 1e-6, 'Fußpunkt unverändert');
+    const at = [...toBody(p.origin.x + x * p.scale, p.origin.y + y * p.scale), z + (p.origin.z - b.ground) / p.scale];
+    let deep = -1; for (const e of [0, 0.02, -0.02]) deep = Math.max(deep, depthAt(b, [at[0], at[1], at[2] + e]));
+    assert.ok(deep > 0, `Kanalende in der Wolke bei ${dx}/${dy}: ${deep}`); near++;
+  }
+  assert.equal(near, 7);
 });

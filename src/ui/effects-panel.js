@@ -6,7 +6,7 @@ import { QUALITY_LEVELS } from '../layers/cloud-model.js';
 /** Blitzschalter als Optionen der Ebene `lightning`; `flashes` schaltet beide Mechanismen gemeinsam. */
 export const lightningOptions = (v) => ({ effects: v.flashes, atmosphere: v.atmosphere, atmosphereStrength: v.atmosphereStrength, dynamicActivity: v.dynamicActivity, events: v.events, eventStrength: v.eventStrength, groundUnknown: v.groundUnknown });
 
-export const EFFECT_DEFAULTS = Object.freeze({ motion: 'calm', flashes: true, atmosphere: true, atmosphereStrength: 1, dynamicActivity: true, events: true, eventStrength: 1, groundUnknown: false, curtains: true, terrain: false, exaggeration: 1, water: true, lighting: 'day', quality: 'auto' });
+export const EFFECT_DEFAULTS = Object.freeze({ motion: 'calm', flashes: true, atmosphere: true, atmosphereStrength: 1, dynamicActivity: true, events: true, eventStrength: 1, groundUnknown: true, curtains: true, terrain: false, exaggeration: 1, water: true, lighting: 'day', quality: 'auto' });
 const labels = (o) => Object.entries(o).map(([k, v]) => [k, v.label ?? v]);
 const STRENGTH = [[0.55, 'dezent'], [1, 'normal'], [1.35, 'kräftig']], NUMBERS = new Set(['exaggeration', 'atmosphereStrength', 'eventStrength']);
 const CONTROLS = [

@@ -75,6 +75,23 @@ function crawl(b, start, heading, rand, steps, length) {
   return pts;
 }
 
+/**
+ * Wo der Kanal eines Erdblitzes die Wolke erreicht. Am Rand liegt deren Unterseite höher als in der Mitte; steht der gelieferte Ort
+ * neben dem Wolkenkörper, neigt sich der Kanal zu ihm hin. Verschoben wird nur dieses gestaltete obere Ende, nie der Fußpunkt.
+ */
+function entry(b, foot, top) {
+  const H = b.hi[2] - b.lo[2], [cx, cy] = toCloud(b, foot), n = Math.hypot(cx, cy) || 1, low = b.zb + H * 0.07, inside = (x, y, z) => depthAt(b, [x, y, z]) > 0.012;
+  const [ox, oy] = toCloud(b, { x: foot.x + top[0] * b.radius, y: foot.y + top[1] * b.radius });
+  if (inside(ox, oy, low)) return null;
+  let best = null;
+  for (let s = 0; s <= Math.min(0.6, n); s += 0.04) for (let z = low; z < b.zb + H * 0.6; z += H * 0.03) {
+    const cost = z - low + s * 0.8; if (best && cost >= best.cost) break;
+    const x = ox - (cx / n) * s, y = oy - (cy / n) * s;
+    if (inside(x, y, z)) { const m = toMap(b, [x, y, 0]); best = { cost, u: (m.x - foot.x) / b.radius, v: (m.y - foot.y) / b.radius, z: z + H * 0.03 }; break; }
+  }
+  return best;
+}
+
 export function planEffect(strike, bodies, { groundAt = () => 0, topHeight = 0 } = {}) {
   const choice = chooseEffect(strike, bodies), rand = rng(strike.seed), { kind, from: b } = choice;
   if (kind === 'none') return null;
@@ -83,11 +100,12 @@ export function planEffect(strike, bodies, { groundAt = () => 0, topHeight = 0 }
   if (kind === 'cg') {
     const foot = mercator(choice.foot), z0 = groundAt(choice.foot), scale = b ? b.radius : topHeight, H = b ? b.hi[2] - b.lo[2] : 0;
     const top = [(rand() - 0.5) * 0.10, (rand() - 0.5) * 0.10, b ? (b.ground - z0) / scale + b.zb + H * 0.07 : 1];
+    const up = b ? entry(b, foot, top) : null; if (up) { top[0] = up.u; top[1] = up.v; top[2] = (b.ground - z0) / scale + up.z; }
     const path = jag([top, [top[0] * 0.6 + (rand() - 0.5) * 0.06, top[1] * 0.6 + (rand() - 0.5) * 0.06, top[2] * 0.58], [0, 0, 0]], rand, 0.19, 5, 0.25);
     const segments = channel(path, rand, { forks: 8, forkLength: 0.42, drop: 1, floor: top[2] * 0.12, taper: 0.62 });
-    const [cx, cy] = b ? toCloud(b, foot) : [0, 0];
+    const [cx, cy] = up ? toCloud(b, { x: foot.x + up.u * scale, y: foot.y + up.v * scale }) : b ? toCloud(b, foot) : [0, 0], lift = up ? up.z - b.zb - H * 0.07 : 0, [jx, jy] = up ? [0, 0] : top;
     return { ...base, segments, origin: { x: foot.x, y: foot.y, z: z0 }, scale, foot: { x: foot.x, y: foot.y, z: z0 }, reach: top[2],
-      lights: b ? [light(b, [cx + top[0], cy + top[1], b.zb + H * 0.05], 0.55), light(b, [cx + 0.12 * (rand() - 0.5), cy + 0.10 * (rand() - 0.5), b.zb * 0.62], 0.40), light(b, [cx - 0.13, cy + 0.10, b.zb + H * 0.17], 0.45), light(b, [cx + 0.16, cy + 0.06, b.zb + H * 0.12], 0.35)] : [] };
+      lights: b ? [light(b, [cx + jx, cy + jy, b.zb + H * 0.05 + lift], 0.55), light(b, [cx + 0.12 * (rand() - 0.5), cy + 0.10 * (rand() - 0.5), b.zb * 0.62 + lift], 0.40), light(b, [cx - 0.13, cy + 0.10, b.zb + H * 0.17 + lift], 0.45), light(b, [cx + 0.16, cy + 0.06, b.zb + H * 0.12 + lift], 0.35)] : [] };
   }
   const at = mercator(strike.lngLat), H = b.hi[2] - b.lo[2], [px, py] = toCloud(b, at);
   if (kind === 'cc') {
