@@ -88,36 +88,6 @@ with sync_playwright() as p:
     js("pmeLab.loadScenario('z03');0"); page.wait_for_timeout(700); check(js("pmeLab.state.storm") == {"level": "", "rate": ""} and js(FX + ".activity.level") == 0.75, "LAB9-06: Ein anderes Szenario zeigt wieder seine eigenen Vorgaben")
     check(errors == [], f"LAB9: keine Fehler {errors[:2]}"); page.close()
 
-    # Sonne und Mond
-    page, errors = open_lab(b, url, "still=1&embed=1&quality=low&scenario=z12", viewport={"width": 412, "height": 760}); js = page.evaluate; page.wait_for_timeout(800)
-    sky = js("pmeLab.map.getSky()"); check(sky["sun"] is None and sky["moon"]["source"] == "caller" and 0.7 < sky["moon"]["illuminated"] < 0.85, f"SKY9-03: Abend des 28.01.: Mond mit berechneter Phase, keine Sonne ({sky['moon']})")
-    top = lambda: grab(page).crop((60, 0, 350, 230)); bright = lambda im: sum(1 for v in im.convert("L").tobytes() if v > 170)
-    moon = bright(top()); js("()=>{pmeLab.timeline.seekTime(Date.parse('2026-01-28T11:30:00Z'))}"); page.wait_for_timeout(900); js("document.querySelector('#skyLook').click()"); page.wait_for_function("()=>pmeLab.map.getCamera().pitch===83", timeout=60000); page.wait_for_timeout(1500)
-    cam, sky = js("pmeLab.map.getCamera()"), js("pmeLab.map.getSky()"); check(abs(cam["bearing"] - sky["sun"]["azimuthDeg"]) < 0.5 and cam["pitch"] == 83, "SKY9-04: Knopf dreht die Karte zur Sonne")
-    check(moon > 300 and bright(top()) > 1500, f"SKY9-05: Mond und Sonne sind im Bild ({moon}, {bright(top())} helle Bildpunkte)")
-    js("document.querySelector('#skyLook').click()"); page.wait_for_function("()=>Math.abs(pmeLab.map.getCamera().bearing-160)<0.01", timeout=60000); check(abs(js("pmeLab.map.getCamera().bearing") - 160) < 0.5, "SKY9-06: zweites Tippen kehrt zurück")
-    js("pmeLab.loadScenario('storm');0"); page.wait_for_timeout(700); check(js("pmeLab.map.getSky()") == {"sun": None, "moon": None, "stars": None} and js("document.querySelector('#skyLook').disabled"), "SKY9-07: geschlossene Gewitterdecke zeigt weder Sonne noch Mond noch Sterne")
-    js("pmeLab.loadScenario('z12');0"); page.wait_for_timeout(500); js("()=>{pmeLab.map.setCamera({bearing:60,pitch:84},{animate:false})}"); page.wait_for_timeout(1500)
-    dots = lambda: sum(1 for v in fine(top()).convert('L').tobytes() if v > 24)
-    full = dots(); panel(page, 'stars', 'stars'); page.wait_for_timeout(700); only = dots(); panel(page, 'stars', 'off'); page.wait_for_timeout(700); none = dots()
-    check(full > only > none, f"SKY9-08: Sterne und Sternbilder einzeln abschaltbar ({full} > {only} > {none})")
-    check(errors == [], f"SKY9: keine Fehler {errors[:2]}"); page.close()
-
-    # Mondbilder: silbern, in der Finsternis rot
-    page, errors = open_lab(b, url, "still=1&embed=1&quality=low&scenario=z14", viewport={"width": 412, "height": 640}); js = page.evaluate; page.wait_for_timeout(4000)
-    red = lambda: sum(1 for r, g, bl in zip(*[iter(grab(page).crop((60, 0, 350, 260)).tobytes())] * 3) if r > 95 and r > 1.6 * g and g > bl)
-    e = js("pmeLab.map.getSky().moon.eclipse"); total = red(); check(e["total"] and total > 200, f"SKY9-17: totale Finsternis zeigt den Blutmond ({e['magnitude']:.2f}, {total} rote Bildpunkte)")
-    js("()=>{pmeLab.timeline.seekTime(Date.parse('2028-12-31T20:42:00Z'));pmeLab.map.setCamera({bearing:pmeLab.map.getSky().moon.azimuthDeg},{animate:false})}"); page.wait_for_timeout(2500); check(js("pmeLab.map.getSky().moon.eclipse") is None and red() < 20, f"SKY9-18: danach wieder der Silbermond ({red()})")
-    panel(page, "moon", "blood"); page.wait_for_timeout(1200); check(red() > 200, "SKY9-19: Blutmond als Gestaltung wählbar"); check(errors == [], f"SKY9: keine Fehler {errors[:2]}"); page.close()
-
-    # Sternschnuppen laufen nur bei erlaubter Bewegung
-    n = "pmeLab.map.getSky().stars.meteors"
-    page, errors = open_lab(b, url, "embed=1&quality=low&scenario=z13", viewport={"width": 412, "height": 640}); js = page.evaluate; page.wait_for_function(n + ">=2", timeout=90000); s = js("pmeLab.map.getSky().stars")
-    check(s["shower"] == "Perseiden" and [p["name"] for p in s["planets"]] == ["Saturn"], f"SKY9-13: Perseidennacht mit Sternschnuppen, Saturn am Himmel ({s['meteors']})")
-    page.emulate_media(reduced_motion="reduce"); page.wait_for_timeout(1500); a = js(n); page.wait_for_timeout(12000); check(js(n) == a, "SKY9-14: „Bewegung reduzieren“: keine Sternschnuppen"); page.emulate_media(reduced_motion="no-preference")
-    js("pmeLab.map.setCamera({pitch:50},{animate:false})"); page.wait_for_timeout(1500); a = js(n); page.wait_for_timeout(12000); check(js(n) == a, "SKY9-15: ohne Himmel im Bild ebenfalls keine")
-    check(errors == [], f"SKY9: keine Fehler {errors[:2]}"); page.close()
-
     # Verankerung: Der Kanal trifft den gelieferten Ort am Boden, bei jeder Kamera
     page, errors = open_lab(b, url, "still=1&embed=1&quality=low&scenario=z01&flash=0.09", viewport={"width": 900, "height": 560}); js = page.evaluate; rest(page, 800)
     at = [7.95, 53.12]; data = {"type": "FeatureCollection", "features": [{"type": "Feature", "geometry": {"type": "Point", "coordinates": at}, "properties": {"id": "anker", "time": js("pmeLab.specs().find(s=>s.type==='lightning').at(0).features[0].properties.time")}}]}

@@ -177,9 +177,9 @@ function loadScenario(id) {
 
 /** Licht, Gelände und Wasser. „Automatisch“ rechnet mit dem Sonnenstand zur BETRACHTETEN Zeit, nicht mit der Uhr des Geräts. */
 function applyLook() {
-  const { lighting, terrain, exaggeration, water, stars, moon: moonLook } = state.fx, at = [timeline.state().time, map.getCamera().center], sun = lighting === 'auto' ? sunAt(...at) : null, moon = sun && moonAt(...at),
+  const { lighting, terrain, exaggeration, water, stars, celestial, moon: moonLook } = state.fx, at = [timeline.state().time, map.getCamera().center], sun = lighting === 'auto' ? sunAt(...at) : null, moon = sun && moonAt(...at),
     place = { time: sun ? at[0] : `${new Date(at[0]).toISOString().slice(0, 10)}T21:00:00Z`, lngLat: at[1] }; // fester Lichtstil: Sternenhimmel des Abends
-  for (const t of [map, mapB]) { t?.setLighting(lighting, sun, moon, place); t?.setScene?.({ terrain, exaggeration, water: water ? 0.85 : 0, stars, moon: moonLook, twinkle: !params.has('still') }); }
+  for (const t of [map, mapB]) { t?.setLighting(lighting, sun, moon, place); t?.setScene?.({ terrain, exaggeration, water: water ? 0.85 : 0, celestial, stars, moon: moonLook, twinkle: !params.has('still') }); }
   syncSky();
   $('exaggerated').hidden = !(terrain && exaggeration > 1); $('exaggerated').textContent = `Gelände ${exaggeration}-fach überhöht (Darstellung)`;
 }
@@ -188,7 +188,7 @@ function applyLook() {
 let skyFrom = null;
 const skyTarget = () => { const { sun, moon, stars } = map.getSky(), figure = stars && ['Ori', 'UMa', 'Cyg', 'Leo'].map((id) => stars.figures.find((f) => f.id === id && f.altitudeDeg > 12)).find(Boolean); return moon && (!sun || sun.altitudeDeg < 0) ? { ...moon, name: 'Mond', sign: '☾' } : sun ? { ...sun, name: 'Sonne', sign: '☀' } : figure ? { ...figure, sign: '✧' } : null; };
 function syncSky() {
-  const t = skyTarget(), b = $('skyLook'), text = !t ? 'Der Himmel ist bedeckt' : skyFrom ? 'Zurück zur vorigen Ansicht' : `${{ Mond: 'Zum Mond', Sonne: 'Zur Sonne' }[t.name] ?? `Zum Sternbild ${t.name}`} blicken`;
+  const t = skyTarget(), b = $('skyLook'), text = !t ? { view: 'In der Gefahrenlage ausgeblendet (✦ → Himmel)', off: 'Himmel ist ausgeschaltet (✦ → Himmel)' }[map.getSky().reason] ?? 'Der Himmel ist bedeckt' : skyFrom ? 'Zurück zur vorigen Ansicht' : `${{ Mond: 'Zum Mond', Sonne: 'Zur Sonne' }[t.name] ?? `Zum Sternbild ${t.name}`} blicken`;
   b.disabled = !t && !skyFrom; b.textContent = t?.sign ?? '☀'; b.title = text; b.setAttribute('aria-label', text); b.setAttribute('aria-pressed', String(!!skyFrom));
 }
 $('skyLook').onclick = () => {
@@ -413,7 +413,7 @@ function setView(id) {
   for (const t of [map, mapB]) t?.applyView(id);
   const synoptic = id === 'synoptic';
   if (synoptic && map.getCamera().zoom > 5.4) { state.zoomBefore = map.getCamera(); map.setCamera({ zoom: 4.6, pitch: 0, bearing: 0 }); } else if (!synoptic && state.zoomBefore) { map.setCamera({ ...state.zoomBefore, pitch: VIEW_PROFILES[id].camera.pitch }); state.zoomBefore = null; }
-  syncViews(); applyTime(); renderLegend(map.listLayers());
+  syncViews(); applyTime(); syncSky(); renderLegend(map.listLayers());
 }
 const activeMode = () => { const m = state.viewOptions.lightning?.mode ?? state.mode; return m !== 'atmosphere' && !state.grouped ? 'single' : m; };
 function syncViews() { const c = map.getCapabilities(); for (const b of viewBars) { b.set(state.view, { timeOpen: bar?.isOpen }); b.setCapabilities(c); } fxPanel.setCapabilities(c); fxQuick.setCapabilities(c); }
