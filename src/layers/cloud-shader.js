@@ -11,7 +11,10 @@ uniform vec3 u_lo, u_hi, u_sun, u_sunColor, u_sky, u_bounce, u_tint, u_haze, u_l
 uniform vec4 u_drift, u_flash[4]; uniform vec3 u_flashColor;
 uniform float u_zb, u_k, u_shrink, u_thin, u_opacity, u_shade, u_near, u_frame, u_fog, u_curtain, u_seed, u_edge, u_puff, u_move, u_fan, u_fall;
 uniform vec4 u_rainUv; uniform vec2 u_rainY, u_axis; uniform int u_steps, u_light;
-in vec2 v_ndc; out vec4 o;
+in vec2 v_ndc; layout(location=0) out vec4 o;
+#ifndef GLOW
+layout(location=1) out vec4 o_depth; uniform vec4 u_wrow;                    // mittlere Tiefe je Bildpunkt, nur bei bewegter Kamera gebraucht
+#endif
 const float R=${SDF_RANGE};
 
 vec4 body(vec3 p, vec4 w){ vec4 v=textureLod(u_vol,(p-w.xyz-u_lo)/(u_hi-u_lo),0.0); v.x=(v.x-0.5)*2.0*R-u_shrink+w.w; return v; }
@@ -62,7 +65,7 @@ void main(){
   vec3 l=(u_lo-ro)*inv, h=(u_hi-ro)*inv, n=min(l,h), f=max(l,h);
   float t0=max(max(n.x,n.y),max(n.z,0.0)), t1=min(min(f.x,f.y),f.z), H=u_hi.z-u_lo.z;
   float dither=fract(52.9829189*fract(dot(gl_FragCoord.xy+5.588238*u_frame,vec2(0.06711056,0.00583715))));
-  vec3 col=vec3(0.0); float alpha=0.0, first=-1.0;
+  vec3 col=vec3(0.0); float alpha=0.0, first=-1.0, far_=0.0;
   if(t1>t0){
     float ds=max(0.0085,(t1-t0)/float(u_steps)*0.62), t=t0+ds*dither, held=-9.0, st=ds, until=-9.0, spent=0.0, cosA=dot(rd,u_sun), slack=0.055*u_look.x+0.015+u_puff;
     float ph1=min(2.3,mix(hg(cosA,0.64),hg(cosA,-0.24),0.55)), ph2=mix(hg(cosA,0.28),hg(cosA,-0.12),0.5);
@@ -96,7 +99,7 @@ void main(){
       vec3 c=tinted*mix(1.0,under,0.75)+(u_sky*(0.30+0.95*v.z)*mix(0.78,1.12,z)+u_bounce*(1.0-z)*(0.5+0.6*v.z))*under*crease;
       col+=(1.0-alpha)*sa*c*u_tint;
 #endif
-      alpha+=(1.0-alpha)*sa; if(alpha>0.55||t>until+ds) st=ds; t+=st*mix(1.0,1.9,alpha);
+      far_+=(1.0-alpha)*sa*t; alpha+=(1.0-alpha)*sa; if(alpha>0.55||t>until+ds) st=ds; t+=st*mix(1.0,1.9,alpha);
     }
   }
   float tg=rd.z<0.0?-ro.z*inv.z:-1.0;
@@ -127,7 +130,7 @@ void main(){
       vec3 silver=(u_sky*0.72+mix(vec3(lum),u_sunColor,0.30)*0.085*back+u_bounce*0.35)*mix(1.38,0.55,clamp(high/max(sum,1e-5),0.0,1.0)); // oben im Schatten der Wolke
       col+=silver*vec3(0.95,0.99,1.05)*ra;
 #endif
-      alpha+=ra;
+      far_+=ra*0.5*(ta+tb); alpha+=ra;
     }
   }
 #ifdef GLOW
@@ -141,7 +144,9 @@ void main(){
     for(int i=0;i<6;i++){ float z=u_lo.z+H*(float(i)+0.25+0.5*dither)/6.0; vec3 q=g+u_sun*(z/u_sun.z); if(inside(q)){ vec4 v=body(q,vec4(0.0)); dark=min(dark,mix(v.y,1.0,smoothstep(0.02,-0.05,v.x)*0.25)); } }
     shadow=(1.0-pow(dark,1.7))*u_shade*(1.0-smoothstep(1.1,2.5,-dot(g.xy,normalize(u_sun.xy+1e-5)))); // sehr lange Schatten laufen weich aus
   }
-  o=vec4(col,alpha+(1.0-alpha)*shadow)*u_opacity;
+  float all=alpha+(1.0-alpha)*shadow; if(shadow>0.0) far_+=(1.0-alpha)*shadow*tg;
+  o=vec4(col,all)*u_opacity;
+  o_depth=vec4(far_*dot(u_wrow.xyz,rd)+all*(dot(u_wrow.xyz,ro)+u_wrow.w),0.0,0.0,all)*u_opacity;
 #endif
 }`;
 export const MARCH_FS = `#version 300 es\n${SOURCE}`;
@@ -150,9 +155,10 @@ export const GLOW_FS = `#version 300 es\n#define GLOW\n${SOURCE}`;
 export const BLIT_VS = `#version 300 es
 out vec2 v_uv; void main(){ vec2 c=vec2(float((gl_VertexID<<1)&2), float(gl_VertexID&2)); v_uv=c; gl_Position=vec4(c*2.0-1.0,0.0,1.0); }`;
 export const BLIT_FS = `#version 300 es
-precision highp float; uniform sampler2D u_image; uniform vec2 u_texel; uniform float u_blur, u_gain, u_opacity; in vec2 v_uv; out vec4 o;
+precision highp float; uniform sampler2D u_image, u_other; uniform vec2 u_texel; uniform float u_blur, u_gain, u_opacity, u_mix; in vec2 v_uv; out vec4 o;
 void main(){
   vec4 c=texture(u_image,v_uv);
   if(u_blur>0.0){ vec2 d=u_texel*0.75; vec4 ring=texture(u_image,v_uv+d)+texture(u_image,v_uv-d)+texture(u_image,v_uv+vec2(d.x,-d.y))+texture(u_image,v_uv+vec2(-d.x,d.y)); c=mix(c,(c*2.0+ring)/6.0,u_blur); }
+  if(u_mix>0.0) c=mix(c,texture(u_other,v_uv),u_mix);                          // nach dem Anhalten: Bewegtbild weich ablösen
   o=(u_gain>0.0?vec4(1.0-exp(-c.rgb*u_gain),0.0):c)*u_opacity;
 }`;
