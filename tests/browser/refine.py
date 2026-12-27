@@ -103,6 +103,13 @@ with sync_playwright() as p:
     check(full > only > none, f"SKY9-08: Sterne und Sternbilder einzeln abschaltbar ({full} > {only} > {none})")
     check(errors == [], f"SKY9: keine Fehler {errors[:2]}"); page.close()
 
+    # Mondbilder: silbern, in der Finsternis rot
+    page, errors = open_lab(b, url, "still=1&embed=1&quality=low&scenario=z14", viewport={"width": 412, "height": 640}); js = page.evaluate; page.wait_for_timeout(4000)
+    red = lambda: sum(1 for r, g, bl in zip(*[iter(grab(page).crop((60, 0, 350, 260)).tobytes())] * 3) if r > 95 and r > 1.6 * g and g > bl)
+    e = js("pmeLab.map.getSky().moon.eclipse"); total = red(); check(e["total"] and total > 200, f"SKY9-17: totale Finsternis zeigt den Blutmond ({e['magnitude']:.2f}, {total} rote Bildpunkte)")
+    js("()=>{pmeLab.timeline.seekTime(Date.parse('2028-12-31T20:42:00Z'));pmeLab.map.setCamera({bearing:pmeLab.map.getSky().moon.azimuthDeg},{animate:false})}"); page.wait_for_timeout(2500); check(js("pmeLab.map.getSky().moon.eclipse") is None and red() < 20, f"SKY9-18: danach wieder der Silbermond ({red()})")
+    panel(page, "moon", "blood"); page.wait_for_timeout(1200); check(red() > 200, "SKY9-19: Blutmond als Gestaltung wählbar"); check(errors == [], f"SKY9: keine Fehler {errors[:2]}"); page.close()
+
     # Sternschnuppen laufen nur bei erlaubter Bewegung
     n = "pmeLab.map.getSky().stars.meteors"
     page, errors = open_lab(b, url, "embed=1&quality=low&scenario=z13", viewport={"width": 412, "height": 640}); js = page.evaluate; page.wait_for_function(n + ">=2", timeout=90000); s = js("pmeLab.map.getSky().stars")

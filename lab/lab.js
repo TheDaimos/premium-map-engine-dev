@@ -13,6 +13,7 @@ const $ = (id) => document.getElementById(id);
 const el = (tag, props = {}, ...kids) => { const n = Object.assign(document.createElement(tag), props); n.append(...kids); return n; };
 const lib = maplibre.default?.Map ? maplibre.default : maplibre;
 lib.setWorkerUrl?.(new URL('../vendor/maplibre/maplibre-gl-worker.mjs', import.meta.url).href);
+const moonImages = Object.fromEntries([['silver', 'silber'], ['blood', 'blut']].map(([k, n]) => [k, new URL(`../fixtures/sky/mond-${n}.webp`, import.meta.url).href]));
 const geoBase = new URL('../fixtures/geo/', import.meta.url).href;
 const params = new URLSearchParams(location.search);
 $('version').textContent = PME_VERSION;
@@ -34,7 +35,7 @@ await Promise.all(['rivers', 'coastline'].map(async (n) => { geo[n] = await (awa
 
 const noGl = params.has('nogl') || !hasWebGL2(); // ?nogl: Ersatzkarte prüfen
 const dem = params.has("nodem") ? null : await (await fetch(new URL("../fixtures/dem/dem.json", import.meta.url))).json(); if (dem) dem.tiles = dem.tiles.map((t) => new URL("../fixtures/dem/", import.meta.url).href + t);
-const make = (container, themeId) => (noGl ? createFallbackMap : createPremiumMap)({ maplibre: lib, container, themeId, base: state.base, geoBase, center: REFERENCE.lngLat, zoom: 7, radiusKm: 50, dem });
+const make = (container, themeId) => (noGl ? createFallbackMap : createPremiumMap)({ maplibre: lib, container, themeId, base: state.base, geoBase, center: REFERENCE.lngLat, zoom: 7, radiusKm: 50, dem, moonImages });
 const map = make('map', state.theme);
 let mapB = null, syncing = false, specs = [];
 
@@ -176,9 +177,9 @@ function loadScenario(id) {
 
 /** Licht, Gelände und Wasser. „Automatisch“ rechnet mit dem Sonnenstand zur BETRACHTETEN Zeit, nicht mit der Uhr des Geräts. */
 function applyLook() {
-  const { lighting, terrain, exaggeration, water, stars } = state.fx, at = [timeline.state().time, map.getCamera().center], sun = lighting === 'auto' ? sunAt(...at) : null, moon = sun && moonAt(...at),
+  const { lighting, terrain, exaggeration, water, stars, moon: moonLook } = state.fx, at = [timeline.state().time, map.getCamera().center], sun = lighting === 'auto' ? sunAt(...at) : null, moon = sun && moonAt(...at),
     place = { time: sun ? at[0] : `${new Date(at[0]).toISOString().slice(0, 10)}T21:00:00Z`, lngLat: at[1] }; // fester Lichtstil: Sternenhimmel des Abends
-  for (const t of [map, mapB]) { t?.setLighting(lighting, sun, moon, place); t?.setScene?.({ terrain, exaggeration, water: water ? 0.85 : 0, stars, twinkle: !params.has('still') }); }
+  for (const t of [map, mapB]) { t?.setLighting(lighting, sun, moon, place); t?.setScene?.({ terrain, exaggeration, water: water ? 0.85 : 0, stars, moon: moonLook, twinkle: !params.has('still') }); }
   syncSky();
   $('exaggerated').hidden = !(terrain && exaggeration > 1); $('exaggerated').textContent = `Gelände ${exaggeration}-fach überhöht (Darstellung)`;
 }
