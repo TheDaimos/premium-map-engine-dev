@@ -34,7 +34,7 @@ export function shared(gl, key, make, alive = (v) => gl.isTexture(v)) {
 /** Ohne weiteren Nutzer nach 8 Sekunden gelöscht (Stilwechsel ist dann fertig). */
 export function unshare(gl, key) {
   const store = storeOf(gl), e = store.get(key);
-  if (e && --e.refs <= 0) { clearTimeout(e.timer); e.timer = setTimeout(() => { if (store.get(key) === e) { store.delete(key); if (!gl.isContextLost()) gl.deleteTexture(e.value); } }, 8000); }
+  if (e && --e.refs <= 0) { clearTimeout(e.timer); e.timer = setTimeout(() => { if (store.get(key) === e) { store.delete(key); if (!gl.isContextLost() && gl.isTexture(e.value)) gl.deleteTexture(e.value); /* nach Kontextverlust gehört sie schon niemandem mehr */ } }, 8000); }
 }
 
 /** Sammelt GL-Objekte für Abbau und fehlgeschlagenen Aufbau. Programme bleiben beim Kontext. */

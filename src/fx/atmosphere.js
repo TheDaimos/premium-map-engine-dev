@@ -30,27 +30,29 @@ export function createAtmosphere({ seed = 1 } = {}) {
   let rand = rng(seed), count = 0, current = null, start = 0, last = 0, wish = null, level = null, asked = 0;
   const draw = () => { wish = 0.25 - Math.log(1 - rand() * 0.95) * 0.75; if (rand() < 0.22 * (level ?? 0)) wish *= 0.25; }; // unregelmäßig, mal in kurzer Folge
 
-  function strikeIn(bodies, activity, power) {
+  function strikeIn(bodies, activity, power, facing) {
     const own = bodies.map((b) => ({ b, l: levelOfBody(b, activity) })).filter((x) => x.l > 0);
     if (!own.length) return null;
     const weight = (x) => 1 / meanGap(x.l); // jede Zelle blitzt so oft, wie es ihrer eigenen Stufe entspricht
     let pick = rand() * own.reduce((n, x) => n + weight(x), 0), at = own.find((x) => (pick -= weight(x)) <= 0) ?? own.at(-1);
     const here = at.l * Math.min(1, level / Math.max(...own.map((x) => x.l)));
-    const near = own.filter((x) => x !== at && Math.hypot(x.b.c.x - at.b.c.x, x.b.c.y - at.b.c.y) < 1.35 * (x.b.radius + at.b.radius));
+    const near = own.filter((x) => x !== at && x.l >= 0.5 && Math.hypot(x.b.c.x - at.b.c.x, x.b.c.y - at.b.c.y) < 1.35 * (x.b.radius + at.b.radius));
     let [soft, inside, across] = shares(here); if (!near.length) { inside += across; across = 0; }
     const r = rand() * (soft + inside + across), type = r < soft ? 'unknown' : r < soft + inside ? 'ic' : 'cc', b = at.b;
-    let p = [0, 0, 0];
-    for (let i = 0; i < 10; i++) { const a = rand() * 2 * Math.PI, d = Math.sqrt(rand()) * 0.62; p = [Math.cos(a) * d, Math.sin(a) * d, b.lo[2] + (b.hi[2] - b.lo[2]) * 0.3]; if (depthAt(b, p) > 0.02) break; }
+    // Den Ort wählt die Gestaltung: meist auf der zugewandten Seite und nah unter der Oberfläche, sonst schluckte die Wolke das Licht.
+    let p = [0, 0, b.lo[2] + (b.hi[2] - b.lo[2]) * 0.34];
+    const side = Math.atan2(-facing[0] * b.axis[1] + facing[1] * b.axis[0], facing[0] * b.axis[0] + facing[1] * b.axis[1]) + (rand() - 0.5) * 2.6;
+    for (let d = 0.95; d > 0; d -= 0.04) { const q = [Math.cos(side) * d, Math.sin(side) * d, p[2]]; if (depthAt(b, q) > 0.05 + 0.05 * rand()) { p = q; break; } }
     const shape = { soft: type === 'unknown', stretch: 0.85 + 0.75 * rand(), echo: rand() < 0.3 ? 0.35 + 0.3 * rand() : 0 };
-    return { id: `luft:${seed}:${count}`, air: true, type, lngLat: lngLatOf(bodyPoint(b, p)), ...(type === 'cc' ? { cloudIds: [b.id, near[Math.floor(rand() * near.length)].b.id] } : { cloudId: b.id }), color: TINT.map((v, i) => Math.min(1, v + (i < 2 ? 0.12 : 0) * (rand() - 0.5))), seed: Math.floor(rand() * 2 ** 31), shape, power: power * (0.34 + 0.46 * here + 0.24 * rand()) };
+    return { id: `luft:${seed}:${count}`, air: true, type, lngLat: lngLatOf(bodyPoint(b, p)), ...(type === 'cc' ? { cloudIds: [b.id, near[Math.floor(rand() * near.length)].b.id] } : { cloudId: b.id }), color: TINT.map((v, i) => Math.min(1, v + (i < 2 ? 0.12 : 0) * (rand() - 0.5))), seed: Math.floor(rand() * 2 ** 31), shape, power: power * (0.48 + 0.42 * here + 0.2 * rand()) * (type === 'cc' ? 1.25 : 1) };
   }
 
   return {
     get count() { return count; }, get level() { return level ?? 0; }, get active() { return current; },
     /** Läuft gerade ein Impuls, bekommt er den Vorrang bis zu seinem Ende. */
     running(t) { if (current && t - start <= airLength(current.shape)) return { strike: current, age: t - start }; if (current) { last = start + airLength(current.shape); current = null; } return null; },
-    /** free = Sekunden, bis ein geliefertes Ereignis dran ist; Ereignisse werden nie verdrängt. rate < 1 dehnt die Abstände. */
-    at(t, { bodies, activity, dynamic = true, rate = 1, power = 1, free = Infinity }) {
+    /** free = Sekunden, bis ein geliefertes Ereignis dran ist; Ereignisse werden nie verdrängt. facing = Richtung zum Betrachter. rate < 1 dehnt die Abstände. */
+    at(t, { bodies, activity, dynamic = true, rate = 1, power = 1, free = Infinity, facing = [0, 1] }) {
       const now = this.running(t);
       if (now) return { ...now, next: 0 };
       if (!activity.level || !bodies.length) { level = null; wish = null; return { strike: null, next: Infinity }; }
@@ -60,7 +62,7 @@ export function createAtmosphere({ seed = 1 } = {}) {
       const due = last + Math.max(AIR_PAUSE, (wish * meanGap(level)) / Math.max(0.2, rate));
       if (t < due) return { strike: null, next: Math.min(4, due - t) };
       if (free < 1.45) return { strike: null, next: free + FLASH_LENGTH };
-      const made = strikeIn(bodies, dynamic ? activity : { ...activity, level: 0.5 }, power);
+      const made = strikeIn(bodies, dynamic ? activity : { ...activity, level: 0.5 }, power, facing);
       draw();
       if (!made) { last = t; return { strike: null, next: 4 }; }
       current = made; start = t; count++;

@@ -26,7 +26,10 @@ function mount({ map, id, before, data, options, context }) {
   const governor = governorOf(map), meter = frameMeter(map), activity = activityOf(map);
   const level = () => (opts.quality === 'auto' ? governor.level : CLOUD_TIERS[opts.quality] ? opts.quality : 'medium');
   let full = false, was = false; // volle Stufe auch in Bewegung; je Bewegung höchstens einmal nach unten
-  const tier = () => (activity.moving && !full ? lowerTier(CLOUD_TIERS[level()]) : CLOUD_TIERS[level()]);
+  const tier = () => {
+    const own = CLOUD_TIERS[level()];
+    return activity.moving && !full ? { ...lowerTier(own), light: own.light } : own; // gleiche Lichtproben: sonst änderte die Wolke beim Anfassen ihre Helligkeit
+  };
   const shift = () => { if (activity.moving && !was) full = info.ms !== null && info.ms < FULL_MS && (meter.cost ?? Infinity) < FRAME_MS; was = activity.moving; };
   loadNoise().then((v) => { noise = v; if (!gone) map.triggerRepaint(); });
 

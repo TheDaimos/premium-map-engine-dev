@@ -232,6 +232,7 @@ export function createPremiumMap({ maplibre, container, themeId = 'mitternacht',
         layers.detachAll();
         observation.detach();
         horizon.detach(); water?.detach();
+        if (map.getTerrain?.()) map.setTerrain(null); // sonst zeichnet MapLibre Gelände, bevor der neue Stil bereit ist (etwa während eines Blitzes)
         map.once('style.load', onStyle);
         map.setStyle(styleOf(), { diff: false });
       });

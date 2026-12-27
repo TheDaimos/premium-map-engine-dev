@@ -75,7 +75,7 @@ export function createBoltLayer(map, id, strikes, { phase, loop = false, soft = 
   const usable = (s, bodies = getBodies(map)) => inView(s) && planOf(s, bodies) !== null;
   /** Schwache Geräte: weniger Impulse statt weniger Bildrate. */
   const thrift = () => ({ eco: 0.45, low: 0.7 }[governor.level] ?? 1) * ((meter.cost ?? 0) > 45 ? 0.6 : 1);
-  const airNow = (bodies) => { const a = air(); return a ? { ...a, power: a.strength ?? 1, rate: thrift(), bodies } : null; };
+  const airNow = (bodies) => { const a = air(); return a ? { ...a, power: a.strength ?? 1, rate: thrift(), bodies, facing: [-Math.sin((map.getBearing() * Math.PI) / 180), Math.cos((map.getBearing() * Math.PI) / 180)] } : null; };
   function publish(hit) {
     current = null;
     if (!hit) { setFlash(map, null); return; }

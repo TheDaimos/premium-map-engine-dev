@@ -482,4 +482,4 @@ $('scenario').onchange = () => loadScenario($('scenario').value);
 useTimes(TIMES);
 map.on('ready', () => { loadScenario(state.scenario); syncCamera(map.getCamera()); document.body.dataset.ready = '1'; });
 map.on('error', (e) => console.warn('Karte:', e?.message ?? e));
-window.pmeLab = { map, diagnosis, showSeries, get timeline() { return timeline; }, get bar() { return bar; }, setView, loadScenario, setTheme, state, applyTime, applyLook, specs: () => specs };
+window.pmeLab = { map, stopStream: () => clearInterval(streaming), diagnosis, showSeries, get timeline() { return timeline; }, get bar() { return bar; }, setView, loadScenario, setTheme, state, applyTime, applyLook, specs: () => specs };

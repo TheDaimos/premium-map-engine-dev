@@ -1,0 +1,89 @@
+#!/usr/bin/env python3
+"""0.9.1: ruhige Wolken bei Kamerabewegung, atmosphärische Blitze, Ereignisblitze, Schalter. Alle Daten sind simuliert."""
+import io, sys
+from PIL import Image, ImageChops, ImageFilter, ImageStat
+from playwright.sync_api import sync_playwright
+from common import *
+
+FX = "pmeLab.map.getDiagnostics().layers.lightning"
+srv, url = serve()
+
+def grab(page): return Image.open(io.BytesIO(shoot(page.locator("#map canvas.maplibregl-canvas")))).convert("RGB")
+def rms(a, b): s = ImageStat.Stat(ImageChops.difference(a, b)); return (sum(v * v for v in s.rms) / 3) ** 0.5
+def rest(page, ms=600): page.wait_for_function("()=>{const s=pmeLab.map.getDiagnostics().layers.clouds;return pmeLab.map.ready&&pmeLab.map.map.loaded()&&(!s||s.pending===0&&s.refined>=s.refineTarget)}", timeout=120000); page.wait_for_timeout(ms)
+def panel(page, key, value): page.evaluate("([k,v])=>{const e=document.querySelector(`#fxPanel [data-effect=${k}]`);if(e.type==='checkbox')e.checked=v;else e.value=String(v);e.dispatchEvent(new Event('change'))}", [key, value])
+
+with sync_playwright() as p:
+    b = p.chromium.launch(args=ARGS)
+
+    # CLD9: Wolkenruhe. Jedes Bewegtbild gegen das verfeinerte Standbild derselben Kamera.
+    page, errors = open_lab(b, url, "still=1&embed=1&nodem=1&quality=low&theme=mitternacht&scenario=calm", viewport={"width": 520, "height": 340}); js = page.evaluate
+    js("""()=>{const m=pmeLab.map;for(const l of m.listLayers())m.removeLayer(l.id);m.setLighting('golden');m.setScene({water:false});m.addLayer('clouds',{type:'clouds',meta:{semantics:'simulation'},options:{quality:'medium',style:'storm',motion:'static'},data:{areas:[{id:'a',center:[8.3,53.5],radiusKm:62,density:1}]}});m.setCamera({center:[8.3,53.35],zoom:7.1,pitch:64,bearing:-12},{animate:false});for(const l of m.map.getStyle().layers)if(l.type!=='custom'&&l.type!=='background')m.map.setLayoutProperty(l.id,'visibility','none')}"""); page.wait_for_timeout(1500); rest(page)
+    SHOT = "(cam,moving)=>new Promise(r=>{const m=pmeLab.map.map;m.jumpTo(cam);if(moving)m.fire('movestart');m.once('render',()=>r(m.getCanvas().toDataURL('image/png')));m.triggerRepaint()})"
+    import base64
+    def frame(cam, moving): return Image.open(io.BytesIO(base64.b64decode(js(f"([c,v])=>({SHOT})(c,v)", [cam, moving]).split(",")[1]))).convert("RGB")
+    cams = [{"center": [8.3, 53.35], "zoom": 7.1 + 0.01 * i, "pitch": 64, "bearing": -12 + 0.7 * i} for i in range(8)]
+    fine = lambda im: ImageChops.difference(im, im.filter(ImageFilter.GaussianBlur(1.6)))
+    detail = lambda im: sum(ImageStat.Stat(fine(im)).rms)
+    refs = []
+    for c in cams: js("c=>{pmeLab.map.map.jumpTo(c)}", c); rest(page, 150); refs.append(frame(c, False))
+    js("c=>{pmeLab.map.map.jumpTo(c)}", cams[0]); rest(page, 150); run = [frame(c, True) for c in cams]
+    err = [rms(a, r) for a, r in zip(run, refs)]; keep = detail(run[-1]) / detail(refs[-1])
+    check(max(err[1:]) < 2.6, f"CLD9-02: Bewegtbild bleibt nah am ruhigen Bild ({', '.join(f'{e:.1f}' for e in err)}; 0.9.0: 3,2 bis 3,3)")
+    check(keep > 0.7, f"CLD9-02: Wolke bleibt in Bewegung scharf ({keep:.2f} der Feinzeichnung; 0.9.0: 0,64)")
+    js("pmeLab.map.map.fire('moveend')"); rest(page); check(rms(frame(cams[-1], False), refs[-1]) < 0.01, "CLD9-03: nach dem Anhalten exakt dasselbe Bild wie ohne Bewegung, kein Nachbild")
+    n = js("pmeLab.map.getDiagnostics().layers.clouds.marches"); page.wait_for_timeout(1500); check(js("pmeLab.map.getDiagnostics().layers.clouds.marches") == n, "CLD9-03: danach keine weitere Rechenarbeit")
+    check(errors == [], f"CLD9: keine Fehler {errors[:2]}"); page.close()
+
+    # ATM9 in echter Zeit
+    page, errors = open_lab(b, url, "embed=1&quality=low&scenario=z03", viewport={"width": 760, "height": 480}); js = page.evaluate
+    page.wait_for_function(f"{FX}.effect.atmospheric>=2", timeout=90000); fx = js(FX)
+    check(fx["activity"]["level"] == 0.75 and fx["effect"]["shown"] == 0, f"ATM9-06: hohe Aktivität blitzt atmosphärisch ohne ein einziges Ereignis ({fx['effect']['atmospheric']} Impulse)")
+    check(js("[pmeLab.map.getLightningCounts(),pmeLab.map.getClusters().length]") == [{"delivered": 0, "invalid": 0, "duplicates": 0, "clustered": 0, "individual": 0}, 0], "ATM9-06: keine Zählung, kein Cluster, kein Ereignis entsteht")
+    check("Illustration" in page.inner_text("#status"), "ATM9-06: im Bild als Illustration benannt")
+    panel(page, "atmosphere", False); page.wait_for_timeout(2500); n = js(FX + ".effect.atmospheric"); frames = js("pmeLab.map.getDiagnostics().layers.clouds.glows"); page.wait_for_timeout(5000); fx = js(FX)
+    check(fx["effect"]["atmospheric"] == n and not fx["effectRunning"] and js("pmeLab.map.getDiagnostics().layers.clouds.glows") == frames, "ATM9-07: abgeschaltet: kein Impuls, keine Bildschleife, keine Lichtberechnung")
+    check(js("document.querySelector('#fxPanel [data-effect=atmosphereStrength]').disabled && document.querySelector('#fxPanel [data-effect=dynamicActivity]').disabled"), "SET9-02: abhängige Schalter sind gesperrt")
+    panel(page, "atmosphere", True); panel(page, "atmosphereStrength", 1.35); panel(page, "eventStrength", 0.55); panel(page, "groundUnknown", True); panel(page, "dynamicActivity", False)
+    want = {"atmosphere": True, "atmosphereStrength": 1.35, "eventStrength": 0.55, "groundUnknown": True, "dynamicActivity": False}
+    for step in ["pmeLab.setView('hazard')", "pmeLab.setView('classic')", "pmeLab.setView('storm3d')", "pmeLab.setTheme('graphit')", "pmeLab.applyTime()", "pmeLab.loadScenario('z04')"]:
+        js(step + ";0"); page.wait_for_timeout(700)
+    page.wait_for_function("()=>pmeLab.map.ready", timeout=60000); fxs = js("({...pmeLab.state.fx})"); shown = js("Object.fromEntries([...document.querySelectorAll('#fxPanel [data-effect]')].map(e=>[e.dataset.effect,e.type==='checkbox'?e.checked:e.value]))")
+    check(all(fxs[k] == v for k, v in want.items()) and shown["groundUnknown"] is True and float(shown["atmosphereStrength"]) == 1.35, "SET9-02: Einstellungen überstehen Ansichten, Kartenstil, neue Daten und Szenario")
+    js("()=>{const a=pmeLab.specs().find(s=>s.type==='lightning').at(0);pmeLab.map.updateLayer('lightning',{data:{...a,activity:{...a.activity,time:a.activity.time-36e5}}})}"); page.wait_for_timeout(300); fx = js(FX)
+    check(fx["activity"]["level"] == 0 and fx["activity"]["reason"], f"ATM9-08: abgelaufene Aktivität erlischt sofort ({fx['activity']['reason']})")
+    check(js("pmeLab.map.getCapabilities().activity") is True, "SET9-03: gelieferte Aktivität ist als Fähigkeit abfragbar")
+    # Kontextverlust während laufender Atmosphäre
+    js("pmeLab.applyTime();0"); js("()=>{const g=pmeLab.map.map.painter.context.gl.getExtension('WEBGL_lose_context');g.loseContext();setTimeout(()=>g.restoreContext(),400)}"); page.wait_for_timeout(1500); page.wait_for_function("()=>pmeLab.map.ready&&pmeLab.map.map.loaded()", timeout=90000)
+    page.wait_for_function(f"{FX}?.effect.atmospheric>=1", timeout=120000); check(True, "ATM9-09: nach Kontextverlust blitzt es weiter")
+    check([e for e in errors if "ontext" not in e] == [], f"ATM9: keine Fehler {errors[:3]}"); page.close()
+
+    # EVT9 in echter Zeit: eintreffende Ereignisse, jedes genau einmal
+    page, errors = open_lab(b, url, "embed=1&quality=low&scenario=z06", viewport={"width": 760, "height": 480}); js = page.evaluate
+    page.wait_for_function(f"{FX}.effect.shown>=3", timeout=90000); e = page.wait_for_function(f"(()=>{{const e={FX}.effect;return e.kind==='cg'&&e}})()", timeout=30000).json_value()
+    check(e["illustrative"] and e["source"] == "event" and e["atmospheric"] == 0, "EVT9-06: unbekannter Typ zeichnet auf Wunsch einen Erdblitz, geführt als Illustration")
+    js("pmeLab.stopStream();0"); page.wait_for_timeout(9000); n, count = js(FX + ".effect.shown"), js("pmeLab.map.getLightningCounts().delivered")
+    for _ in range(3): js("pmeLab.applyTime();0"); page.wait_for_timeout(1500)
+    js("pmeLab.setTheme('platin');0"); page.wait_for_timeout(4000); page.wait_for_function("()=>pmeLab.map.ready", timeout=60000)
+    after = js(FX + ".effect"); check(n <= count and after["shown"] == 0 and after["pending"] == 0, f"EVT9-07: {count} Ereignisse, höchstens {n} Impulse; Wiederlieferung und Stilwechsel lösen nichts erneut aus")
+    js("pmeLab.loadScenario('z01');0"); page.wait_for_timeout(800); check(js("pmeLab.state.fx.groundUnknown") is False, "SET9-04: Vorgabe eines Szenarios endet mit ihm")
+    check(errors == [], f"EVT9: keine Fehler {errors[:2]}"); page.close()
+
+    # Verankerung: Der Kanal trifft den gelieferten Ort am Boden, bei jeder Kamera
+    page, errors = open_lab(b, url, "still=1&embed=1&quality=low&scenario=z01&flash=0.09", viewport={"width": 900, "height": 560}); js = page.evaluate; rest(page, 800)
+    at = [7.95, 53.12]; data = {"type": "FeatureCollection", "features": [{"type": "Feature", "geometry": {"type": "Point", "coordinates": at}, "properties": {"id": "anker", "time": js("pmeLab.specs().find(s=>s.type==='lightning').at(0).features[0].properties.time")}}]}
+    js("d=>pmeLab.map.updateLayer('lightning',{data:d,options:{groundUnknown:true,mode:'atmosphere'}})", data)
+    for cam in ({"bearing": 0, "pitch": 68}, {"bearing": 55, "pitch": 60, "zoom": 7.7}):
+        js("c=>pmeLab.map.setCamera(c,{animate:false})", cam); rest(page, 900); on = grab(page); q = js("a=>{const p=pmeLab.map.map.project(a);return [p.x,p.y]}", at)
+        js("pmeLab.map.updateLayer('lightning',{options:{events:false}})"); page.wait_for_timeout(900); off = grab(page); js("pmeLab.map.updateLayer('lightning',{options:{events:true}})")
+        d = ImageChops.difference(on, off).convert("L"); box = lambda x, y, r: d.crop((int(x - r), int(y - r), int(x + r), int(y + r))).getextrema()[1]
+        rows = [y for y in range(int(q[1]) + 6, min(d.height, int(q[1]) + 60)) if d.crop((int(q[0]) - 40, y, int(q[0]) + 40, y + 1)).getextrema()[1] > 120]
+        check(box(q[0], q[1], 7) > 80 and not rows, f"EVT9-08: Fußpunkt am gelieferten Ort, nichts darunter ({cam}: {box(q[0], q[1], 7)})")
+    js("d=>pmeLab.map.updateLayer('lightning',{data:d})", {"type": "FeatureCollection", "features": [{"type": "Feature", "geometry": None, "properties": {"id": "x", "time": data["features"][0]["properties"]["time"]}}]}); page.wait_for_timeout(700)
+    check(js(FX + ".effect.kind") is None and errors == [], f"EVT9-09: Ereignis ohne Ort: kein Effekt, kein Fehler {errors[:2]}"); page.close()
+
+    # Reduzierte Bewegung: keine Lichtimpulse, alle Angaben bleiben
+    page, errors = open_lab(b, url, "embed=1&quality=low&scenario=z07", viewport={"width": 700, "height": 460}, reduced_motion="reduce"); js = page.evaluate; page.wait_for_timeout(8000); fx = js(FX); c = js("pmeLab.map.getLightningCounts()")
+    check(fx["effect"]["atmospheric"] == 0 and fx["effect"]["shown"] == 0 and c["clustered"] + c["individual"] > 50, f"A11Y9-01: „Bewegung reduzieren“ zeigt keine Impulse, aber alle Blitze ({c['clustered'] + c['individual']})"); page.close()
+    b.close()
+print(f"\n{len(failures)} Fehler"); sys.exit(1 if failures else 0)
