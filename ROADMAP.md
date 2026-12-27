@@ -26,7 +26,25 @@
 | PME-022 | Atmosphärische und Ereignisblitze | REVIEW | Sichtprüfung am Gerät; Aktivitätsstufe aus einer echten Anwendung |
 | PME-023 | Celestial Engine: Sonne, Mond, Finsternis, Planeten, Sterne, Sternschnuppen | REVIEW | Christians Abnahme; Messwerte vom Gerät |
 | PME-021 | Gewässer-Anwendung Weser, Hunte, Elbe | TODO | eigener Auftrag; amtliche Zuordnung Warngebiet → Uferlinie |
+| PME-024 | Plattform 0.10: Integration, Versionspool, Profile, Diagnose | REVIEW | Erprobung auf VM109 durch Christian |
+| PME-025 | Pilot GewitterRadar | TODO | eigener Auftrag, [Konzept](docs/KONZEPT_GEWITTERRADAR.md) |
+| PME-026 | Pilot Weather Station Premium | TODO | nach PME-025, [Konzept](docs/KONZEPT_WEATHERSTATION.md) |
 | PME-FUTURE-001 | Earth 3D | FUTURE | |
+
+## Auftrag „Central Integration & Profile Platform“ 0.10 (27.12.2026)
+| Paket | Hängt ab von | Status | Offen |
+|---|---|---|---|
+| 1 Rückfallreferenz `frozen/v0.9.2-dev` | | REVIEW | Schreibschutz in GitHub (Christian) |
+| 2 Verträge, Module, Paketbau | 1 | REVIEW | |
+| 3 Versionspool und Speicher | 2 | REVIEW | Langzeitbetrieb |
+| 4 Profile und Updates | 3 | REVIEW | Abnahme der Profile |
+| 5 Integration | 3, 4 | REVIEW | VM109 |
+| 6 Registry, Handshake, Client | 2 | REVIEW | echte Anwendung |
+| 7 Diagnosezentrale und Export | 5, 6 | REVIEW | Anbindung an Export2Git und DEV Tools nur vorbereitet |
+| 8 Verwaltungsoberfläche | 7 | REVIEW | Sichtprüfung auf echten Geräten |
+| 9 Labor als Testclient | 6 | REVIEW | |
+| 10 Konzepte GR und WSP | 6 | REVIEW | Christians Entscheidung zum Pilot |
+| 11 Paket, HACS, DRA | 5 | IMPLEMENTED | Einspielen über HACS und DRA |
 
 ## Celestial Engine 0.9.2 (27.12.2026)
 | Paket | Status | Offen |
@@ -37,8 +55,6 @@
 | Eigenes Modul, Herkunft je Angabe | REVIEW | |
 | Gefahrenlage standardmäßig ohne Himmel | REVIEW | Sichtprüfung |
 | Leistung | IMPLEMENTED | Akku, Wärme, Bildrate auf echten Geräten |
-
-**Nach der Abnahme:** 0.10 DEV, Integrationspilot mit GewitterRadar auf VM109, nur mit eigenem Auftrag. Status TODO.
 
 ## Auftrag „Atmospheric & Lightning Refinement“ 0.9.1 (27.12.2026)
 | Paket | Status | Offen |

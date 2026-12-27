@@ -1,6 +1,6 @@
 # Bericht PME 0.9.1-dev · Wolken und Blitze · 27.12.2026
 
-> Von ChatGPT zusammen mit dem Himmel geprüft. Der Himmel ist seither 0.9.2-dev: [aktueller Bericht](BERICHT_CHATGPT.md). Stand 0.9.1: Commit `c479c83`.
+> Von ChatGPT zusammen mit dem Himmel geprüft. Der Himmel ist seither 0.9.2-dev: [Bericht 0.9.2](BERICHT_0.9.2.md). Stand 0.9.1: Commit `c479c83`.
 
 Christian Köhler ist Schöpfer und Projektgründer. Verfasst von Claude für Christian und die Zweitbewertung durch ChatGPT. **Nichts ist abgenommen**; ACCEPTED vergibt nur Christian. Kein FINAL.
 

@@ -39,6 +39,7 @@ def group(level: str, ident: str, title: str, checks: list[dict[str, Any]], **fa
 async def collect(runtime: Any) -> dict[str, Any]:
     """Vollständiger Befund aller Ebenen."""
     runtime.registry.sweep()
+    await runtime.hass.async_add_executor_job(runtime.measure_disk)
     installed = await async_get_custom_components(runtime.hass)
     groups = [_integration(runtime), *_modules(runtime), *_profiles(runtime), *_consumers(runtime, installed), *_sessions(runtime)]
     counts = {s: sum(g["status"] == s for g in groups) for s in ("pass", "warn", "fail", "inactive", "not_checkable")}
@@ -59,6 +60,8 @@ def _integration(rt: Any) -> dict[str, Any]:
         check("bundle_matches", "Paket passt zur Integration", rt.bundle.get("integration") == INTEGRATION_VERSION, code="update.aborted", detail=str(rt.bundle.get("integration"))),
         check("bundle_imported", "Mitgeliefertes Bündel übernommen", "bundle" not in faults and (rt.state["import"] or {}).get("content") == rt.bundle.get("content"), code="update.aborted", detail=faults.get("bundle", {}).get("detail", "")),
         check("pool_readable", "Versionspool lesbar", not pool.unreadable, code="storage.write_failed", detail=", ".join(pool.unreadable[:4])),
+        check("recoverable", "Aus dem Paket wiederherstellbar", rt.bundle_ready, code="module.missing", detail=f"Bündel vom {(rt.state['import'] or {}).get('at', '–')}"),
+        check("storage", "Speicherplatz", None if rt.disk_free is None else rt.disk_free > 300_000_000, code="budget.exceeded", detail=f"Pool {sum({f['sha256']: f['bytes'] for m in pool.modules.values() for f in m['files'].values()}.values()) / 1e6:.1f} MB" + ("" if rt.disk_free is None else f", frei {rt.disk_free / 1e9:.1f} GB"), other="warn"),
         check("state_saved", "Zustand gespeichert", "state" not in faults, code="storage.write_failed", detail=faults.get("state", {}).get("detail", "")),
         check("client", "Browser-Client bereit", "client/pme-client.js" in rt.client_files, code="module.missing", detail=rt.client_digest),
         check("api", "Schnittstellen angemeldet", True, detail=f"Handshake {', '.join(map(str, API_VERSIONS))}"),
@@ -150,6 +153,11 @@ def _consumers(rt: Any, installed: dict[str, Any]) -> list[dict[str, Any]]:
             checks.append(check("active", "Aktive Karten", True, detail=f"{len(active)} Fenster, {sum(s['maps'] for s in active)} Karten"))
             blocked = [s for s in active if s["status"] == "fallback"]
             checks.append(check("handshake", "Handshake angenommen", not blocked, code=blocked[0]["reasons"][0]["code"] if blocked and blocked[0]["reasons"] else None, detail=blocked[0]["reasons"][0]["detail"] if blocked and blocked[0]["reasons"] else ""))
+            why = {r["code"]: r["detail"] for s in active for r in s["reasons"]}
+            for ident, title, code in (("app_version", "Anwendungsversion passt", "consumer.version_incompatible"), ("app_api", "Schnittstelle passt", "pme.api_incompatible"), ("app_data", "Datenvertrag passt", "contract.data_incompatible")):
+                checks.append(check(ident, title, code not in why, code=code, detail=why.get(code, "")))
+            drawn = [s for s in active if s["loaded"]]
+            checks.append(check("loaded", "Zugewiesenes Profil geladen", None if not drawn else all(s["loaded"]["tree"] == (s["assigned"] or {}).get("tree") for s in drawn), code="profile.incompatible", detail=", ".join(sorted({f"{s['loaded']['profile']} r{s['loaded']['revision']}" for s in drawn})) or "noch nichts geladen"))
             lacking = sorted({r["detail"] for s in active for r in s["reasons"] if r["code"] == "feature.missing"})
             checks.append(check("features", "Gewünschte Funktionen verfügbar", not lacking, code="feature.missing", detail=", ".join(lacking[:6]), other="warn"))
             fallen = [s for s in active if s["phase"] == "fallback" and s["status"] != "fallback"]
@@ -205,7 +213,7 @@ def _session(rt: Any, s: dict[str, Any]) -> dict[str, Any]:
     unit = lambda key, suffix, digits=0: f"{m[key]:.{digits}f} {suffix}" if key in m else "nicht verfügbar"
     return group("E", s["session"], f"{title} · {m.get('browser', 'Browser unbekannt')}", checks, consumer=s["consumer"], phase=s["phase"], state=s["state"], visible=s["visible"], measured={
         "Bildrate": unit("fps", "Bilder/s"), "Bildzeit 95 %": unit("frameMsP95", "ms", 1), "GPU-Zeit": unit("gpuMs", "ms", 1), "Ladezeit": unit("loadMs", "ms"), "Bereit nach": unit("readyMs", "ms"),
-        "Grafikspeicher (geschätzt)": unit("graphicsMemoryMB", "MB"), "Größe": f"{m['width']} × {m['height']} bei {m.get('pixelRatio', 1)}" if "width" in m and "height" in m else "nicht verfügbar",
+        "Grafikspeicher (geschätzt)": unit("graphicsMemoryMB", "MB"), "Qualitätsstufe": m.get("quality", "nicht verfügbar"), "Ansicht": m.get("view", "nicht verfügbar"), "Größe": f"{m['width']} × {m['height']} bei {m.get('pixelRatio', 1)}" if "width" in m and "height" in m else "nicht verfügbar",
         "Temperatur": "nicht verfügbar", "Akku": "nicht verfügbar", "GPU-Auslastung": "nicht verfügbar",
     })
 
@@ -241,7 +249,7 @@ async def build_export(rt: Any) -> dict[str, Any]:
             g.update(id=ident(g["id"]), consumer=consumer(g["consumer"]), title=f"{consumer(g['consumer'])} · {g['title'].rsplit(' · ', 1)[-1]}")
         if g["level"] in "BDE":
             for c in g["checks"]:
-                if c["code"] or c["id"] == "revision":
+                if c["code"] or c["id"] in ("revision", "loaded"):
                     c["detail"] = text(c["detail"])
         if g["level"] == "D" and g["id"] not in rt.known:
             g["id"] = g["title"] = f"unbekannt-{ident(g['id'])}"

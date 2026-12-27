@@ -54,3 +54,11 @@ test('Nicht freigegebene Ebenen werden übergangen statt mit Fehler beantwortet'
   assert.deepEqual(refused, ['synoptic.pressure', 'core.views']); assert.equal(g.ready, true); assert.equal(g.getView(), true);
   assert.equal(allowScene({ terrain: true, stars: 'figures' }, () => false).celestial, 'off');
 });
+test('Ohne PME läuft die eigene Karte weiter; Einstellung bleibt, Rückkehr ohne Neueinrichtung', async () => {
+  const { createRenderer } = await import('../../platform/examples/pme-guard.js'), notes = [], alive = new Set(); let loads = 0;
+  const own = () => { const card = { destroy: () => alive.delete(card) }; alive.add(card); return card; }, hass = { config: { components: ['gewitterradar'] } };
+  const r = createRenderer({ hass, target: null, choice: 'pme', consumer: gr, own, start() {}, notice: (text, code) => notes.push([code, !!text]), load: async () => { loads++; throw new TypeError('404'); } });
+  await r.ready; assert.deepEqual({ ...r.state }, { renderer: 'own', choice: 'pme', code: 'pme.not_installed' }); assert.equal(loads, 0, 'ohne Integration wird nichts abgerufen');
+  hass.config.components.push('premium_map_engine'); await r.retry(); assert.equal(r.state.code, 'pme.unavailable'); assert.equal(loads, 1); assert.equal(alive.size, 1); assert.equal(r.state.choice, 'pme');
+  await r.choose('own'); assert.equal(r.state.code, null); assert.deepEqual(notes.at(-1), [null, false]); await r.destroy(); assert.equal(alive.size, 0);
+});

@@ -1,5 +1,20 @@
 # Änderungen
 
+## 0.10.0-dev – 2026-12-27
+
+Auftrag „Central Integration, Profile Management & Consumer Diagnostics“ vom 27.12.2026. Vorgänger: 0.9.2-dev, Commit `9495a7e`, Zweig `frozen/v0.9.2-dev`. **Die Engine zeichnet unverändert;** in `src/` änderte sich nur die Versionsnummer.
+
+- Home-Assistant-Integration `premium_map_engine`: Einrichtung über die Oberfläche, Optionen, Neuladen, vollständiges Entfernen, Reparaturhinweise, Diagnose, Deutsch und Englisch
+- Versionspool: unveränderliche Module mit Prüfsummen, jeder Inhalt einmal gespeichert, mehrere Engine-Fassungen gleichzeitig, absturzsicheres Einspielen, Bereinigung nach Referenzen
+- Neun Profile (GR, WSP, LAB je STABLE, DEV, EXPERIMENTAL) mit unveränderlichen Revisionen, Vergleich, Rückfall, Sicherungen, Abnahme nur durch Administrator
+- Consumer Registry mit Handshake, Lebenszeichen und getrennten Befunden je Anwendung und Fenster
+- Diagnosezentrale mit fünf Ebenen, 30 festen Codes, Export ohne private Angaben
+- Verwaltung in der Seitenleiste, zehn Bereiche, für Desktop, iPad und Handy
+- Browser-Client und Vorlage für den Rückfall auf die eigene Karte der Anwendung
+- Labor: Plattform-Prüfstand mit Störungen auf Knopfdruck, Vorschau der Verwaltung
+- Konzepte für GewitterRadar (Grundlage V4.14.46 DEV) und Weather Station Premium (3.8.65 DEV)
+- Installationspaket, Beschreibungen für HACS und DRA; CI prüft in einem echten Home Assistant
+
 ## 0.9.2-dev – 2026-12-27
 
 Wünsche von Christian nach dem Auftrag 0.9.1. Vorgänger: 0.9.1-dev, Commit `c479c83`. Wolken, Blitze, Cluster und Wetterdaten sind gegenüber 0.9.1 unverändert.

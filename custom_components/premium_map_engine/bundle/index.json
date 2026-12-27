@@ -1,6 +1,6 @@
 {
  "bytes": 4432593,
- "content": "ccc57d695e94395a369ce672271e324cff593ed119cf5d0ce8a53ec4f8e384bd",
+ "content": "7b94e29a54f12c6f2c4c9a3310cc7115a5f6de08f65fbea115326e4f180f63fd",
  "integration": "0.10.0-dev",
  "modules": [
   "adapters@0.9.2-dev",
@@ -31,7 +31,7 @@
   "WSP-STABLE"
  ],
  "schema": "pme.bundle.v1",
- "sha256": "396623218f556c6ae88bbfe3b2581f7bd58de2aee1bc17168550fc50211dec91",
+ "sha256": "ec55d5f36444e69f22175857ef3e89ff1820f7b55a5c30d8379a76e03fda8056",
  "suites": [
   "0.9.2-dev",
   "0.10.0-dev"

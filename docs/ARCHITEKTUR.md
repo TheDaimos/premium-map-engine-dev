@@ -1,5 +1,7 @@
 # Architektur
 
+Dieses Dokument beschreibt die Engine. Integration, Versionspool, Profile und Diagnose: [PLATTFORM.md](PLATTFORM.md). Die Engine kennt die Plattform nicht.
+
 ```
 Anwendung (WSP, GewitterRadar, Labor)
   │  Daten holen (WeatherRouter) und bewerten

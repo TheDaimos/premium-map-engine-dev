@@ -78,7 +78,7 @@ class ProfileManager:
         newest = max(map(int, entry["revisions"]))
         return {
             "id": profile_id, "title": active["title"], "family": active["family"], "channel": active["channel"], "status": active["status"],
-            "active": entry["active"], "fallback": entry["fallback"], "newest": newest, "updateAvailable": newest > entry["active"], "policy": entry["policy"],
+            "active": entry["active"], "fallback": entry["fallback"], "newest": newest, "updateAvailable": newest > entry["active"] and newest != entry["fallback"], "policy": entry["policy"],
             "suite": active["suite"], "revisions": len(entry["revisions"]), "problems": self.problems(active),
             "consumers": sorted(c for c, rule in self.state["assignments"].items() if rule.get("profile") == profile_id or profile_id in rule.get("instances", {}).values()),
         }

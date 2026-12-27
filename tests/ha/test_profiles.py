@@ -29,6 +29,7 @@ async def test_revision_lifecycle(runtime, ask):
     assert runtime.state["profiles"]["GR-STABLE"] == other, "andere Profile bleiben unberührt"
     await ask("admin/rollback", profile="GR-DEV")
     assert runtime.state["profiles"]["GR-DEV"]["active"] == 1
+    assert not runtime.manager().summary("GR-DEV")["updateAvailable"], "eine zurückgerollte Revision wird nicht wieder angeboten"
     assert await ask("admin/delete", profile="GR-DEV", revision=1) == "pme.request_invalid"
     assert await ask("admin/revise", profile="GR-DEV", changes={}) == "pme.request_invalid"
 

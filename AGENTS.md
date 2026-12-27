@@ -4,11 +4,17 @@ Christian Köhler ist Schöpfer und Projektgründer. Sprache der Doku: Deutsch.
 
 ## Schreibbereich
 - Geschrieben wird **nur** in `TheDaimos/premium-map-engine-dev`. WSP, WeatherRouter, GewitterRadar und Labore: nur lesen.
-- Keine Änderungen an Home Assistant, VM101, VM109 oder DRA. Keine Integration in Anwendungen ohne eigenen Auftrag.
+- Keine Änderungen an VM101, VM109 oder DRA und keine automatische Installation. Kein Einbau in Anwendungen ohne eigenen Auftrag.
+- Anwendungen immer am **aktuellen Entwicklungszweig** lesen, nicht an `main` (GewitterRadar: zurzeit `feature/v4.14-monitored-areas`). Beide sind in Entwicklung, nicht FINAL.
 - Kleine Commits, regelmäßig pushen, Remote prüfen. Kein Force-Push. Keine FINAL-Veröffentlichung.
 
 ## Architektur (verbindlich)
-- Reine Frontend-Bibliothek: keine HA-Integration, kein Add-on, kein Dienst, kein CDN-Zwang.
+- Die Engine (`src/`) bleibt eine reine Frontend-Bibliothek ohne Home Assistant, ohne Dienst, ohne CDN-Zwang. Sie importiert nie aus `platform/` oder `custom_components/`.
+- Die Plattform (`contracts/`, `platform/`, `custom_components/premium_map_engine/`, seit 0.10) verwaltet und liefert aus. Gezeichnet wird nur im Browser. Verträge: `docs/PLATTFORM.md`.
+- Modulversionen sind unveränderlich: Inhalt geändert heißt neue Version in `contracts/modules.json`. Nach jeder Änderung an `src`, `contracts`, `platform/client`: `scripts/build_platform.py --publish` und `scripts/platform_vectors.py`.
+- Regeln stehen doppelt, in `contract.py` und `evaluate.js`. Immer beide ändern, die gemeinsamen Prüffälle halten sie gleich.
+- Kein Profil mischt Module frei; nur geprüfte Verbünde. Neue Module gelangen nie von selbst in STABLE.
+- Diagnosecodes ändern nie ihre Bedeutung. Nicht Messbares heißt „nicht verfügbar“.
 - MapLibre wird injiziert. ES-Module ohne Pflicht-Build.
 - WeatherRouter beschafft Daten, die Anwendungen bewerten, PME zeichnet. Keine Provider-Abrufe in PME.
 - Der Beobachtungsradius ändert nie Kamera oder sichtbare Wetterdaten.
@@ -30,7 +36,7 @@ Christian Köhler ist Schöpfer und Projektgründer. Sprache der Doku: Deutsch.
 - Simulationsdaten sind dauerhaft sichtbar gekennzeichnet.
 
 ## Öffentliches Repository
-Keine echten Standorte, keine Diagnosen/Exporte, keine Geheimnisse, keine privaten Quelltexte oder nicht freigegebenen Grafiken.
+Keine echten Standorte, keine Diagnosen/Exporte echter Systeme, keine Geheimnisse, keine privaten Quelltexte oder nicht freigegebenen Grafiken.
 
 ## Status
 TODO → IN_PROGRESS → IMPLEMENTED → REVIEW → ACCEPTED. ACCEPTED vergibt nur Christian. Simuliert geprüft ist nicht abgenommen.

@@ -17,7 +17,7 @@
    "id": "0.10.0-dev",
    "title": "PME 0.10.0 DEV",
    "commit": null,
-   "created": "2026-12-28T00:00:00Z",
+   "created": "2026-12-27T22:00:00Z",
    "versions": {},
    "evidence": "Regression der Prüfreihen für 0.10.0-dev, siehe docs/DEVELOPMENT_STATUS"
   }

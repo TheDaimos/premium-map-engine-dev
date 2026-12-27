@@ -1,24 +1,45 @@
-# Übergabe · 0.9.2-dev
+# Übergabe und Fortsetzungsjournal · 0.10.0-dev
 
-1. `AGENTS.md` lesen, dann `DEVELOPMENT_STATUS.md`, `ROADMAP.md` und [Abnahmematrix](docs/ABNAHME_0.9.2.md).
+1. `AGENTS.md` lesen, dann `DEVELOPMENT_STATUS.md`, `ROADMAP.md` und [Abnahmematrix](docs/ABNAHME_0.10.md), für die Plattform [docs/PLATTFORM.md](docs/PLATTFORM.md).
 2. Start: `python3 -m http.server 8080` → `/lab/` und `/lab/einbettung.html`. Parameter: `scenario` (A–V nach Namen, `w01`–`w20`, `x01`–`x20`, `y01`–`y12`, `z01`–`z14`), `theme`, `base=openfreemap`, `quality`, `still=1` (ruhiges Bild), `flash=0.05` (eingefrorener Blitz), `embed=1` (ohne Steuerung), `nogl=1` (Ersatzkarte), `nodem=1` (ohne Höhenquelle).
-3. Prüfen: `node --test tests/unit/*.test.mjs tests/parity/golden.test.mjs`, dann `tests/browser/{smoke,engine,visual,nextgen,cinematic,refine,celestial,real,embed,images}.py`. Nach gewollten Bildänderungen `visual.py --write` und die Änderung ansehen. Dauerlauf: `tests/bench/soak.py 15 x14`.
+3. Prüfen: `node --test tests/unit/*.test.mjs tests/parity/golden.test.mjs`, dann `tests/browser/{smoke,engine,visual,nextgen,cinematic,refine,celestial,real,embed,images,plattform}.py`. Nach gewollten Bildänderungen `visual.py --write` und die Änderung ansehen. Dauerlauf: `tests/bench/soak.py 15 x14`.
 4. Cluster nur mit Referenz ändern: `node tests/parity/run.mjs --ref <GewitterRadar> --write`.
 5. Neue Fassung des WeatherRouter: `python3 tests/contract/router.py <weather-router-pub>` erzeugt die Prüfantworten neu; danach Unit-Tests und `ausschluss.mjs <GewitterRadar>`.
 6. Galerie: `scripts/gallery.py [--only TEXT] [--before <0.8-Arbeitskopie>] [--videos]`, `scripts/konzeptvergleich.py`, dann `gallery-index.py` und `gallery-sheets.py`. Arbeitskopie: `git worktree add ../v080 4ee8028`. Bilder und Filme zu 0.9.1: `scripts/gallery-refine.py --before <0.9.0-Arbeitskopie> [--videos]`, Arbeitskopie `git worktree add ../v090 aacf178`.
 
+## Plattform bauen und prüfen
+```bash
+python3 scripts/build_platform.py --publish   # Verbünde, Prüfsummen, Integration, dist/
+python3 scripts/platform_vectors.py           # gemeinsame Prüffälle
+node --test tests/platform/*.test.mjs
+uv pip install -r tests/ha/requirements.txt   # Python 3.14, eigene Umgebung
+(cd tests/ha && python -m pytest .)
+python tests/ha/live.py --shots shots/ha      # echtes Home Assistant mit Browser; --record erneuert die Vorschau im Labor
+python3 scripts/site_platform.py              # pme/ für den Prüfstand im Labor
+```
+
+## Journal
+| Wann | Was |
+|---|---|
+| 27.12.2026 22:38 | Auftrag 0.10; Zweig `frozen/v0.9.2-dev` an `9495a7e` |
+| 27.12.2026 23:13 | Christian: aktueller Stand von GewitterRadar ist 4.14 DEV; Verträge, Tests und Konzept darauf umgestellt (D-59) |
+| 27.12.2026, nachts | Integration, Verwaltung, Labor, Prüfungen, Dokumente fertig; Status REVIEW |
+
 **Labor zuerst (Christian, 27.12.2026: Die Bereitstellung dauert zu lange):** Nach Unit-Tests und der betroffenen Prüfreihe sofort pushen, damit das Labor in wenigen Minuten steht. Die vollständigen Prüfreihen laufen danach in der CI; Befunde werden nachgebessert.
 
 ## Nächste Schritte
-1. **Christians ausdrückliche Abnahme** von 0.9.2-dev. Bis dahin bleibt alles REVIEW.
-2. Danach den abgenommenen Commit als geschützte Rückfallreferenz sichern: Zweig `frozen/v0.9.2-dev`, Commit in `DEVELOPMENT_STATUS.md`. Tags kann Claude nicht setzen; den Schreibschutz für den Zweig schaltet Christian in GitHub ein.
-3. Danach eigener Auftrag **PME 0.10 DEV**: Pilot mit GewitterRadar auf VM109. Noch nicht begonnen; bis zum Auftrag keine Integration und keine Änderung an VM109, GewitterRadar oder WeatherRouter.
-4. Keine Größengrenze für eigenen Code (D-36). Der Paketbau zeigt die Größe nur an.
+1. **Christian:** Integration auf VM109 einspielen ([Installation](docs/INSTALLATION.md)) und den Diagnoseexport ansehen.
+2. **Christian:** ausdrückliche Abnahme von 0.9.2-dev und der STABLE-Profile; Schreibschutz für `frozen/v0.9.2-dev` in GitHub einschalten (Settings → Rules).
+3. Eigener Auftrag **Pilot GewitterRadar** nach [Konzept](docs/KONZEPT_GEWITTERRADAR.md), zuerst die schmale Kartenschnittstelle. Vorher den aktuellen Entwicklungszweig neu lesen.
+4. Danach Anbindung des Exports an Export2Git und die DEV Tools.
 
 ## Offen für Christian
-Abnahme von 0.9.2-dev; Geräteprüfung mit Messwerten (Gerätediagnose), besonders Akku und Wärme mit Sternenhimmel (Z12, Z13). Entschieden am 27.12.2026: Lizenz (D-06), Symbole bleiben in den Anwendungen (D-37), DGM200 im Labor eingebunden (D-38), Cluster als Vorgabe mit bleibender Umschaltung (D-39), Erdblitz bis zum gemeldeten Ort als Vorgabe (D-45).
+Abnahme von 0.9.2-dev; Geräteprüfung mit Messwerten; Erprobung auf VM109; Entscheidung über den Pilot.
 
 ## Zu wissen
+- Prüfdateien nie wie ein Python-Standardmodul nennen (`platform.py` legte die ganze CI lahm).
+- HTTP-Adressen und WebSocket-Befehle lassen sich in Home Assistant nicht abmelden; nach dem Entladen antworten sie `pme.unavailable`.
+- Die Testbibliothek ersetzt den Speicher durch eine Attrappe, sobald `hass_ws_client` im Spiel ist; `tests/ha/conftest.py` schaltet das ab.
 - Bewegtbilder prüfen: `jumpTo` löst sofort `moveend` aus. Für echte Bewegung danach `map.fire('movestart')` senden (siehe `refine.py`).
 - `effectPhase` hält beide Blitzmechanismen in einem festen Moment an; dieselbe Zeit ergibt dieselbe Folge.
 - Playwright: Ein Aufruf, der die Karte oder eine Funktion zurückgibt, wird serialisiert beziehungsweise ausgeführt. Immer mit `;0` abschließen. Unter strenger CSP nur Funktionen übergeben, keine Ausdrücke.

@@ -152,3 +152,21 @@ Sonne, Mond, Sterne und Sternschnuppen kamen erst nach dem Auftrag 0.9.1 hinzu. 
 
 ## D-53 · Gefahrenlage ohne Himmel (27.12.2026)
 Vorschlag von Claude, von der Zweitbewertung bestätigt und von Christian beauftragt. `celestial: 'auto'` lässt den Himmel in „Gefahrenlage“ leer, damit nichts von Warnungen ablenkt; `'on'` zeigt ihn überall, `'off'` nirgends. Entfernt ist nichts: Beim Wechsel in eine andere Ansicht ist alles wieder da. Himmelsverlauf, Dunst und Licht auf Wolken und Gelände bleiben in jeder Ansicht gleich.
+
+## D-54 · Zentrale Integration, Engine bleibt eigenständig (27.12.2026)
+Auftrag 0.10 hebt die frühere Regel „keine HA-Integration“ (AGENTS.md) auf. Die Engine bleibt davon unberührt: Sie importiert nichts aus der Plattform, Labor und öffentliche Seiten laufen ohne Home Assistant.
+
+## D-55 · Verbünde statt freier Mischung (27.12.2026)
+Die Module der Engine importieren einander direkt. Einzelne Module beliebiger Versionen zusammenzusetzen, wäre ungeprüft. Auslieferungseinheit ist deshalb der gemeinsam geprüfte Verbund; Module sind darin einzeln versioniert, prüfbar und nur einmal gespeichert. Ein Profil wählt einen Verbund und schaltet Funktionen ab. Eine künstliche Zerlegung des Codes unterbleibt.
+
+## D-56 · Versionspool außerhalb der Integration (27.12.2026)
+HACS und DRA ersetzen den Ordner der Integration vollständig. Der Pool liegt daher in `/config/premium_map_engine`. Caches und Höhendaten liegen in `/config/.cache`, damit Backups nicht wachsen.
+
+## D-57 · Eigenes MapLibre je Fassung (27.12.2026)
+Jeder Baum lädt seine eigene Kopie samt Worker, auch wenn die Version gleich ist. Sonst könnten sich Protokolle und Worker-Adressen zweier Fassungen stören. Kosten: einmal rund 1,2 MB je Fassung.
+
+## D-58 · STABLE zeigt auf 0.9.2 mit allen gewohnten Funktionen (27.12.2026)
+Die STABLE-Profile bilden 0.9.2-dev samt Himmel, Sternschnuppen und atmosphärischen Blitzen ab, weil Christian diesen Stand gut fand. Status bleibt REVIEW. „Gelände in 3D“ ist EXPERIMENTAL, weil Höhendaten getrennt abzulegen sind und Messwerte echter Geräte fehlen.
+
+## D-59 · GewitterRadar 4.14 DEV als Grundlage (27.12.2026)
+Christians Hinweis: Der aktuelle Stand ist V4.14.46 auf `feature/v4.14-monitored-areas`, in Entwicklung, kein Final. `main` (4.13.7) war die falsche Grundlage. Maßgeblich ist die Produktversion der Karte, nicht die Manifestnummer 0.25.232. STABLE nimmt 4.13 bis vor 5.0 an, DEV auch 5.0-Entwicklungsstände. Der Pilot beginnt mit GR-DEV.

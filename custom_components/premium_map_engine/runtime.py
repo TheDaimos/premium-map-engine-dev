@@ -59,6 +59,8 @@ class PmeRuntime:
         self.history: list[dict[str, Any]] = []
         self.started = stamp()
         self.panel = False
+        self.bundle_ready = False
+        self.disk_free: int | None = None
         self.verified: set[str] = set()  # in dieser Laufzeit bereits geprüfte Inhalte
         self._store: Store = Store(hass, STORAGE_VERSION, STORAGE_STATE, atomic_writes=True)
         self._snapshots: Store = Store(hass, STORAGE_VERSION, STORAGE_SNAPSHOTS, atomic_writes=True)
@@ -98,6 +100,14 @@ class PmeRuntime:
             mark.update(name.encode() + b"\0" + data)
         self.client_digest = mark.hexdigest()[:16]
         self.pool.open()
+        self.measure_disk()
+
+    def measure_disk(self) -> None:
+        try:
+            self.bundle_ready = (HERE / "bundle/pme-bundle.zip").stat().st_size == self.bundle["bytes"]
+            self.disk_free = shutil.disk_usage(self.base).free
+        except OSError:
+            self.bundle_ready, self.disk_free = False, None
 
     async def async_take_bundle(self) -> None:
         """Mitgeliefertes Bündel übernehmen, wenn es neu ist oder etwas fehlt. Fehler lassen den Bestand unberührt."""

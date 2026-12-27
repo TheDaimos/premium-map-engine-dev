@@ -67,7 +67,7 @@ export async function connectPme(host, request, options = {}) {
     const out = { ...metrics, maps: maps.size, visible: undefined };
     for (const m of maps) {
       const d = m.map.getDiagnostics?.(); if (!d) continue;
-      for (const [to, v] of [['fps', d.frame?.fps], ['frameMs', d.frame?.frameMs], ['frameMsP95', d.frame?.frameMsP95], ['width', d.canvas?.[0]], ['height', d.canvas?.[1]], ['pixelRatio', d.pixelRatio], ['renderer', d.renderer]]) if (v !== null && v !== undefined) out[to] = v;
+      for (const [to, v] of [['fps', d.frame?.fps], ['frameMs', d.frame?.frameMs], ['frameMsP95', d.frame?.frameMsP95], ['width', d.canvas?.[0]], ['height', d.canvas?.[1]], ['pixelRatio', d.pixelRatio], ['renderer', d.renderer], ['quality', d.layers?.clouds?.level]]) if (v !== null && v !== undefined) out[to] = v;
       out.view = m.map.view ?? undefined;
     }
     return JSON.parse(JSON.stringify({ ...out, ...measure() }));

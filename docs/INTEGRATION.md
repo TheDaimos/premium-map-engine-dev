@@ -1,4 +1,6 @@
-# Spätere Einbindung (eigener, freizugebender Auftrag)
+# Einbau in eine Anwendung (eigener, freizugebender Auftrag)
+
+**Seit 0.10** geschieht der Einbau über die zentrale Integration und den Browser-Client: [PLATTFORM.md](PLATTFORM.md), Vorlage [`platform/examples/pme-guard.js`](../platform/examples/pme-guard.js). Konzepte: [GewitterRadar](KONZEPT_GEWITTERRADAR.md), [Weather Station Premium](KONZEPT_WEATHERSTATION.md). Der direkte Weg unten bleibt für öffentliche Seiten und Anwendungen ohne Home Assistant gültig.
 
 In 0.9 wurde nichts in GewitterRadar, Weather Station oder WeatherRouter eingebaut. Vorbild für den Einbau ist die Probekarte [`lab/einbettung.js`](../lab/einbettung.js).
 

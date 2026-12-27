@@ -26,7 +26,7 @@ _NUMBERS = {
 }
 _TEXTS = {"browser": 60, "platform": 60, "renderer": 120, "quality": 20, "view": 20, "webgl": 20, "worker": 20, "lifecycle": 20}
 _FLAGS = ("visible", "webgl2", "workers", "softwareRenderer", "fallback2d")
-_NAMES = {"browser": re.compile(r"^[A-Za-z][A-Za-z ]{1,30}( \d{1,4})?$"), "platform": re.compile(r"^[A-Za-z][A-Za-z ]{1,19}$")}
+_NAMES = {"browser": re.compile(r"^[A-Za-z][A-Za-z ]{1,30}( \d{1,4})?$"), "platform": re.compile(r"^[A-Za-z][A-Za-z ]{1,19}$"), "quality": re.compile(r"^[a-z]{2,12}$"), "view": re.compile(r"^[a-z0-9]{2,16}$")}
 _SAFE = re.compile(r"[^\w .,:;()/+\-äöüÄÖÜß®™@]")
 
 

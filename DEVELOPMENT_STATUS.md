@@ -1,4 +1,23 @@
-# Entwicklungsstand · 0.9.2-dev · 27.12.2026
+# Entwicklungsstand · 0.10.0-dev · 27.12.2026
+
+**Neu: Plattform 0.10.** Nachweis je Punkt: [docs/ABNAHME_0.10.md](docs/ABNAHME_0.10.md). Rückfallreferenz: `frozen/v0.9.2-dev`, Commit `9495a7e52555e03c3ba0320382f72c1cc73d8c0e`; sie wurde nach Auftrag 0.10 gesichert und ist **keine Abnahme**.
+
+| Prüfung 0.10 | Umfang | Ergebnis |
+|---|---|---|
+| `node --test tests/platform/*.test.mjs` | Verträge gleich in Python und JavaScript, Client, Rückfallvorlage | 22/22 |
+| `cd tests/ha && pytest` | Home-Assistant-Kern 2026.10.4: Einrichtung, Neuladen, Neustart, Entfernen, Pool, Abbruch, Reparatur, Profile, Rechte, Export | 43/43 |
+| `tests/ha/live.py` | eigener Home-Assistant-Prozess mit Browser: Paket, Verwaltung, Testkarte, zwei nachgestellte Anwendungen, Neustart, Entfernen | 0 Fehler |
+| `tests/browser/plattform.py` | Labor ohne Home Assistant: acht Störungen, Rückfall, Rückkehr, Vorschau | 0 Fehler |
+| `hassfest` | amtliche Prüfung der Integrationsdateien | bestanden |
+| alle bisherigen Prüfreihen | vollständige Regression der Engine | siehe Bericht |
+
+**Nicht geprüft:** VM109, HACS, DRA, GewitterRadar und Weather Station im Betrieb, echte Geräte mit der Verwaltung.
+
+Alles Weitere unten stammt aus 0.9.x und bleibt offen, solange nichts anderes dabeisteht.
+
+---
+
+# Stand 0.9.2-dev · 27.12.2026
 
 Status je Arbeitspaket: [ROADMAP.md](ROADMAP.md) · Nachweis je Punkt: [docs/ABNAHME_0.9.2.md](docs/ABNAHME_0.9.2.md), für 0.9.1 [docs/ABNAHME_0.9.1.md](docs/ABNAHME_0.9.1.md). Nichts ist ACCEPTED, auch 0.8 bis 0.9.1 nicht. Rückfallstand: 0.9.0-dev, Commit `aacf17887504b100752effc5fb3c9ac2d3db44df`.
 
