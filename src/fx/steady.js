@@ -46,14 +46,14 @@ vec4 sharp(vec2 uv){
 void main(){
   // Das Rohbild darf kleiner sein: Seine Bildpunkte liegen je Bild versetzt und füllen über mehrere Bilder das feine Raster.
   ivec2 last=textureSize(u_now,0)-1; vec2 size=vec2(last+1), g=v_uv*size-u_jitter; ivec2 at=ivec2(floor(g));
-  vec4 m=vec4(0.0), q=vec4(0.0), soft=vec4(0.0), near_=vec4(0.0); vec2 z=vec2(0.0); float sum=0.0, best=0.0, wide=0.0;
+  vec4 m=vec4(0.0), q=vec4(0.0), soft=vec4(0.0), near_=vec4(0.0); vec2 z=vec2(0.0), flow=vec2(0.0); float sum=0.0, best=0.0, wide=0.0;
   for(int y=-1;y<=1;y++) for(int x=-1;x<=1;x++){
-    ivec2 c=clamp(at+ivec2(x,y),ivec2(0),last); vec4 s=texelFetch(u_now,c,0); vec2 e=texelFetch(u_depth,c,0).ra, d=vec2(at+ivec2(x,y))+0.5-g; float r=dot(d,d), a=exp(-r*u_fine), b=exp(-r*0.9);
-    m+=s; q+=s*s; near_+=s*a; sum+=a; best=max(best,a); soft+=s*b; wide+=b; if(e.y>0.02){ e.x/=e.y; if(z.y==0.0||e.x<z.x) z=vec2(e.x,1.0); }
+    ivec2 c=clamp(at+ivec2(x,y),ivec2(0),last); vec4 s=texelFetch(u_now,c,0); vec4 e=texelFetch(u_depth,c,0); vec2 d=vec2(at+ivec2(x,y))+0.5-g; float r=dot(d,d), a=exp(-r*u_fine), b=exp(-r*0.9);
+    m+=s; q+=s*s; near_+=s*a; sum+=a; best=max(best,a); soft+=s*b; wide+=b; if(e.a>0.02){ e/=e.a; if(z.y==0.0||e.x<z.x){ z=vec2(e.x,1.0); flow=e.yz; } }
   }
   near_/=sum; soft/=wide; m/=9.0; vec4 dev=sqrt(max(q/9.0-m*m,vec4(0.0)));
   vec4 p=vec4(v_uv*2.0-1.0,1.0,z.y>0.0?1.0/max(z.x,1e-6):1.0);
-  vec3 b=vec3(dot(u_re[0],p),dot(u_re[1],p),dot(u_re[2],p)); vec2 uv=b.xy/b.z*0.5+0.5, inside=min(uv,1.0-uv);
+  vec3 b=vec3(dot(u_re[0],p),dot(u_re[1],p),dot(u_re[2],p)); vec2 uv=(b.xy/b.z-flow)*0.5+0.5, inside=min(uv,1.0-uv);
   if(b.z<=0.0||min(inside.x,inside.y)<0.0){ o=soft; return; }                 // neu im Bild: geglättet beginnen
   // Was nicht mehr zur Umgebung passt, war verdeckt oder ist weg: keine Geisterbilder.
   vec4 old=clamp(sharp(uv),m-dev*u_clip-0.004,m+dev*u_clip+0.004);

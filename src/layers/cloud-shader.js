@@ -13,7 +13,8 @@ uniform float u_zb, u_k, u_shrink, u_thin, u_opacity, u_shade, u_near, u_frame, 
 uniform vec4 u_rainUv; uniform vec2 u_rainY, u_axis; uniform int u_steps, u_light;
 in vec2 v_ndc; layout(location=0) out vec4 o;
 #ifndef GLOW
-layout(location=1) out vec4 o_depth; uniform vec4 u_wrow;                    // mittlere Tiefe je Bildpunkt, nur bei bewegter Kamera gebraucht
+layout(location=1) out vec4 o_depth; uniform vec4 u_wrow, u_xrow, u_yrow;    // je Bildpunkt mittlere Tiefe und Eigenbewegung der Wolke seit dem vorigen Bild
+uniform sampler3D u_prior; uniform float u_flow;
 #endif
 const float R=${SDF_RANGE};
 
@@ -102,6 +103,13 @@ void main(){
       far_+=(1.0-alpha)*sa*t; alpha+=(1.0-alpha)*sa; if(alpha>0.55||t>until+ds) st=ds; t+=st*mix(1.0,1.9,alpha);
     }
   }
+#ifndef GLOW
+  vec2 flow=vec2(0.0);
+  if(u_flow>0.0&&alpha>0.02){
+    vec3 p=ro+rd*(far_/alpha), q=p-warp(p).xyz+texture(u_prior,(p-u_lo)/(u_hi-u_lo)).xyz*u_move;
+    vec4 e=vec4(q,1.0); flow=(v_ndc-vec2(dot(u_xrow,e),dot(u_yrow,e))/dot(u_wrow,e))*alpha;
+  }
+#endif
   float tg=rd.z<0.0?-ro.z*inv.z:-1.0;
   if(u_curtain>0.0&&alpha<0.97){
     vec3 cl=(vec3(u_lo.xy,0.0)-ro)*inv, ch=(vec3(u_hi.xy,u_zb*1.30)-ro)*inv, cn=min(cl,ch), cf=max(cl,ch);
@@ -146,7 +154,7 @@ void main(){
   }
   float all=alpha+(1.0-alpha)*shadow; if(shadow>0.0) far_+=(1.0-alpha)*shadow*tg;
   o=vec4(col,all)*u_opacity;
-  o_depth=vec4(far_*dot(u_wrow.xyz,rd)+all*(dot(u_wrow.xyz,ro)+u_wrow.w),0.0,0.0,all)*u_opacity;
+  o_depth=vec4(far_*dot(u_wrow.xyz,rd)+all*(dot(u_wrow.xyz,ro)+u_wrow.w),flow,all)*u_opacity;
 #endif
 }`;
 export const MARCH_FS = `#version 300 es\n${SOURCE}`;

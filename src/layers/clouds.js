@@ -50,7 +50,7 @@ function mount({ map, id, before, data, options, context }) {
     raf = 0;
     if (!animating()) return;
     const dt = t - last;
-    if (dt >= interval() && !activity.moving) {
+    if (dt >= interval() && !activity.moving && (frames >= tier().refine || dt > 1500)) { // erst fertig verfeinern, dann bewegen
       const s = Math.min(0.3, dt / 1000), goal = profile().amount; // nach einer Pause wird nichts nachgeholt
       clock += s * profile().speed; amount += (goal - amount) * Math.min(1, s / 1.5); last = t; info.updates++;
       map.triggerRepaint();
@@ -73,7 +73,7 @@ function mount({ map, id, before, data, options, context }) {
       const half = !!(gl.getExtension('EXT_color_buffer_float') || gl.getExtension('EXT_color_buffer_half_float'));
       // past: Bild der bewegten Ansicht, glow: gemitteltes Blitzlicht; beide wechseln zwischen zwei Texturen
       const turn = ([a, b]) => ({ front: a, back: b, matrix: null, unit: 1, count: 0, live: false, key: '' });
-      res = { noise: noise3, rain: rainMap, target, depth, history, light, half, sizes: new Map(), past: turn(views), flash: turn(views.slice(2)), clean: null, steady: half ? next.program(BLIT_VS, STEADY_FS) : null, fbo: next.framebuffer(), march: next.program(MARCH_VS, MARCH_FS), blit: next.program(BLIT_VS, BLIT_FS), glow: null, warp: new Map() };
+      res = { noise: noise3, rain: rainMap, target, depth, history, light, half, sizes: new Map(), past: turn(views), flash: turn(views.slice(2)), clean: null, flow: false, steady: half ? next.program(BLIT_VS, STEADY_FS) : null, fbo: next.framebuffer(), march: next.program(MARCH_VS, MARCH_FS), blit: next.program(BLIT_VS, BLIT_FS), glow: null, warp: new Map() };
       pool = next; timer = createGpuTimer(gl); rainDirty = true; frames = 0; lit = '';
     } catch (error) { next.dispose(); res = null; failed = true; map.fire?.('error', { error }); }
   }
@@ -130,14 +130,17 @@ function mount({ map, id, before, data, options, context }) {
     let w = res.warp.get(e.area.id);
     gl.activeTexture(gl.TEXTURE3);
     if (!w) {
-      w = { texture: pool.texture(), at: null }; res.warp.set(e.area.id, w);
-      gl.bindTexture(gl.TEXTURE_3D, w.texture);
-      gl.texStorage3D(gl.TEXTURE_3D, 1, gl.RGBA16F, ...WARP);
-      wrap3(gl.CLAMP_TO_EDGE);
+      w = { texture: pool.texture(), prior: pool.texture(), key: '', at: null }; res.warp.set(e.area.id, w);
+      for (const t of [w.texture, w.prior]) { gl.bindTexture(gl.TEXTURE_3D, t); gl.texStorage3D(gl.TEXTURE_3D, 1, gl.RGBA16F, ...WARP); wrap3(gl.CLAMP_TO_EDGE); }
     }
+    let flows = false; // liegt die Verformung des vorigen Bildes noch vor?
+    if (w.key !== m.key || w.at !== m.at) {
+      flows = w.key === m.key; [w.texture, w.prior] = [w.prior, w.texture]; Object.assign(w, { key: m.key, at: m.at });
+      gl.bindTexture(gl.TEXTURE_3D, w.texture); pixelStore(); gl.texSubImage3D(gl.TEXTURE_3D, 0, 0, 0, 0, ...WARP, gl.RGBA, gl.FLOAT, m.field);
+    }
+    if (flows) { gl.activeTexture(gl.TEXTURE4); gl.bindTexture(gl.TEXTURE_3D, w.prior); gl.activeTexture(gl.TEXTURE3); }
     gl.bindTexture(gl.TEXTURE_3D, w.texture);
-    const at = `${m.key}|${m.at}`;
-    if (w.at !== at) { pixelStore(); gl.texSubImage3D(gl.TEXTURE_3D, 0, 0, 0, 0, ...WARP, gl.RGBA, gl.FLOAT, m.field); w.at = at; }
+    return flows;
   }
 
   function uploadRain() {
@@ -193,9 +196,11 @@ function mount({ map, id, before, data, options, context }) {
     const flashing = flash?.lights?.length > 0 && flash.intensity > 0, wanted = flashing ? `${base}|${flash.key}|${time}` : '';
     if (flashing && lit.split('#')[0] !== wanted) lit = `${wanted}#0`;
     const passes = Number(lit.split('#')[1] ?? 0), glow = flashing && passes < (moving ? 1 : 3) ? () => { draw({ ...job, flash, pass: passes }); lit = `${wanted}#${passes + 1}`; } : null;
-    if (still !== scene || (!moving && !res.clean)) { if (!moving) handOver(same, width, height); scene = still; frames = 0; } else if (time === lastFrame && frames >= (moving ? 1 : t.refine)) return glow;
+    if (still !== scene || (!moving && !res.clean)) { if (!moving) handOver(same, width, height); scene = still; frames = 0; res.flow = false; } else if (time === lastFrame && frames >= (moving ? 1 : t.refine)) return glow;
+    // Eigenbewegung der Wolke bei stehender Kamera: Das vorige Bild folgt ihr, statt zu überblenden.
+    const flowing = job.moving === false && res.half && raf !== 0 && !!res.clean && frames >= t.refine && time !== lastFrame;
     frames++; lastFrame = time; drawn = still; painted = version;
-    return () => { draw(job); glow?.(); if (step) map.triggerRepaint(); };
+    return () => { draw({ ...job, flowing }); glow?.(); if (step) map.triggerRepaint(); };
   }
 
   /** Neue Daten oder neues Licht bei ruhender Kamera: Das bisherige Bild bleibt stehen, bis das neue ruhig ist. */
@@ -219,7 +224,7 @@ function mount({ map, id, before, data, options, context }) {
   }
   setBodies(map, () => (visible && opacity > 0 ? placed().map((e) => ({ ...e, id: e.area.id, high: e.style.high, volume: e.slot.volume, texture: () => (res && gl ? bodyTexture(e.slot) : null) })) : []));
 
-  function draw({ matrix, t, view, width, height, curtain, light, moving, flash = null, pass = 0 }) {
+  function draw({ matrix, t, view, width, height, curtain, light, moving, flowing = false, flash = null, pass = 0 }) {
     const [sx, sy, sz] = light.dir, throwX = sx / sz, throwY = sy / sz;
     const list = placed().map((e) => {
       const { area, slot, c, radius, axis, lo, hi } = e;
@@ -250,12 +255,12 @@ function mount({ map, id, before, data, options, context }) {
     if (rainDirty) uploadRain();
     const w2 = flash ? Math.ceil(width / 2) : width, h2 = flash ? Math.ceil(height / 2) : height;
     fit(flash ? res.light : res.target, w2, h2);
-    if (moving && !flash) fit(res.depth, width, height);
-    if (!moving && !flash && fit(res.history, width, height)) frames = 1;
+    if ((moving || flowing) && !flash) fit(res.depth, width, height);
+    if (!moving && !flowing && !flash && fit(res.history, width, height)) frames = 1;
     gl.bindTexture(gl.TEXTURE_2D, null);
     gl.bindFramebuffer(gl.FRAMEBUFFER, res.fbo);
     if (flash) res.glow ??= pool.program(MARCH_VS, GLOW_FS);
-    const n = flash ? (moving ? res.flash.count % 16 : pass) + 1 : moving ? (res.past.count % 16) + 1 : frames, both = moving && !flash;
+    const n = flash ? (moving ? res.flash.count % 16 : pass) + 1 : moving || flowing ? (res.past.count % 16) + 1 : frames, both = (moving || flowing) && !flash;
     gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0, gl.TEXTURE_2D, flash ? res.light : res.target, 0);
     if (both) { gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT1, gl.TEXTURE_2D, res.depth, 0); gl.drawBuffers([gl.COLOR_ATTACHMENT0, gl.COLOR_ATTACHMENT1]); }
     gl.viewport(0, 0, w2, h2);
@@ -263,7 +268,7 @@ function mount({ map, id, before, data, options, context }) {
     gl.clearColor(0, 0, 0, 0); gl.clear(gl.COLOR_BUFFER_BIT);
     const { p, u } = flash ? res.glow : res.march, uv3 = (k, v) => gl.uniform3fv(u[k], v), f1 = (k, v) => gl.uniform1f(u[k], v);
     gl.useProgram(p); gl.bindVertexArray(null);
-    gl.activeTexture(gl.TEXTURE1); gl.bindTexture(gl.TEXTURE_2D, res.rain); gl.uniform1i(u.u_rain, 1); gl.uniform1i(u.u_vol, 2); gl.uniform1i(u.u_warp, 3);
+    gl.activeTexture(gl.TEXTURE1); gl.bindTexture(gl.TEXTURE_2D, res.rain); gl.uniform1i(u.u_rain, 1); gl.uniform1i(u.u_vol, 2); gl.uniform1i(u.u_warp, 3); if (!flash) gl.uniform1i(u.u_prior, 4);
     gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_3D, res.noise); gl.uniform1i(u.u_noise, 0);
     gl.uniform1i(u.u_steps, flash ? Math.max(24, Math.round(steps * 0.7)) : steps); gl.uniform1i(u.u_light, t.light);
     f1('u_shade', (ctx.dark === false ? 0.36 : 0.62) * light.ground); gl.uniform4fv(u.u_drift, driftAt(now())); f1('u_frame', n - 1);
@@ -274,11 +279,15 @@ function mount({ map, id, before, data, options, context }) {
     for (const e of list) {
       const inverse = invert(e.local), { style, area, axis, c, radius } = e;
       if (!inverse) continue;
-      const texture = bodyTexture(e.slot), warped = reach() > 0 && e.style.move > 0;
+      const texture = bodyTexture(e.slot), warped = reach() > 0 && e.style.move > 0; let flows = false;
       gl.activeTexture(gl.TEXTURE2); gl.bindTexture(gl.TEXTURE_3D, texture);
-      if (warped) warpTexture(e); else { gl.activeTexture(gl.TEXTURE3); gl.bindTexture(gl.TEXTURE_3D, res.noise); }
+      if (warped) flows = warpTexture(e); else { gl.activeTexture(gl.TEXTURE3); gl.bindTexture(gl.TEXTURE_3D, res.noise); }
       gl.activeTexture(gl.TEXTURE0); f1('u_move', warped ? 1 : 0); f1('u_fan', style.fan);
-      if (!flash) gl.uniform4fv(u.u_wrow, [3, 7, 11, 15].map((i) => e.local[i] / centre));
+      if (!flash) {
+        for (const [name, r] of [['u_xrow', 0], ['u_yrow', 1], ['u_wrow', 3]]) gl.uniform4fv(u[name], [r, r + 4, r + 8, r + 12].map((i) => e.local[i] / centre));
+        f1('u_flow', flowing && flows ? 1 : 0);
+        if (!flows) { gl.activeTexture(gl.TEXTURE4); gl.bindTexture(gl.TEXTURE_3D, res.noise); gl.activeTexture(gl.TEXTURE0); }
+      }
       gl.uniform4fv(u.u_rect, e.rect); gl.uniformMatrix4fv(u.u_inv, false, Float32Array.from(inverse));
       uv3('u_lo', e.lo); uv3('u_hi', e.hi); uv3('u_sun', e.sun); uv3('u_tint', style.tint); uv3('u_look', [style.relief, style.fine, style.shade]);
       f1('u_zb', e.zb); f1('u_k', style.k); f1('u_seed', (seedOf(area.id) % 97) / 97); f1('u_edge', style.k > 60 ? 0.014 : 0.045); f1('u_puff', style.puff); f1('u_curtain', style.high ? 0 : curtain);
@@ -309,10 +318,12 @@ function mount({ map, id, before, data, options, context }) {
       if (pass < 2 && !activity.moving) map.triggerRepaint();
       return;
     }
-    if (moving) {
-      const { past, clean } = res, fresh = clean && (!past.live || settle(frames0, t.refine) > 0.5);
-      steady(past, res.target, ...bufferSize(map.getCanvas().clientWidth, map.getCanvas().clientHeight, CLOUD_TIERS[level()], ratio()), fresh ? { texture: res.history, matrix: clean } : past.live ? { texture: past.front, matrix: past.matrix } : null, matrix, centre, { keep: 0.2, clip: 1.1, jitter: [halton(n, 2) - 0.5, halton(n, 3) - 0.5] });
-      res.clean = null; info = { ...info, marches: info.marches + 1, width, height, steps, areas: list.length };
+    if (moving || flowing) {
+      const { past, clean } = res, fresh = clean && !res.flow && (flowing || !past.live || settle(frames0, t.refine) > 0.5);
+      const how = flowing ? { keep: 0.12, clip: 1.4 } : { keep: 0.2, clip: 1.1 };
+      steady(past, res.target, ...bufferSize(map.getCanvas().clientWidth, map.getCanvas().clientHeight, CLOUD_TIERS[level()], ratio()), fresh ? { texture: res.history, matrix: clean } : past.live ? { texture: past.front, matrix: past.matrix } : null, matrix, centre, { ...how, jitter: [halton(n, 2) - 0.5, halton(n, 3) - 0.5] });
+      if (flowing) res.flow = true; else { res.clean = null; res.flow = false; }
+      info = { ...info, marches: info.marches + 1, width, height, steps, areas: list.length };
       return;
     }
     res.clean = Float64Array.from(matrix); frames0 = frames;
@@ -348,7 +359,7 @@ function mount({ map, id, before, data, options, context }) {
         flatState(gl);
         const under = getFlash(map);
         if (under?.ground) drawGroundLight(gl, (res.wide ??= groundProgram(pool)), args.defaultProjectionData.mainMatrix, under.ground, under.spark); // Schein auf dem Gelände, unter den Wolken
-        const { past, flash: glow } = res, share = past.live ? (res.clean ? settle(frames, tier().refine) : 0) : 1, [w, h] = res.sizes.get(share < 1 ? past.front : res.history) ?? [1, 1];
+        const { past, flash: glow } = res, share = past.live ? (res.clean && !res.flow ? settle(frames, tier().refine) : 0) : 1, [w, h] = res.sizes.get(share < 1 ? past.front : res.history) ?? [1, 1];
         if (share >= 1) past.live = false;
         gl.useProgram(res.blit.p); gl.bindVertexArray(null);
         gl.activeTexture(gl.TEXTURE1); gl.bindTexture(gl.TEXTURE_2D, share < 1 ? res.history : null); gl.activeTexture(gl.TEXTURE0);

@@ -66,8 +66,8 @@ export function guard(gl, fn) {
     blend: [gl.BLEND_SRC_RGB, gl.BLEND_DST_RGB, gl.BLEND_SRC_ALPHA, gl.BLEND_DST_ALPHA].map(get), equation: [gl.BLEND_EQUATION_RGB, gl.BLEND_EQUATION_ALPHA].map(get),
     blendColor: get(gl.BLEND_COLOR), align: get(gl.UNPACK_ALIGNMENT), flip: get(gl.UNPACK_FLIP_Y_WEBGL), premultiply: get(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL),
   };
-  const textures = [0, 1, 2, 3].map((i) => { gl.activeTexture(gl.TEXTURE0 + i); return [get(gl.TEXTURE_BINDING_2D), get(gl.TEXTURE_BINDING_3D), get(gl.SAMPLER_BINDING)]; });
-  for (const i of [0, 1, 2, 3]) gl.bindSampler(i, null);
+  const units = [0, 1, 2, 3, 4], textures = units.map((i) => { gl.activeTexture(gl.TEXTURE0 + i); return [get(gl.TEXTURE_BINDING_2D), get(gl.TEXTURE_BINDING_3D), get(gl.SAMPLER_BINDING)]; });
+  for (const i of units) gl.bindSampler(i, null);
   gl.activeTexture(gl.TEXTURE0);
   try { return fn(); } finally { if (!gl.isContextLost()) {
     textures.forEach(([t2, t3, sampler], i) => { gl.activeTexture(gl.TEXTURE0 + i); gl.bindTexture(gl.TEXTURE_2D, t2); gl.bindTexture(gl.TEXTURE_3D, t3); gl.bindSampler(i, sampler); });
