@@ -7,7 +7,7 @@
 | D-03 | MapLibre 6.6.0 wie WSP (neuer ist verfügbar; Wechsel nur gemeinsam) | gesetzt, änderbar |
 | D-04 | Eigene Stilerzeugung statt Umfärben fertiger OpenFreeMap-Stile | gesetzt |
 | D-05 | Offline-Grundkarte aus Natural Earth | gesetzt |
-| D-06 | Lizenz: Gemeinschaftslizenz Modell B (Text aus WSP, Name ersetzt) | **von Christian zu bestätigen** |
+| D-06 | Lizenz: Gemeinschaftslizenz Modell B (Text aus WSP, Name ersetzt) | von Christian bestätigt am 27.12.2026 |
 | D-07 | Kein Quellcode aus privaten Repositories | gesetzt |
 | D-08 | Warnstufe = Farbe, Gefahrenart = Muster | gesetzt |
 | D-09 | Wasser in Dunkelstilen wie vorgegeben, zusätzlich Küstenlinie zur Lesbarkeit | gesetzt |
@@ -20,7 +20,7 @@
 Wolkenform und -höhe sowie Blitzform und -höhe sind Gestaltung. Ort und Alter eines Blitzes stammen ausschließlich aus den gelieferten Daten; ohne frischen Einschlag im Bildausschnitt blitzt nichts. Lichtimpulse bleiben unter drei je Sekunde und entfallen bei „Bewegung reduzieren“. Die Symbole bleiben die verlässliche Information.
 
 ## D-12 · Cluster-Regeln aus GewitterRadar (24.12.2026)
-Regeln, Farben und Maße der Cluster folgen dem öffentlichen Repository `TheDaimos/gewitterradar` (Modell B, Christian Köhler). PME setzt sie eigenständig um; die Parität ist per Test gesperrt. Das setzt voraus, dass PME ebenfalls unter Modell B steht (D-06, noch zu bestätigen).
+Regeln, Farben und Maße der Cluster folgen dem öffentlichen Repository `TheDaimos/gewitterradar` (Modell B, Christian Köhler). PME setzt sie eigenständig um; die Parität ist per Test gesperrt. Das setzt voraus, dass PME ebenfalls unter Modell B steht (D-06, bestätigt am 27.12.2026).
 
 ## D-13 · Warnfüllung unter, Warnkontur über den Wolken (24.12.2026)
 Eine Wolke darf keine Warnfarbe annehmen, eine Warnung nie verschwinden. Deshalb liegt nur die Kontur über der Atmosphäre.
@@ -101,3 +101,9 @@ MapLibre teilt jede Geländekachel 128-mal. Für Höhen mit 900 m Raster reichen
 
 ## D-36 · Keine Größengrenze für eigenen Code (27.12.2026)
 Entscheidung von Christian. Die 300 und später 400 kB hatte Claude selbst gesetzt; sie waren nie eine Vorgabe von Christian. Der Paketbau nennt die Größe und weist auf Sprünge über 25 % hin, bricht aber nicht ab. Lesbarer Code mit Kommentaren und gewünschte Funktionen gehen vor. Doppelter und toter Code wird weiter entfernt.
+
+## D-37 · Symbole der Anwendungen bleiben in den Anwendungen (27.12.2026)
+Entscheidung von Christian. Seine originalen Premiumgrafiken kommen nicht in das öffentliche PME-Repository. PME nutzt eigene Grafiken; GewitterRadar und Weather Station bringen ihre Symbole selbst mit.
+
+## D-38 · DGM200 als Höhenquelle gewählt (27.12.2026)
+Christian hat dem Vorschlag aus D-34 zugestimmt. Die Daten sind noch nicht eingebunden: Der Server des BKG ist aus der Entwicklungsumgebung nicht erreichbar.

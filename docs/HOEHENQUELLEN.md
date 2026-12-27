@@ -4,7 +4,7 @@ PME enthält für den Betrieb keine Höhen und ruft keine ab. Das Labor nutzt NA
 
 | Quelle | Raster | Lizenz | Eignung |
 |---|---|---|---|
-| **DGM200** (BKG, Deutschland) | 200 m | [Datenlizenz Deutschland – Namensnennung 2.0](https://gdk.gdi-de.org/geonetwork/srv/api/records/eaaa67a1-5ecb-4e57-af38-b5f1d6d57e2a); Vermerk „© GeoBasis-DE / BKG (Jahr des Datenbezugs)“ | **empfohlener nächster Schritt**: Geländemodell, bundesweit, kleine Datenmenge, etwa Stufe 7–8 |
+| **DGM200** (BKG, Deutschland) | 200 m | [Datenlizenz Deutschland – Namensnennung 2.0](https://gdk.gdi-de.org/geonetwork/srv/api/records/eaaa67a1-5ecb-4e57-af38-b5f1d6d57e2a); Vermerk „© GeoBasis-DE / BKG (Jahr des Datenbezugs)“ | **gewählt (D-38), Daten stehen noch aus**: Geländemodell, bundesweit, kleine Datenmenge, etwa Stufe 7–8 |
 | DGM1 der Länder, z. B. [Niedersachsen](https://ni-lgln-opengeodata.hub.arcgis.com/) | 1 m | nach [Angabe auf dem OSM-Wiki](https://wiki.openstreetmap.org/wiki/DE:Niedersachsen/Geoportal) CC BY 4.0; vor Nutzung beim Land prüfen | Deiche, Geest, Flusstäler rund um den Standort; große Datenmenge, nur kleiner Ausschnitt |
 | [Copernicus GLO-30](https://dataspace.copernicus.eu/explore-data/data-collections/copernicus-contributing-missions/collections-description/COP-DEM) | rund 30 m | frei, mit vorgeschriebenem Vermerk und Haftungshinweis | weltweit, aber **Oberflächenmodell**: Wald und Gebäude zählen als Höhe. Für flaches Land deshalb zweite Wahl |
 

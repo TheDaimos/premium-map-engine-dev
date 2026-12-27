@@ -92,7 +92,7 @@ Die Zeiten gelten nur im Vergleich untereinander. Ob ein Handy 30 Bilder je Seku
 3. Bilder 4 und 9: Versteht man sofort, was fehlt?
 4. Ganglinie: Sind Messung, Gezeiten und Prognose klar getrennt?
 5. Vorher/Nachher: Fällt irgendwo ein Unterschied zu 0.8 auf?
-6. Welche Höhenquelle soll es werden? Vorschlag: DGM200.
+6. Höhenquelle: Christian hat das DGM200 gewählt; die Daten sind noch nicht eingebunden.
 
 **Rückfall:** 0.8.0-dev, Commit `4ee8028`.
 

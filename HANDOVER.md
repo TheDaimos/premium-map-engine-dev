@@ -13,7 +13,7 @@
 3. Keine Größengrenze für eigenen Code (D-36). Der Paketbau zeigt die Größe nur an.
 
 ## Offen für Christian
-Lizenz D-06 (davon hängt D-12 ab), Freigabe der Original-Premiumgrafiken für das öffentliche Repository, Wahl der Höhenquelle ([Vorschlag](docs/HOEHENQUELLEN.md)).
+Datei des DGM200 bereitstellen (D-38, [Umwandlung](docs/HOEHENQUELLEN.md#umwandeln)). Entschieden am 27.12.2026: Lizenz (D-06), Symbole bleiben in den Anwendungen (D-37).
 
 ## Zu wissen
 - Playwright: Ein Aufruf, der die Karte oder eine Funktion zurückgibt, wird serialisiert beziehungsweise ausgeführt. Immer mit `;0` abschließen. Unter strenger CSP nur Funktionen übergeben, keine Ausdrücke.
