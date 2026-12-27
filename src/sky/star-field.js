@@ -66,6 +66,6 @@ export function starField(time, [lon, lat]) {
   for (const n of names.sort((a, b) => a.rank - b.rank)) if (kept.every((k) => Math.abs(k.alt - n.alt) > 0.5 || Math.abs(((k.az - n.az + 540) % 360) - 180) > 4.6)) kept.push({ ...n, dir: direction(n.alt, n.az) });
   // Milchstraße: Achsen zum Zentrum, quer dazu und zum Nordpol der Galaxis, als Ost, Nord, oben
   const milky = [real(266.405, -28.936), real(318.004, 48.33), real(192.859, 27.128)].flat(), s = showerAt(time), [ra, ia] = s ? angles(real(s.ra, s.dec)) : [0, 0];
-  const shower = s && ra > 0 ? { name: s.name, rate: s.rate * Math.sin(ra * RAD), radiant: [shownAltitude(ra), ia] } : null;
+  const shower = s && ra > 0 ? { name: s.name, rate: s.rate * Math.sin(ra * RAD), speed: s.speed, radiant: [shownAltitude(ra), ia] } : null;
   return { milky, shower, planets, stars: new Float32Array(stars), count: stars.length / 8, lines: new Float32Array(lines), names: kept };
 }

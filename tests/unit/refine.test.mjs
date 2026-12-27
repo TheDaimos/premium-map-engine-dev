@@ -226,9 +226,16 @@ test('SKY9-11: Planeten an bekannten Tagen', () => {
 test('SKY9-12: Sternschnuppen: Ströme an echten Tagen, sonst selten, jede endet', () => {
   assert.equal(showerAt('2026-08-12T23:00:00Z').name, 'Perseiden'); assert.equal(showerAt('2026-12-14T02:00:00Z').name, 'Geminiden'); assert.equal(showerAt('2027-01-03T12:00:00Z').name, 'Quadrantiden'); assert.equal(showerAt('2026-03-10T00:00:00Z'), null);
   assert.ok(meteorGap(0) > 40 && meteorGap(100) < 8 && meteorGap(1e6) >= 5);
-  let k = 0; const m = createMeteors(() => ((k = (k * 16807 + 11) % 2147483647) / 2147483647)); let seen = 0, longest = 0, run = 0;
-  for (let t = 0; t < 600; t += 0.05) { const s = m.step(t, { rate: 80, radiant: [5, 40], bearing: 45 }); if (s) { seen++; run += 0.05; assert.ok([...s.head, ...s.tail, s.power].every(Number.isFinite) && s.power >= 0); } else { longest = Math.max(longest, run); run = 0; } }
-  assert.ok(m.shown > 40 && m.shown < 140 && longest < 1.7 && seen > 0, `${m.shown} in 10 min, längste ${longest}`);
+  let k = 0; const m = createMeteors(() => ((k = (k * 16807 + 11) % 2147483647) / 2147483647)); let longest = 0, run = 0; const kinds = {}, spans = [];
+  const span = (s) => Math.acos(Math.min(1, s.head.reduce((q, v, i) => q + v * s.start[i], 0))) * 180 / Math.PI; let top = 0, was = null;
+  for (let t = 0; t < 3000; t += 0.03) {
+    const s = m.step(t, { rate: 80, speed: 59, radiant: [5, 40], bearing: 45 });
+    if (s) { if (!run) kinds[s.kind] = (kinds[s.kind] ?? 0) + 1; run += 0.03; top = Math.max(top, span(s)); was = s.kind; assert.ok([...s.head, ...s.tail, ...s.start, s.power, s.train].every(Number.isFinite) && s.power >= 0 && s.train >= 0 && s.head[2] > 0); }
+    else { if (was) spans.push(top); longest = Math.max(longest, run); run = top = 0; was = null; }
+  }
+  assert.ok(m.shown > 200 && m.shown < 700 && longest < 4.8, `${m.shown} in 50 min, längste ${longest}`);
+  assert.deepEqual(Object.keys(kinds).sort(), ['Feuerkugel', 'hell', 'normal', 'schwach']); assert.ok(kinds.schwach > kinds.normal && kinds.normal > kinds.hell && kinds.hell > kinds.Feuerkugel, JSON.stringify(kinds));
+  spans.sort((a, b) => a - b); assert.ok(spans[spans.length >> 1] > 4.5 && spans.at(-1) > 9, `Bahnlängen ${spans[spans.length >> 1]} / ${spans.at(-1)}`);
 });
 
 test('SKY9-16: Mondfinsternisse: Größe, Zeitpunkt und Lage, sonst keine', () => {

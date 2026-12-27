@@ -133,7 +133,7 @@ export function createHorizon(map, look) {
       drawStars(gl, res.stars, { ...where, field: sky, figures: l.stars.figures, limit: l.stars.limit, time: live ? now % 3600 : 0, moon: bodies.moon });
       if (!live) { meteors.reset(); return; }
       const half = (Math.atan(Math.tan((map.getVerticalFieldOfView() * Math.PI) / 360) * (canvas.width / canvas.height)) * 180) / Math.PI;
-      const meteor = l.stars.limit > 2.5 && !activity.moving ? meteors.step(now, { rate: sky.shower?.rate ?? 0, radiant: sky.shower?.radiant ?? null, bearing: map.getBearing(), half }) : null;
+      const meteor = l.stars.limit > 2.5 && !activity.moving ? meteors.step(now, { rate: sky.shower?.rate ?? 0, speed: sky.shower?.speed, radiant: sky.shower?.radiant ?? null, bearing: map.getBearing(), half }) : null;
       if (meteor) { drawMeteor(gl, res.stars, { ...where, meteor }); map.triggerRepaint(); } else again();
     },
   });

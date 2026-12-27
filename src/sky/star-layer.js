@@ -41,16 +41,25 @@ precision highp float; uniform mat4 u_m; uniform vec3 u_a, u_b; uniform vec2 u_v
 void main(){ vec2 c=vec2(float(gl_VertexID&1),float(gl_VertexID>>1)*2.0-1.0); vec4 A=u_m*vec4(u_a,0.0), B=u_m*vec4(u_b,0.0); if(A.w<=0.0||B.w<=0.0){ gl_Position=vec4(2.0,2.0,2.0,1.0); return; }
   vec2 a=A.xy/A.w*u_view*0.5, b=B.xy/B.w*u_view*0.5, d=normalize(a-b+vec2(1e-4,0.0)); vec2 p=mix(b,a+d*u_w,c.x)+vec2(-d.y,d.x)*c.y*u_w; v_q=c; gl_Position=vec4(p/(u_view*0.5),0.0,1.0); }`;
 const METEOR_FS = `#version 300 es
-precision highp float; uniform float u_i, u_glow; in vec2 v_q; out vec4 o;
-void main(){ float t=v_q.x, y=v_q.y, end=1.0-smoothstep(0.93,1.0,t), core=exp(-y*y*mix(90.0,26.0,t*t))*t*t, halo=exp(-y*y*7.0)*pow(t,5.0)*mix(0.16,0.42,u_glow);
-  o=vec4((mix(vec3(0.62,0.80,1.0),vec3(1.0,0.98,0.92),t*t)*core+mix(vec3(0.45,0.62,1.0),vec3(0.42,1.0,0.68),u_glow)*halo)*end*u_i,0.0); }`;
+precision highp float; uniform float u_i, u_glow, u_heat, u_train; in vec2 v_q; out vec4 o;
+void main(){
+  float t=v_q.x, y=v_q.y;
+  if(u_train>0.0){ float k=exp(-y*y*30.0)*smoothstep(0.0,0.35,t)*(0.55+0.45*t); o=vec4(mix(vec3(1.0,0.72,0.42),vec3(0.48,0.92,0.80),u_heat)*k*u_train,0.0); return; }    // nachleuchtende Spur
+  float end=1.0-smoothstep(0.965,1.0,t), thin=mix(0.05,1.0,pow(t,2.2));    // Schweif läuft spitz aus
+  float core=exp(-y*y/(0.022*thin+0.0009))*(0.06+0.94*pow(t,1.7)), halo=exp(-y*y*6.0)*pow(t,7.0)*mix(0.14,0.42,u_glow);
+  vec3 far_=mix(vec3(1.0,0.62,0.34),vec3(0.46,0.72,1.0),u_heat), near_=mix(vec3(1.0,0.90,0.74),vec3(0.94,1.0,1.0),u_heat), rim=mix(vec3(1.0,0.66,0.36),vec3(0.40,1.0,0.72),u_heat);
+  o=vec4((mix(far_,near_,t*t)*core+rim*halo)*end*u_i,0.0);
+}`;
 
 export function drawMeteor(gl, res, { matrix, at, size, meteor, canvas, dpr }) {
   const { p, u } = (res.meteor ??= res.pool.program(METEOR_VS, METEOR_FS));
   gl.useProgram(p); gl.bindVertexArray(null); gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_COLOR);
-  gl.uniformMatrix4fv(u.u_m, false, Float32Array.from(localMatrix(matrix, at.x, at.y, size))); gl.uniform3fv(u.u_a, meteor.head); gl.uniform3fv(u.u_b, meteor.tail); gl.uniform2f(u.u_view, canvas.width, canvas.height);
-  gl.uniform1f(u.u_w, (meteor.glow ? 11 : 7) * dpr); gl.uniform1f(u.u_i, meteor.power); gl.uniform1f(u.u_glow, meteor.glow ? 1 : 0);
-  gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4); gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA);
+  gl.uniformMatrix4fv(u.u_m, false, Float32Array.from(localMatrix(matrix, at.x, at.y, size))); gl.uniform3fv(u.u_a, meteor.head); gl.uniform2f(u.u_view, canvas.width, canvas.height);
+  gl.uniform1f(u.u_glow, meteor.glow); gl.uniform1f(u.u_heat, meteor.heat);
+  const stroke = (from, width, power, train) => { gl.uniform3fv(u.u_b, from); gl.uniform1f(u.u_w, width * dpr); gl.uniform1f(u.u_i, power); gl.uniform1f(u.u_train, train); gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4); };
+  if (meteor.train > 0.004) stroke(meteor.start, meteor.width * 0.7, 0, meteor.train);
+  if (meteor.power > 0.004) stroke(meteor.tail, meteor.width, meteor.power, 0);
+  gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA);
 }
 
 export function buildStars(gl, pool) {
