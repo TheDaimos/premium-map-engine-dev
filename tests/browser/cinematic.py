@@ -90,7 +90,10 @@ with sync_playwright() as p:
     js("pmeLab.loadScenario('x13')"); rest(page, 1500); flat = js("[[9.05,54.3],[8.5,53.4],[9.9,53.4],[8.0,53.2]].map(c=>Math.round(pmeLab.map.map.queryTerrainElevation(c)??0))")
     check(max(flat) < 170, f"TER8-01: Norddeutschland bleibt flach, höchster Wert Harburger Berge ({flat})")
     js("pmeLab.loadScenario('x12')"); rest(page, 900)
-    drift = js("""(()=>{const m=pmeLab.map.map,c=[10.985,47.421],q=m.project(c),b=m.unproject([q.x,q.y]);return Math.hypot((b.lng-c[0])*75000,(b.lat-c[1])*111000)})()"""); check(drift < 2500, f"TER8-02: Ort und Bildpunkt gehören auch im Gebirge zusammen ({drift:.0f} m)")
+    # Viele Orte statt nur der Zugspitze: MapLibre tastet den Sehstrahl in festen Schritten ab und kann einen schmalen Gipfel überspringen
+    back = js("""(()=>{const m=pmeLab.map.map,o=[];for(let i=1;i<8;i++)for(let j=3;j<8;j++){const p=[100*i,62*j],q=m.project(m.unproject(p));o.push(Math.hypot(q.x-p[0],q.y-p[1]))}return Math.max(...o)})()""")
+    drift = js("""(()=>{const m=pmeLab.map.map,d=[];for(let i=0;i<14;i++)for(let j=0;j<14;j++){const c=[10.2+i*.12,46.9+j*.05],q=m.project(c);if(q.x<0||q.y<0||q.x>800||q.y>500)continue;const b=m.unproject([q.x,q.y]);d.push(Math.hypot((b.lng-c[0])*75000,(b.lat-c[1])*111000))}d.sort((a,b)=>a-b);return [d.length,d[Math.floor(d.length*.9)]]})()""")
+    check(back < 2 and drift[0] > 100 and drift[1] < 2500, f"TER8-02: Ort und Bildpunkt gehören auch im Gebirge zusammen (hin und zurück {back:.1f} px; 90 % von {drift[0]} Orten unter {drift[1]:.0f} m)")
     js("pmeLab.state.fx.terrain=false;pmeLab.applyLook();pmeLab.map.setCamera({pitch:0,bearing:0},{animate:false})"); page.wait_for_timeout(500)
     flatpos = js("JSON.stringify(pmeLab.map.map.project([11.4,47.26]))"); js("pmeLab.state.fx.terrain=true;pmeLab.applyLook()"); page.wait_for_timeout(1200); check(js("pmeLab.map.getScene().terrainActive"), "TER8-02: Gelände schaltbar")
     a, b = eval(flatpos), eval(js("JSON.stringify(pmeLab.map.map.project([11.4,47.26]))")); check(abs(a["x"] - b["x"]) < 6 and abs(a["y"] - b["y"]) < 6, "TER8-02: Draufsicht deckungsgleich mit der flachen Karte")

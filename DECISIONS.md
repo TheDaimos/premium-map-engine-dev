@@ -106,7 +106,10 @@ Entscheidung von Christian. Die 300 und später 400 kB hatte Claude selbst geset
 Entscheidung von Christian. Seine originalen Premiumgrafiken kommen nicht in das öffentliche PME-Repository. PME nutzt eigene Grafiken; GewitterRadar und Weather Station bringen ihre Symbole selbst mit.
 
 ## D-38 · DGM200 als Höhenquelle gewählt (27.12.2026)
-Christian hat dem Vorschlag aus D-34 zugestimmt. Die Daten sind noch nicht eingebunden: Der Server des BKG ist aus der Entwicklungsumgebung nicht erreichbar.
+Christian hat dem Vorschlag aus D-34 zugestimmt. Christian hat die Datei bereitgestellt (Produktstand 2026); sie ist im Labor eingebunden. Außerhalb Deutschlands bleibt NASA SRTM30, ohne Angleichung an der Grenze, weil jede Angleichung Höhen erfinden würde.
 
 ## D-39 · Cluster als Vorgabe, Einzelblitze umschaltbar (27.12.2026)
 Entscheidung von Christian: gleiches Verfahren wie in GewitterRadar. Vorgabe sind Cluster, die sich ab der Zoomstufe des gewählten Profils in Einzelblitze auflösen; Treffer im Gefahrenradius bleiben immer einzeln. Umschalten auf „Einzelblitze“ ist die Wahl des Nutzers und gilt über Ansichtswechsel, Stilwechsel und neue Daten hinweg, auch mit Wolken und Blitzlicht. Bisher setzte jeder Ansichtswechsel sie zurück, und die nächste Datenlieferung über den Adapter schaltete das Blitzlicht der Ansicht ab.
+
+## D-40 · Leichtes Geländenetz auch für 200-m-Höhen (27.12.2026)
+Ändert D-35: 64 Teilungen gelten jetzt bis einschließlich Kachelstufe 8. Volles Netz kostet mit dem DGM200 im Vergleich 745 statt 463 ms (Alpenrand) und 921 statt 535 ms (Harz) je Bild (Software-Grafik); im Bild ist der Unterschied kaum zu sehen, weil die Schummerung die Einzelheiten trägt. Ab Stufe 9 gilt das volle Netz.

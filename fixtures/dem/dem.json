@@ -5,14 +5,14 @@
  "encoding": "terrarium",
  "tileSize": 512,
  "minzoom": 3,
- "maxzoom": 6,
+ "maxzoom": 8,
  "bounds": [
   3.0,
   44.0,
   17.0,
   57.0
  ],
- "attribution": "Höhen: NASA SRTM30",
- "resolutionM": 900,
- "note": "Echte Höhen, grobe Auflösung. Einzelne Gipfel und Deiche sind darin nicht enthalten."
+ "attribution": "Höhen: © GeoBasis-DE / <a href=\"https://www.bkg.bund.de\" target=\"_blank\" rel=\"noopener\">BKG</a> (2026) <a href=\"https://www.govdata.de/dl-de/by-2-0\" target=\"_blank\" rel=\"noopener\">dl-de/by-2-0</a> (Daten verändert), außerhalb NASA SRTM30",
+ "resolutionM": 200,
+ "note": "Deutschland: DGM200 (200 m), umprojiziert und auf 0,25 m gerundet. Außerhalb: SRTM30 (900 m). An der Grenze ohne Angleichung aneinandergesetzt."
 }

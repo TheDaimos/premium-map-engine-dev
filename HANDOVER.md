@@ -13,13 +13,13 @@
 3. Keine Größengrenze für eigenen Code (D-36). Der Paketbau zeigt die Größe nur an.
 
 ## Offen für Christian
-Datei des DGM200 bereitstellen (D-38, [Umwandlung](docs/HOEHENQUELLEN.md#umwandeln)). Entschieden am 27.12.2026: Lizenz (D-06), Symbole bleiben in den Anwendungen (D-37).
+Sicht- und Geräteprüfung, sonst nichts. Entschieden am 27.12.2026: Lizenz (D-06), Symbole bleiben in den Anwendungen (D-37), DGM200 im Labor eingebunden (D-38), Cluster als Vorgabe mit bleibender Umschaltung (D-39).
 
 ## Zu wissen
 - Playwright: Ein Aufruf, der die Karte oder eine Funktion zurückgibt, wird serialisiert beziehungsweise ausgeführt. Immer mit `;0` abschließen. Unter strenger CSP nur Funktionen übergeben, keine Ausdrücke.
 - MapLibre meldet verbotene Worker nicht: Die Karte wird einfach nie fertig. Frist setzen.
 - `getDiagnostics()` darf auch während eines Stilwechsels gerufen werden; dann fehlen einzelne Werte.
-- Höhenkacheln: `scripts/dem.py` (SRTM30, Labor), `scripts/dem-geotiff.py` (feinere Quellen).
+- Höhenkacheln: `scripts/dem.py` bereitet SRTM30 vor, `scripts/dem-geotiff.py` erzeugt alle Kacheln ([Aufruf](docs/HOEHENQUELLEN.md#umwandeln)).
 - Jede eigene Zeichenebene zwischen Kartenebenen kostet bei 3D-Gelände einen weiteren Satz Zwischentexturen. Eigene Ebenen deshalb gebündelt lassen.
 - Fixture-Küsten liegen ab Zoom 9 sichtbar neben der OpenStreetMap-Küste.
 - Der Zoom im Original zählt um eins höher als in MapLibre (`clusterZoom`).

@@ -436,6 +436,13 @@ $('phone').onclose = () => $('phoneFrame').replaceChildren();
 const diagnosis = createDiagnosis({ root: $('perfBody'), map, scenario: () => state.scenario });
 $('perf').ontoggle = () => { if ($('perf').open) diagnosis.show(); };
 setInterval(() => { if ($('perf').open && !document.body.classList.contains('closed') && !document.hidden) diagnosis.show(); }, 1000);
+const creditSize = new ResizeObserver(() => {
+  const credit = document.querySelector('#map .maplibregl-ctrl-attrib')?.getBoundingClientRect(), scale = document.querySelector('#map .maplibregl-ctrl-scale')?.getBoundingClientRect();
+  const h = Math.round(credit?.height ?? 0), wide = !!scale?.width && credit.left < scale.right + 6;
+  $('stage').style.setProperty('--scale', `${wide ? h + 4 : 0}px`);
+  $('stage').style.setProperty('--lift', `${Math.max(0, h - 26) + (wide ? 26 : 0)}px`);
+});
+{ const credit = document.querySelector('#map .maplibregl-ctrl-attrib'); if (credit) creditSize.observe(credit); }
 new ResizeObserver(() => { map.resize(); mapB?.resize(); }).observe($('stage'));
 
 for (const [id, s] of Object.entries(SCENARIOS)) $('scenario').append(el('option', { value: id, textContent: s.label }));

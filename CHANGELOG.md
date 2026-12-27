@@ -3,6 +3,9 @@
 ## Nach 0.9.0-dev
 - Behoben: „Einzelblitze“ sprang beim Wechsel der Ansicht zurück auf Cluster. Die Wahl bleibt jetzt erhalten, auch mit Wolken und Blitzlicht (D-39)
 - Behoben: Neue Daten über den Adapter schalteten das Blitzlicht der gewählten Ansicht ab
+- Labor: Höhen für Deutschland aus dem DGM200 des BKG (200 statt 900 m), außerhalb weiter NASA SRTM30; Quellenvermerk mit Verweisen (D-38, D-40)
+- Labor: Maßstab, Legende und Bedienleiste rücken über einen mehrzeiligen Quellenvermerk, er bleibt immer lesbar
+- Höhenwerkzeug: GRID-ASCII, mehrere Quellen mit Vorrang, wählbare Rundung
 
 ## 0.9.0-dev – 2026-12-27
 

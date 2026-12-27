@@ -28,7 +28,7 @@ Das Paket enthält **keine Rastergrafiken**; alles wird zur Laufzeit gezeichnet 
 | Führungslinie der Cluster | `lightning/cluster-renderer.js` | je Bildschirmpixel gerechnet | jede Dichte | eigen |
 | Symbole der Ansichts- und Zeitleiste | `ui/*.js` | SVG | jede Dichte | eigen |
 | Geländeschummerung (nur Labor/Offline) | `fixtures/geo/relief-europe.webp` | 4096×3907 für 74°×39° | Überblicksgrafik bis etwa Zoom 7, **nicht** 4× | Natural Earth, gemeinfrei |
-| Höhen für Schummerung und 3D (nur Labor) | `fixtures/dem/` | 30″, rund 900 m; Kachelstufen 3–6 | Messraster, **nicht** 4×, bewusst nicht hochgerechnet | NASA SRTM30 |
+| Höhen für Schummerung und 3D (nur Labor) | `fixtures/dem/` | Deutschland 200 m, außerhalb rund 900 m; Kachelstufen 3–8 | Messraster, **nicht** 4×, bewusst nicht geschärft | DGM200 (BKG), NASA SRTM30 |
 | Standortmarker | `pme.css` | CSS | jede Dichte | vorläufig |
 
 Prüfsummen: Da keine Bilddateien ausgeliefert werden, stehen die SHA-256-Werte der erzeugenden Quelltexte im Paketmanifest (`scripts/build.py`).

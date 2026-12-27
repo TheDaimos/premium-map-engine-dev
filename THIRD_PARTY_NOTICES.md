@@ -7,7 +7,8 @@ Die Gemeinschaftslizenz in `LICENSE` gilt nur für die eigenen Bestandteile. Fol
 | MapLibre GL JS 6.6.0 (`vendor/maplibre/`, unverändert) | npm `maplibre-gl@6.6.0` | BSD-3-Clause, siehe `vendor/maplibre/LICENSE.txt` |
 | Offline-Geografie (`fixtures/geo/`, zugeschnitten und gerundet) | [Natural Earth](https://github.com/nvkelso/natural-earth-vector) | gemeinfrei |
 | Geländeschummerung (`fixtures/geo/relief-europe.webp`, umgerechnet mit `scripts/relief.py`) | [Natural Earth](https://github.com/nvkelso/natural-earth-raster), `SR_HR` | gemeinfrei |
-| Höhen für das Labor (`fixtures/dem/`, umprojiziert mit `scripts/dem.py`, nicht verändert) | NASA/NGA SRTM30, 30 Bogensekunden; bezogen über [K-Francis-H/srtm30](https://github.com/K-Francis-H/srtm30) | von NASA ohne Einschränkung weitergegeben; Quellenangabe „NASA SRTM30“ in der Karte |
+| Höhen für das Labor, Deutschland (`fixtures/dem/`; umprojiziert, zusammengefasst und auf 0,25 m gerundet mit `scripts/dem-geotiff.py`) | DGM200, © GeoBasis-DE / [BKG](https://www.bkg.bund.de) (2026) [dl-de/by-2-0](https://www.govdata.de/dl-de/by-2-0) (Daten verändert) | Datenlizenz Deutschland – Namensnennung – 2.0; Quellen- und Veränderungsvermerk sichtbar in der Karte |
+| Höhen für das Labor, außerhalb Deutschlands (`fixtures/dem/`, umprojiziert) | NASA/NGA SRTM30, 30 Bogensekunden; bezogen über [K-Francis-H/srtm30](https://github.com/K-Francis-H/srtm30) | von NASA ohne Einschränkung weitergegeben; Quellenangabe „NASA SRTM30“ in der Karte |
 | Kacheln, Schriften (nur zur Laufzeit geladen) | [OpenFreeMap](https://openfreemap.org) | Attribution „OpenFreeMap © OpenMapTiles, Daten von OpenStreetMap“ |
 | Kartendaten hinter den Kacheln | OpenStreetMap-Mitwirkende | ODbL |
 

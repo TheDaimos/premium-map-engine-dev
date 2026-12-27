@@ -16,7 +16,7 @@ Christian Köhler ist Schöpfer und Projektgründer. Verfasst von Claude für Ch
 | Form der Antworten (Felder, Verträge, Regeln) | echt: Quelltext des veröffentlichten WeatherRouter 1.0.7 |
 | **Alle Wetterwerte, Blitze, Warnungen, Pegel, Radarkacheln** | **erfunden**, im Bild als Simulation gekennzeichnet |
 | Vergleich mit GewitterRadar (Cluster, Radarvorrang) | echt: Originalcode gegen PME gerechnet |
-| Küsten, Flüsse, Grenzen, Höhen | echt (Natural Earth, NASA SRTM30) |
+| Küsten, Flüsse, Grenzen, Höhen | echt (Natural Earth; Höhen DGM200 des BKG, außerhalb Deutschlands NASA SRTM30) |
 | Bilder und Zeiten | dieser Stand, Software-WebGL **ohne Grafikkarte** |
 | Handys, Tablets, Grafikkarten, laufende Home-Assistant-Installation | **nicht geprüft** |
 
@@ -92,7 +92,7 @@ Die Zeiten gelten nur im Vergleich untereinander. Ob ein Handy 30 Bilder je Seku
 3. Bilder 4 und 9: Versteht man sofort, was fehlt?
 4. Ganglinie: Sind Messung, Gezeiten und Prognose klar getrennt?
 5. Vorher/Nachher: Fällt irgendwo ein Unterschied zu 0.8 auf?
-6. Höhenquelle: Christian hat das DGM200 gewählt; die Daten sind noch nicht eingebunden.
+6. Höhenquelle: Das DGM200 ist nach dem Bericht eingebunden worden (`docs/HOEHENQUELLEN.md`). Die Galerie 0.9.0-dev zeigt noch die gröberen Höhen. Gefällt das feinere Gelände?
 
 **Rückfall:** 0.8.0-dev, Commit `4ee8028`.
 
