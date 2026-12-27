@@ -3,6 +3,7 @@ import { CONTRACT_VERSION } from './contract.js';
 import { LayerManager } from './layer-manager.js';
 import { assertLngLat, boundsOfRing, circleRing } from './geo.js';
 import { buildStyle, skyOf, validateDem } from '../styles/build-style.js';
+import { limitingMagnitude, starField } from '../sky/star-field.js';
 import { LIGHT_PROFILES, resolveLight, rgbOf, skyBodies, skyColors } from './lighting.js';
 import { theme } from '../styles/themes.js';
 import { LAYER_TYPES } from '../layers/index.js';
@@ -36,7 +37,7 @@ export function createPremiumMap({ maplibre, container, themeId = 'mitternacht',
   if (!maplibre?.Map) throw new Error('MapLibre GL fehlt');
   assertLngLat(center, 'center');
   validateDem(dem);
-  const state = { dem, scene: { terrain: false, exaggeration: 1, shading: true, water: 0.85, ...scene }, radii: { storm: null, danger: null }, aura: null, lighting, sun: null, moon: null, themeId, base, geoBase, reference: [...center], radiusKm, ready: false, destroyed: false };
+  const state = { dem, scene: { terrain: false, exaggeration: 1, shading: true, water: 0.85, stars: 'figures', twinkle: true, ...scene }, radii: { storm: null, danger: null }, aura: null, lighting, sun: null, moon: null, place: null, themeId, base, geoBase, reference: [...center], radiusKm, ready: false, destroyed: false };
   const listeners = new Map();
   const emit = (name, detail) => { for (const fn of listeners.get(name) ?? []) fn(detail); };
   const styleOf = () => buildStyle(state.themeId, { base: state.base, ...(state.geoBase ? { geoBase: state.geoBase } : {}), dem: state.dem });
@@ -57,7 +58,8 @@ export function createPremiumMap({ maplibre, container, themeId = 'mitternacht',
 
   let layers = null, observation = null, places = null, horizon = null, water = null;
   const light = () => resolveLight(state.lighting, state.sun, state.moon);
-  const look = () => { const l = light(), t = theme(state.themeId); return { ...skyColors(t, l), dir: l.dir, sun: l.sun, veil: l.veil, bodies: skyBodies(state.lighting, state.sun, state.moon), strength: (state.view === 'hazard' ? 0.45 : 1) * Number(state.scene.water), water: rgbOf(t.water) }; };
+  const starsNow = () => (state.scene.stars === 'off' || !state.place ? null : { ...state.place, figures: state.scene.stars === 'figures', twinkle: state.scene.twinkle, limit: limitingMagnitude(state.lighting, state.sun, skyBodies(state.lighting, state.sun, state.moon).moon) });
+  const look = () => { const l = light(), t = theme(state.themeId); return { ...skyColors(t, l), dir: l.dir, sun: l.sun, veil: l.veil, bodies: skyBodies(state.lighting, state.sun, state.moon), stars: starsNow(), strength: (state.view === 'hazard' ? 0.45 : 1) * Number(state.scene.water), water: rgbOf(t.water) }; };
   const addWater = () => {
     // Bei Gelände kostet jede eigene Ebene einen Texturensatz: daher direkt über den Gewässern.
     const order = map.getStyle().layers.map((l) => l.id);
@@ -180,20 +182,22 @@ export function createPremiumMap({ maplibre, container, themeId = 'mitternacht',
     },
     get radii() { return { observation: state.radiusKm, ...state.radii }; },
 
-    /** sun und moon liefert die Anwendung für die betrachtete Zeit (sunAt, moonAt). */
-    setLighting(profile, sun = null, moon = null) {
+    /** sun und moon liefert die Anwendung für die betrachtete Zeit (sunAt, moonAt); place { time, lngLat } richtet die Sterne aus. */
+    setLighting(profile, sun = null, moon = null, place = null) {
       if (profile !== 'auto' && !LIGHT_PROFILES[profile]) throw new Error(`Unbekannte Lichtstimmung: ${profile}`);
       state.lighting = profile; state.sun = sun; state.moon = moon;
+      state.place = place && Number.isFinite(new Date(place.time).getTime()) && Array.isArray(place.lngLat) && place.lngLat.every(Number.isFinite) ? { time: place.time, lngLat: [...place.lngLat] } : null;
       whenReady(() => { applyLighting(); layers.setContext(contextOf()); });
     },
     get lighting() { return state.lighting; },
     getLight() { const { label, source, altitude, azimuth, dir, exposure } = light(); return { profile: state.lighting, label, source, altitudeDeg: altitude, azimuthDeg: azimuth, dir: [...dir], exposure }; },
     /** Sonne und Mond, soweit sie gerade über dem Horizont stehen; source 'style' = gestalteter Stand ohne gelieferte Zeit. */
-    getSky() { const pick = (b) => b && { altitudeDeg: b.altitudeDeg, azimuthDeg: b.azimuthDeg, source: b.source, ...('illuminated' in b ? { illuminated: b.illuminated } : {}) }, { sun, moon } = skyBodies(state.lighting, state.sun, state.moon); return { sun: pick(sun), moon: pick(moon) }; },
+    getSky() { const pick = (b) => b && { altitudeDeg: b.altitudeDeg, azimuthDeg: b.azimuthDeg, source: b.source, ...('illuminated' in b ? { illuminated: b.illuminated } : {}) }, { sun, moon } = skyBodies(state.lighting, state.sun, state.moon); const s = starsNow(), names = s && s.limit !== null && s.limit > -1 ? starField(s.time, s.lngLat).names.map(({ id, name, azimuthDeg, altitudeDeg }) => ({ id, name, azimuthDeg, altitudeDeg })) : [];
+      return { sun: pick(sun), moon: pick(moon), stars: s && s.limit !== null && s.limit > -1 ? { limitingMagnitude: s.limit, figures: names } : null }; },
     setScene(patch = {}) {
       const next = { ...state.scene, ...patch };
       if (!(next.exaggeration >= 1 && next.exaggeration <= 6)) throw new RangeError('Überhöhung nur von 1 bis 6');
-      next.water = Math.min(1, Math.max(0, Number(next.water))); next.terrain = !!next.terrain; next.shading = !!next.shading;
+      next.water = Math.min(1, Math.max(0, Number(next.water))); next.terrain = !!next.terrain; next.shading = !!next.shading; next.twinkle = !!next.twinkle; if (!['off', 'stars', 'figures'].includes(next.stars)) throw new RangeError('stars: off, stars oder figures');
       state.scene = next;
       whenReady(applyScene);
     },

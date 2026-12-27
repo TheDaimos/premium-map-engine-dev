@@ -13,6 +13,7 @@ import { EFFECT_DEFAULTS, lightningOptions } from '../../src/ui/effects-panel.js
 import { fromGewitterRadar, lightningFromRouter, strikesFromHomeAssistant } from '../../src/adapters/index.js';
 import { groupStrikes, readStrikes } from '../../src/lightning/cluster-engine.js';
 import { mercator } from '../../src/fx/gl.js';
+import { FIGURE_SCALE, limitingMagnitude, starField } from '../../src/sky/star-field.js';
 import { moonAt, shownAltitude, skyBodies, sunAt } from '../../src/core/lighting.js';
 
 const NOW = Date.UTC(2026, 11, 27, 12), MIN = 60000;
@@ -196,4 +197,18 @@ test('SKY9-02: Am Himmel steht nur, was über dem Horizont ist; Richtung echt, H
   assert.ok(shownAltitude(60) < 10 && shownAltitude(20) > shownAltitude(10) && Math.abs(shownAltitude(0)) < 1e-9);
   assert.deepEqual([skyBodies('storm'), skyBodies('overcast')], [{ sun: null, moon: null }, { sun: null, moon: null }]);
   assert.equal(skyBodies('day').sun.source, 'style'); assert.equal(skyBodies('night').moon.source, 'style'); assert.equal(skyBodies('night').sun, null);
+});
+
+test('SKY9-09: Sterne stehen richtig: Polarstern im Norden, Orion im Winter abends im Süden, Leier im Sommer hoch', () => {
+  const at = [9, 53.5], named = (t, id) => starField(t, at).names.find((n) => n.id === id);
+  const bear = named('2026-01-28T21:00:00Z', 'UMi'); assert.ok(Math.min(bear.azimuthDeg, 360 - bear.azimuthDeg) < 20 && Math.abs(bear.altitudeDeg - 53.5) < 16);
+  const orion = named('2026-01-28T20:30:00Z', 'Ori'); assert.ok(Math.abs(orion.azimuthDeg - 180) < 15 && Math.abs(orion.altitudeDeg - 43.5) < 3, `${orion.azimuthDeg}/${orion.altitudeDeg}`);
+  assert.equal(named('2026-07-15T23:00:00Z', 'Ori'), undefined, 'Orion fehlt in der Sommernacht'); assert.ok(named('2026-07-15T23:00:00Z', 'Lyr').altitudeDeg > 60);
+  const f = starField('2026-01-28T20:30:00Z', at); assert.ok(f.count > 1500 && f.stars.every(Number.isFinite) && f.lines.every(Number.isFinite) && FIGURE_SCALE < 1);
+});
+
+test('SKY9-10: Tageslicht, Dämmerung, Mondlicht und geschlossene Decke nehmen Sterne weg', () => {
+  const m = (h, moon) => limitingMagnitude('auto', { altitudeDeg: h, azimuthDeg: 0 }, moon);
+  assert.equal(m(10), null); assert.equal(m(-1), null); assert.ok(m(-6) < m(-12) && m(-12) < m(-20)); assert.ok(m(-20, { altitudeDeg: 50, illuminated: 1 }) < m(-20) - 1);
+  assert.equal(m(-20, { altitudeDeg: -5, illuminated: 1 }), m(-20)); for (const p of ['storm', 'overcast', 'day', 'golden']) assert.equal(limitingMagnitude(p), null);
 });

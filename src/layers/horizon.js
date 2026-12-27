@@ -1,5 +1,9 @@
-// Himmel, Sonne, Mond und Dunst bei geneigter Karte. Liegt unter allen Wetterdaten.
-import { customLayer, flatState, SCREEN_VS, viewRay } from '../fx/gl.js';
+// Himmel, Sonne, Mond, Sterne und Dunst bei geneigter Karte. Liegt unter allen Wetterdaten.
+import { customLayer, flatState, reducedMotion, SCREEN_VS, viewRay } from '../fx/gl.js';
+import { activityOf } from '../fx/activity.js';
+import { governorOf } from '../fx/quality.js';
+import { starField } from '../sky/star-field.js';
+import { buildStars, drawStars } from '../sky/star-layer.js';
 
 const FS = `#version 300 es
 precision highp float; uniform mat4 u_inv; uniform vec3 u_top, u_low, u_glow, u_sun; uniform float u_strength; in vec2 v; out vec4 o;
@@ -50,11 +54,23 @@ void main(){
 
 export function createHorizon(map, look) {
   const id = 'pme-horizon', strength = () => { const ramp = Math.min(1, Math.max(0, (map.getPitch() - 48) / 20)); return ramp * ramp * (3 - 2 * ramp); };
+  // Sterne: neu gerechnet nur bei anderer Zeit oder anderem Ort. Funkeln braucht Bilder, deshalb nur, wenn Himmel im Bild ist.
+  const activity = activityOf(map), governor = governorOf(map); let timer = 0, field = null, key = '';
+  const skyInView = () => map.getPitch() + map.getVerticalFieldOfView() / 2 > 89.5;
+  const starsOf = ({ stars }) => {
+    if (!stars || stars.limit === null || stars.limit < -1 || !skyInView()) return null;
+    const at = stars.lngLat.map((v) => Math.round(v * 2) / 2), next = `${Math.round(new Date(stars.time).getTime() / 6e4)}|${at}`;
+    if (next !== key) { field = starField(stars.time, at); key = next; }
+    return field;
+  };
+  const twinkling = (l) => l.stars?.twinkle && !reducedMotion() && activity.active();
+  const again = () => { if (timer) return; timer = setTimeout(() => { timer = 0; const l = look(); if (starsOf(l) && twinkling(l)) map.triggerRepaint(); }, governor.level === 'eco' ? 240 : 110); };
+  const unsubscribe = activity.subscribe((on) => { if (on) map.triggerRepaint(); });
   const layer = customLayer(map, id, {
     active: () => strength() > 0,
-    build: (gl, pool) => pool.program(SCREEN_VS, FS),
-    draw(gl, { p, u }, args) {
-      const ray = viewRay(map, args), { top, low, glow, dir, bodies, veil } = look();
+    build: (gl, pool) => ({ ...pool.program(SCREEN_VS, FS), stars: null, pool }),
+    draw(gl, res, args) {
+      const { p, u } = res, ray = viewRay(map, args), l = look(), { top, low, glow, dir, bodies, veil } = l;
       if (!ray) return;
       flatState(gl); gl.useProgram(p); gl.bindVertexArray(null);
       gl.uniformMatrix4fv(u.u_inv, false, ray.inverse);
@@ -65,9 +81,13 @@ export function createHorizon(map, look) {
       gl.uniform4fv(u.u_moonAt, moon ? [...moon.dir, rise(moon, -0.8, 0.8)] : [0, 0, 1, 0]); gl.uniform3fv(u.u_moonLit, moon?.lit ?? [0, 0, 1]);
       gl.uniform1f(u.u_dark, Math.min(1, veil / 0.36)); gl.uniform1f(u.u_px, 0.65 / Math.max(1, map.getCanvas().height));
       gl.drawArrays(gl.TRIANGLES, 0, 3);
+      const sky = starsOf(l); if (!sky) return;
+      res.stars ??= buildStars(gl, res.pool); const canvas = map.getCanvas(), live = twinkling(l);
+      drawStars(gl, res.stars, { matrix: args.defaultProjectionData.mainMatrix, at: ray.at, size: 900 / (512 * 2 ** ray.zoom), field: sky, figures: l.stars.figures, limit: l.stars.limit, time: live ? (performance.now() / 1000) % 3600 : 0, moon: bodies.moon, canvas, dpr: canvas.width / Math.max(1, canvas.clientWidth) });
+      if (live) again();
     },
   });
   const mount = () => { if (!map.getLayer(id)) map.addLayer(layer, 'pme-anchor-field'); };
   mount();
-  return { mount, detach() { if (map.getLayer(id)) map.removeLayer(id); } };
+  return { mount, detach() { clearTimeout(timer); unsubscribe(); if (map.getLayer(id)) map.removeLayer(id); } };
 }

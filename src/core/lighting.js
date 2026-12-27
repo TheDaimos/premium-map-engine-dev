@@ -52,7 +52,7 @@ export function moonAt(time, at) {
  * Was am Himmel zu sehen ist. Richtung echt; Höhe über dem Horizont gestaucht und Scheiben vergrößert (GESTALTUNG), sonst stünden sie über dem Bildrand.
  * Ohne gelieferten Stand gilt der Lichtstil; bei „Gewitter“ und „Bedeckt“ bleibt der Himmel zu.
  */
-export const shownAltitude = (h) => 10 * (1 - Math.exp(-h / 13));
+export const shownAltitude = (h) => (h <= 0 ? h * 1.1 : 10.5 * (Math.min(90, h) / 90) ** 0.55);
 export function skyBodies(profile, sun = null, moon = null) {
   if (profile === 'storm' || profile === 'overcast') return { sun: null, moon: null };
   const ok = (b) => !!b && Number.isFinite(b.altitudeDeg) && Number.isFinite(b.azimuthDeg), own = LIGHT_PROFILES[profile] ?? LIGHT_PROFILES.day, styled = { altitudeDeg: own.altitude, azimuthDeg: own.azimuth };
