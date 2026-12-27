@@ -2,6 +2,8 @@
 // Sternbilder als Ganzes verkleinert, damit ihre Form erhalten bleibt. Ohne Präzession, Fehler unter 0,5°.
 import { shownAltitude } from '../core/lighting.js';
 import { FIGURES, STARS } from './star-data.js';
+import { planetsAt } from './planets.js';
+import { showerAt } from './meteors.js';
 
 const RAD = Math.PI / 180;
 export const FIGURE_SCALE = 0.3; // Verkleinerung der Sternbilder
@@ -26,7 +28,7 @@ export function limitingMagnitude(profile, sun = null, moon = null) {
   return dark - (moon?.altitudeDeg > 0 ? 1.5 * (moon.illuminated ?? 0.75) * Math.min(1, moon.altitudeDeg / 25) : 0);
 }
 
-/** → { stars: Float32Array [Richtung 3, Größe, Farbe 3, Höhe im Bild], count, lines: Float32Array, names: [{ id, name, azimuthDeg, altitudeDeg, dir }] } */
+/** → { stars: Float32Array [Richtung 3, Größe, Farbe 3, Höhe im Bild; negativ = Planet, funkelt nicht], count, lines: Float32Array, names: [{ id, name, azimuthDeg, altitudeDeg, dir }] } */
 export function starField(time, [lon, lat]) {
   const d = new Date(time).getTime() / 864e5 - 10957.5; if (!Number.isFinite(d)) throw new TypeError('Zeit ungültig');
   const turn = ((18.697374558 + 24.06570982441908 * d) * 15 + lon) * RAD, sf = Math.sin(lat * RAD), cf = Math.cos(lat * RAD);
@@ -46,6 +48,13 @@ export function starField(time, [lon, lat]) {
   };
   const stars = [], lines = [], names = [];
   for (const s of catalogue()) { const [alt, az] = place(real(s.ra, s.dec), s.figure); if (alt > 0.1) stars.push(...direction(alt, az), s.mag, ...starColor(s.bv), alt); }
+  const planets = [];
+  for (const p of planetsAt(time)) { // im Bild bleibt der Planet in seinem Sternbild
+    const v = real(p.ra, p.dec), near = frames.reduce((q, f, i) => (dot(v, f.c) > dot(v, frames[q].c) ? i : q), 0), [alt, az] = place(v, dot(v, frames[near].c) > 0.94 ? near : -1), [altitudeDeg, azimuthDeg] = angles(v);
+    if (alt <= 0.1 || altitudeDeg <= 0) continue;
+    stars.push(...direction(alt, az), p.mag, ...starColor(p.bv), -alt); planets.push({ name: p.name, mag: p.mag, altitudeDeg, azimuthDeg: (azimuthDeg + 360) % 360, alt, az });
+    names.push({ id: p.name, name: p.name, rank: 0, planet: true, mag: p.mag, alt: Math.max(0.45, alt - 0.35), az, azimuthDeg: (azimuthDeg + 360) % 360, altitudeDeg });
+  }
   FIGURES.forEach((f, k) => {
     if (frames[k].shown < 0.6) return;
     let low = 90;
@@ -55,5 +64,8 @@ export function starField(time, [lon, lat]) {
   // Namen, die sich im Bild überdecken würden, entfallen; bekannte Sternbilder zuerst
   const kept = [];
   for (const n of names.sort((a, b) => a.rank - b.rank)) if (kept.every((k) => Math.abs(k.alt - n.alt) > 0.5 || Math.abs(((k.az - n.az + 540) % 360) - 180) > 4.6)) kept.push({ ...n, dir: direction(n.alt, n.az) });
-  return { stars: new Float32Array(stars), count: stars.length / 8, lines: new Float32Array(lines), names: kept };
+  // Milchstraße: Achsen zum Zentrum, quer dazu und zum Nordpol der Galaxis, als Ost, Nord, oben
+  const milky = [real(266.405, -28.936), real(318.004, 48.33), real(192.859, 27.128)].flat(), s = showerAt(time), [ra, ia] = s ? angles(real(s.ra, s.dec)) : [0, 0];
+  const shower = s && ra > 0 ? { name: s.name, rate: s.rate * Math.sin(ra * RAD), radiant: [shownAltitude(ra), ia] } : null;
+  return { milky, shower, planets, stars: new Float32Array(stars), count: stars.length / 8, lines: new Float32Array(lines), names: kept };
 }

@@ -14,6 +14,8 @@ import { fromGewitterRadar, lightningFromRouter, strikesFromHomeAssistant } from
 import { groupStrikes, readStrikes } from '../../src/lightning/cluster-engine.js';
 import { mercator } from '../../src/fx/gl.js';
 import { FIGURE_SCALE, limitingMagnitude, starField } from '../../src/sky/star-field.js';
+import { planetsAt } from '../../src/sky/planets.js';
+import { createMeteors, meteorGap, showerAt } from '../../src/sky/meteors.js';
 import { moonAt, shownAltitude, skyBodies, sunAt } from '../../src/core/lighting.js';
 
 const NOW = Date.UTC(2026, 11, 27, 12), MIN = 60000;
@@ -211,4 +213,20 @@ test('SKY9-10: Tageslicht, Dämmerung, Mondlicht und geschlossene Decke nehmen S
   const m = (h, moon) => limitingMagnitude('auto', { altitudeDeg: h, azimuthDeg: 0 }, moon);
   assert.equal(m(10), null); assert.equal(m(-1), null); assert.ok(m(-6) < m(-12) && m(-12) < m(-20)); assert.ok(m(-20, { altitudeDeg: 50, illuminated: 1 }) < m(-20) - 1);
   assert.equal(m(-20, { altitudeDeg: -5, illuminated: 1 }), m(-20)); for (const p of ['storm', 'overcast', 'day', 'golden']) assert.equal(limitingMagnitude(p), null);
+});
+
+test('SKY9-11: Planeten an bekannten Tagen', () => {
+  const vec = (p) => [Math.cos(p.dec * Math.PI / 180) * Math.cos(p.ra * Math.PI / 180), Math.cos(p.dec * Math.PI / 180) * Math.sin(p.ra * Math.PI / 180), Math.sin(p.dec * Math.PI / 180)];
+  const sun = (t) => { const d = Date.parse(t) / 864e5 - 10957.5, g = (357.529 + 0.98560028 * d) * Math.PI / 180, L = (280.459 + 0.98564736 * d + 1.915 * Math.sin(g) + 0.02 * Math.sin(2 * g)) * Math.PI / 180; return [Math.cos(L), Math.sin(L) * 0.91748, Math.sin(L) * 0.39778]; };
+  const away = (name, t) => Math.acos(vec(planetsAt(t).find((p) => p.name === name)).reduce((q, v, i) => q + v * sun(t)[i], 0)) * 180 / Math.PI;
+  assert.ok(away('Jupiter', '2026-01-10T09:00:00Z') > 179, 'Opposition Jupiter 10.01.2026'); assert.ok(away('Saturn', '2026-10-04T12:00:00Z') > 176, 'Opposition Saturn 04.10.2026');
+  assert.ok(Math.abs(away('Venus', '2026-08-15T06:00:00Z') - 45.9) < 0.6, `größte Elongation Venus: ${away('Venus', '2026-08-15T06:00:00Z')}`); assert.ok(away('Mars', '2026-01-09T12:00:00Z') < 1.5, 'Konjunktion Mars 09.01.2026');
+});
+
+test('SKY9-12: Sternschnuppen: Ströme an echten Tagen, sonst selten, jede endet', () => {
+  assert.equal(showerAt('2026-08-12T23:00:00Z').name, 'Perseiden'); assert.equal(showerAt('2026-12-14T02:00:00Z').name, 'Geminiden'); assert.equal(showerAt('2027-01-03T12:00:00Z').name, 'Quadrantiden'); assert.equal(showerAt('2026-03-10T00:00:00Z'), null);
+  assert.ok(meteorGap(0) > 40 && meteorGap(100) < 8 && meteorGap(1e6) >= 5);
+  let k = 0; const m = createMeteors(() => ((k = (k * 16807 + 11) % 2147483647) / 2147483647)); let seen = 0, longest = 0, run = 0;
+  for (let t = 0; t < 600; t += 0.05) { const s = m.step(t, { rate: 80, radiant: [5, 40], bearing: 45 }); if (s) { seen++; run += 0.05; assert.ok([...s.head, ...s.tail, s.power].every(Number.isFinite) && s.power >= 0); } else { longest = Math.max(longest, run); run = 0; } }
+  assert.ok(m.shown > 40 && m.shown < 140 && longest < 1.7 && seen > 0, `${m.shown} in 10 min, längste ${longest}`);
 });

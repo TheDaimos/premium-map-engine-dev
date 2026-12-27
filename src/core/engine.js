@@ -192,8 +192,8 @@ export function createPremiumMap({ maplibre, container, themeId = 'mitternacht',
     get lighting() { return state.lighting; },
     getLight() { const { label, source, altitude, azimuth, dir, exposure } = light(); return { profile: state.lighting, label, source, altitudeDeg: altitude, azimuthDeg: azimuth, dir: [...dir], exposure }; },
     /** Sonne und Mond, soweit sie gerade über dem Horizont stehen; source 'style' = gestalteter Stand ohne gelieferte Zeit. */
-    getSky() { const pick = (b) => b && { altitudeDeg: b.altitudeDeg, azimuthDeg: b.azimuthDeg, source: b.source, ...('illuminated' in b ? { illuminated: b.illuminated } : {}) }, { sun, moon } = skyBodies(state.lighting, state.sun, state.moon); const s = starsNow(), names = s && s.limit !== null && s.limit > -1 ? starField(s.time, s.lngLat).names.map(({ id, name, azimuthDeg, altitudeDeg }) => ({ id, name, azimuthDeg, altitudeDeg })) : [];
-      return { sun: pick(sun), moon: pick(moon), stars: s && s.limit !== null && s.limit > -1 ? { limitingMagnitude: s.limit, figures: names } : null }; },
+    getSky() { const pick = (b) => b && { altitudeDeg: b.altitudeDeg, azimuthDeg: b.azimuthDeg, source: b.source, ...('illuminated' in b ? { illuminated: b.illuminated } : {}) }, { sun, moon } = skyBodies(state.lighting, state.sun, state.moon); const s = starsNow(), sky = s && s.limit !== null && s.limit > -1 ? starField(s.time, s.lngLat) : null, names = s && s.limit !== null && s.limit > -1 ? sky.names.filter((n) => !n.planet).map(({ id, name, azimuthDeg, altitudeDeg }) => ({ id, name, azimuthDeg, altitudeDeg })) : [];
+      return { sun: pick(sun), moon: pick(moon), stars: s && s.limit !== null && s.limit > -1 ? { limitingMagnitude: s.limit, figures: names, planets: sky.planets.map(({ name, altitudeDeg, azimuthDeg, mag }) => ({ name, altitudeDeg, azimuthDeg, magnitude: mag })), shower: sky.shower?.name ?? null, meteors: horizon?.meteors ?? 0 } : null }; },
     setScene(patch = {}) {
       const next = { ...state.scene, ...patch };
       if (!(next.exaggeration >= 1 && next.exaggeration <= 6)) throw new RangeError('Überhöhung nur von 1 bis 6');

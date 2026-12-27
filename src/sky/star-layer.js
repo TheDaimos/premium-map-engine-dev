@@ -6,10 +6,10 @@ precision highp float; uniform mat4 u_m; uniform float u_limit, u_t, u_dpr; unif
 float hash(vec2 p){ p=fract(p*vec2(0.1031,0.1030)); p+=dot(p,p.yx+33.33); return fract((p.x+p.y)*p.x*7.13); }
 float noise(vec2 p){ vec2 i=floor(p), f=fract(p); f=f*f*(3.0-2.0*f); return mix(mix(hash(i),hash(i+vec2(1,0)),f.x),mix(hash(i+vec2(0,1)),hash(i+vec2(1,1)),f.x),f.y); }
 void main(){
-  vec4 p=u_m*vec4(a_star.xyz,0.0); float mag=a_star.w, h=a_look.w, seed=hash(a_star.xy*917.0)*40.0;
+  vec4 p=u_m*vec4(a_star.xyz,0.0); float mag=a_star.w, h=abs(a_look.w), calm=step(0.0,a_look.w), seed=hash(a_star.xy*917.0)*40.0;
   float seen=smoothstep(0.0,1.6,u_limit-mag), air=exp(-h/2.4);                           // air: viel Luft nahe dem Horizont
   float d=acos(clamp(dot(a_star.xyz,u_moon.xyz),-1.0,1.0)); if(u_moon.w>0.0) seen*=smoothstep(0.024,0.11,d);
-  vec3 q=vec3(sin(u_t*5.1+seed)+sin(u_t*8.3+seed*2.3),sin(u_t*5.7+seed*1.7)+sin(u_t*8.9+seed*0.7),sin(u_t*6.3+seed*3.1)+sin(u_t*9.7+seed*1.1))*0.5;
+  vec3 q=calm*vec3(sin(u_t*5.1+seed)+sin(u_t*8.3+seed*2.3),sin(u_t*5.7+seed*1.7)+sin(u_t*8.9+seed*0.7),sin(u_t*6.3+seed*3.1)+sin(u_t*9.7+seed*1.1))*0.5;
   float all_=(q.x+q.y+q.z)/3.0, slow=noise(a_star.xy*9.0+vec2(u_t*0.045,-u_t*0.028));     // Funkeln und ziehender Dunst
   float glow=(1.0-0.62*air)*(0.66+0.46*slow)*(1.0+(0.20+0.55*air)*all_);
   float power=clamp(pow(10.0,-0.16*(mag-1.2)),0.26,1.6);
@@ -36,12 +36,29 @@ void main(){ vec4 p=u_m*vec4(a_at,0.0); v_uv=a_box.xy+a_c*a_box.zw; vec2 size=a_
 const NAME_FS = `#version 300 es
 precision mediump float; uniform sampler2D u_text; uniform float u_i; in vec2 v_uv; out vec4 o; void main(){ float a=texture(u_text,v_uv).a*u_i; o=vec4(vec3(0.66,0.77,0.98)*a,0.0); }`;
 
+const METEOR_VS = `#version 300 es
+precision highp float; uniform mat4 u_m; uniform vec3 u_a, u_b; uniform vec2 u_view; uniform float u_w; out vec2 v_q;
+void main(){ vec2 c=vec2(float(gl_VertexID&1),float(gl_VertexID>>1)*2.0-1.0); vec4 A=u_m*vec4(u_a,0.0), B=u_m*vec4(u_b,0.0); if(A.w<=0.0||B.w<=0.0){ gl_Position=vec4(2.0,2.0,2.0,1.0); return; }
+  vec2 a=A.xy/A.w*u_view*0.5, b=B.xy/B.w*u_view*0.5, d=normalize(a-b+vec2(1e-4,0.0)); vec2 p=mix(b,a+d*u_w,c.x)+vec2(-d.y,d.x)*c.y*u_w; v_q=c; gl_Position=vec4(p/(u_view*0.5),0.0,1.0); }`;
+const METEOR_FS = `#version 300 es
+precision highp float; uniform float u_i, u_glow; in vec2 v_q; out vec4 o;
+void main(){ float t=v_q.x, y=v_q.y, end=1.0-smoothstep(0.93,1.0,t), core=exp(-y*y*mix(90.0,26.0,t*t))*t*t, halo=exp(-y*y*7.0)*pow(t,5.0)*mix(0.16,0.42,u_glow);
+  o=vec4((mix(vec3(0.62,0.80,1.0),vec3(1.0,0.98,0.92),t*t)*core+mix(vec3(0.45,0.62,1.0),vec3(0.42,1.0,0.68),u_glow)*halo)*end*u_i,0.0); }`;
+
+export function drawMeteor(gl, res, { matrix, at, size, meteor, canvas, dpr }) {
+  const { p, u } = (res.meteor ??= res.pool.program(METEOR_VS, METEOR_FS));
+  gl.useProgram(p); gl.bindVertexArray(null); gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_COLOR);
+  gl.uniformMatrix4fv(u.u_m, false, Float32Array.from(localMatrix(matrix, at.x, at.y, size))); gl.uniform3fv(u.u_a, meteor.head); gl.uniform3fv(u.u_b, meteor.tail); gl.uniform2f(u.u_view, canvas.width, canvas.height);
+  gl.uniform1f(u.u_w, (meteor.glow ? 11 : 7) * dpr); gl.uniform1f(u.u_i, meteor.power); gl.uniform1f(u.u_glow, meteor.glow ? 1 : 0);
+  gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4); gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA);
+}
+
 export function buildStars(gl, pool) {
   const star = pool.program(STAR_VS, STAR_FS), line = pool.program(LINE_VS, LINE_FS), name = pool.program(NAME_VS, NAME_FS), set = () => ({ buffer: pool.buffer(), vao: pool.vertexArray(), count: 0 }), S = set(), L = set(), N = set(), text = pool.texture();
   attributes(gl, star.p, S.vao, S.buffer, [['a_star', 4], ['a_look', 4]]);
   attributes(gl, line.p, L.vao, L.buffer, [['a_a', 3], ['a_b', 3], ['a_c', 2]]);
   attributes(gl, name.p, N.vao, N.buffer, [['a_at', 3], ['a_box', 4], ['a_c', 2]]);
-  return { star, line, name, S, L, N, text, field: null };
+  return { pool, meteor: null, star, line, name, S, L, N, text, field: null };
 }
 
 function upload(gl, res, field, dpr) {
