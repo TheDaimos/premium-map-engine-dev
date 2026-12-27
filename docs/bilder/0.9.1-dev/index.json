@@ -109,6 +109,56 @@
   "size": "1600×900",
   "dpr": 1
  },
+ "filme/01-kamerafahrt-vorher-nachher": {
+  "text": "Drehen, Schieben, Zoomen und Neigen: links 0.9.0, rechts 0.9.1",
+  "version": "0.9.1-dev",
+  "scenario": "X11",
+  "theme": "horizont",
+  "quality": null,
+  "mode": null,
+  "size": "480×640",
+  "dpr": 1.5
+ },
+ "filme/02-atmosphaere-hoch": {
+  "text": "Hohe Aktivität bei langsamer Kamerafahrt: Blitze in und zwischen den Wolken",
+  "version": "0.9.1-dev",
+  "scenario": "Z03",
+  "theme": "horizont",
+  "quality": null,
+  "mode": null,
+  "size": "1280×720",
+  "dpr": 1
+ },
+ "filme/03-aktivitaetsstufen": {
+  "text": "Fünf Aktivitätsstufen nebeneinander, links keine, rechts sehr hohe",
+  "version": "0.9.1-dev",
+  "scenario": "Z02",
+  "theme": "horizont",
+  "quality": null,
+  "mode": null,
+  "size": "1280×720",
+  "dpr": 1
+ },
+ "filme/04-erdblitze-unbekannter-typ": {
+  "text": "Ereignisse ohne Blitztyp mit eingeschaltetem Erdblitz als Illustration",
+  "version": "0.9.1-dev",
+  "scenario": "Z06",
+  "theme": "horizont",
+  "quality": null,
+  "mode": null,
+  "size": "1280×720",
+  "dpr": 1
+ },
+ "filme/05-alles-zusammen": {
+  "text": "Alle Effekte zusammen über Küste, Regen und Clustern",
+  "version": "0.9.1-dev",
+  "scenario": "Z07",
+  "theme": "horizont",
+  "quality": null,
+  "mode": null,
+  "size": "1280×720",
+  "dpr": 1
+ },
  "geraete/01-handy": {
   "text": "Handy: alle Effekte",
   "version": "0.9.1-dev",

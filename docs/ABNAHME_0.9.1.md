@@ -34,7 +34,7 @@ Prüfungen: F `tests/browser/refine.py`, U `tests/unit/refine.test.mjs`, P `test
 | 10.3 | Reduzierte Bewegung | belegt | F „A11Y9-01“: keine Impulse, alle Blitze sichtbar | |
 | 10.4 | Ressourcen bei ausgeschalteten Effekten | belegt | F „ATM9-07“ | |
 | 11 | Zehn Szenarien, Vergleichsbilder, Filme | belegt | Labor `z01`–`z10`, [Galerie](bilder/0.9.1-dev/GALERIE.md) | |
-| 12 | Regressionstests, Cluster-Parität | belegt | U 14 neue Prüfungen, F 25 Prüfungen, P unverändert 19/19 | |
+| 12 | Regressionstests, Cluster-Parität | belegt | U 14 neue Prüfungen, F 23 Prüfungen, P unverändert 19/19 | |
 | 13 | Dokumentation und Bericht | belegt | [Bericht](BERICHT_CHATGPT.md) | |
 | 14 | Arbeitsgrenzen | belegt | geschrieben nur in dieses Repository; WeatherRouter und GewitterRadar nur gelesen | |
 

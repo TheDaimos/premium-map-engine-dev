@@ -112,3 +112,4 @@ Labor → Steuerung → **Gerätediagnose** → „Messlauf starten“, danach �
 - Beide Läufe liefen gleichzeitig auf zwei Kernen. Danach änderten sich nur die Ruheregel der Wolkenbewegung und das Geländenetz.
 - Programme (16 und 10) bleiben nach dem Kontextverlust gleich. Texturen und Puffer schwanken mit Ansicht und Gelände. Kleine Reste je Stilwechsel hinterlässt MapLibre auch ohne PME; sie werden mit `destroy()` frei.
 - Der 30-Minuten-Lauf stammt aus 0.8 (142–156 MB, 0 Fehler) und wurde nicht wiederholt.
+- 0.9.1: 6 Minuten Szenario Z07 mit allen neuen Effekten: 106 bis 127 MB, kein Anwachsen in gleicher Lage, 0 Bilder bei verborgener Karte und bei ausgeschalteten Effekten, 0 Fehler. Ein langer Lauf wurde nicht wiederholt.
