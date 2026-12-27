@@ -131,3 +131,6 @@ Entscheidung von Christian, ändert D-43. `groundUnknown` ist jetzt **an** und b
 
 ## D-46 · Ruhige Feinzeichnung auch bei stehender Karte (27.12.2026)
 Das restliche Flimmern entstand nicht durch die Kamera, sondern durch die langsame Eigenbewegung der Wolke: Jedes Bild mischte 24 % eines Rohbilds ein. Jetzt berechnet der Wolkendurchgang zusätzlich, wohin sich jeder Bildpunkt seit dem vorigen Bild bewegt hat; das vorige Bild folgt der Wolke und nur noch 12 % kommen neu hinzu. Verworfen: allein weniger übernehmen, denn das zieht nach. Ohne Eigenbewegung und nach einem Kamerahalt bleibt das Bild Bildpunkt für Bildpunkt wie zuvor.
+
+## D-47 · Sonne und Mond am Himmel (27.12.2026)
+Wunsch von Christian. Mit gelieferter Zeit stehen beide in der echten Himmelsrichtung, der Mond mit berechneter Phase; unter dem Horizont fehlen sie. Gestaltung sind die gestauchte Höhe (höchstens 10 Grad im Bild, sonst stünden sie über dem Bildrand) und die vergrößerten Scheiben. Ein fester Lichtstil ohne Zeit zeigt einen gestalteten Stand (`source: 'style'`). Bei „Gewitter“ und „Bedeckt“ bleibt der Himmel zu. Die größte Neigung steigt dafür von 78 auf 85 Grad.

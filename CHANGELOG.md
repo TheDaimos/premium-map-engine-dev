@@ -24,10 +24,15 @@ Auftrag „Atmospheric & Lightning Refinement“. Rückfallstand: 0.9.0-dev, Com
 - Behoben: Ereignis ohne Ort konnte den Effekt abbrechen
 - Meldet der WeatherRouter „cloud“, entsteht kein Erdblitz
 
+**Sonne und Mond** (neu, D-47)
+- Echte Himmelsrichtung und Mondphase zur betrachteten Zeit, Wolken und Gelände verdecken sie; `moonAt`, `getSky()`, dritter Wert in `setLighting`
+- Labor: Knopf ☀/☾ dreht die Karte hin und zurück, Szenario Z12; Neigung bis 85 Grad
+- Labor: lädt eine neue Version beim Öffnen selbst und zeigt ihren Zeitpunkt oben
+
 **Bedienung und Adapter**
 - Sechs neue Schalter, unabhängig voneinander; sie überstehen Ansicht, Stil und neue Daten
 - `strikesFromHomeAssistant`, `activity` in `fromGewitterRadar`, `lightningOptions`, `readActivity`
-- Labor: Szenarien Z01–Z11; Regler „Gewitterstärke“ und „Gemeldete Blitze“ unter ✦ und in der Steuerung
+- Labor: Szenarien Z01–Z12; Regler „Gewitterstärke“ und „Gemeldete Blitze“ unter ✦ und in der Steuerung
 
 **Weitere Korrekturen**
 - Behoben: Stilwechsel mit 3D-Gelände konnte einen MapLibre-Fehler auslösen, wenn gerade ein Blitz leuchtete

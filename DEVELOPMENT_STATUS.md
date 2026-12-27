@@ -13,11 +13,11 @@ Das ist eine Sichtprüfung, keine Messung und keine Abnahme. Claude kennt das Vi
 ## Geprüft (Cloud-Umgebung, Software-WebGL, Offline-Grundkarte, erfundene Wetterdaten)
 | Prüfung | Umfang | Ergebnis |
 |---|---|---|
-| `node --test tests/unit/*.test.mjs` | Fachsperren, Cluster, Wolken, Licht, Synoptik, Zeit, Adapter gegen Antworten des WeatherRouter 1.0.7, Bildübernahme, Aktivität, Ereignisse, Schalter | 111/111 |
+| `node --test tests/unit/*.test.mjs` | Fachsperren, Cluster, Wolken, Licht, Synoptik, Zeit, Adapter gegen Antworten des WeatherRouter 1.0.7, Bildübernahme, Aktivität, Ereignisse, Schalter | 113/113 |
 | `node tests/parity/run.mjs --ref …` | direkter Vergleich mit dem GewitterRadar-Original | 19 Fälle, 120 Schritte, 0 Abweichungen |
 | `node --test tests/parity/golden.test.mjs` | aufgezeichnete Referenz, unverändert | 19/19 |
 | `node tests/contract/ausschluss.mjs …` | DWD/OPERA-Vorrang gegen GewitterRadar | 1.572.864 Bildpunkte, 0 Abweichungen |
-| `tests/browser/smoke.py` | 15 Fenstergrößen, 85 Szenarien, 10 Stile, Bedienung | 0 Fehler |
+| `tests/browser/smoke.py` | 15 Fenstergrößen, 86 Szenarien, 10 Stile, Bedienung | 0 Fehler |
 | `tests/browser/engine.py`, `nextgen.py`, `cinematic.py` | alle Prüfungen aus 0.6 bis 0.8 | 0 Fehler |
 | `tests/browser/refine.py` | Wolkenruhe, atmosphärische Blitze in echter Zeit, Ereignisse genau einmal, Verankerung am Ort, Schalter, Kontextverlust, reduzierte Bewegung | 0 Fehler |
 | `tests/browser/real.py` | Radar, Verlauf, Warnungen, Ganglinie, Datenqualität, Gerätediagnose | 0 Fehler |
