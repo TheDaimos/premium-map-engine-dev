@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Erzeugt src/sky/star-data.js aus d3-celestial (BSD-3-Clause, Olaf Frohn): echte Sterne bis 6. Größe und Sternbildlinien.
+"""Erzeugt src/celestial/star-data.js aus d3-celestial (BSD-3-Clause, Olaf Frohn): echte Sterne bis 6. Größe und Sternbildlinien.
 Aufruf: npm pack d3-celestial@0.7.35, entpacken, dann scripts/sterne.py <package/data>"""
 import base64, json, math, struct, sys
 from pathlib import Path
@@ -21,7 +21,7 @@ def member(s):
     c = names.get(str(s["id"]), {}).get("c", ""); own = [i for i, f in enumerate(figures) if c and f["id"].startswith(c)]
     return max(own, key=lambda i: sum(a * b for a, b in zip(vec(ra, dec), vec(*figures[i]["at"])))) if own else -1
 raw = b"".join(struct.pack("<5h", round(s["geometry"]["coordinates"][0] * 180), round(s["geometry"]["coordinates"][1] * 180), round(s["properties"]["mag"] * 100), round(float(s["properties"]["bv"] or 0.6) * 100), member(s)) for s in sorted(stars, key=lambda s: s["properties"]["mag"]))
-out = Path(__file__).resolve().parent.parent / "src/sky/star-data.js"
+out = Path(__file__).resolve().parent.parent / "src/celestial/star-data.js"
 out.write_text("// ERZEUGT von scripts/sterne.py aus d3-celestial 0.7.35 (BSD-3-Clause, © 2015 Olaf Frohn), siehe THIRD_PARTY_NOTICES.md. Nicht von Hand ändern.\n"
   "// STARS: je Stern fünf Int16: Rektaszension×180, Deklination×180, Größe×100, Farbindex×100, Sternbild oder −1; hellste zuerst.\n"
   f"export const STARS = '{base64.b64encode(raw).decode()}';\n"

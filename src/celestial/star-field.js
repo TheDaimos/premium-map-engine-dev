@@ -1,6 +1,6 @@
 // Sternenhimmel für Zeit und Ort: echte Sterne, echte Himmelsrichtung. GESTALTUNG: Höhen gestaucht wie bei Sonne und Mond (shownAltitude),
 // Sternbilder als Ganzes verkleinert, damit ihre Form erhalten bleibt. Ohne Präzession, Fehler unter 0,5°.
-import { shownAltitude } from '../core/lighting.js';
+import { shownAltitude } from './bodies.js';
 import { FIGURES, STARS } from './star-data.js';
 import { planetsAt } from './planets.js';
 import { showerAt } from './meteors.js';

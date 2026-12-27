@@ -3,8 +3,8 @@ import { CONTRACT_VERSION } from './contract.js';
 import { LayerManager } from './layer-manager.js';
 import { assertLngLat, boundsOfRing, circleRing } from './geo.js';
 import { buildStyle, skyOf, validateDem } from '../styles/build-style.js';
-import { limitingMagnitude, starField } from '../sky/star-field.js';
-import { LIGHT_PROFILES, resolveLight, rgbOf, skyBodies, skyColors } from './lighting.js';
+import { CELESTIAL_DEFAULTS, celestialOptions, createCelestialEngine } from '../celestial/index.js';
+import { LIGHT_PROFILES, resolveLight, rgbOf, skyColors } from './lighting.js';
 import { theme } from '../styles/themes.js';
 import { LAYER_TYPES } from '../layers/index.js';
 import { createPlaces } from '../layers/places.js';
@@ -37,7 +37,7 @@ export function createPremiumMap({ maplibre, container, moonImages = null, theme
   if (!maplibre?.Map) throw new Error('MapLibre GL fehlt');
   assertLngLat(center, 'center');
   validateDem(dem);
-  const state = { dem, scene: { terrain: false, exaggeration: 1, shading: true, water: 0.85, stars: 'figures', twinkle: true, moon: 'real', ...scene }, radii: { storm: null, danger: null }, aura: null, lighting, sun: null, moon: null, place: null, themeId, base, geoBase, reference: [...center], radiusKm, ready: false, destroyed: false };
+  const state = { dem, scene: { terrain: false, exaggeration: 1, shading: true, water: 0.85, ...CELESTIAL_DEFAULTS, ...scene }, radii: { storm: null, danger: null }, aura: null, lighting, sun: null, moon: null, place: null, themeId, base, geoBase, reference: [...center], radiusKm, ready: false, destroyed: false };
   const listeners = new Map();
   const emit = (name, detail) => { for (const fn of listeners.get(name) ?? []) fn(detail); };
   const styleOf = () => buildStyle(state.themeId, { base: state.base, ...(state.geoBase ? { geoBase: state.geoBase } : {}), dem: state.dem });
@@ -58,8 +58,8 @@ export function createPremiumMap({ maplibre, container, moonImages = null, theme
 
   let layers = null, observation = null, places = null, horizon = null, water = null;
   const light = () => resolveLight(state.lighting, state.sun, state.moon);
-  const starsNow = () => (state.scene.stars === 'off' || !state.place ? null : { ...state.place, figures: state.scene.stars === 'figures', twinkle: state.scene.twinkle, limit: limitingMagnitude(state.lighting, state.sun, skyBodies(state.lighting, state.sun, state.moon).moon) });
-  const look = () => { const l = light(), t = theme(state.themeId); return { ...skyColors(t, l), dir: l.dir, west: l.west ?? l.dir, sun: l.sun, veil: l.veil, bodies: skyBodies(state.lighting, state.sun, state.moon), stars: starsNow(), moonImages, moonStyle: state.scene.moon, strength: (state.view === 'hazard' ? 0.45 : 1) * Number(state.scene.water), water: rgbOf(t.water) }; };
+  const celestial = createCelestialEngine(() => ({ profile: state.lighting, view: state.view, sun: state.sun, moon: state.moon, place: state.place, options: state.scene }), { moonImages });
+  const look = () => { const l = light(), t = theme(state.themeId); return { ...skyColors(t, l), dir: l.dir, west: l.west ?? l.dir, sun: l.sun, veil: l.veil, strength: (state.view === 'hazard' ? 0.45 : 1) * Number(state.scene.water), water: rgbOf(t.water) }; };
   const addWater = () => {
     // Bei Gelände kostet jede eigene Ebene einen Texturensatz: daher direkt über den Gewässern.
     const order = map.getStyle().layers.map((l) => l.id);
@@ -77,7 +77,7 @@ export function createPremiumMap({ maplibre, container, moonImages = null, theme
       applyLighting();
       observation = createObservation(maplibre, map, state);
       places = createPlaces(maplibre, map, state);
-      horizon = createHorizon(map, look);
+      horizon = createHorizon(map, look, celestial.frame);
       addWater(); applyScene();
       state.ready = true;
       queue.splice(0).forEach((fn) => fn());
@@ -192,12 +192,11 @@ export function createPremiumMap({ maplibre, container, moonImages = null, theme
     get lighting() { return state.lighting; },
     getLight() { const { label, source, altitude, azimuth, dir, exposure } = light(); return { profile: state.lighting, label, source, altitudeDeg: altitude, azimuthDeg: azimuth, dir: [...dir], exposure }; },
     /** Sonne und Mond, soweit sie gerade über dem Horizont stehen; source 'style' = gestalteter Stand ohne gelieferte Zeit. */
-    getSky() { const pick = (b) => b && { altitudeDeg: b.altitudeDeg, azimuthDeg: b.azimuthDeg, source: b.source, ...('illuminated' in b ? { illuminated: b.illuminated, eclipse: b.eclipse ? { magnitude: b.eclipse.magnitude, total: b.eclipse.magnitude >= 1 } : null } : {}) }, { sun, moon } = skyBodies(state.lighting, state.sun, state.moon); const s = starsNow(), sky = s && s.limit !== null && s.limit > -1 ? starField(s.time, s.lngLat) : null, names = s && s.limit !== null && s.limit > -1 ? sky.names.filter((n) => !n.planet).map(({ id, name, azimuthDeg, altitudeDeg }) => ({ id, name, azimuthDeg, altitudeDeg })) : [];
-      return { sun: pick(sun), moon: pick(moon), stars: s && s.limit !== null && s.limit > -1 ? { limitingMagnitude: s.limit, figures: names, planets: sky.planets.map(({ name, altitudeDeg, azimuthDeg, mag }) => ({ name, altitudeDeg, azimuthDeg, magnitude: mag })), shower: sky.shower?.name ?? null, meteors: horizon?.meteors ?? 0 } : null }; },
+    getSky() { return celestial.describe(horizon?.meteors ?? 0); },
     setScene(patch = {}) {
       const next = { ...state.scene, ...patch };
       if (!(next.exaggeration >= 1 && next.exaggeration <= 6)) throw new RangeError('Überhöhung nur von 1 bis 6');
-      next.water = Math.min(1, Math.max(0, Number(next.water))); next.terrain = !!next.terrain; next.shading = !!next.shading; next.twinkle = !!next.twinkle; if (!['off', 'stars', 'figures'].includes(next.stars)) throw new RangeError('stars: off, stars oder figures'); if (!['real', 'blood'].includes(next.moon)) throw new RangeError('moon: real oder blood');
+      next.water = Math.min(1, Math.max(0, Number(next.water))); next.terrain = !!next.terrain; next.shading = !!next.shading; Object.assign(next, celestialOptions(next));
       state.scene = next;
       whenReady(applyScene);
     },
@@ -252,6 +251,7 @@ export function createPremiumMap({ maplibre, container, moonImages = null, theme
       whenReady(() => {
         for (const l of plan.layers) { if (!layers.has(l.id)) continue; if (l.options) layers.setViewOptions(l.id, l.options); layers.setVisible(l.id, l.visible); }
         if (camera && plan.camera) api.setCamera(plan.camera);
+        map.triggerRepaint(); // der Himmel richtet sich nach der Ansicht
         emit('view', plan);
       });
       return plan;
