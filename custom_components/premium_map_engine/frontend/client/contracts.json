@@ -4,245 +4,312 @@
    "engineFault": false,
    "fallback": false,
    "help": "Wird selbst wiederhergestellt; bei Wiederholung weniger Karten öffnen.",
+   "help_en": "Usually recovers by itself; close other 3D tabs if it repeats.",
    "scope": "browser",
    "severity": "warning",
-   "title": "Grafikkontext ging verloren"
+   "title": "Grafikkontext ging verloren",
+   "title_en": "Graphics context lost"
   },
   "browser.unsupported": {
    "engineFault": false,
    "fallback": true,
    "help": "Aktuellen Browser verwenden.",
+   "help_en": "Use a current browser.",
    "scope": "browser",
    "severity": "error",
-   "title": "Browser ist ungeeignet"
+   "title": "Browser ist ungeeignet",
+   "title_en": "Browser not supported"
   },
   "browser.webgl_unavailable": {
    "engineFault": false,
    "fallback": true,
    "help": "Grafikbeschleunigung im Browser einschalten.",
+   "help_en": "Enable hardware acceleration or use another device.",
    "scope": "browser",
    "severity": "error",
-   "title": "WebGL 2 ist nicht verfügbar"
+   "title": "WebGL 2 ist nicht verfügbar",
+   "title_en": "WebGL 2 not available"
   },
   "browser.worker_blocked": {
    "engineFault": false,
    "fallback": true,
    "help": "Inhaltsrichtlinie (worker-src) prüfen.",
+   "help_en": "Check content policy and extensions.",
    "scope": "browser",
    "severity": "error",
-   "title": "Hintergrundprozesse des Browsers sind blockiert"
+   "title": "Hintergrundprozesse des Browsers sind blockiert",
+   "title_en": "Browser blocks workers"
   },
   "budget.exceeded": {
    "engineFault": false,
    "fallback": false,
    "help": "Weniger Karten gleichzeitig oder kleinere Qualitätsstufe.",
+   "help_en": "Close maps or choose a lighter profile.",
    "scope": "browser",
    "severity": "warning",
-   "title": "Ressourcenbudget des Profils ist überschritten"
+   "title": "Ressourcenbudget des Profils ist überschritten",
+   "title_en": "Resource budget exceeded"
   },
   "consumer.heartbeat_lost": {
    "engineFault": false,
    "fallback": false,
    "help": "Fenster wurde geschlossen oder schläft.",
+   "help_en": "The browser window was closed or is asleep.",
    "scope": "consumer",
    "severity": "info",
-   "title": "Browserfenster meldet sich nicht mehr"
+   "title": "Browserfenster meldet sich nicht mehr",
+   "title_en": "Window no longer reports"
   },
   "consumer.version_incompatible": {
    "engineFault": false,
    "fallback": true,
    "help": "Anwendung aktualisieren oder anderes Profil zuordnen.",
+   "help_en": "Update the application or assign another profile.",
    "scope": "consumer",
    "severity": "error",
-   "title": "Version der Anwendung passt nicht zum Profil"
+   "title": "Version der Anwendung passt nicht zum Profil",
+   "title_en": "Application version not covered by the profile"
   },
   "contract.data_incompatible": {
    "engineFault": false,
    "fallback": true,
    "help": "Adapter der Anwendung oder Profil aktualisieren.",
+   "help_en": "Update application or profile.",
    "scope": "contract",
    "severity": "error",
-   "title": "Datenvertrag passt nicht"
+   "title": "Datenvertrag passt nicht",
+   "title_en": "Data contract does not match"
   },
   "core.incompatible": {
    "engineFault": true,
    "fallback": true,
    "help": "Profil mit passendem Verbund wählen.",
+   "help_en": "Use a tested suite.",
    "scope": "core",
    "severity": "error",
-   "title": "Render-Core-Version passt nicht"
+   "title": "Render-Core-Version passt nicht",
+   "title_en": "Engine core does not match a module"
   },
   "core.init_failed": {
    "engineFault": true,
    "fallback": true,
    "help": "Diagnose der Browserinstanz ansehen.",
+   "help_en": "Reload the page; if it persists, export the diagnosis.",
    "scope": "core",
    "severity": "error",
-   "title": "Karte ließ sich nicht starten"
+   "title": "Karte ließ sich nicht starten",
+   "title_en": "Map could not start"
   },
   "feature.missing": {
    "engineFault": false,
    "fallback": false,
    "help": "Anwendung läuft ohne diese Funktion weiter.",
+   "help_en": "The map runs without it.",
    "scope": "profile",
    "severity": "warning",
-   "title": "Funktion ist in diesem Profil nicht freigegeben"
+   "title": "Funktion ist in diesem Profil nicht freigegeben",
+   "title_en": "Desired feature not available"
   },
   "feature.required_missing": {
    "engineFault": false,
    "fallback": true,
    "help": "Profil mit dieser Funktion zuordnen.",
+   "help_en": "Assign a profile that contains it.",
    "scope": "profile",
    "severity": "error",
-   "title": "Unverzichtbare Funktion fehlt im Profil"
+   "title": "Unverzichtbare Funktion fehlt im Profil",
+   "title_en": "Required feature missing"
   },
   "module.damaged": {
    "engineFault": true,
    "fallback": true,
    "help": "Unter „Wiederherstellung“ aus dem Paket ersetzen.",
+   "help_en": "Repair it under “Recovery”.",
    "scope": "module",
    "severity": "error",
-   "title": "Modul ist beschädigt"
+   "title": "Modul ist beschädigt",
+   "title_en": "Module is damaged"
   },
   "module.dependency_missing": {
    "engineFault": true,
    "fallback": true,
    "help": "Benötigtes Modul im Profil einschalten.",
+   "help_en": "Enable the required module or remove the feature.",
    "scope": "module",
    "severity": "error",
-   "title": "Abhängigkeit eines Moduls fehlt"
+   "title": "Abhängigkeit eines Moduls fehlt",
+   "title_en": "Module dependency missing"
   },
   "module.load_failed": {
    "engineFault": true,
    "fallback": true,
    "help": "Netzwerk, Inhaltsrichtlinie und Browser prüfen.",
+   "help_en": "Check network and browser, then retry.",
    "scope": "module",
    "severity": "error",
-   "title": "Modul ließ sich im Browser nicht laden"
+   "title": "Modul ließ sich im Browser nicht laden",
+   "title_en": "Module could not be loaded"
   },
   "module.missing": {
    "engineFault": true,
    "fallback": true,
    "help": "Unter „Wiederherstellung“ aus dem Paket ergänzen.",
+   "help_en": "Restore it under “Recovery”.",
    "scope": "module",
    "severity": "error",
-   "title": "Modul fehlt im Versionspool"
+   "title": "Modul fehlt im Versionspool",
+   "title_en": "Module missing in the version pool"
   },
   "pme.api_incompatible": {
    "engineFault": false,
    "fallback": true,
    "help": "Anwendung oder PME aktualisieren.",
+   "help_en": "Update the older side.",
    "scope": "contract",
    "severity": "error",
-   "title": "Schnittstellenversion passt nicht"
+   "title": "Schnittstellenversion passt nicht",
+   "title_en": "Interface versions do not match"
   },
   "pme.not_installed": {
    "engineFault": false,
    "fallback": true,
    "help": "Integration installieren oder den bisherigen Renderer weiter nutzen.",
+   "help_en": "Set up the integration or keep using the application's own map.",
    "scope": "platform",
    "severity": "error",
-   "title": "PME ist nicht installiert"
+   "title": "PME ist nicht installiert",
+   "title_en": "Premium Map Engine is not installed"
   },
   "pme.request_invalid": {
    "engineFault": false,
    "fallback": true,
    "help": "Client-Version der Anwendung prüfen.",
+   "help_en": "The application sent invalid data. Update the application or the integration.",
    "scope": "contract",
    "severity": "error",
-   "title": "Anfrage entspricht nicht dem Vertrag"
+   "title": "Anfrage entspricht nicht dem Vertrag",
+   "title_en": "Request not understood"
   },
   "pme.unavailable": {
    "engineFault": false,
    "fallback": true,
    "help": "Integration laden oder neu starten; die Anwendung nutzt solange ihren bisherigen Renderer.",
+   "help_en": "Check whether the integration is loaded, then retry.",
    "scope": "platform",
    "severity": "error",
-   "title": "PME ist gerade nicht verfügbar"
+   "title": "PME ist gerade nicht verfügbar",
+   "title_en": "Premium Map Engine does not respond"
   },
   "profile.combination_unverified": {
    "engineFault": false,
    "fallback": true,
    "help": "Nur geprüfte Verbünde verwenden.",
+   "help_en": "Use a revision that belongs to a tested suite.",
    "scope": "profile",
    "severity": "error",
-   "title": "Modulkombination ist nicht als verträglich nachgewiesen"
+   "title": "Modulkombination ist nicht als verträglich nachgewiesen",
+   "title_en": "Module combination was never tested"
   },
   "profile.damaged": {
    "engineFault": false,
    "fallback": true,
    "help": "Frühere Revision wiederherstellen.",
+   "help_en": "Roll back or restore the profile from a snapshot.",
    "scope": "profile",
    "severity": "error",
-   "title": "Profilrevision ist verändert oder beschädigt"
+   "title": "Profilrevision ist verändert oder beschädigt",
+   "title_en": "Profile manifest was altered"
   },
   "profile.incompatible": {
    "engineFault": false,
    "fallback": true,
    "help": "Der Anwendung ein passendes Profil zuordnen.",
+   "help_en": "Assign a profile made for this application.",
    "scope": "profile",
    "severity": "error",
-   "title": "Profil ist für diese Anwendung nicht vorgesehen"
+   "title": "Profil ist für diese Anwendung nicht vorgesehen",
+   "title_en": "Profile does not fit the application"
   },
   "profile.unknown": {
    "engineFault": false,
    "fallback": true,
    "help": "Profil in der Verwaltung zuordnen.",
+   "help_en": "Assign an existing profile to the application.",
    "scope": "profile",
    "severity": "error",
-   "title": "Profil ist unbekannt"
+   "title": "Profil ist unbekannt",
+   "title_en": "Profile not found"
   },
   "renderer.fallback_active": {
    "engineFault": false,
    "fallback": false,
    "help": "Grund steht beim jeweiligen Eintrag.",
+   "help_en": "See the reason next to it.",
    "scope": "consumer",
    "severity": "warning",
-   "title": "Rückfallrenderer ist aktiv"
+   "title": "Rückfallrenderer ist aktiv",
+   "title_en": "Application uses its own map"
   },
   "storage.write_failed": {
    "engineFault": false,
    "fallback": false,
    "help": "Speicherplatz prüfen; der vorige Stand gilt weiter.",
+   "help_en": "Check free space and permissions.",
    "scope": "platform",
    "severity": "error",
-   "title": "Zustand ließ sich nicht speichern"
+   "title": "Zustand ließ sich nicht speichern",
+   "title_en": "Storage not writable"
   },
   "update.aborted": {
    "engineFault": false,
    "fallback": false,
    "help": "Der vorige Stand gilt weiter. Erneut versuchen.",
+   "help_en": "The previous state stays active. Retry under “Recovery”.",
    "scope": "platform",
    "severity": "warning",
-   "title": "Aktualisierung wurde abgebrochen"
+   "title": "Aktualisierung wurde abgebrochen",
+   "title_en": "Update aborted"
   },
   "weather.missing": {
    "engineFault": false,
    "fallback": false,
    "help": "Wetterquelle prüfen. Das ist kein Fehler der PME.",
+   "help_en": "Not an engine fault. Check the application's data source.",
    "scope": "weather",
    "severity": "info",
-   "title": "Wetterdaten fehlen"
+   "title": "Wetterdaten fehlen",
+   "title_en": "No weather data"
   },
   "weather.source_disabled": {
    "engineFault": false,
    "fallback": false,
    "help": "In der Anwendung oder im WeatherRouter einschalten. Das ist kein Fehler der PME.",
+   "help_en": "Switch it on in the application if wanted.",
    "scope": "weather",
    "severity": "info",
-   "title": "Wetterquelle ist abgeschaltet"
+   "title": "Wetterquelle ist abgeschaltet",
+   "title_en": "Weather source is switched off"
   },
   "weather.stale": {
    "engineFault": false,
    "fallback": false,
    "help": "Wetterquelle prüfen. Das ist kein Fehler der PME.",
+   "help_en": "Not an engine fault. Check the data source.",
    "scope": "weather",
    "severity": "warning",
-   "title": "Wetterdaten sind veraltet"
+   "title": "Wetterdaten sind veraltet",
+   "title_en": "Weather data is outdated"
   }
  },
  "consumers": {
   "gewitterradar": {
+   "basis": {
+    "commit": "27b3996779dc",
+    "manifest": "0.25.232",
+    "state": "DEV",
+    "text": "V4.14.46 DEV (feature/v4.14-monitored-areas, 27b3996), noch in Entwicklung",
+    "version": "4.14.46"
+   },
    "default": "GR-STABLE",
    "domains": [
     "gewitterradar"
@@ -259,6 +326,13 @@
    "title": "Premium Map Laboratory"
   },
   "weather_station_premium": {
+   "basis": {
+    "commit": "182ba4a",
+    "manifest": "3.8.65",
+    "state": "DEV",
+    "text": "3.8.65 DEV (WSP-3.8.xx, 182ba4a)",
+    "version": "3.8.65"
+   },
    "default": "WSP-STABLE",
    "domains": [
     "weather_station_premium"
@@ -293,7 +367,7 @@
    "title": "Mondfinsternis"
   },
   "celestial.meteors": {
-   "state": "experimental",
+   "state": "released",
    "title": "Sternschnuppen"
   },
   "celestial.stars": {
@@ -358,7 +432,7 @@
    "title": "Gewässerabschnitte"
   },
   "lightning.atmospheric": {
-   "state": "experimental",
+   "state": "released",
    "title": "Atmosphärische Blitze"
   },
   "lightning.clusters": {
@@ -406,7 +480,7 @@
    "title": "Temperaturfeld"
   },
   "terrain.relief3d": {
-   "state": "released",
+   "state": "experimental",
    "title": "Gelände in 3D"
   },
   "terrain.water": {

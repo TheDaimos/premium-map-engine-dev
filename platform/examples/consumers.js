@@ -3,7 +3,7 @@
 
 /** GewitterRadar: braucht Cluster und Einzelblitze, alles andere ist willkommen. */
 export const GEWITTERRADAR = {
-  consumer: { id: 'gewitterradar', version: '0.25.186' }, instance: { id: 'beispiel-gr', kind: 'card' }, required: ['core.map', 'lightning.clusters', 'data.gewitterradar'],
+  consumer: { id: 'gewitterradar', version: '4.14.46' }, instance: { id: 'beispiel-gr', kind: 'card' }, required: ['core.map', 'lightning.clusters', 'data.gewitterradar'],
   optional: ['lightning.strikes', 'lightning.event_flash', 'lightning.atmospheric', 'atmosphere.clouds', 'hazard.areas', 'precipitation.radar_tiles'], dataContracts: { 'pme.layers': [1], 'weather_router.consumer': [1] },
 };
 /** Weather Station Premium: braucht die Karte und den Weather-Station-Adapter. */

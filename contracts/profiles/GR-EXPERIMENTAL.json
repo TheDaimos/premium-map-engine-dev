@@ -44,7 +44,7 @@
   "view": "classic",
   "quality": "auto",
   "motion": "calm",
-  "terrain": false
+  "terrain": true
  },
  "views": {
   "default": "classic",
@@ -63,7 +63,7 @@
   "pixelRatio": 2
  },
  "consumers": {
-  "gewitterradar": ">=0.25.0 <2.0.0"
+  "gewitterradar": ">=4.13.0 <6.0.0"
  },
  "dataContracts": {
   "pme.layers": [

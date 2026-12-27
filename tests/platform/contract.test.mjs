@@ -23,7 +23,7 @@ test('Browser und Integration bauen dasselbe Profil', async () => {
 test('Ungültige Anfragen', () => { for (const bad of [null, {}, { ...v.handshakes[0].request, consumer: { id: '../x', version: '1' } }, { ...v.handshakes[0].request, api: [] }]) assert.throws(() => checkRequest(bad)); });
 
 const platform = { suites: Object.values(v.suites), profiles: ['GR-STABLE', 'GR-DEV', 'WSP-STABLE'].map((p) => read(`../../contracts/profiles/${p}.json`)), features, codes, consumers: read('../../contracts/consumers.json').consumers };
-const local = () => createLocalHost(platform, 'https://example.org/pme/'), gr = { consumer: { id: 'gewitterradar', version: '0.25.186' } };
+const local = () => createLocalHost(platform, 'https://example.org/pme/'), gr = { consumer: { id: 'gewitterradar', version: '4.14.46' } };
 test('Client wirft nie und nennt den Grund', async () => {
   const host = await local(), try_ = async (faults) => { Object.assign(host.faults, faults); const c = await connectPme(host, gr, { handshakeTimeout: 200 }); await c.dispose(); return c.fallback.reason; };
   assert.equal(await try_({ notInstalled: true }), 'pme.not_installed');
@@ -33,6 +33,10 @@ test('Client wirft nie und nennt den Grund', async () => {
   assert.equal(await try_({ missing: [], mixed: true }), 'profile.combination_unverified');
   assert.equal(await try_({ mixed: false, profileDamaged: true }), 'profile.damaged');
   assert.equal(await try_({ profileDamaged: false }), null);
+});
+test('Entwicklungsstand 4.14 von GewitterRadar wird angenommen, 5.0 nur in DEV, die Manifestnummer nie', async () => {
+  const host = await local(), ask = async (version, profile) => { const c = await connectPme(host, { consumer: { id: 'gewitterradar', version }, profile }); await c.dispose(); return c.fallback.reason; };
+  for (const [version, profile, want] of [['4.14.46', 'GR-STABLE', null], ['4.13.7', 'GR-STABLE', null], ['4.14.1-dev', 'GR-DEV', null], ['5.0.0-dev', 'GR-DEV', null], ['5.0.0-dev', 'GR-STABLE', 'consumer.version_incompatible'], ['0.25.232', 'GR-DEV', 'consumer.version_incompatible']]) assert.equal(await ask(version, profile), want, `${version} ${profile}`);
 });
 test('Zwei Anwendungen, zwei Verbünde, getrennte Sitzungen', async () => {
   const host = await local(); host.assignments.set('gewitterradar', 'GR-DEV');

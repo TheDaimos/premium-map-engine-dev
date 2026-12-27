@@ -10,6 +10,7 @@
   "atmosphere.rain_curtains",
   "base.offline",
   "celestial.eclipse",
+  "celestial.meteors",
   "celestial.stars",
   "celestial.sun_moon",
   "core.fallback2d",
@@ -23,6 +24,7 @@
   "hazard.areas",
   "hydrology.gauges",
   "hydrology.sections",
+  "lightning.atmospheric",
   "lightning.clusters",
   "lightning.event_flash",
   "lightning.strikes",
@@ -31,7 +33,6 @@
   "synoptic.fronts",
   "synoptic.pressure",
   "synoptic.temperature",
-  "terrain.relief3d",
   "terrain.water",
   "time.travel",
   "wind.arrows",
@@ -42,7 +43,7 @@
   "view": "storm3d",
   "quality": "auto",
   "motion": "calm",
-  "terrain": true
+  "terrain": false
  },
  "views": {
   "default": "storm3d",

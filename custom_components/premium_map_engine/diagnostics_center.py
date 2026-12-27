@@ -164,7 +164,7 @@ def _consumers(rt: Any, installed: dict[str, Any]) -> list[dict[str, Any]]:
         if lost:
             checks.append({"id": "heartbeat", "title": "Verstummte Fenster", "status": "inactive", "code": "consumer.heartbeat_lost", "detail": str(len(lost))})
         assigned = rt.manager().resolve(name, "", None)
-        out.append(group("D", name, known["title"], checks, profile=assigned, version=str(found.version or "") if found else next((s["version"] for s in active), None), installed=bool(found), configured=bool(entries), active=len(active)))
+        out.append(group("D", name, known["title"], checks, profile=assigned, version=str(found.version or "") if found else next((s["version"] for s in active), None), reported=sorted({s["version"] for s in active}), basis=known.get("basis", {}).get("text"), installed=bool(found), configured=bool(entries), active=len(active)))
     return out
 
 
@@ -253,7 +253,7 @@ async def build_export(rt: Any) -> dict[str, Any]:
         "profiles": [{**{k: v for k, v in manager.summary(p).items() if k not in ("title", "consumers")}, "digest": manager.revision(p)["digest"][:16]} for p in rt.state["profiles"]],
         "modules": [{"id": m["id"], "version": m["version"], "digest": m["digest"][:16]} for m in rt.pool.modules.values()],
         "suites": [{"id": s["id"], "tree": s["tree"], "commit": s["commit"]} for s in rt.pool.suites.values()],
-        "consumers": [{"id": g["id"], "version": g["version"], "profile": g["profile"], "installed": g["installed"], "configured": g["configured"], "active": g["active"]} for g in groups if g["level"] == "D"],
+        "consumers": [{"id": g["id"], "version": g["version"], "reported": g["reported"], "basis": g["basis"], "profile": g["profile"], "installed": g["installed"], "configured": g["configured"], "active": g["active"]} for g in groups if g["level"] == "D"],
         "sessions": [{
             "id": ident(s["session"]), "instance": ident(s["instance"]), "consumer": consumer(s["consumer"]), "version": s["version"], "client": s["client"], "phase": s["phase"], "state": s["state"], "status": s["status"],
             "profile": s["assigned"] and {k: s["assigned"][k] for k in ("id", "revision", "digest")}, "metrics": s["metrics"], "codes": [{"code": c["code"], "detail": text(c["detail"])} for c in s["codes"]],

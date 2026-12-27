@@ -8,7 +8,14 @@
     "gewitterradar"
    ],
    "default": "GR-STABLE",
-   "fallback": "eigener Leaflet-Renderer"
+   "fallback": "eigener Leaflet-Renderer",
+   "basis": {
+    "version": "4.14.46",
+    "state": "DEV",
+    "commit": "27b3996779dc",
+    "manifest": "0.25.232",
+    "text": "V4.14.46 DEV (feature/v4.14-monitored-areas, 27b3996), noch in Entwicklung"
+   }
   },
   "weather_station_premium": {
    "title": "Weather Station Premium",
@@ -17,7 +24,14 @@
     "weather_station_premium"
    ],
    "default": "WSP-STABLE",
-   "fallback": "eigene MapLibre-Karte"
+   "fallback": "eigene MapLibre-Karte",
+   "basis": {
+    "version": "3.8.65",
+    "state": "DEV",
+    "commit": "182ba4a",
+    "manifest": "3.8.65",
+    "text": "3.8.65 DEV (WSP-3.8.xx, 182ba4a)"
+   }
   },
   "pme_laboratory": {
    "title": "Premium Map Laboratory",
@@ -26,5 +40,6 @@
    "default": "LAB-STABLE",
    "fallback": "Hinweistext"
   }
- }
+ },
+ "comment": "version im Handshake ist die Produktversion der Karte (GewitterRadar: 4.14.46), nicht die Nummer im HA-Manifest (0.25.232). basis = Stand, gegen den PME gelesen und geprüft hat."
 }

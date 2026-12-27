@@ -44,7 +44,7 @@
   "view": "radar",
   "quality": "auto",
   "motion": "calm",
-  "terrain": false
+  "terrain": true
  },
  "views": {
   "default": "radar",

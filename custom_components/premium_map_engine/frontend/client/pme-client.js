@@ -123,9 +123,9 @@ export async function connectPme(host, request, options = {}) {
       const fail = (code, detail = '') => { destroy(); phase = 'failed'; mark(code, detail); return Object.assign(new Error(code), { code }); };
       try { target.append(frame); await withTimeout(t.engine.ensureStyles(root, t.styles), loadTimeout, 'module.load_failed'); } catch (e) { throw fail('module.load_failed', e?.message ?? ''); }
       root.append(stage);
-      const look = answer.rendering, dem = mapOptions.dem !== undefined || !gl ? undefined : await terrainOf(api.has('terrain.relief3d') ? answer.delivery.terrain : null), common = { container: stage, geoBase: t.geoBase, ...(look.theme ? { themeId: look.theme } : {}), ...mapOptions };
+      const look = answer.rendering, dem = mapOptions.dem !== undefined || !gl ? undefined : await terrainOf(api.has('terrain.relief3d') ? answer.delivery.terrain : null), common = { container: stage, geoBase: t.geoBase, ...(look.theme ? { themeId: look.theme } : {}), ...(answer.budgets.pixelRatio ? { pixelRatio: Math.min(devicePixelRatio || 1, answer.budgets.pixelRatio) } : {}), ...mapOptions };
       try {
-        if (!gl) { map = t.engine.createFallbackMap(common); simple = true; } else map = t.engine.createPremiumMap({ maplibre: t.maplibre, ...common, ...(dem ? { dem } : {}), scene: allowScene(mapOptions.scene ?? {}, api.has) });
+        if (!gl) { map = t.engine.createFallbackMap(common); simple = true; } else map = t.engine.createPremiumMap({ maplibre: t.maplibre, ...common, ...(dem ? { dem } : {}), scene: allowScene({ terrain: !!look.terrain, ...mapOptions.scene }, api.has) });
       } catch (e) { throw fail('core.init_failed', e?.message ?? ''); }
       const guarded = guard(map, api.has, answer, (feature) => { mark('feature.missing', feature); emit('feature', feature); });
       if (gl) {
@@ -182,9 +182,9 @@ const LAYER_FEATURE = { lightning: 'lightning.clusters', clouds: 'atmosphere.clo
 
 /** Karte mit Profilgrenzen: Nicht freigegebene Ebenen werden übergangen und gemeldet, nie mit einem Fehler beantwortet. */
 export function guard(map, has, answer, refused) {
-  const skipped = new Set(), types = new Map(), limit = (type, options = {}) => (type !== 'lightning' ? options : { ...options, ...(has('lightning.atmospheric') ? {} : { atmosphere: false }), ...(has('lightning.event_flash') ? {} : { events: false }) });
+  const skipped = new Set(), types = new Map(), look = answer.rendering ?? {}, limit = (type, options = {}) => (type !== 'lightning' ? options : { ...options, ...(has('lightning.atmospheric') ? {} : { atmosphere: false }), ...(has('lightning.event_flash') ? {} : { events: false }) });
   const own = {
-    addLayer(id, spec) { const f = LAYER_FEATURE[spec?.type]; if (f && !has(f)) { skipped.add(id); refused(f); return undefined; } skipped.delete(id); types.set(id, spec?.type); return map.addLayer(id, { ...spec, options: limit(spec?.type, spec?.options) }); },
+    addLayer(id, spec) { const f = LAYER_FEATURE[spec?.type]; if (f && !has(f)) { skipped.add(id); refused(f); return undefined; } skipped.delete(id); types.set(id, spec?.type); return map.addLayer(id, { ...spec, options: { ...(spec?.type === 'clouds' ? JSON.parse(JSON.stringify({ motion: look.motion, quality: look.quality })) : {}), ...limit(spec?.type, spec?.options) } }); },
     applyView(id, o) { if (answer.views.allowed && !answer.views.allowed.includes(id)) { refused('core.views'); return undefined; } return map.applyView(id, o); },
     setScene(patch) { return map.setScene(allowScene(patch, has)); },
   };

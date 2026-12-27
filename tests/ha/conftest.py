@@ -70,7 +70,7 @@ def ask(hass, hass_ws_client, entry):
     return run
 
 
-def request(consumer="gewitterradar", version="0.25.186", session="s1", instance="karte-1", **more):
+def request(consumer="gewitterradar", version="4.14.46", session="s1", instance="karte-1", **more):
     return {"schema": "pme.handshake.request.v1", "consumer": {"id": consumer, "version": version}, "instance": {"id": instance, "session": session, "kind": "card"}, "api": [1], "client": {"version": "0.10.0-dev"}, **more}
 
 

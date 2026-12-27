@@ -40,7 +40,7 @@
   },
   "celestial.meteors": {
    "title": "Sternschnuppen",
-   "state": "experimental"
+   "state": "released"
   },
   "lightning.clusters": {
    "title": "Blitz-Cluster",
@@ -59,7 +59,7 @@
   },
   "lightning.atmospheric": {
    "title": "Atmosphärische Blitze",
-   "state": "experimental"
+   "state": "released"
   },
   "atmosphere.clouds": {
    "title": "Wolken",
@@ -135,7 +135,7 @@
   },
   "terrain.relief3d": {
    "title": "Gelände in 3D",
-   "state": "released"
+   "state": "experimental"
   },
   "terrain.water": {
    "title": "Wasserglanz",

@@ -28,8 +28,8 @@ async def test_two_consumers_two_profiles(ask):
 
 
 async def test_degraded_and_fallback(ask):
-    soft = await ask("consumer/handshake", request=request(session="1", optional=["celestial.meteors", "zukunft.erde3d"]))
-    assert soft["status"] == "degraded" and set(soft["features"]["missing"]) == {"celestial.meteors", "zukunft.erde3d"} and soft["delivery"]
+    soft = await ask("consumer/handshake", request=request(session="1", optional=["terrain.relief3d", "zukunft.erde3d"]))
+    assert soft["status"] == "degraded" and set(soft["features"]["missing"]) == {"terrain.relief3d", "zukunft.erde3d"} and soft["delivery"]
     hard = await ask("consumer/handshake", request=request(session="2", required=["zukunft.erde3d"]))
     assert hard["status"] == "fallback" and hard["fallback"]["reason"] == "feature.required_missing"
     assert (await ask("consumer/handshake", request=request(session="3", version="0.1.0")))["fallback"]["reason"] == "consumer.version_incompatible"

@@ -12,7 +12,7 @@ async def test_seeds_never_accepted(runtime):
         assert detail["status"] in ("DEV", "REVIEW") and detail["policy"] == "manual" and not detail["problems"]
     stable = [runtime.manager().revision(f"{f}-STABLE") for f in ("GR", "WSP", "LAB")]
     assert {p["suite"] for p in stable} == {"0.9.2-dev"}
-    assert "celestial.meteors" not in stable[0]["features"], "Experimentelles gehört nicht in STABLE"
+    assert "celestial.meteors" in stable[0]["features"] and "terrain.relief3d" not in stable[0]["features"], "Experimentelles gehört nicht in STABLE"
 
 
 async def test_revision_lifecycle(runtime, ask):
