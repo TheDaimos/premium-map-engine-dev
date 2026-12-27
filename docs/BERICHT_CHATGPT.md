@@ -45,7 +45,7 @@ Zuerst war `main` (4.13.7) gelesen worden. Christian wies auf den Entwicklungsst
 | Labor ohne Home Assistant, acht Störungen, Rückkehr | 0 Fehler |
 | Amtliche Prüfung `hassfest` | bestanden |
 | Unit-Tests der Engine, Clusterparität | 122/122, 19/19 |
-| Vollständige Regression der Darstellung | @@CI@@ |
+| Vollständige Regression der Darstellung | alle 13 Prüfreihen grün, dazu Firefox und WebKit unter Linux ([CI-Lauf 52180347046](https://github.com/TheDaimos/premium-map-engine-dev/actions/runs/52180347046); dort scheiterte nur die Einrichtung der neuen Home-Assistant-Umgebung, behoben in [Lauf 52183453660](https://github.com/TheDaimos/premium-map-engine-dev/actions/runs/52183453660)). Der Engine-Code ist seither unverändert |
 
 Unterwegs gefunden und behoben: Kennung einer fremden Anwendung stand im Export; eine Prüfdatei legte die CI lahm; eine zurückgerollte Revision wurde wieder als Neuerung angeboten.
 

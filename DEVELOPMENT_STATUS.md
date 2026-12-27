@@ -9,7 +9,7 @@
 | `tests/ha/live.py` | eigener Home-Assistant-Prozess mit Browser: Paket, Verwaltung, Testkarte, zwei nachgestellte Anwendungen, Neustart, Entfernen | 0 Fehler |
 | `tests/browser/plattform.py` | Labor ohne Home Assistant: acht Störungen, Rückfall, Rückkehr, Vorschau | 0 Fehler |
 | `hassfest` | amtliche Prüfung der Integrationsdateien | bestanden |
-| alle bisherigen Prüfreihen | vollständige Regression der Engine | siehe Bericht |
+| alle bisherigen Prüfreihen | vollständige Regression der Engine, CI-Lauf 52180347046 | 0 Fehler |
 
 **Nicht geprüft:** VM109, HACS, DRA, GewitterRadar und Weather Station im Betrieb, echte Geräte mit der Verwaltung.
 
