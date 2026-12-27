@@ -65,8 +65,9 @@ jobs:
       - uses: actions/setup-python@v5
         with: { python-version: '3.14' }
       - run: |
-          pip install uv && uv pip install --system -r tests/ha/requirements.txt
-          playwright install --with-deps chromium
+          pip install uv && uv venv /tmp/ha && . /tmp/ha/bin/activate  # Home Assistant lädt fehlende Teile nur in eine eigene Umgebung nach
+          uv pip install -r tests/ha/requirements.txt && playwright install --with-deps chromium
+          echo "/tmp/ha/bin" >> "$GITHUB_PATH"; echo "VIRTUAL_ENV=/tmp/ha" >> "$GITHUB_ENV"
       - name: Paket passt zum Quellstand
         run: python scripts/build_platform.py --check && python scripts/build_platform.py
       - name: Prüfungen im Home-Assistant-Kern
