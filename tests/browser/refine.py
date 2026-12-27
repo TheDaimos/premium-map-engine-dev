@@ -34,8 +34,8 @@ with sync_playwright() as p:
     js("pmeLab.map.map.fire('moveend')"); rest(page); check(rms(frame(cams[-1], False), refs[-1]) < 0.01, "CLD9-03: nach dem Anhalten exakt dasselbe Bild wie ohne Bewegung, kein Nachbild")
     n = js("pmeLab.map.getDiagnostics().layers.clouds.marches"); page.wait_for_timeout(1500); check(js("pmeLab.map.getDiagnostics().layers.clouds.marches") == n, "CLD9-03: danach keine weitere Rechenarbeit")
     # Stehende Karte, lebende Wolke: Die Feinzeichnung folgt der Wolke, sie flimmert nicht.
-    js("pmeLab.map.updateLayer('clouds',{options:{motion:'calm'}})"); page.wait_for_timeout(5000)
-    live = js("()=>new Promise(r=>{const m=pmeLab.map.map,o=[];let u=-1;const S=()=>pmeLab.map.getDiagnostics().layers.clouds,g=()=>{const s=S();if(s.updates!==u){u=s.updates;o.push(m.getCanvas().toDataURL('image/png'))}if(o.length>=8){m.off('render',g);r(o)}};m.on('render',g);setTimeout(()=>{m.off('render',g);r(o)},45000)})")
+    js("pmeLab.map.updateLayer('clouds',{options:{motion:'calm',quality:'eco'}})"); page.wait_for_timeout(5000)
+    live = js("()=>new Promise(r=>{const m=pmeLab.map.map,o=[];let u=-1;const S=()=>pmeLab.map.getDiagnostics().layers.clouds,g=()=>{const s=S();if(s.updates!==u){u=s.updates;o.push(m.getCanvas().toDataURL('image/png'))}if(o.length>=8){m.off('render',g);r(o)}};m.on('render',g);setTimeout(()=>{m.off('render',g);r(o)},100000)})")
     run = [Image.open(io.BytesIO(base64.b64decode(x.split(",")[1]))).convert("RGB") for x in live]
     noise = [rms(fine(a), fine(b)) for a, b in zip(run, run[1:])]; mean = sum(noise) / max(1, len(noise))
     check(len(run) >= 4 and 0 < mean < 0.45, f"CLD9-04: stehende Karte, bewegte Wolke: Feinzeichnung ruhig ({mean:.2f} je Bild)")

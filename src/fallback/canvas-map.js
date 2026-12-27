@@ -91,6 +91,7 @@ export function createFallbackMap({ container: target, themeId = 'mitternacht', 
     setReference(p) { state.reference = [...assertLngLat(p)]; draw(); },
     setObservationRadius(km) { if (!(km > 0 && km <= 2000)) throw new RangeError(`Radius außerhalb 0–2000 km: ${km}`); state.radii.observation = km; draw(); },
     setRadii(r = {}) { Object.assign(state.radii, Object.fromEntries(Object.entries(r).filter(([k]) => k in state.radii))); draw(); },
+    getSky: () => ({ sun: null, moon: null }), // die Ersatzkarte hat keinen Himmel
     setLighting(l) { state.lighting = l; draw(); }, setTheme(id) { theme(id); state.themeId = id; draw(); emit('theme', id); },
     addLayer(id, spec) { manager.add(id, spec); records.set(id, { id, type: spec.type, data: spec.data, options: { ...spec.options }, visible: spec.visible !== false, opacity: spec.opacity ?? 1 }); draw(); emit('layers', api.listLayers()); },
     updateLayer(id, { data, options, meta } = {}) { manager.update(id, { meta }); const r = records.get(id); if (data !== undefined) r.data = data; if (options) r.options = { ...r.options, ...options }; draw(); },

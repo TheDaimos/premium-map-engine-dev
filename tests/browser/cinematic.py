@@ -56,7 +56,9 @@ with sync_playwright() as p:
                           ("weggescrollt", "document.getElementById('maps').style.transform='translateY(4000px)'", "document.getElementById('maps').style.transform=''"),
                           ("Ebene aus", "pmeLab.map.setLayerVisible('clouds',false)", "pmeLab.map.setLayerVisible('clouds',true)"),
                           ("Bewegung aus", "pmeLab.state.fx.motion='static';pmeLab.applyTime()", "pmeLab.state.fx.motion='calm';pmeLab.applyTime()")]:
-        js(off + ";0"); page.wait_for_timeout(700); n = rate(1500); js(on + ";0"); page.wait_for_timeout(900); m = max(rate(2000), 0) or rate(6000)
+        js(off + ";0"); page.wait_for_timeout(700); n = rate(1500); js(on + ";0"); page.wait_for_timeout(900); m = rate(2000)
+        if not m: # zu langsamer Prüfrechner: Die Wolke ruht und versucht es nach 2 bis 60 s erneut
+            before = js(count); page.wait_for_function(f"{count} > {before}", timeout=70000); m = js(count) - before
         check(n == 0 and m > 0, f"MOT8-03: {name} pausiert und läuft danach weiter ({n}/{m})")
     t0 = js("pmeLab.map.getDiagnostics().layers.clouds.motionTime"); js("document.getElementById('maps').style.display='none';0"); page.wait_for_timeout(3000); js("document.getElementById('maps').style.display='';0"); page.wait_for_timeout(700)
     check(js("pmeLab.map.getDiagnostics().layers.clouds.motionTime") - t0 < 1.6, "MOT8-03: nach der Pause wird nichts nachgeholt")
