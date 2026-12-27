@@ -13,7 +13,7 @@ const vector = (altitude, azimuth) => [Math.sin(azimuth * RAD) * Math.cos(altitu
 const blend = (a, b, t) => (Array.isArray(a) ? a.map((v, i) => v + (b[i] - v) * t) : typeof a === 'number' ? a + (b - a) * t : t < 0.5 ? a : b);
 const STOPS = [[-9, 'night'], [0, 'dusk'], [15, 'golden'], [34, 'day']];
 
-export function resolveLight(profile = 'day', sun = null) {
+export function resolveLight(profile = 'day', sun = null, moonBody = null) {
   const known = sun && Number.isFinite(sun.altitudeDeg) && Number.isFinite(sun.azimuthDeg), own = LIGHT_PROFILES[profile] ?? LIGHT_PROFILES.day;
   if (!known) return { ...own, exposure: 1, source: 'style', dir: vector(Math.max(12, own.altitude), own.azimuth) }; // sehr flaches Licht gäbe endlose Schatten
   const h = sun.altitudeDeg;
@@ -21,17 +21,49 @@ export function resolveLight(profile = 'day', sun = null) {
   let i = 0; while (i < STOPS.length - 2 && h > STOPS[i + 1][0]) i++;
   const [h0, a] = STOPS[i], [h1, b] = STOPS[i + 1], t = Math.min(1, Math.max(0, (h - h0) / (h1 - h0))), p = {};
   for (const k of Object.keys(own)) p[k] = blend(LIGHT_PROFILES[a][k], LIGHT_PROFILES[b][k], t);
-  const moon = Math.min(1, Math.max(0, (-h - 3) / 6)), day = vector(Math.max(12, h), sun.azimuthDeg), night = vector(LIGHT_PROFILES.night.altitude, LIGHT_PROFILES.night.azimuth), d = blend(day, night, moon), n = Math.hypot(...d) || 1;
+  const moon = Math.min(1, Math.max(0, (-h - 3) / 6)), day = vector(Math.max(12, h), sun.azimuthDeg), lamp = moonBody?.altitudeDeg > 5 ? { altitude: Math.min(50, Math.max(20, moonBody.altitudeDeg)), azimuth: moonBody.azimuthDeg } : LIGHT_PROFILES.night, night = vector(lamp.altitude, lamp.azimuth), d = blend(day, night, moon), n = Math.hypot(...d) || 1;
   return { ...p, exposure: 1, source: 'caller', altitude: h, azimuth: sun.azimuthDeg, dir: d.map((v) => v / n) };
 }
 
-/** Sonnenstand (Näherung, rund 0,1°). */
-export function sunAt(time, [lon, lat]) {
-  const d = new Date(time).getTime() / 864e5 - 10957.5, g = (357.529 + 0.98560028 * d) * RAD, q = 280.459 + 0.98564736 * d, L = (q + 1.915 * Math.sin(g) + 0.02 * Math.sin(2 * g)) * RAD, e = (23.439 - 3.6e-7 * d) * RAD;
-  if (!Number.isFinite(d)) throw new TypeError('Zeit ungültig');
-  const ra = Math.atan2(Math.cos(e) * Math.sin(L), Math.cos(L)), dec = Math.asin(Math.sin(e) * Math.sin(L)), hour = ((18.697374558 + 24.06570982441908 * d) * 15 + lon) * RAD - ra, f = lat * RAD;
+const days = (time) => { const d = new Date(time).getTime() / 864e5 - 10957.5; if (!Number.isFinite(d)) throw new TypeError('Zeit ungültig'); return d; };
+/** Ekliptik (Bogenmaß) → Höhe und Richtung am Ort. */
+function horizontal(d, L, B, [lon, lat]) {
+  const e = (23.439 - 3.6e-7 * d) * RAD, dec = Math.asin(Math.sin(B) * Math.cos(e) + Math.cos(B) * Math.sin(e) * Math.sin(L)), ra = Math.atan2(Math.sin(L) * Math.cos(e) - Math.tan(B) * Math.sin(e), Math.cos(L));
+  const hour = ((18.697374558 + 24.06570982441908 * d) * 15 + lon) * RAD - ra, f = lat * RAD;
   const alt = Math.asin(Math.sin(f) * Math.sin(dec) + Math.cos(f) * Math.cos(dec) * Math.cos(hour)), az = Math.atan2(-Math.sin(hour), Math.tan(dec) * Math.cos(f) - Math.sin(f) * Math.cos(hour));
   return { altitudeDeg: alt / RAD, azimuthDeg: ((az / RAD) % 360 + 360) % 360 };
+}
+const sunLongitude = (d) => { const g = (357.529 + 0.98560028 * d) * RAD; return (280.459 + 0.98564736 * d + 1.915 * Math.sin(g) + 0.02 * Math.sin(2 * g)) * RAD; };
+
+/** Sonnenstand (Näherung, rund 0,1°). */
+export function sunAt(time, at) { const d = days(time); return horizontal(d, sunLongitude(d), 0, at); }
+
+/** Mondstand am Ort (Näherung, rund 0,3°) und beleuchteter Anteil 0…1. */
+export function moonAt(time, at) {
+  const d = days(time), T = d / 36525, s = (a, b) => Math.sin((a + b * T) * RAD);
+  const L = (218.32 + 481267.881 * T + 6.29 * s(135.0, 477198.87) - 1.27 * s(259.3, -413335.36) + 0.66 * s(235.7, 890534.22) + 0.21 * s(269.9, 954397.74) - 0.19 * s(357.5, 35999.05) - 0.11 * s(186.5, 966404.03)) * RAD;
+  const B = (5.13 * s(93.3, 483202.02) + 0.28 * s(228.2, 960400.89) - 0.28 * s(318.3, 6003.15) - 0.17 * s(217.6, -407332.21)) * RAD;
+  const p = horizontal(d, L, B, at);
+  p.altitudeDeg -= 0.95 * Math.cos(p.altitudeDeg * RAD); // der Mond ist nah: vom Erdboden aus steht er etwas tiefer
+  return { ...p, illuminated: (1 - Math.cos(B) * Math.cos(L - sunLongitude(d))) / 2 };
+}
+
+/**
+ * Was am Himmel zu sehen ist. Richtung echt; Höhe über dem Horizont gestaucht und Scheiben vergrößert (GESTALTUNG), sonst stünden sie über dem Bildrand.
+ * Ohne gelieferten Stand gilt der Lichtstil; bei „Gewitter“ und „Bedeckt“ bleibt der Himmel zu.
+ */
+export const shownAltitude = (h) => 10 * (1 - Math.exp(-h / 13));
+export function skyBodies(profile, sun = null, moon = null) {
+  if (profile === 'storm' || profile === 'overcast') return { sun: null, moon: null };
+  const ok = (b) => !!b && Number.isFinite(b.altitudeDeg) && Number.isFinite(b.azimuthDeg), own = LIGHT_PROFILES[profile] ?? LIGHT_PROFILES.day, styled = { altitudeDeg: own.altitude, azimuthDeg: own.azimuth };
+  const S = ok(sun) ? sun : ok(moon) || profile === 'night' ? null : styled, M = ok(moon) ? moon : !ok(sun) && profile === 'night' ? { ...styled, illuminated: null } : null;
+  const place = (b) => ({ altitudeDeg: b.altitudeDeg, azimuthDeg: b.azimuthDeg, dir: vector(shownAltitude(b.altitudeDeg), b.azimuthDeg), source: b === styled || b.illuminated === null ? 'style' : 'caller' });
+  let lit = null;
+  if (M) { // Sonnenrichtung in der Mondscheibe: rechts, oben, zum Betrachter
+    const m = vector(M.altitudeDeg, M.azimuthDeg), n = Math.hypot(m[0], m[1]) || 1, right = [-m[1] / n, m[0] / n, 0], up = [-m[2] * m[0] / n, -m[2] * m[1] / n, n], dot = (a, b) => a.reduce((q, v, i) => q + v * b[i], 0);
+    const s = ok(sun) ? vector(sun.altitudeDeg, sun.azimuthDeg) : null; lit = s ? [dot(s, right), dot(s, up), -dot(s, m)] : [0.72, 0.18, 0.67];
+  }
+  return { sun: S && S.altitudeDeg > -1.2 ? place(S) : null, moon: M && M.altitudeDeg > -0.8 ? { ...place(M), illuminated: M.illuminated ?? null, lit } : null };
 }
 
 export const rgbOf = (hex) => [1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16) / 255);

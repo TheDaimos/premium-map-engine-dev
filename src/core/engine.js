@@ -3,7 +3,7 @@ import { CONTRACT_VERSION } from './contract.js';
 import { LayerManager } from './layer-manager.js';
 import { assertLngLat, boundsOfRing, circleRing } from './geo.js';
 import { buildStyle, skyOf, validateDem } from '../styles/build-style.js';
-import { LIGHT_PROFILES, resolveLight, rgbOf, skyColors } from './lighting.js';
+import { LIGHT_PROFILES, resolveLight, rgbOf, skyBodies, skyColors } from './lighting.js';
 import { theme } from '../styles/themes.js';
 import { LAYER_TYPES } from '../layers/index.js';
 import { createPlaces } from '../layers/places.js';
@@ -24,7 +24,7 @@ export const VIEW_MODES = Object.freeze({
   atmosphere: { label: '2.5D atmosphärisch', pitch: 60 },
   horizon: { label: 'Horizont', pitch: 74 },
 });
-export const MAX_PITCH = 78;
+export const MAX_PITCH = 85; // ab etwa 72 Grad ist der Himmel im Bild
 
 /** Stylesheets in den Baum der Karte: im Shadow DOM wirken die der Seite nicht. */
 export function ensureStyles(node, urls) {
@@ -36,12 +36,12 @@ export function createPremiumMap({ maplibre, container, themeId = 'mitternacht',
   if (!maplibre?.Map) throw new Error('MapLibre GL fehlt');
   assertLngLat(center, 'center');
   validateDem(dem);
-  const state = { dem, scene: { terrain: false, exaggeration: 1, shading: true, water: 0.85, ...scene }, radii: { storm: null, danger: null }, aura: null, lighting, sun: null, themeId, base, geoBase, reference: [...center], radiusKm, ready: false, destroyed: false };
+  const state = { dem, scene: { terrain: false, exaggeration: 1, shading: true, water: 0.85, ...scene }, radii: { storm: null, danger: null }, aura: null, lighting, sun: null, moon: null, themeId, base, geoBase, reference: [...center], radiusKm, ready: false, destroyed: false };
   const listeners = new Map();
   const emit = (name, detail) => { for (const fn of listeners.get(name) ?? []) fn(detail); };
   const styleOf = () => buildStyle(state.themeId, { base: state.base, ...(state.geoBase ? { geoBase: state.geoBase } : {}), dem: state.dem });
   const reduced = reducedMotion;
-  const contextOf = () => ({ dark: theme(state.themeId).dark, lighting: state.lighting, sun: state.sun, reference: [...state.reference], radii: { observation: state.radiusKm, ...state.radii } });
+  const contextOf = () => ({ dark: theme(state.themeId).dark, lighting: state.lighting, sun: state.sun, moon: state.moon, reference: [...state.reference], radii: { observation: state.radiusKm, ...state.radii } });
 
   const map = new maplibre.Map({
     container, style: styleOf(), center, zoom, pitch: 0, bearing: 0,
@@ -56,8 +56,8 @@ export function createPremiumMap({ maplibre, container, themeId = 'mitternacht',
   map.addControl(new maplibre.ScaleControl({ unit: 'metric' }), 'bottom-left');
 
   let layers = null, observation = null, places = null, horizon = null, water = null;
-  const light = () => resolveLight(state.lighting, state.sun);
-  const look = () => { const l = light(), t = theme(state.themeId); return { ...skyColors(t, l), dir: l.dir, sun: l.sun, strength: (state.view === 'hazard' ? 0.45 : 1) * Number(state.scene.water), water: rgbOf(t.water) }; };
+  const light = () => resolveLight(state.lighting, state.sun, state.moon);
+  const look = () => { const l = light(), t = theme(state.themeId); return { ...skyColors(t, l), dir: l.dir, sun: l.sun, veil: l.veil, bodies: skyBodies(state.lighting, state.sun, state.moon), strength: (state.view === 'hazard' ? 0.45 : 1) * Number(state.scene.water), water: rgbOf(t.water) }; };
   const addWater = () => {
     // Bei Gelände kostet jede eigene Ebene einen Texturensatz: daher direkt über den Gewässern.
     const order = map.getStyle().layers.map((l) => l.id);
@@ -180,13 +180,16 @@ export function createPremiumMap({ maplibre, container, themeId = 'mitternacht',
     },
     get radii() { return { observation: state.radiusKm, ...state.radii }; },
 
-    setLighting(profile, sun = null) {
+    /** sun und moon liefert die Anwendung für die betrachtete Zeit (sunAt, moonAt). */
+    setLighting(profile, sun = null, moon = null) {
       if (profile !== 'auto' && !LIGHT_PROFILES[profile]) throw new Error(`Unbekannte Lichtstimmung: ${profile}`);
-      state.lighting = profile; state.sun = sun;
+      state.lighting = profile; state.sun = sun; state.moon = moon;
       whenReady(() => { applyLighting(); layers.setContext(contextOf()); });
     },
     get lighting() { return state.lighting; },
     getLight() { const { label, source, altitude, azimuth, dir, exposure } = light(); return { profile: state.lighting, label, source, altitudeDeg: altitude, azimuthDeg: azimuth, dir: [...dir], exposure }; },
+    /** Sonne und Mond, soweit sie gerade über dem Horizont stehen; source 'style' = gestalteter Stand ohne gelieferte Zeit. */
+    getSky() { const pick = (b) => b && { altitudeDeg: b.altitudeDeg, azimuthDeg: b.azimuthDeg, source: b.source, ...('illuminated' in b ? { illuminated: b.illuminated } : {}) }, { sun, moon } = skyBodies(state.lighting, state.sun, state.moon); return { sun: pick(sun), moon: pick(moon) }; },
     setScene(patch = {}) {
       const next = { ...state.scene, ...patch };
       if (!(next.exaggeration >= 1 && next.exaggeration <= 6)) throw new RangeError('Überhöhung nur von 1 bis 6');

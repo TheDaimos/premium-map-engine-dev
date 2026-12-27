@@ -13,6 +13,7 @@ import { EFFECT_DEFAULTS, lightningOptions } from '../../src/ui/effects-panel.js
 import { fromGewitterRadar, lightningFromRouter, strikesFromHomeAssistant } from '../../src/adapters/index.js';
 import { groupStrikes, readStrikes } from '../../src/lightning/cluster-engine.js';
 import { mercator } from '../../src/fx/gl.js';
+import { moonAt, shownAltitude, skyBodies, sunAt } from '../../src/core/lighting.js';
 
 const NOW = Date.UTC(2026, 11, 27, 12), MIN = 60000;
 const mul = (a, b) => { const o = new Float64Array(16); for (let c = 0; c < 4; c++) for (let r = 0; r < 4; r++) for (let k = 0; k < 4; k++) o[c * 4 + r] += a[k * 4 + r] * b[c * 4 + k]; return o; };
@@ -177,4 +178,22 @@ test('EVT9-10: Der Erdblitz reicht auch am Wolkenrand bis in die Wolke, der Fuß
     assert.ok(deep > 0, `Kanalende in der Wolke bei ${dx}/${dy}: ${deep}`); near++;
   }
   assert.equal(near, 7);
+});
+
+test('SKY9-01: Mondstand trifft bekannte Finsternisse, Sonnenstand unverändert', () => {
+  const apart = (a, b) => { const v = (p) => [Math.cos(p.altitudeDeg * Math.PI / 180) * Math.sin(p.azimuthDeg * Math.PI / 180), Math.cos(p.altitudeDeg * Math.PI / 180) * Math.cos(p.azimuthDeg * Math.PI / 180), Math.sin(p.altitudeDeg * Math.PI / 180)], x = v(a), y = v(b); return Math.acos(Math.min(1, x[0] * y[0] + x[1] * y[1] + x[2] * y[2])) * 180 / Math.PI; };
+  const burgos = [-3.7, 42.34], total = '2026-08-12T18:29:00Z'; assert.ok(apart(sunAt(total, burgos), moonAt(total, burgos)) < 0.7, 'Sonnenfinsternis 12.08.2026: beide am selben Ort');
+  assert.ok(moonAt(total, burgos).illuminated < 0.001);
+  assert.ok(moonAt('2026-03-03T11:38:00Z', [9, 53]).illuminated > 0.999, 'Mondfinsternis 03.03.2026: voll beleuchtet');
+  const half = moonAt('2026-01-26T04:47:00Z', [9, 53]).illuminated; assert.ok(Math.abs(half - 0.5) < 0.02, `erstes Viertel: ${half}`);
+  const noon = sunAt('2026-06-21T11:24:00Z', [9, 53]); assert.ok(Math.abs(noon.altitudeDeg - 60.4) < 0.3 && Math.abs(noon.azimuthDeg - 180) < 2);
+});
+
+test('SKY9-02: Am Himmel steht nur, was über dem Horizont ist; Richtung echt, Höhe gestaucht', () => {
+  const at = [8.2, 53.45], sky = (t) => skyBodies('auto', sunAt(t, at), moonAt(t, at)), noon = sky('2026-01-28T11:30:00Z'), evening = sky('2026-01-28T19:00:00Z'), dark = sky('2026-01-15T22:00:00Z');
+  assert.ok(noon.sun && !evening.sun && evening.moon && !dark.moon && !dark.sun, 'kein erfundener Mond in mondloser Nacht');
+  assert.ok(evening.moon.lit[2] > 0 && evening.moon.lit[0] > 0, 'zunehmender Mond: rechts beleuchtet');
+  assert.ok(shownAltitude(60) < 10 && shownAltitude(20) > shownAltitude(10) && Math.abs(shownAltitude(0)) < 1e-9);
+  assert.deepEqual([skyBodies('storm'), skyBodies('overcast')], [{ sun: null, moon: null }, { sun: null, moon: null }]);
+  assert.equal(skyBodies('day').sun.source, 'style'); assert.equal(skyBodies('night').moon.source, 'style'); assert.equal(skyBodies('night').sun, null);
 });

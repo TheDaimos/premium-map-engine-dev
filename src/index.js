@@ -14,7 +14,7 @@ export { buildStyle, ATTRIBUTION } from './styles/build-style.js';
 export { LAYER_TYPES } from './layers/index.js';
 export { createCloudsLayerType } from './layers/clouds.js';
 export { CLOUD_STYLES, CLOUD_TIERS, QUALITY_LEVELS, LIGHT_PROFILES } from './layers/cloud-model.js';
-export { resolveLight, sunAt } from './core/lighting.js';
+export { resolveLight, sunAt, moonAt } from './core/lighting.js';
 export { MOTION_PROFILES, motionTimeAt } from './fx/cloud-motion.js';
 export { createEffectsPanel, EFFECT_DEFAULTS, lightningOptions } from './ui/effects-panel.js';
 export { ACTIVITY_LEVELS, activityValue, readActivity } from './lightning/storm-activity.js';

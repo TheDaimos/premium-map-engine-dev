@@ -1,12 +1,44 @@
-// Himmel und Dunst bei geneigter Karte. Liegt unter allen Wetterdaten.
+// Himmel, Sonne, Mond und Dunst bei geneigter Karte. Liegt unter allen Wetterdaten.
 import { customLayer, flatState, SCREEN_VS, viewRay } from '../fx/gl.js';
 
 const FS = `#version 300 es
 precision highp float; uniform mat4 u_inv; uniform vec3 u_top, u_low, u_glow, u_sun; uniform float u_strength; in vec2 v; out vec4 o;
+uniform vec4 u_sunAt, u_moonAt; uniform vec3 u_moonLit, u_tint; uniform float u_dark, u_px;
+const float SUN=0.0150, MOON=0.0200;    // Halbmesser der Scheiben, vergrößert gegenüber der Natur
+float hash(vec2 p){ p=fract(p*vec2(0.1031,0.1030)); p+=dot(p,p.yx+33.33); return fract((p.x+p.y)*p.x*7.13); }
+float noise(vec2 p){ vec2 i=floor(p), f=fract(p); f=f*f*(3.0-2.0*f); return mix(mix(hash(i),hash(i+vec2(1,0)),f.x),mix(hash(i+vec2(0,1)),hash(i+vec2(1,1)),f.x),f.y); }
+float sea(vec2 q, vec2 c, vec2 r){ q=(q-c)/r; return exp(-dot(q,q)*1.6); }
+vec3 bodies(vec3 c, vec3 d, float above){    // unter dem Horizont nur der Schein, keine Scheibe
+  if(u_sunAt.w>0.0){
+    float a=acos(clamp(dot(d,u_sunAt.xyz),-1.0,1.0)), disc=1.0-smoothstep(SUN-u_px,SUN+u_px,a), rim=sqrt(max(0.0,1.0-a*a/(SUN*SUN)));
+    vec3 glow=u_tint*(exp(-a*a/0.0014)*0.62+exp(-a/0.060)*0.40+exp(-a/0.22)*0.16);
+    c=c+glow*u_sunAt.w*(1.0-c*0.85);
+    c=mix(c,mix(u_tint,vec3(1.0,0.995,0.96),0.45+0.55*rim),disc*u_sunAt.w*above);
+  }
+  if(u_moonAt.w>0.0){
+    vec3 m=u_moonAt.xyz, r=normalize(vec3(-m.y,m.x,0.0)), t=vec3(-m.z*m.x,-m.z*m.y,1.0-m.z*m.z)/length(m.xy);
+    float f=dot(d,m), a=acos(clamp(f,-1.0,1.0)); vec2 q=vec2(dot(d,r),dot(d,t))/MOON; float l=length(q);
+    if(f>0.0){
+      float part=0.5+0.5*u_moonLit.z;
+      c+=vec3(0.50,0.60,0.82)*(exp(-a/0.030)*0.30+exp(-a/0.11)*0.12)*part*u_moonAt.w*u_dark*(1.0-c);
+      if(l<1.0+u_px/MOON){
+        vec3 n=vec3(q,sqrt(max(0.0,1.0-l*l)));
+        float dark=sea(q,vec2(-0.30,0.42),vec2(0.34,0.30))+sea(q,vec2(0.18,0.38),vec2(0.20,0.19))+sea(q,vec2(0.38,0.12),vec2(0.24,0.20))+sea(q,vec2(0.68,0.26),vec2(0.12,0.15))*0.9+sea(q,vec2(-0.60,0.05),vec2(0.24,0.46))*0.85+sea(q,vec2(-0.18,-0.30),vec2(0.25,0.19))*0.75+sea(q,vec2(-0.50,-0.42),vec2(0.14,0.13))*0.8+sea(q,vec2(0.56,-0.10),vec2(0.17,0.20))*0.7;
+        float grain=noise(q*7.0+3.0)*0.5+noise(q*17.0+9.0)*0.3+noise(q*41.0)*0.2, ray=exp(-dot(q-vec2(-0.10,-0.72),q-vec2(-0.10,-0.72))*26.0);
+        float shade=mix(0.96,0.56,smoothstep(0.25,1.05,dark*(0.75+0.5*grain)))*(0.86+0.22*grain)+ray*0.16;
+        float lit=smoothstep(-0.03,0.30,dot(n,normalize(u_moonLit)))*0.94;
+        vec3 face=vec3(1.0,0.97,0.90)*shade*lit+vec3(0.05,0.065,0.10)*shade*u_dark, edge=vec3(1.0-smoothstep(1.0-u_px/MOON,1.0+u_px/MOON,l));
+        c=mix(c,mix(c+face*(1.0-c)*0.75,max(face,c*0.86),u_dark),edge.x*u_moonAt.w*above);
+      }
+    }
+  }
+  return c;
+}
 vec3 sky(vec3 d){
   float e=max(0.0,d.z), near_=max(0.0,dot(normalize(vec3(d.xy,0.0)+vec3(1e-6,0.0,0.0)),normalize(vec3(u_sun.xy,0.0)+vec3(1e-6,0.0,0.0))));
   vec3 c=mix(u_low,u_top,1.0-exp(-e*12.0));
   c+=u_glow*(pow(near_,3.0)*exp(-e*9.0)*0.75+pow(max(0.0,dot(d,normalize(vec3(u_sun.xy,min(u_sun.z,0.22))))),60.0)*0.55);
+  c=bodies(c,d,step(1e-6,d.z));
   return c+(fract(52.9829189*fract(dot(gl_FragCoord.xy,vec2(0.06711056,0.00583715))))-0.5)/170.0;    // gegen Farbstufen
 }
 void main(){
@@ -22,12 +54,16 @@ export function createHorizon(map, look) {
     active: () => strength() > 0,
     build: (gl, pool) => pool.program(SCREEN_VS, FS),
     draw(gl, { p, u }, args) {
-      const ray = viewRay(map, args), { top, low, glow, dir } = look();
+      const ray = viewRay(map, args), { top, low, glow, dir, bodies, veil } = look();
       if (!ray) return;
       flatState(gl); gl.useProgram(p); gl.bindVertexArray(null);
       gl.uniformMatrix4fv(u.u_inv, false, ray.inverse);
       for (const [k, value] of [['u_top', top], ['u_low', low], ['u_glow', glow], ['u_sun', dir]]) gl.uniform3fv(u[k], value);
       gl.uniform1f(u.u_strength, strength());
+      const { sun, moon } = bodies, low_ = sun ? Math.min(1, Math.max(0, sun.altitudeDeg / 22)) : 0, rise = (b, from, to) => Math.min(1, Math.max(0, (b.altitudeDeg - from) / (to - from)));
+      gl.uniform4fv(u.u_sunAt, sun ? [...sun.dir, rise(sun, -1.2, 0.2)] : [0, 0, 1, 0]); gl.uniform3f(u.u_tint, 1, 0.52 + 0.42 * low_, 0.20 + 0.62 * low_);
+      gl.uniform4fv(u.u_moonAt, moon ? [...moon.dir, rise(moon, -0.8, 0.8)] : [0, 0, 1, 0]); gl.uniform3fv(u.u_moonLit, moon?.lit ?? [0, 0, 1]);
+      gl.uniform1f(u.u_dark, Math.min(1, veil / 0.36)); gl.uniform1f(u.u_px, 0.65 / Math.max(1, map.getCanvas().height));
       gl.drawArrays(gl.TRIANGLES, 0, 3);
     },
   });
