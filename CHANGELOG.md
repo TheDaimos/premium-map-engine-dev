@@ -26,7 +26,7 @@ Auftrag „Atmospheric & Lightning Refinement“. Rückfallstand: 0.9.0-dev, Com
 
 **Sonne, Mond und Sterne** (neu, D-47, D-48, D-49)
 - Mond aus Christians Hi-Res-Bildern: Silbermond mit berechneter Phase, Blutmond bei echten Mondfinsternissen samt Teilphasen (D-50); Szenario Z14
-- Sternschnuppen mit den echten Tagen großer Ströme, Milchstraße, helle Planeten; Szenario Z13
+- Sternschnuppen in vier Stärken mit langem Schweif und nachleuchtender Spur, mit den echten Tagen großer Ströme, Milchstraße, helle Planeten; Szenario Z13
 - Echter Sternenhimmel mit Sternbildern und deutschen Namen, funkelnd, nahe dem Horizont stärker; Schalter „Sternenhimmel“ (aus, Sterne, Sterne und Sternbilder)
 - Echte Himmelsrichtung und Mondphase zur betrachteten Zeit, Wolken und Gelände verdecken sie; `moonAt`, `getSky()`, dritter Wert in `setLighting`
 - Labor: Knopf ☀/☾ dreht die Karte hin und zurück, Szenario Z12; Neigung bis 85 Grad
