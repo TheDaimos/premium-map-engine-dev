@@ -1,0 +1,168 @@
+{
+ "schema": "pme.features.v1",
+ "comment": "state: released = Teil aller Profile möglich; experimental = nur nach ausdrücklicher Freigabe im Profil. layers: Ebenentypen, die der Browser-Client ohne die Funktion ablehnt.",
+ "features": {
+  "core.map": {
+   "title": "Karte",
+   "state": "released"
+  },
+  "core.styles": {
+   "title": "Kartenstile",
+   "state": "released"
+  },
+  "core.views": {
+   "title": "Ansichtsfamilie",
+   "state": "released"
+  },
+  "core.lighting": {
+   "title": "Lichtstimmung",
+   "state": "released"
+  },
+  "core.fallback2d": {
+   "title": "Ersatzkarte ohne WebGL",
+   "state": "released"
+  },
+  "base.offline": {
+   "title": "Offline-Grundkarte",
+   "state": "released"
+  },
+  "celestial.sun_moon": {
+   "title": "Sonne und Mond",
+   "state": "released"
+  },
+  "celestial.eclipse": {
+   "title": "Mondfinsternis",
+   "state": "released"
+  },
+  "celestial.stars": {
+   "title": "Sterne und Sternbilder",
+   "state": "released"
+  },
+  "celestial.meteors": {
+   "title": "Sternschnuppen",
+   "state": "experimental"
+  },
+  "lightning.clusters": {
+   "title": "Blitz-Cluster",
+   "state": "released",
+   "layers": [
+    "lightning"
+   ]
+  },
+  "lightning.strikes": {
+   "title": "Einzelblitze",
+   "state": "released"
+  },
+  "lightning.event_flash": {
+   "title": "Blitze zu Ereignissen",
+   "state": "released"
+  },
+  "lightning.atmospheric": {
+   "title": "Atmosphärische Blitze",
+   "state": "experimental"
+  },
+  "atmosphere.clouds": {
+   "title": "Wolken",
+   "state": "released",
+   "layers": [
+    "clouds"
+   ]
+  },
+  "atmosphere.motion": {
+   "title": "Wolkenbewegung",
+   "state": "released"
+  },
+  "atmosphere.rain_curtains": {
+   "title": "Regenvorhänge",
+   "state": "released"
+  },
+  "precipitation.grid": {
+   "title": "Niederschlagsraster",
+   "state": "released",
+   "layers": [
+    "precipitation"
+   ]
+  },
+  "precipitation.radar_tiles": {
+   "title": "Radarkacheln",
+   "state": "released",
+   "layers": [
+    "radar-tiles"
+   ]
+  },
+  "synoptic.pressure": {
+   "title": "Isobaren und Druckzentren",
+   "state": "released",
+   "layers": [
+    "synoptic"
+   ]
+  },
+  "synoptic.fronts": {
+   "title": "Fronten",
+   "state": "released"
+  },
+  "synoptic.temperature": {
+   "title": "Temperaturfeld",
+   "state": "released"
+  },
+  "wind.arrows": {
+   "title": "Windpfeile",
+   "state": "released",
+   "layers": [
+    "wind-arrows"
+   ]
+  },
+  "wind.flow": {
+   "title": "Windströmung",
+   "state": "released",
+   "layers": [
+    "wind-flow"
+   ]
+  },
+  "hydrology.sections": {
+   "title": "Gewässerabschnitte",
+   "state": "released",
+   "layers": [
+    "water-sections"
+   ]
+  },
+  "hydrology.gauges": {
+   "title": "Pegel",
+   "state": "released",
+   "layers": [
+    "gauges"
+   ]
+  },
+  "terrain.relief3d": {
+   "title": "Gelände in 3D",
+   "state": "released"
+  },
+  "terrain.water": {
+   "title": "Wasserglanz",
+   "state": "released"
+  },
+  "hazard.areas": {
+   "title": "Warnflächen",
+   "state": "released",
+   "layers": [
+    "warnings"
+   ]
+  },
+  "time.travel": {
+   "title": "Zeitreise",
+   "state": "released"
+  },
+  "data.weather_router": {
+   "title": "Adapter WeatherRouter",
+   "state": "released"
+  },
+  "data.gewitterradar": {
+   "title": "Adapter GewitterRadar",
+   "state": "released"
+  },
+  "data.weather_station": {
+   "title": "Adapter Weather Station",
+   "state": "released"
+  }
+ }
+}

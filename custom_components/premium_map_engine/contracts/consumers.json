@@ -1,0 +1,30 @@
+{
+ "schema": "pme.consumers.v1",
+ "consumers": {
+  "gewitterradar": {
+   "title": "GewitterRadar",
+   "family": "gewitterradar",
+   "domains": [
+    "gewitterradar"
+   ],
+   "default": "GR-STABLE",
+   "fallback": "eigener Leaflet-Renderer"
+  },
+  "weather_station_premium": {
+   "title": "Weather Station Premium",
+   "family": "weatherstation",
+   "domains": [
+    "weather_station_premium"
+   ],
+   "default": "WSP-STABLE",
+   "fallback": "eigene MapLibre-Karte"
+  },
+  "pme_laboratory": {
+   "title": "Premium Map Laboratory",
+   "family": "laboratory",
+   "domains": [],
+   "default": "LAB-STABLE",
+   "fallback": "Hinweistext"
+  }
+ }
+}

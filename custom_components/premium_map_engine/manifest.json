@@ -1,0 +1,15 @@
+{
+  "domain": "premium_map_engine",
+  "name": "Premium Map Engine",
+  "codeowners": ["@TheDaimos"],
+  "config_flow": true,
+  "dependencies": ["frontend", "http", "panel_custom", "repairs", "websocket_api"],
+  "after_dependencies": ["system_health"],
+  "documentation": "https://github.com/TheDaimos/premium-map-engine-dev/blob/main/docs/INSTALLATION.md",
+  "integration_type": "service",
+  "iot_class": "calculated",
+  "issue_tracker": "https://github.com/TheDaimos/premium-map-engine-dev/issues",
+  "requirements": [],
+  "single_config_entry": true,
+  "version": "0.10.0-dev"
+}

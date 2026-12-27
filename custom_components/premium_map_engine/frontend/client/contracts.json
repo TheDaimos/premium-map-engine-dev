@@ -1,0 +1,435 @@
+{
+ "codes": {
+  "browser.context_lost": {
+   "engineFault": false,
+   "fallback": false,
+   "help": "Wird selbst wiederhergestellt; bei Wiederholung weniger Karten öffnen.",
+   "scope": "browser",
+   "severity": "warning",
+   "title": "Grafikkontext ging verloren"
+  },
+  "browser.unsupported": {
+   "engineFault": false,
+   "fallback": true,
+   "help": "Aktuellen Browser verwenden.",
+   "scope": "browser",
+   "severity": "error",
+   "title": "Browser ist ungeeignet"
+  },
+  "browser.webgl_unavailable": {
+   "engineFault": false,
+   "fallback": true,
+   "help": "Grafikbeschleunigung im Browser einschalten.",
+   "scope": "browser",
+   "severity": "error",
+   "title": "WebGL 2 ist nicht verfügbar"
+  },
+  "browser.worker_blocked": {
+   "engineFault": false,
+   "fallback": true,
+   "help": "Inhaltsrichtlinie (worker-src) prüfen.",
+   "scope": "browser",
+   "severity": "error",
+   "title": "Hintergrundprozesse des Browsers sind blockiert"
+  },
+  "budget.exceeded": {
+   "engineFault": false,
+   "fallback": false,
+   "help": "Weniger Karten gleichzeitig oder kleinere Qualitätsstufe.",
+   "scope": "browser",
+   "severity": "warning",
+   "title": "Ressourcenbudget des Profils ist überschritten"
+  },
+  "consumer.heartbeat_lost": {
+   "engineFault": false,
+   "fallback": false,
+   "help": "Fenster wurde geschlossen oder schläft.",
+   "scope": "consumer",
+   "severity": "info",
+   "title": "Browserfenster meldet sich nicht mehr"
+  },
+  "consumer.version_incompatible": {
+   "engineFault": false,
+   "fallback": true,
+   "help": "Anwendung aktualisieren oder anderes Profil zuordnen.",
+   "scope": "consumer",
+   "severity": "error",
+   "title": "Version der Anwendung passt nicht zum Profil"
+  },
+  "contract.data_incompatible": {
+   "engineFault": false,
+   "fallback": true,
+   "help": "Adapter der Anwendung oder Profil aktualisieren.",
+   "scope": "contract",
+   "severity": "error",
+   "title": "Datenvertrag passt nicht"
+  },
+  "core.incompatible": {
+   "engineFault": true,
+   "fallback": true,
+   "help": "Profil mit passendem Verbund wählen.",
+   "scope": "core",
+   "severity": "error",
+   "title": "Render-Core-Version passt nicht"
+  },
+  "core.init_failed": {
+   "engineFault": true,
+   "fallback": true,
+   "help": "Diagnose der Browserinstanz ansehen.",
+   "scope": "core",
+   "severity": "error",
+   "title": "Karte ließ sich nicht starten"
+  },
+  "feature.missing": {
+   "engineFault": false,
+   "fallback": false,
+   "help": "Anwendung läuft ohne diese Funktion weiter.",
+   "scope": "profile",
+   "severity": "warning",
+   "title": "Funktion ist in diesem Profil nicht freigegeben"
+  },
+  "feature.required_missing": {
+   "engineFault": false,
+   "fallback": true,
+   "help": "Profil mit dieser Funktion zuordnen.",
+   "scope": "profile",
+   "severity": "error",
+   "title": "Unverzichtbare Funktion fehlt im Profil"
+  },
+  "module.damaged": {
+   "engineFault": true,
+   "fallback": true,
+   "help": "Unter „Wiederherstellung“ aus dem Paket ersetzen.",
+   "scope": "module",
+   "severity": "error",
+   "title": "Modul ist beschädigt"
+  },
+  "module.dependency_missing": {
+   "engineFault": true,
+   "fallback": true,
+   "help": "Benötigtes Modul im Profil einschalten.",
+   "scope": "module",
+   "severity": "error",
+   "title": "Abhängigkeit eines Moduls fehlt"
+  },
+  "module.load_failed": {
+   "engineFault": true,
+   "fallback": true,
+   "help": "Netzwerk, Inhaltsrichtlinie und Browser prüfen.",
+   "scope": "module",
+   "severity": "error",
+   "title": "Modul ließ sich im Browser nicht laden"
+  },
+  "module.missing": {
+   "engineFault": true,
+   "fallback": true,
+   "help": "Unter „Wiederherstellung“ aus dem Paket ergänzen.",
+   "scope": "module",
+   "severity": "error",
+   "title": "Modul fehlt im Versionspool"
+  },
+  "pme.api_incompatible": {
+   "engineFault": false,
+   "fallback": true,
+   "help": "Anwendung oder PME aktualisieren.",
+   "scope": "contract",
+   "severity": "error",
+   "title": "Schnittstellenversion passt nicht"
+  },
+  "pme.not_installed": {
+   "engineFault": false,
+   "fallback": true,
+   "help": "Integration installieren oder den bisherigen Renderer weiter nutzen.",
+   "scope": "platform",
+   "severity": "error",
+   "title": "PME ist nicht installiert"
+  },
+  "pme.request_invalid": {
+   "engineFault": false,
+   "fallback": true,
+   "help": "Client-Version der Anwendung prüfen.",
+   "scope": "contract",
+   "severity": "error",
+   "title": "Anfrage entspricht nicht dem Vertrag"
+  },
+  "pme.unavailable": {
+   "engineFault": false,
+   "fallback": true,
+   "help": "Integration laden oder neu starten; die Anwendung nutzt solange ihren bisherigen Renderer.",
+   "scope": "platform",
+   "severity": "error",
+   "title": "PME ist gerade nicht verfügbar"
+  },
+  "profile.combination_unverified": {
+   "engineFault": false,
+   "fallback": true,
+   "help": "Nur geprüfte Verbünde verwenden.",
+   "scope": "profile",
+   "severity": "error",
+   "title": "Modulkombination ist nicht als verträglich nachgewiesen"
+  },
+  "profile.damaged": {
+   "engineFault": false,
+   "fallback": true,
+   "help": "Frühere Revision wiederherstellen.",
+   "scope": "profile",
+   "severity": "error",
+   "title": "Profilrevision ist verändert oder beschädigt"
+  },
+  "profile.incompatible": {
+   "engineFault": false,
+   "fallback": true,
+   "help": "Der Anwendung ein passendes Profil zuordnen.",
+   "scope": "profile",
+   "severity": "error",
+   "title": "Profil ist für diese Anwendung nicht vorgesehen"
+  },
+  "profile.unknown": {
+   "engineFault": false,
+   "fallback": true,
+   "help": "Profil in der Verwaltung zuordnen.",
+   "scope": "profile",
+   "severity": "error",
+   "title": "Profil ist unbekannt"
+  },
+  "renderer.fallback_active": {
+   "engineFault": false,
+   "fallback": false,
+   "help": "Grund steht beim jeweiligen Eintrag.",
+   "scope": "consumer",
+   "severity": "warning",
+   "title": "Rückfallrenderer ist aktiv"
+  },
+  "storage.write_failed": {
+   "engineFault": false,
+   "fallback": false,
+   "help": "Speicherplatz prüfen; der vorige Stand gilt weiter.",
+   "scope": "platform",
+   "severity": "error",
+   "title": "Zustand ließ sich nicht speichern"
+  },
+  "update.aborted": {
+   "engineFault": false,
+   "fallback": false,
+   "help": "Der vorige Stand gilt weiter. Erneut versuchen.",
+   "scope": "platform",
+   "severity": "warning",
+   "title": "Aktualisierung wurde abgebrochen"
+  },
+  "weather.missing": {
+   "engineFault": false,
+   "fallback": false,
+   "help": "Wetterquelle prüfen. Das ist kein Fehler der PME.",
+   "scope": "weather",
+   "severity": "info",
+   "title": "Wetterdaten fehlen"
+  },
+  "weather.source_disabled": {
+   "engineFault": false,
+   "fallback": false,
+   "help": "In der Anwendung oder im WeatherRouter einschalten. Das ist kein Fehler der PME.",
+   "scope": "weather",
+   "severity": "info",
+   "title": "Wetterquelle ist abgeschaltet"
+  },
+  "weather.stale": {
+   "engineFault": false,
+   "fallback": false,
+   "help": "Wetterquelle prüfen. Das ist kein Fehler der PME.",
+   "scope": "weather",
+   "severity": "warning",
+   "title": "Wetterdaten sind veraltet"
+  }
+ },
+ "consumers": {
+  "gewitterradar": {
+   "default": "GR-STABLE",
+   "domains": [
+    "gewitterradar"
+   ],
+   "fallback": "eigener Leaflet-Renderer",
+   "family": "gewitterradar",
+   "title": "GewitterRadar"
+  },
+  "pme_laboratory": {
+   "default": "LAB-STABLE",
+   "domains": [],
+   "fallback": "Hinweistext",
+   "family": "laboratory",
+   "title": "Premium Map Laboratory"
+  },
+  "weather_station_premium": {
+   "default": "WSP-STABLE",
+   "domains": [
+    "weather_station_premium"
+   ],
+   "fallback": "eigene MapLibre-Karte",
+   "family": "weatherstation",
+   "title": "Weather Station Premium"
+  }
+ },
+ "features": {
+  "atmosphere.clouds": {
+   "layers": [
+    "clouds"
+   ],
+   "state": "released",
+   "title": "Wolken"
+  },
+  "atmosphere.motion": {
+   "state": "released",
+   "title": "Wolkenbewegung"
+  },
+  "atmosphere.rain_curtains": {
+   "state": "released",
+   "title": "Regenvorhänge"
+  },
+  "base.offline": {
+   "state": "released",
+   "title": "Offline-Grundkarte"
+  },
+  "celestial.eclipse": {
+   "state": "released",
+   "title": "Mondfinsternis"
+  },
+  "celestial.meteors": {
+   "state": "experimental",
+   "title": "Sternschnuppen"
+  },
+  "celestial.stars": {
+   "state": "released",
+   "title": "Sterne und Sternbilder"
+  },
+  "celestial.sun_moon": {
+   "state": "released",
+   "title": "Sonne und Mond"
+  },
+  "core.fallback2d": {
+   "state": "released",
+   "title": "Ersatzkarte ohne WebGL"
+  },
+  "core.lighting": {
+   "state": "released",
+   "title": "Lichtstimmung"
+  },
+  "core.map": {
+   "state": "released",
+   "title": "Karte"
+  },
+  "core.styles": {
+   "state": "released",
+   "title": "Kartenstile"
+  },
+  "core.views": {
+   "state": "released",
+   "title": "Ansichtsfamilie"
+  },
+  "data.gewitterradar": {
+   "state": "released",
+   "title": "Adapter GewitterRadar"
+  },
+  "data.weather_router": {
+   "state": "released",
+   "title": "Adapter WeatherRouter"
+  },
+  "data.weather_station": {
+   "state": "released",
+   "title": "Adapter Weather Station"
+  },
+  "hazard.areas": {
+   "layers": [
+    "warnings"
+   ],
+   "state": "released",
+   "title": "Warnflächen"
+  },
+  "hydrology.gauges": {
+   "layers": [
+    "gauges"
+   ],
+   "state": "released",
+   "title": "Pegel"
+  },
+  "hydrology.sections": {
+   "layers": [
+    "water-sections"
+   ],
+   "state": "released",
+   "title": "Gewässerabschnitte"
+  },
+  "lightning.atmospheric": {
+   "state": "experimental",
+   "title": "Atmosphärische Blitze"
+  },
+  "lightning.clusters": {
+   "layers": [
+    "lightning"
+   ],
+   "state": "released",
+   "title": "Blitz-Cluster"
+  },
+  "lightning.event_flash": {
+   "state": "released",
+   "title": "Blitze zu Ereignissen"
+  },
+  "lightning.strikes": {
+   "state": "released",
+   "title": "Einzelblitze"
+  },
+  "precipitation.grid": {
+   "layers": [
+    "precipitation"
+   ],
+   "state": "released",
+   "title": "Niederschlagsraster"
+  },
+  "precipitation.radar_tiles": {
+   "layers": [
+    "radar-tiles"
+   ],
+   "state": "released",
+   "title": "Radarkacheln"
+  },
+  "synoptic.fronts": {
+   "state": "released",
+   "title": "Fronten"
+  },
+  "synoptic.pressure": {
+   "layers": [
+    "synoptic"
+   ],
+   "state": "released",
+   "title": "Isobaren und Druckzentren"
+  },
+  "synoptic.temperature": {
+   "state": "released",
+   "title": "Temperaturfeld"
+  },
+  "terrain.relief3d": {
+   "state": "released",
+   "title": "Gelände in 3D"
+  },
+  "terrain.water": {
+   "state": "released",
+   "title": "Wasserglanz"
+  },
+  "time.travel": {
+   "state": "released",
+   "title": "Zeitreise"
+  },
+  "wind.arrows": {
+   "layers": [
+    "wind-arrows"
+   ],
+   "state": "released",
+   "title": "Windpfeile"
+  },
+  "wind.flow": {
+   "layers": [
+    "wind-flow"
+   ],
+   "state": "released",
+   "title": "Windströmung"
+  }
+ }
+}

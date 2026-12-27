@@ -1,0 +1,39 @@
+{
+ "bytes": 4432570,
+ "content": "ab309e0f836089bdb9ee8b6933fc16ad54e72c4188c8cb565ee89293581986bf",
+ "integration": "0.10.0-dev",
+ "modules": [
+  "adapters@0.9.2-dev",
+  "atmospheric@0.9.2-dev",
+  "celestial@0.9.2-dev",
+  "geo-offline@1.0.0",
+  "hazard@0.9.2-dev",
+  "hydrology@0.9.2-dev",
+  "lightning@0.9.2-dev",
+  "maplibre@6.6.0",
+  "precipitation@0.9.2-dev",
+  "render-core@0.10.0-dev",
+  "render-core@0.9.2-dev",
+  "synoptic@0.9.2-dev",
+  "terrain@0.9.2-dev",
+  "time-machine@0.9.2-dev"
+ ],
+ "objects": 98,
+ "profiles": [
+  "GR-DEV",
+  "GR-EXPERIMENTAL",
+  "GR-STABLE",
+  "LAB-DEV",
+  "LAB-EXPERIMENTAL",
+  "LAB-STABLE",
+  "WSP-DEV",
+  "WSP-EXPERIMENTAL",
+  "WSP-STABLE"
+ ],
+ "schema": "pme.bundle.v1",
+ "sha256": "0167463248ca99b9e5e760761bdb550e61b3be5b7ba6a6f9f2777650e038575e",
+ "suites": [
+  "0.9.2-dev",
+  "0.10.0-dev"
+ ]
+}

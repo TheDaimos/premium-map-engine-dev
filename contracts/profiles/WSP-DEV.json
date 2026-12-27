@@ -1,0 +1,81 @@
+{
+ "id": "WSP-DEV",
+ "family": "weatherstation",
+ "channel": "dev",
+ "title": "Weather Station · Dev",
+ "suite": "0.10.0-dev",
+ "features": [
+  "atmosphere.clouds",
+  "atmosphere.motion",
+  "atmosphere.rain_curtains",
+  "base.offline",
+  "celestial.eclipse",
+  "celestial.stars",
+  "celestial.sun_moon",
+  "core.fallback2d",
+  "core.lighting",
+  "core.map",
+  "core.styles",
+  "core.views",
+  "data.gewitterradar",
+  "data.weather_router",
+  "data.weather_station",
+  "hazard.areas",
+  "hydrology.gauges",
+  "hydrology.sections",
+  "lightning.clusters",
+  "lightning.event_flash",
+  "lightning.strikes",
+  "precipitation.grid",
+  "precipitation.radar_tiles",
+  "synoptic.fronts",
+  "synoptic.pressure",
+  "synoptic.temperature",
+  "terrain.relief3d",
+  "terrain.water",
+  "time.travel",
+  "wind.arrows",
+  "wind.flow"
+ ],
+ "rendering": {
+  "theme": "graphit",
+  "view": "radar",
+  "quality": "auto",
+  "motion": "calm",
+  "terrain": false
+ },
+ "views": {
+  "default": "radar",
+  "allowed": [
+   "radar",
+   "hazard",
+   "synoptic",
+   "time",
+   "storm3d"
+  ]
+ },
+ "budgets": {
+  "maps": 2,
+  "graphicsMemoryMB": 256,
+  "pixelRatio": 2
+ },
+ "consumers": {
+  "weather_station_premium": ">=3.8.0 <5.0.0"
+ },
+ "dataContracts": {
+  "pme.layers": [
+   1
+  ],
+  "weather_router.consumer": [
+   1,
+   2
+  ]
+ },
+ "resources": [
+  "geo-offline"
+ ],
+ "api": [
+  1
+ ],
+ "status": "DEV"
+}

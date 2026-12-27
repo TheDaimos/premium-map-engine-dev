@@ -4,3 +4,7 @@ __pycache__/
 *.log
 test-results/
 shots/
+
+# Plattform 0.10
+dist/
+__pycache__/

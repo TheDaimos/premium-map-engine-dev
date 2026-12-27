@@ -1,0 +1,74 @@
+{
+  "title": "Premium Map Engine",
+  "config": {
+    "step": {
+      "user": {
+        "title": "Set up Premium Map Engine",
+        "description": "The integration manages versions and profiles of the map library and delivers them to the browser. It needs no credentials, fetches no weather data and creates no entities."
+      }
+    },
+    "abort": {
+      "already_configured": "Premium Map Engine is already set up.",
+      "single_instance_allowed": "Premium Map Engine is already set up."
+    }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "title": "Premium Map Engine",
+        "description": "Profiles, versions and diagnostics are in the sidebar under “Premium Map Engine”.",
+        "data": {
+          "show_panel": "Show administration in the sidebar",
+          "verify_daily": "Verify checksums at startup and nightly",
+          "cleanup_auto": "Remove unused versions nightly",
+          "history_days": "Keep history (days)"
+        },
+        "data_description": {
+          "cleanup_auto": "Only removes suites that no profile, fallback, reference protection or running map refers to."
+        }
+      }
+    }
+  },
+  "issues": {
+    "modules_damaged": {
+      "title": "Map modules are missing or damaged",
+      "fix_flow": {
+        "step": {
+          "confirm": {
+            "title": "Repair map modules",
+            "description": "Affected: {modules}. Applications show their own map meanwhile. Import the supplied bundle again?"
+          }
+        },
+        "abort": {
+          "not_loaded": "The integration is not loaded.",
+          "repair_failed": "The repair failed. Please reinstall the integration."
+        }
+      }
+    },
+    "bundle_aborted": {
+      "title": "Premium Map Engine update aborted",
+      "fix_flow": {
+        "step": {
+          "confirm": {
+            "title": "Retry update",
+            "description": "The supplied bundle was not imported ({reason}). The previous state stays active. Retry?"
+          }
+        },
+        "abort": {
+          "not_loaded": "The integration is not loaded.",
+          "repair_failed": "The import failed again. Please reinstall the integration."
+        }
+      }
+    }
+  },
+  "system_health": {
+    "info": {
+      "version": "Version",
+      "loaded": "Loaded",
+      "suites": "Suites",
+      "profiles": "Profiles",
+      "active_maps": "Running maps",
+      "damaged_modules": "Damaged modules"
+    }
+  }
+}

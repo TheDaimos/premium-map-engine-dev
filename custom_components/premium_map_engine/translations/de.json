@@ -1,0 +1,74 @@
+{
+  "title": "Premium Map Engine",
+  "config": {
+    "step": {
+      "user": {
+        "title": "Premium Map Engine einrichten",
+        "description": "Die Integration verwaltet Versionen und Profile der Kartenbibliothek und liefert sie an den Browser aus. Sie braucht keine Zugangsdaten, holt keine Wetterdaten und legt keine Entitäten an."
+      }
+    },
+    "abort": {
+      "already_configured": "Premium Map Engine ist bereits eingerichtet.",
+      "single_instance_allowed": "Premium Map Engine ist bereits eingerichtet."
+    }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "title": "Premium Map Engine",
+        "description": "Profile, Versionen und Diagnose liegen in der Seitenleiste unter „Premium Map Engine“.",
+        "data": {
+          "show_panel": "Verwaltung in der Seitenleiste zeigen",
+          "verify_daily": "Prüfsummen beim Start und nachts prüfen",
+          "cleanup_auto": "Ungenutzte Versionen nachts entfernen",
+          "history_days": "Verlauf aufbewahren (Tage)"
+        },
+        "data_description": {
+          "cleanup_auto": "Entfernt nur Verbünde, auf die kein Profil, kein Rückfall, kein Referenzschutz und keine laufende Karte verweist."
+        }
+      }
+    }
+  },
+  "issues": {
+    "modules_damaged": {
+      "title": "Kartenmodule fehlen oder sind beschädigt",
+      "fix_flow": {
+        "step": {
+          "confirm": {
+            "title": "Kartenmodule reparieren",
+            "description": "Betroffen: {modules}. Anwendungen zeigen solange ihre eigene Karte. Soll das mitgelieferte Bündel erneut eingespielt werden?"
+          }
+        },
+        "abort": {
+          "not_loaded": "Die Integration ist nicht geladen.",
+          "repair_failed": "Die Reparatur ist fehlgeschlagen. Bitte die Integration neu installieren."
+        }
+      }
+    },
+    "bundle_aborted": {
+      "title": "Update der Premium Map Engine abgebrochen",
+      "fix_flow": {
+        "step": {
+          "confirm": {
+            "title": "Update wiederholen",
+            "description": "Das mitgelieferte Bündel wurde nicht übernommen ({reason}). Der bisherige Stand bleibt aktiv. Soll die Übernahme wiederholt werden?"
+          }
+        },
+        "abort": {
+          "not_loaded": "Die Integration ist nicht geladen.",
+          "repair_failed": "Die Übernahme ist wieder fehlgeschlagen. Bitte die Integration neu installieren."
+        }
+      }
+    }
+  },
+  "system_health": {
+    "info": {
+      "version": "Version",
+      "loaded": "Geladen",
+      "suites": "Verbünde",
+      "profiles": "Profile",
+      "active_maps": "Laufende Karten",
+      "damaged_modules": "Beschädigte Module"
+    }
+  }
+}

@@ -1,0 +1,235 @@
+{
+ "schema": "pme.modules.v1",
+ "comment": "Erste passende Zeile gewinnt; jede Datei gehört zu genau einem Modul. Version hochzählen, sobald sich der Inhalt ändert (scripts/build_platform.py prüft es gegen published.json).",
+ "modules": [
+  {
+   "id": "maplibre",
+   "title": "MapLibre GL JS",
+   "kind": "library",
+   "version": "6.6.0",
+   "files": [
+    "vendor/maplibre/**"
+   ],
+   "provides": [],
+   "requires": {}
+  },
+  {
+   "id": "geo-offline",
+   "title": "Offline-Grundkarte (Natural Earth)",
+   "kind": "resource",
+   "version": "1.0.0",
+   "files": [
+    "fixtures/geo/**"
+   ],
+   "provides": [
+    "base.offline"
+   ],
+   "requires": {}
+  },
+  {
+   "id": "celestial",
+   "title": "Celestial Engine",
+   "kind": "engine",
+   "version": "0.9.2-dev",
+   "files": [
+    "src/celestial/**"
+   ],
+   "provides": [
+    "celestial.sun_moon",
+    "celestial.eclipse",
+    "celestial.stars",
+    "celestial.meteors"
+   ],
+   "requires": {
+    "render-core": ">=0.9.2-dev <0.11.0"
+   }
+  },
+  {
+   "id": "lightning",
+   "title": "Lightning Engine",
+   "kind": "engine",
+   "version": "0.9.2-dev",
+   "files": [
+    "src/lightning/**",
+    "src/layers/lightning.js",
+    "src/fx/bolt.js",
+    "src/fx/atmosphere.js",
+    "src/fx/flash-queue.js",
+    "src/fx/ground-light.js"
+   ],
+   "provides": [
+    "lightning.clusters",
+    "lightning.strikes",
+    "lightning.event_flash",
+    "lightning.atmospheric"
+   ],
+   "requires": {
+    "render-core": ">=0.9.2-dev <0.11.0"
+   }
+  },
+  {
+   "id": "atmospheric",
+   "title": "Atmospheric Engine",
+   "kind": "engine",
+   "version": "0.9.2-dev",
+   "files": [
+    "src/layers/clouds.js",
+    "src/layers/cloud-*.js",
+    "src/fx/cloud-*.js",
+    "src/fx/volume-worker.js",
+    "src/fx/noise-worker.js",
+    "src/fx/noise3d.js",
+    "src/fx/steady.js",
+    "src/fx/storm-bus.js"
+   ],
+   "provides": [
+    "atmosphere.clouds",
+    "atmosphere.motion",
+    "atmosphere.rain_curtains"
+   ],
+   "requires": {
+    "render-core": ">=0.9.2-dev <0.11.0"
+   }
+  },
+  {
+   "id": "precipitation",
+   "title": "Precipitation Engine",
+   "kind": "engine",
+   "version": "0.9.2-dev",
+   "files": [
+    "src/layers/raster-field.js",
+    "src/layers/radar-tiles.js"
+   ],
+   "provides": [
+    "precipitation.grid",
+    "precipitation.radar_tiles"
+   ],
+   "requires": {
+    "render-core": ">=0.9.2-dev <0.11.0"
+   }
+  },
+  {
+   "id": "synoptic",
+   "title": "Synoptic Engine",
+   "kind": "engine",
+   "version": "0.9.2-dev",
+   "files": [
+    "src/synoptic/**",
+    "src/layers/synoptic.js",
+    "src/layers/wind.js"
+   ],
+   "provides": [
+    "synoptic.pressure",
+    "synoptic.fronts",
+    "synoptic.temperature",
+    "wind.arrows",
+    "wind.flow"
+   ],
+   "requires": {
+    "render-core": ">=0.9.2-dev <0.11.0"
+   }
+  },
+  {
+   "id": "hydrology",
+   "title": "Hydrology",
+   "kind": "engine",
+   "version": "0.9.2-dev",
+   "files": [
+    "src/layers/hydrology.js"
+   ],
+   "provides": [
+    "hydrology.sections",
+    "hydrology.gauges"
+   ],
+   "requires": {
+    "render-core": ">=0.9.2-dev <0.11.0"
+   }
+  },
+  {
+   "id": "terrain",
+   "title": "Terrain Engine",
+   "kind": "engine",
+   "version": "0.9.2-dev",
+   "files": [
+    "src/layers/water.js"
+   ],
+   "provides": [
+    "terrain.relief3d",
+    "terrain.water"
+   ],
+   "requires": {
+    "render-core": ">=0.9.2-dev <0.11.0"
+   },
+   "note": "Höhen, Schummerung und Überhöhung liegen im Render Core; hier liegt der Wasserglanz."
+  },
+  {
+   "id": "hazard",
+   "title": "Warnflächen",
+   "kind": "engine",
+   "version": "0.9.2-dev",
+   "files": [
+    "src/layers/warnings.js"
+   ],
+   "provides": [
+    "hazard.areas"
+   ],
+   "requires": {
+    "render-core": ">=0.9.2-dev <0.11.0"
+   }
+  },
+  {
+   "id": "time-machine",
+   "title": "Weather Time Machine",
+   "kind": "engine",
+   "version": "0.9.2-dev",
+   "files": [
+    "src/core/time-machine.js",
+    "src/core/timeline.js",
+    "src/ui/time-bar.js",
+    "src/ui/snapshots.js"
+   ],
+   "provides": [
+    "time.travel"
+   ],
+   "requires": {
+    "render-core": ">=0.9.2-dev <0.11.0"
+   }
+  },
+  {
+   "id": "adapters",
+   "title": "Datenadapter",
+   "kind": "adapter",
+   "version": "0.9.2-dev",
+   "files": [
+    "src/adapters/**"
+   ],
+   "provides": [
+    "data.weather_router",
+    "data.gewitterradar",
+    "data.weather_station"
+   ],
+   "requires": {
+    "render-core": ">=0.9.2-dev <0.11.0"
+   }
+  },
+  {
+   "id": "render-core",
+   "title": "PME Render Core",
+   "kind": "core",
+   "version": "0.10.0-dev",
+   "files": [
+    "src/**"
+   ],
+   "provides": [
+    "core.map",
+    "core.styles",
+    "core.views",
+    "core.lighting",
+    "core.fallback2d"
+   ],
+   "requires": {
+    "maplibre": ">=6.6.0 <7.0.0"
+   }
+  }
+ ]
+}

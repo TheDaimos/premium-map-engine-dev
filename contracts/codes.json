@@ -1,0 +1,246 @@
+{
+ "schema": "pme.codes.v1",
+ "comment": "Codes sind stabil: Bedeutung nie ändern, höchstens neue ergänzen. engineFault trennt PME-Fehler von Wetter-, Anwendungs- und Browserbefunden.",
+ "codes": {
+  "pme.not_installed": {
+   "scope": "platform",
+   "severity": "error",
+   "engineFault": false,
+   "fallback": true,
+   "title": "PME ist nicht installiert",
+   "help": "Integration installieren oder den bisherigen Renderer weiter nutzen."
+  },
+  "pme.unavailable": {
+   "scope": "platform",
+   "severity": "error",
+   "engineFault": false,
+   "fallback": true,
+   "title": "PME ist gerade nicht verfügbar",
+   "help": "Integration laden oder neu starten; die Anwendung nutzt solange ihren bisherigen Renderer."
+  },
+  "pme.request_invalid": {
+   "scope": "contract",
+   "severity": "error",
+   "engineFault": false,
+   "fallback": true,
+   "title": "Anfrage entspricht nicht dem Vertrag",
+   "help": "Client-Version der Anwendung prüfen."
+  },
+  "pme.api_incompatible": {
+   "scope": "contract",
+   "severity": "error",
+   "engineFault": false,
+   "fallback": true,
+   "title": "Schnittstellenversion passt nicht",
+   "help": "Anwendung oder PME aktualisieren."
+  },
+  "profile.unknown": {
+   "scope": "profile",
+   "severity": "error",
+   "engineFault": false,
+   "fallback": true,
+   "title": "Profil ist unbekannt",
+   "help": "Profil in der Verwaltung zuordnen."
+  },
+  "profile.incompatible": {
+   "scope": "profile",
+   "severity": "error",
+   "engineFault": false,
+   "fallback": true,
+   "title": "Profil ist für diese Anwendung nicht vorgesehen",
+   "help": "Der Anwendung ein passendes Profil zuordnen."
+  },
+  "profile.damaged": {
+   "scope": "profile",
+   "severity": "error",
+   "engineFault": false,
+   "fallback": true,
+   "title": "Profilrevision ist verändert oder beschädigt",
+   "help": "Frühere Revision wiederherstellen."
+  },
+  "profile.combination_unverified": {
+   "scope": "profile",
+   "severity": "error",
+   "engineFault": false,
+   "fallback": true,
+   "title": "Modulkombination ist nicht als verträglich nachgewiesen",
+   "help": "Nur geprüfte Verbünde verwenden."
+  },
+  "module.missing": {
+   "scope": "module",
+   "severity": "error",
+   "engineFault": true,
+   "fallback": true,
+   "title": "Modul fehlt im Versionspool",
+   "help": "Unter „Wiederherstellung“ aus dem Paket ergänzen."
+  },
+  "module.damaged": {
+   "scope": "module",
+   "severity": "error",
+   "engineFault": true,
+   "fallback": true,
+   "title": "Modul ist beschädigt",
+   "help": "Unter „Wiederherstellung“ aus dem Paket ersetzen."
+  },
+  "module.dependency_missing": {
+   "scope": "module",
+   "severity": "error",
+   "engineFault": true,
+   "fallback": true,
+   "title": "Abhängigkeit eines Moduls fehlt",
+   "help": "Benötigtes Modul im Profil einschalten."
+  },
+  "module.load_failed": {
+   "scope": "module",
+   "severity": "error",
+   "engineFault": true,
+   "fallback": true,
+   "title": "Modul ließ sich im Browser nicht laden",
+   "help": "Netzwerk, Inhaltsrichtlinie und Browser prüfen."
+  },
+  "core.incompatible": {
+   "scope": "core",
+   "severity": "error",
+   "engineFault": true,
+   "fallback": true,
+   "title": "Render-Core-Version passt nicht",
+   "help": "Profil mit passendem Verbund wählen."
+  },
+  "core.init_failed": {
+   "scope": "core",
+   "severity": "error",
+   "engineFault": true,
+   "fallback": true,
+   "title": "Karte ließ sich nicht starten",
+   "help": "Diagnose der Browserinstanz ansehen."
+  },
+  "consumer.version_incompatible": {
+   "scope": "consumer",
+   "severity": "error",
+   "engineFault": false,
+   "fallback": true,
+   "title": "Version der Anwendung passt nicht zum Profil",
+   "help": "Anwendung aktualisieren oder anderes Profil zuordnen."
+  },
+  "contract.data_incompatible": {
+   "scope": "contract",
+   "severity": "error",
+   "engineFault": false,
+   "fallback": true,
+   "title": "Datenvertrag passt nicht",
+   "help": "Adapter der Anwendung oder Profil aktualisieren."
+  },
+  "feature.missing": {
+   "scope": "profile",
+   "severity": "warning",
+   "engineFault": false,
+   "fallback": false,
+   "title": "Funktion ist in diesem Profil nicht freigegeben",
+   "help": "Anwendung läuft ohne diese Funktion weiter."
+  },
+  "feature.required_missing": {
+   "scope": "profile",
+   "severity": "error",
+   "engineFault": false,
+   "fallback": true,
+   "title": "Unverzichtbare Funktion fehlt im Profil",
+   "help": "Profil mit dieser Funktion zuordnen."
+  },
+  "weather.missing": {
+   "scope": "weather",
+   "severity": "info",
+   "engineFault": false,
+   "fallback": false,
+   "title": "Wetterdaten fehlen",
+   "help": "Wetterquelle prüfen. Das ist kein Fehler der PME."
+  },
+  "weather.stale": {
+   "scope": "weather",
+   "severity": "warning",
+   "engineFault": false,
+   "fallback": false,
+   "title": "Wetterdaten sind veraltet",
+   "help": "Wetterquelle prüfen. Das ist kein Fehler der PME."
+  },
+  "weather.source_disabled": {
+   "scope": "weather",
+   "severity": "info",
+   "engineFault": false,
+   "fallback": false,
+   "title": "Wetterquelle ist abgeschaltet",
+   "help": "In der Anwendung oder im WeatherRouter einschalten. Das ist kein Fehler der PME."
+  },
+  "browser.unsupported": {
+   "scope": "browser",
+   "severity": "error",
+   "engineFault": false,
+   "fallback": true,
+   "title": "Browser ist ungeeignet",
+   "help": "Aktuellen Browser verwenden."
+  },
+  "browser.webgl_unavailable": {
+   "scope": "browser",
+   "severity": "error",
+   "engineFault": false,
+   "fallback": true,
+   "title": "WebGL 2 ist nicht verfügbar",
+   "help": "Grafikbeschleunigung im Browser einschalten."
+  },
+  "browser.worker_blocked": {
+   "scope": "browser",
+   "severity": "error",
+   "engineFault": false,
+   "fallback": true,
+   "title": "Hintergrundprozesse des Browsers sind blockiert",
+   "help": "Inhaltsrichtlinie (worker-src) prüfen."
+  },
+  "browser.context_lost": {
+   "scope": "browser",
+   "severity": "warning",
+   "engineFault": false,
+   "fallback": false,
+   "title": "Grafikkontext ging verloren",
+   "help": "Wird selbst wiederhergestellt; bei Wiederholung weniger Karten öffnen."
+  },
+  "budget.exceeded": {
+   "scope": "browser",
+   "severity": "warning",
+   "engineFault": false,
+   "fallback": false,
+   "title": "Ressourcenbudget des Profils ist überschritten",
+   "help": "Weniger Karten gleichzeitig oder kleinere Qualitätsstufe."
+  },
+  "renderer.fallback_active": {
+   "scope": "consumer",
+   "severity": "warning",
+   "engineFault": false,
+   "fallback": false,
+   "title": "Rückfallrenderer ist aktiv",
+   "help": "Grund steht beim jeweiligen Eintrag."
+  },
+  "consumer.heartbeat_lost": {
+   "scope": "consumer",
+   "severity": "info",
+   "engineFault": false,
+   "fallback": false,
+   "title": "Browserfenster meldet sich nicht mehr",
+   "help": "Fenster wurde geschlossen oder schläft."
+  },
+  "storage.write_failed": {
+   "scope": "platform",
+   "severity": "error",
+   "engineFault": false,
+   "fallback": false,
+   "title": "Zustand ließ sich nicht speichern",
+   "help": "Speicherplatz prüfen; der vorige Stand gilt weiter."
+  },
+  "update.aborted": {
+   "scope": "platform",
+   "severity": "warning",
+   "engineFault": false,
+   "fallback": false,
+   "title": "Aktualisierung wurde abgebrochen",
+   "help": "Der vorige Stand gilt weiter. Erneut versuchen."
+  }
+ }
+}

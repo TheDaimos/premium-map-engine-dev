@@ -1,0 +1,25 @@
+{
+ "schema": "pme.suites.v1",
+ "comment": "Verbünde, die das Paket ausliefert. Ein Verbund ist die kleinste gemeinsam geprüfte Zusammenstellung. commit null = Arbeitsstand. Freigegebene Verbünde nie ändern.",
+ "integration": "0.10.0-dev",
+ "suites": [
+  {
+   "id": "0.9.2-dev",
+   "title": "PME 0.9.2 DEV",
+   "commit": "9495a7e52555e03c3ba0320382f72c1cc73d8c0e",
+   "created": "2026-12-27T21:00:00Z",
+   "versions": {
+    "render-core": "0.9.2-dev"
+   },
+   "evidence": "CI-Lauf für a05ac5d: 14 von 14 Prüfreihen grün; Zweig frozen/v0.9.2-dev"
+  },
+  {
+   "id": "0.10.0-dev",
+   "title": "PME 0.10.0 DEV",
+   "commit": null,
+   "created": "2026-12-28T00:00:00Z",
+   "versions": {},
+   "evidence": "Regression der Prüfreihen für 0.10.0-dev, siehe docs/DEVELOPMENT_STATUS"
+  }
+ ]
+}
