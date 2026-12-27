@@ -23,7 +23,7 @@ with sync_playwright() as p:
     for name, query in VIEWS.items():
         if "--only" in sys.argv and not any(o in name for o in sys.argv[sys.argv.index("--only") + 1].split(",")): continue
         page, errors = open_lab(browser, url, f"still=1&embed=1&quality=low&{query}", viewport={"width": 720, "height": 520})
-        page.add_style_tag(content="#topleft,#tools,#dock,#legend,.maplibregl-control-container,.pme-marker{visibility:hidden!important}")
+        page.add_style_tag(content="#topleft,#tools,#dock,#legend,.maplibregl-control-container,.pme-marker{visibility:hidden!important}.maplibregl-ctrl-attrib{display:none!important}")
         page.wait_for_timeout(1200)
         page.wait_for_function("() => { if (!pmeLab.map.ready) return false; const c = pmeLab.map.getDiagnostics().layers.clouds, n = pmeLab.map.listLayers().find((l) => l.type === 'clouds')?.visible && pmeLab.specs().find((s) => s.type === 'clouds')?.at(0)?.areas?.length; return !n || (c && c.pending === 0 && c.refined >= c.refineTarget); }", timeout=90000)
         page.wait_for_timeout(700)
