@@ -143,3 +143,6 @@ Wunsch von Christian. Echt sind Tage und Ausstrahlungspunkte von acht Meteorstr�
 
 ## D-50 · Christians Mondbilder und echte Mondfinsternisse (27.12.2026)
 Wunsch von Christian. `moonImages: { silver, blood }` nimmt Bilder der Anwendung an; die Bibliothek enthält keine (D-37 bleibt für sie gültig), ohne Bilder zeichnet sie den Mond selbst. Das Labor nutzt zwei Zuschnitte seiner Hi-Res-Master aus seinen öffentlichen Repositories GewitterRadar und Weather Station (`scripts/mond.py`, 1024 × 1024). Phase, Schattengrenze und Neigung rechnet die Bibliothek, deshalb genügt je ein vollständig beleuchtetes Bild. Der Blutmond erscheint bei echten Mondfinsternissen (gegen vier bekannte auf 0,03 Größe und 4 Minuten genau geprüft); `setScene({ moon: 'blood' })` zeigt ihn jederzeit als Gestaltung.
+
+## D-51 · Dämmerung ohne Lichtsprung (27.12.2026)
+Zwischen 3 und 9 Grad unter dem Horizont mischte „Automatisch“ Abendlicht und Nachtlicht samt ihrer Richtungen. Stehen Sonne und Mond gegenüber, ergab das eine helle Lampe von oben, und die Wolke leuchtete auf. Jetzt verlischt das Sonnenlicht bis 5 Grad unter dem Horizont, danach kommt das Mondlicht aus seiner Richtung. Das Abendrot bleibt beim echten Sonnenort.

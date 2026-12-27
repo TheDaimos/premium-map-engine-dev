@@ -29,6 +29,7 @@ Auftrag „Atmospheric & Lightning Refinement“. Rückfallstand: 0.9.0-dev, Com
 - Sternschnuppen in vier Stärken mit langem Schweif und nachleuchtender Spur, mit den echten Tagen großer Ströme, Milchstraße, helle Planeten; Szenario Z13
 - Echter Sternenhimmel mit Sternbildern und deutschen Namen, funkelnd, nahe dem Horizont stärker; Schalter „Sternenhimmel“ (aus, Sterne, Sterne und Sternbilder)
 - Echte Himmelsrichtung und Mondphase zur betrachteten Zeit, Wolken und Gelände verdecken sie; `moonAt`, `getSky()`, dritter Wert in `setLighting`
+- Behoben: Wolken leuchteten kurz nach Sonnenuntergang auf (D-51)
 - Labor: Knopf ☀/☾ dreht die Karte hin und zurück, Szenario Z12; Neigung bis 85 Grad
 - Labor: lädt eine neue Version beim Öffnen selbst und zeigt ihren Zeitpunkt oben
 

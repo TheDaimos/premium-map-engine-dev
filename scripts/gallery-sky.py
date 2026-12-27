@@ -70,7 +70,8 @@ with sync_playwright() as p:
         pg = lab(b, "z14", (960, 540, 1), quality="eco")
         def run():
             for i in range(112):
-                m = 15 * 60 + 2 + i * 2; pg.evaluate("([t,b])=>{const c=pmeLab.map.getCamera(),at=c.center,l=pmeLab.astro;pmeLab.map.setLighting('auto',l.sunAt(t,at),l.moonAt(t,at),{time:t,lngLat:at});const k=pmeLab.map.getSky().moon;if(k)pmeLab.map.map.jumpTo({bearing:k.azimuthDeg+6,pitch:84})}", [int(1861833600000 + m * 60000), 0]); im = canvas(pg); d = ImageDraw.Draw(im); d.text((im.width - 170, 14), f"{int(m // 60):02d}:{int(m % 60):02d} UTC", font=font(22), fill="#e6c077"); yield mark(im)
+                m = 15 * 60 + 2 + i * 2; pg.evaluate("([t,b])=>{const c=pmeLab.map.getCamera(),at=c.center,l=pmeLab.astro;pmeLab.map.setLighting('auto',l.sunAt(t,at),l.moonAt(t,at),{time:t,lngLat:at});const k=pmeLab.map.getSky().moon;if(k)pmeLab.map.map.jumpTo({bearing:k.azimuthDeg+6,pitch:84})}", [int(1861833600000 + m * 60000), 0]); im = canvas(pg); d = ImageDraw.Draw(im); d.text((im.width - 170, 14), f"{int(m // 60):02d}:{int(m % 60):02d} UTC", font=font(22), fill="#e6c077")
+                if i > 2: yield mark(im)  # die ersten Bilder tragen noch das vorige Licht
         encode("filme/06-mondfinsternis", run(), 12); note("filme/06-mondfinsternis", "Totale Mondfinsternis am 31.12.2028 im Zeitraffer: Erdschatten, Blutmond, Rückkehr des Silbermonds", "Z14", (960, 540, 1)); pg.context.close()
     if args.videos and want("filme/07"):
         pg = lab(b, "z13", (800, 500, 1), still=False, quality="eco"); pg.evaluate("()=>{Object.assign(pmeLab.state.fx,{motion:'static',terrain:false,atmosphere:false});pmeLab.applyLook();pmeLab.applyTime()}"); pg.wait_for_timeout(6000); T = pg.evaluate("performance.now()") + 60000; pg.evaluate("t=>{window.__q=null;window.__f=t}", T)
