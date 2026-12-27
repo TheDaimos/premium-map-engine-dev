@@ -8,3 +8,4 @@ shots/
 # Plattform 0.10
 dist/
 __pycache__/
+/pme/
