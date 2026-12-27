@@ -1,5 +1,5 @@
 import * as maplibre from '../vendor/maplibre/maplibre-gl.mjs';
-import { createPremiumMap, createTimeline, buildStyle, PME_VERSION, THEMES, FAMILIES, FUTURE_THEMES, VIEW_MODES, CLOUD_STYLES, PRECIP_SCALE, LEVELS, SEMANTICS, QUALITY, POINT_KINDS, LIGHTNING_COLORS, LIGHTNING_MODES, lightningOptions, RESOLUTION_PROFILES, LIGHT_PROFILES, QUALITY_LEVELS, FRESH_MINUTES, SECTION_STATUS, conditionIcon, gaugeIcon, clusterSwatch, createViewBar, createTimeBar, createSnapshots, createFallbackMap, hasWebGL2, formatTime, createEffectsPanel, createSeriesChart, EFFECT_DEFAULTS, STRIKE_TYPES, motionTimeAt, sunAt, VIEW_PROFILES, FRONT_TYPES, TEMPERATURE_SCALE, CELL_STATES } from '../src/index.js';
+import { createPremiumMap, createTimeline, buildStyle, PME_VERSION, THEMES, FAMILIES, FUTURE_THEMES, VIEW_MODES, CLOUD_STYLES, PRECIP_SCALE, LEVELS, SEMANTICS, QUALITY, POINT_KINDS, LIGHTNING_COLORS, LIGHTNING_MODES, lightningOptions, RESOLUTION_PROFILES, LIGHT_PROFILES, QUALITY_LEVELS, FRESH_MINUTES, SECTION_STATUS, conditionIcon, gaugeIcon, clusterSwatch, createViewBar, createTimeBar, createSnapshots, createFallbackMap, hasWebGL2, formatTime, createEffectsPanel, createSeriesChart, EFFECT_DEFAULTS, STRIKE_TYPES, motionTimeAt, sunAt, moonAt, VIEW_PROFILES, FRONT_TYPES, TEMPERATURE_SCALE, CELL_STATES } from '../src/index.js';
 import { SCENARIOS as BASE_SCENARIOS, REFERENCE, NOW, TIMES } from './scenarios.js';
 import { NEXT_SCENARIOS, synopticMachine } from './scenarios-next.js';
 import { CINEMA_SCENARIOS } from './scenarios-cinema.js';
@@ -146,7 +146,7 @@ function startFlight(sc) {
 function loadScenario(id) {
   const sc = SCENARIOS[id];
   borrow(sc);
-  state.scenario = id;
+  state.scenario = id; skyFrom = null;
   $('scenario').value = id;
   state.cloudStyle = null;
   state.mode = sc.mode ?? 'combined'; state.grouped = sc.grouped ?? state.mode !== 'single'; state.profile = sc.profile ?? 'classic'; $('profile').value = state.profile;
@@ -176,10 +176,24 @@ function loadScenario(id) {
 
 /** Licht, Gelände und Wasser. „Automatisch“ rechnet mit dem Sonnenstand zur BETRACHTETEN Zeit, nicht mit der Uhr des Geräts. */
 function applyLook() {
-  const { lighting, terrain, exaggeration, water } = state.fx, sun = lighting === 'auto' ? sunAt(timeline.state().time, map.getCamera().center) : null;
-  for (const t of [map, mapB]) { t?.setLighting(lighting, sun); t?.setScene?.({ terrain, exaggeration, water: water ? 0.85 : 0 }); }
+  const { lighting, terrain, exaggeration, water } = state.fx, at = [timeline.state().time, map.getCamera().center], sun = lighting === 'auto' ? sunAt(...at) : null, moon = sun && moonAt(...at);
+  for (const t of [map, mapB]) { t?.setLighting(lighting, sun, moon); t?.setScene?.({ terrain, exaggeration, water: water ? 0.85 : 0 }); }
+  syncSky();
   $('exaggerated').hidden = !(terrain && exaggeration > 1); $('exaggerated').textContent = `Gelände ${exaggeration}-fach überhöht (Darstellung)`;
 }
+
+/** Sonne und Mond stehen selten in Blickrichtung: Ein Knopf dreht die Karte hin und wieder zurück. */
+let skyFrom = null;
+const skyTarget = () => { const { sun, moon } = map.getSky(); return moon && (!sun || sun.altitudeDeg < 0) ? { ...moon, name: 'Mond', sign: '☾' } : sun ? { ...sun, name: 'Sonne', sign: '☀' } : null; };
+function syncSky() {
+  const t = skyTarget(), b = $('skyLook'), text = !t ? 'Weder Sonne noch Mond am Himmel' : skyFrom ? 'Zurück zur vorigen Ansicht' : `${t.name === 'Mond' ? 'Zum Mond' : 'Zur Sonne'} blicken`;
+  b.disabled = !t && !skyFrom; b.textContent = t?.sign ?? '☀'; b.title = text; b.setAttribute('aria-label', text); b.setAttribute('aria-pressed', String(!!skyFrom));
+}
+$('skyLook').onclick = () => {
+  const t = skyTarget(); clearTimeout(flying);
+  if (skyFrom) { map.setCamera(skyFrom, { duration: 1800 }); skyFrom = null; } else if (t) { const { pitch, bearing } = map.getCamera(); skyFrom = { pitch, bearing }; map.setCamera({ bearing: ((t.azimuthDeg + 540) % 360) - 180, pitch: 83 }, { duration: 2200 }); }
+  syncSky();
+};
 
 /** Inkrementell: nur Daten tauschen, Layer bleiben bestehen. */
 function applyTime() {
@@ -407,7 +421,7 @@ async function thumbnails() {
   shots?.cancel();
   const live = times.findLastIndex((t) => Date.parse(t) <= NOW), pick = [...new Set([0, Math.round(live / 3), Math.round((live * 2) / 3), live, Math.round((live + times.length - 1) / 2)])].map((i) => times[i]);
   bar.setThumbnails(pick.map((time) => ({ time })));
-  const job = shots = createSnapshots({ times: pick, make: (host) => { const m = make(host, state.theme); m.setLighting(state.fx.lighting, state.fx.lighting === 'auto' ? sunAt(timeline.state().time, map.getCamera().center) : null); return m; },
+  const job = shots = createSnapshots({ times: pick, make: (host) => { const m = make(host, state.theme); m.setLighting(state.fx.lighting, state.fx.lighting === 'auto' ? sunAt(timeline.state().time, map.getCamera().center) : null, state.fx.lighting === 'auto' ? moonAt(timeline.state().time, map.getCamera().center) : null); return m; },
     draw: (m, time, first) => {
       const min = (Date.parse(time) - NOW) / 60000, gap = SCENARIOS[state.scenario].gap, hidden = gap && min >= gap[0] && min <= gap[1];
       for (const sp of specs) {

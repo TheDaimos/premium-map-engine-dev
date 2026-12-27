@@ -35,6 +35,11 @@ jobs:
           mkdir site && cp -r src lab vendor fixtures LICENSE THIRD_PARTY_NOTICES.md site/
           echo '<!doctype html><meta charset="utf-8"><meta http-equiv="refresh" content="0;url=lab/"><a href="lab/">Premium Map Laboratory</a>' > site/index.html
           touch site/.nojekyll
+          python3 - <<'PY'
+          import json, os, datetime, pathlib
+          files = sorted(str(p.relative_to('site')) for d in ('site/src', 'site/lab') for p in pathlib.Path(d).rglob('*') if p.is_file())
+          json.dump({'id': os.environ['GITHUB_SHA'], 'time': datetime.datetime.now(datetime.timezone.utc).isoformat(timespec='seconds'), 'files': files}, open('site/stand.json', 'w'))
+          PY
       - uses: actions/upload-pages-artifact@v3
         with: { path: site }
       - id: d

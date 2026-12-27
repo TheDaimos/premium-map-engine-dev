@@ -1,4 +1,4 @@
-// Prüfszenarien Z01–Z11 der Ausbaustufe 0.9.1. ALLE Wetterdaten, Aktivitätsstufen, Blitze und Zuordnungen sind erfunden.
+// Prüfszenarien Z01–Z12 der Ausbaustufe 0.9.1. ALLE Wetterdaten, Aktivitätsstufen, Blitze und Zuordnungen sind erfunden.
 import { featureCollection, feature } from '../src/core/geo.js';
 import { NOW, precipLayer, cloudLayer, lightningLayer, field } from './scenarios.js';
 import { events } from './scenarios-cinema.js';
@@ -29,4 +29,5 @@ export const REFINE_SCENARIOS = {
   z09: z({ label: 'Z09 · Kamerafahrt', text: 'Drehen, Schieben, Zoomen und Neigen in ruhiger Folge. Die Wolke bleibt dabei scharf und ohne Körnung. Ein Fingertipp beendet die Fahrt.', lighting: 'golden', view: wide, flight: true, layers: () => [precipLayer(RAIN), cloudLayer([...cells, FAIR], 'storm', RAIN)] }),
   z10: z({ label: 'Z10 · Handy und Leistung', text: 'Alle Effekte in kompakter Ansicht. Messlauf unter „Gerätediagnose“.', lighting: 'dusk', view: { center: [8.2, 53.75], zoom: 6.7, pitch: 67 }, fx: { groundUnknown: true }, layers: () => [precipLayer(RAIN), cloudLayer(cells, 'storm', RAIN), withActivity(lightningLayer(strikes), { level: 'high' })] }),
   z11: z({ storm: { level: 'moderate', rate: '6' }, grouped: false, label: 'Z11 · Gewitter frei einstellen', text: 'Gewitterstärke und gemeldete Blitze unter ✦ oder in der Steuerung wählen. Alles ist erfunden; die Stärke steuert nur die Darstellung.', view: near, layers: () => [precipLayer(RAIN), cloudLayer(cells, 'storm', RAIN), lightningLayer(none)] }),
+  z12: z({ label: 'Z12 · Sonne und Mond', text: 'Uhrzeit verschieben, dann ☀ oder ☾ antippen: Die Karte dreht sich dorthin. Stand und Mondphase sind für den 28. Januar 2026 berechnet; die Höhe über dem Horizont ist gestaucht und die Scheibe vergrößert.', grouped: false, lighting: 'auto', start: 19140, times: Array.from({ length: 57 }, (_, i) => new Date(Date.parse('2026-01-28T04:00:00Z') + i * 18e5).toISOString()), view: { center: [8.2, 53.45], zoom: 7.2, pitch: 83, bearing: 160 }, layers: () => [cloudLayer([{ ...STORM, lon: 8.35, lat: 53.75, r: 46 }, FAIR], 'storm'), withActivity(lightningLayer(none), { level: 'low' })] }),
 };
