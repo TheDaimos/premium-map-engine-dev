@@ -43,9 +43,12 @@ Die übrigen Objekte je Stilwechsel stammen von MapLibre: Eine Karte ohne PME ze
 | Wolkenbild Hoch, 1 Wolke | 444 ms | 444 ms |
 | Leere Karte ohne Wasserglanz | 222 ms | 217 ms |
 | Leere Karte mit Wasserglanz | 265 ms | 230 ms |
-| Dazu Gelände in 3D | 592 ms | 563 ms |
+| Dazu Gelände in 3D | 592 ms | GELAENDE |
+| Hauptszene X01 mit Gelände, 1600×900, Eco: stehend / bewegt | 1.776 / 1.964 ms | **1.002 / 1.182 ms** |
 
-**Ehrliche Einordnung:** Ein einzelnes Wolkenbild kostet unverändert viel. Der Wolkenshader blieb absichtlich gleich, damit die Wolken gleich aussehen. Ein Versuch, den Nahschatten seltener zu rechnen, brachte 0 bis 2 % und wurde verworfen. Gespart wird dort, wo Arbeit doppelt anfiel: Wasser, Stilwechsel, Beschriftungen, Radarbilder, Blitzlicht auf unbeteiligten Wolken. Die Ziele (Handy 30, Desktop 60 Bilder/s) sind weiter **nicht nachgewiesen**.
+**Gelände:** Ein Kartenbild der Hauptszene zeichnete 1,62 Mio. Dreiecke, viermal so fein wie nötig. Bei Höhen bis Stufe 7 nutzt die Karte jetzt ein Netz mit 64 statt 128 Teilungen: 0,42 Mio. Dreiecke. Bildvergleich im Hochgebirge: mittlerer Unterschied unter 2,2 von 255, im Harz 0,1, an der Küste 0. Feinere Höhen ab Stufe 8 behalten das volle Netz.
+
+**Ehrliche Einordnung:** Ein einzelnes Wolkenbild kostet unverändert viel. Der Wolkenshader blieb absichtlich gleich, damit die Wolken gleich aussehen. Ein Versuch, den Nahschatten seltener zu rechnen, brachte 0 bis 2 % und wurde verworfen. Gespart wird dort, wo Arbeit doppelt oder unnötig fein anfiel: Gelände, Wasser, Stilwechsel, Beschriftungen, Radarbilder, Blitzlicht auf unbeteiligten Wolken. Die Ziele (Handy 30, Desktop 60 Bilder/s) sind weiter **nicht nachgewiesen**.
 
 **Bewegung** (480×360, Eco): 5,9 Schritte je Sekunde bei 17 ms je Wolkenbild; angehalten 0 Bilder in 3 Sekunden.
 
@@ -72,14 +75,14 @@ Labor → Steuerung → **Gerätediagnose** → „Messlauf starten“, danach �
 - Fachinformationen hängen von keiner Qualitätsstufe ab.
 
 ## Dauerlauf
-`python3 tests/bench/soak.py 15` und `30`: Bewegung, Blitze, Gelände und Wiedergabe im Minutenwechsel, dazu Stil- und Ansichtswechsel und ein Kontextverlust; 480×420, Eco. Protokoll je Minute.
+`python3 tests/bench/soak.py 15 <Szenario>`: Bewegung, Blitze, Gelände und Wiedergabe im Minutenwechsel, dazu Stil- und Ansichtswechsel und ein Kontextverlust; 480×420, Eco.
 
-| | 15 Minuten, Endstand | 30 Minuten, vorletzter Stand |
+| 15 Minuten | X14 Gewitter-Zeitreise | Y10 Radar, Warnungen, Pegel |
 |---|---|---|
-| Skriptspeicher mit bewegten Wolken | 142–154 MB; Minute 11 und 13 gleich | 142–156 MB; ab Minute 11 von 154,3 auf 155,6 MB |
-| Bilder in 4 s: bewegt / verborgen / Effekte aus | 11 / 0 / 0 | 10 / 0 / 0 |
+| Skriptspeicher in gleicher Lage (Minute 11 und 13) | 154,5 und 155,2 MB | 132 und 127,6 MB |
+| Bilder in 4 s: bewegt / verborgen / Effekte aus | 10 / 0 / 0 | 6 / 0 / 0 |
 | Fehler | 0 | 0 |
 
-- Ein erster 15-Minuten-Lauf deckte einen Fehler beim Kontextverlust mit 3D-Gelände auf; beide Läufe der Tabelle enthalten die Behebung.
-- Nach dem 30-Minuten-Lauf änderten sich nur Schrittweiten und Regenvorhang im Wolkenshader, eine Diagnosezahl, die Quellenzeile und Abstände im Labor.
-- **Stilwechsel:** Im 30-Minuten-Lauf wuchsen zwischen Minute 11 und 30 Texturen von 231 auf 273, Puffer von 253 auf 312 und Vertexlisten von 169 auf 258. Solche kleinen Reste hinterlässt MapLibre auch ohne PME; sie werden erst mit `destroy()` frei. Programme (14) und Zeichenziele (6) von PME bleiben gleich.
+- Beide Läufe liefen gleichzeitig auf zwei Kernen. Danach änderten sich nur die Ruheregel der Wolkenbewegung und das Geländenetz.
+- Programme (16 und 10) bleiben nach dem Kontextverlust gleich. Texturen und Puffer schwanken mit Ansicht und Gelände. Kleine Reste je Stilwechsel hinterlässt MapLibre auch ohne PME; sie werden mit `destroy()` frei.
+- Der 30-Minuten-Lauf stammt aus 0.8 (142–156 MB, 0 Fehler) und wurde nicht wiederholt.

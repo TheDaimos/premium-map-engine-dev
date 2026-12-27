@@ -18,11 +18,13 @@ Auftrag „Real Weather, Performance & Integration Readiness“. Rückfallstand:
 - Werkzeug für feinere Höhenkacheln aus GeoTIFF, Übersicht geeigneter Quellen
 
 **Leistung**
+- 3D-Gelände braucht ein Viertel der Dreiecke bei gleichem Bild; die Hauptszene zeichnet dadurch rund 40 % schneller
 - Stilwechsel übersetzt keine Shader mehr (12 Wechsel: 192 → 0) und lädt weniger als halb so viele Daten hoch
 - Wasserglanz ruht bei stehender Kamera; ungenutzte Beschriftungsbilder werden freigegeben
 - Radarbilder werden zwei- bis viermal so schnell aufbereitet, bei gleichem Kern
 - Kantenglättung ab doppelter Pixeldichte aus; `pixelRatio` begrenzbar
 - „Automatisch“ behält die gefundene Qualitätsstufe über Stilwechsel
+- Behoben: Nach einem einzelnen langsamen Wolkenbild blieb die Bewegung dauerhaft stehen
 
 **Labor**
 - Szenarien Y01–Y12 mit Antworten im Format des WeatherRouter (alle Werte erfunden)

@@ -89,3 +89,6 @@ Grenze weiter 400 kB. Platz für Radarkacheln, Adapter, Ganglinie und Datenstand
 
 ## D-34 · Feinere Höhen: DGM200 zuerst (27.12.2026)
 Empfehlung mit Begründung in `docs/HOEHENQUELLEN.md`. Werkzeug und Vertrag sind fertig, Daten sind nicht eingebunden.
+
+## D-35 · Geländenetz folgt der Auflösung der Höhen (27.12.2026)
+MapLibre teilt jede Geländekachel 128-mal. Für Höhen mit 900 m Raster reichen 64 Teilungen ohne sichtbaren Unterschied. Ab Kachelstufe 8 gilt wieder das volle Netz.

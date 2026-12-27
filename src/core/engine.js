@@ -118,7 +118,7 @@ export function createPremiumMap({ maplibre, container, themeId = 'mitternacht',
       // Bodentexturen passend zur Anzeige statt immer 1024²
       const r = on ? map.painter?.renderToTexture : null, dpr = map.getPixelRatio?.() ?? 1;
       if (r?.rttSize) r.rttSize = Math.min(r.rttSize, dpr >= 1.5 ? 1024 : 768);
-      if (map.terrain?.meshSize && state.dem.maxzoom < 8) map.terrain.meshSize = 64; // grobe Höhen: ein Viertel der Dreiecke, gleiches Bild
+      if (map.terrain?.meshSize && state.dem.maxzoom < 8) map.terrain.meshSize = 64; // grobe Höhen: ein Viertel der Dreiecke
     }
     map.triggerRepaint();
   }

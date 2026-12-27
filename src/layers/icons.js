@@ -10,9 +10,10 @@ export function canvas(w, h, ratio = RATIO) {
 }
 const pixels = (c) => c.getContext('2d').getImageData(0, 0, c.width, c.height);
 
-let collecting = null; const uses = new WeakMap();
+let collecting = null; const uses = new WeakMap(), usesOf = (map) => uses.get(map) ?? uses.set(map, new Map()).get(map);
 export function ensureImage(map, id, make, ratio = RATIO) {
-  if (id.includes('|')) collecting?.add(id); // Bilder mit wechselndem Inhalt, z. B. Messwerte
+  // Bilder mit wechselndem Inhalt. Ohne Besitzer (Neuaufbau beim Zoomen) bleiben sie.
+  if (id.includes('|')) collecting ? collecting.add(id) : usesOf(map).set(id, Infinity);
   if (!map.hasImage(id)) map.addImage(id, pixels(make()), { pixelRatio: ratio });
   return id;
 }
@@ -23,8 +24,7 @@ export function trackImages(map, owner, fn) {
   try { return fn(); } finally {
     collecting = outer; owner.images = now;
     if (map) {
-      if (!uses.has(map)) uses.set(map, new Map());
-      const count = uses.get(map), free = [];
+      const count = usesOf(map), free = [];
       for (const id of now) count.set(id, (count.get(id) ?? 0) + 1);
       for (const id of before) { const n = count.get(id) - 1; count.set(id, n); if (n <= 0) free.push(id); }
       if (free.length) map.once('idle', () => { for (const id of free) if (count.get(id) <= 0) { count.delete(id); if (map.hasImage(id)) map.removeImage(id); } });

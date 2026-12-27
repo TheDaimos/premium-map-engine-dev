@@ -1,222 +1,170 @@
-# Abschlussbericht PME 0.8.0-dev „Cinematic Weather & Terrain“ · 25.12.2026
+# Abschlussbericht PME 0.9.0-dev „Real Weather, Performance & Integration Readiness“ · 27.12.2026
 
-Christian Köhler ist Schöpfer und Projektgründer. Verfasst von Claude für Christian und die Zweitbewertung durch ChatGPT. **Nichts ist abgenommen**; ACCEPTED vergibt nur Christian.
+Christian Köhler ist Schöpfer und Projektgründer. Verfasst von Claude für Christian und die Zweitbewertung durch ChatGPT. **Nichts ist abgenommen**; ACCEPTED vergibt nur Christian. Kein FINAL.
 
 ## 0. So liest du diesen Bericht
-1. Abschnitt 1 bis 3, dann die Bilder in Abschnitt 9 und die Filme in Abschnitt 10. Falls du Bilder nicht laden kannst, bitte Christian um die ZIP-Datei.
-2. Auftrag: [design-master/PME-0.8](design-master/PME-0.8/README.md) · Nachweis je Punkt: [ABNAHME_0.8.md](ABNAHME_0.8.md) · [Entscheidungen](../DECISIONS.md) (D-23 bis D-27) · [Änderungen](../CHANGELOG.md)
-3. Technik: [Architektur](ARCHITEKTUR.md) · [API](API.md) · [Leistung](PERFORMANCE.md) · [Grafikinventar](GRAFIKINVENTAR.md) · [Rechte Dritter](../THIRD_PARTY_NOTICES.md)
-4. Labor: <https://thedaimos.github.io/premium-map-engine-dev/lab/?scenario=x01&theme=horizont> (x01 bis x20)
-5. Der Bericht zu 0.7.0-dev steht in Commit `cdde5e2`.
+1. Abschnitt 1 bis 3, dann die Bilder in Abschnitt 8.
+2. Nachweis je Punkt: [ABNAHME_0.9.md](ABNAHME_0.9.md) · [Entscheidungen](../DECISIONS.md) D-28 bis D-35 · [Änderungen](../CHANGELOG.md)
+3. Technik: [API](API.md) · [Adapter](ADAPTER.md) · [Einbindung](INTEGRATION.md) · [Architektur](ARCHITEKTUR.md) · [Leistung](PERFORMANCE.md) · [Höhenquellen](HOEHENQUELLEN.md)
+4. Labor: <https://thedaimos.github.io/premium-map-engine-dev/lab/?scenario=y01&theme=horizont> (y01 bis y12) · [Einbettungsprobe](https://thedaimos.github.io/premium-map-engine-dev/lab/einbettung.html)
+5. Bericht zu 0.8.0-dev: [BERICHT_0.8.md](BERICHT_0.8.md)
 
 **Was ist echt, was nicht?**
 
 | Teil | Herkunft |
 |---|---|
-| Wetter, Blitze, Warnungen, Pegel | erfunden, im Bild als Simulation gekennzeichnet |
-| Küsten, Flüsse, Grenzen | echt (Natural Earth) |
-| Geländehöhen | echt (NASA SRTM30, rund 900 m Rasterweite) |
-| Bilder und Filme | von dieser Engine gerendert, mit Software-WebGL **ohne Grafikkarte** |
-| Konzeptbilder | Zielbilder, nie Teil der Engine |
-| Echte Handys, Tablets, Grafikkarten | **nicht geprüft** |
+| Form der Antworten (Felder, Verträge, Regeln) | echt: Quelltext des veröffentlichten WeatherRouter 1.0.7 |
+| **Alle Wetterwerte, Blitze, Warnungen, Pegel, Radarkacheln** | **erfunden**, im Bild als Simulation gekennzeichnet |
+| Vergleich mit GewitterRadar (Cluster, Radarvorrang) | echt: Originalcode gegen PME gerechnet |
+| Küsten, Flüsse, Grenzen, Höhen | echt (Natural Earth, NASA SRTM30) |
+| Bilder und Zeiten | dieser Stand, Software-WebGL **ohne Grafikkarte** |
+| Handys, Tablets, Grafikkarten, laufende Home-Assistant-Installation | **nicht geprüft** |
 
 ## 1. Das Wichtigste
-- Wolken verändern sich langsam in sich, bleiben aber am Ort. Daten und Flächen sind nach 30 Sekunden bitgleich.
-- Blitze leuchten in, zwischen und unter Wolken. Die Art kommt nur aus der Quelle; ohne Angabe gibt es höchstens diffuses Leuchten.
-- Himmel, Wolke, Regen, Gelände und Wasser teilen sich eine Lichtquelle.
-- Das Gelände stammt aus echten Höhen. Norddeutschland bleibt flach.
-- Die GewitterRadar-Cluster rechnen unverändert: 19 Fälle, 120 Schritte, 0 Abweichungen.
-- **Preis:** Ein Wolkenbild kostet ohne Grafikkarte gemessen 1,6- bis 2,1-mal so viel wie in 0.7 ([Zahlen](PERFORMANCE.md)). Ob 30 Bilder/s auf dem Handy erreicht werden, ist offen.
+- **PME versteht die Antworten des WeatherRouter 1.0.7**: Radar, Warnungen, Blitze, Wind, Temperatur, Synoptik, Pegel, Messstellen, Zugrichtung und Zeitreihen. Vorher gab es nur eine erfundene Zwischenform.
+- **Radar aus zwei Quellen** folgt derselben Regel wie GewitterRadar: 1.572.864 Bildpunkte verglichen, 0 Abweichungen.
+- **Aussehen unverändert**: 35 feste Ansichten gegen die alte Bildreferenz, 0 Fehler. Cluster: 19 Fälle, 120 Schritte, 0 Abweichungen.
+- **Weniger Arbeit für die Grafik**: Hauptszene mit 3D-Gelände rund 40 % schneller, Stilwechsel ohne neue Shader. Ein einzelnes Wolkenbild kostet unverändert viel.
+- **Einbettung erprobt**: Shadow DOM, strenge Inhaltsrichtlinie, drei Karten zugleich, Umhängen und Abbau. In keine Anwendung eingebaut.
+- **Offen bleibt das Entscheidende:** echte Daten in einer laufenden Anwendung und die Bildrate auf echten Geräten.
 
-## 2. Ausgangslage 0.7 gegen die Zielbilder
-| Zielbild | Schwäche in 0.7 | Stand 0.8 |
-|---|---|---|
-| 01 Atmosphäre | gleichartige Quellungen, fast schwarzer Sockel | verschmolzene Formen verschiedener Größe, dunkle Basis mit Zeichnung |
-| 02 Synoptik | Himmel und Karte ohne Verbindung | gemeinsamer Horizont; Fachzeichen unverändert |
-| 03 Zeitreise | Licht passte nicht zur gezeigten Zeit | Licht und Wolkenform folgen der betrachteten Zeit |
-| 04 Niederschlag | bunt leuchtende Vorhänge | Vorhang silbergrau, Radarfarben nur am Boden |
-| 05 Profile | Profile bei Bewegung starr | alle zehn bewegen sich verschieden, Schichtwolken ruhiger |
-| 06 Ansichten | keine Schalter für Effekte | Schalterblock; Classic bleibt ohne Effekte |
-| 07 Küste | flacher Boden, stumpfes Meer | Wasserglanz, in der Gefahrenlage gedämpft |
-| 08 Blitze | Licht vor der Wolke | Licht im Volumen, Kanäle teils verdeckt |
-| 09 Gelände | Schummerung statt Form, harter Horizont | echtes 3D-Gelände, Dunst. Das Zielbild zeigt mehr Bodendetail, als 900-m-Höhen und Natural Earth hergeben |
-| 10 Bewegung | Verschieben einer starren Form | Binnenbewegung mit festen Ankern |
-
-## 3. Arbeitspakete
-| Paket | Stand | Umgesetzt | Offen und Ursache |
+## 2. Abschnitte des Auftrags
+| Abschnitt | Stand | Umgesetzt | Offen und Ursache |
 |---|---|---|---|
-| AP1 Ausgangslage | umgesetzt | Tests, Bilder und Zeiten von 0.7 festgehalten | |
-| AP2 Wolkenform | umgesetzt | neue Dichtehülle, Streuung, vier sichtbare Überarbeitungen | |
-| AP3 Wolkenbewegung | umgesetzt | drei Verfahren gemessen, Aus/Sanft/Lebendig | flüssiger Eindruck auf echten Geräten |
-| AP4 Blitze | umgesetzt | vier Arten, Verdeckung im Volumen, ein weicher Impuls | keine angebundene Quelle mit Blitztyp |
-| AP5 Licht | umgesetzt | ein Zustand für alle Ebenen, Sonnenstand aus gelieferter Zeit | |
-| AP6 Regenvorhang | umgesetzt | ungleichmäßige Fallstreifen, einzeln abschaltbar | echte Radarkacheln |
-| AP7 Gelände | umgesetzt | MapLibre-Terrain, Pflicht zur Quellenangabe, flacher Rückfall | Höhenquelle für den Betrieb |
-| AP8 Wasser | umgesetzt | Glanz nur auf Wasser der Grundkarte | Ansicht mit OpenFreeMap |
-| AP9 Zeitreise, Ansichten | umgesetzt | alle Neuheiten kombinierbar, Rücksprung wiederholbar | echte Historie |
-| AP10 Grafik, Bedienung | umgesetzt | Windsymbol 6× statt 3,1×; Bewegung reduzieren wird beachtet | |
-| AP11 Leistung | teilweise | Messreihe, Dauerläufe 15 und 30 Minuten | Messung auf Grafikhardware |
-| AP12 Galerie | umgesetzt | zehn Konzeptvergleiche, zehn Filme | |
-| AP13 Abschluss | umgesetzt | Matrix, Bericht, Paket, CI | gemeinsame DEV-Abnahme |
+| 1 Bestandsschutz | umgesetzt | 0.8.0 als Commit `4ee8028` festgehalten, Paket mit Prüfsumme nachgebaut | Versions-Tag: von hier aus gesperrt |
+| 2 Leistung | umgesetzt | Bestellungen an die Grafik gezählt, sieben Einsparungen, Gerätediagnose | Messung auf Grafikhardware |
+| 3 Reale Wetterdaten | umgesetzt für die veröffentlichten Verträge | zehn Adapter, Radarkacheln, Verlauf mit Lücken | keine echte Antwort gesehen; Pegelreihen ohne Abruf im Router 1.0.7; amtliche Zuordnung zu Uferlinien fehlt |
+| 4 Verbleibende Funktionen | umgesetzt | Embleme, Ganglinie mit Prognose, Radarverlauf, Datenstand, Werkzeug für feinere Höhen | feinere Höhen sind vorbereitet, nicht eingebunden |
+| 5 Integration | vorbereitet | Probekarte als Vorlage, Dokumentation, Umstiegsliste | Safari, iPhone, Companion-App |
+| 6 Visueller Bestandsschutz | umgesetzt | zehn Zielbilder erneut neben den Aufnahmen | Christians Urteil |
+| 7 Abschluss | umgesetzt | Tests, Dokumente, Galerie | gemeinsame DEV-Abnahme |
 
-## 4. Wolkenbewegung: drei Verfahren
-Gleiche Wolke, Kamera, Auflösung und Schrittzahl; Software-WebGL. Änderung = mittlerer Farbunterschied (0–255) des ganzen Bildes.
+## 3. Was sich für eine Anwendung ändert
+```js
+const r = adapters.fromWeatherStation({ station, radiusKm, load, answers: { mosaic, warnings, gauges, … } });
+adapters.applyAdapted(map, r);          // zeichnet, was da ist
+statusListe.set(r.layers, r.rejected);  // sagt, was fehlt
+```
+Der WeatherRouter beschafft, die Anwendung bewertet, PME zeichnet. Fällt eine Quelle aus, verschwindet ihre Ebene und der Grund steht im Bild. Bis 0.8 blieb das letzte Radarbild stehen.
 
-| Verfahren | Zeit je Bild | Zusatz | Änderung nach 30 s | größter Schritt zwischen zwei Bildern (0,125 s) |
-|---|---|---|---|---|
-| A: nur Shader-Rauschen | 232 ms | – | 3,26 | 0,07 |
-| B: zwei vorgerechnete Körper überblendet | 245 ms | 333 ms je Zwischenkörper | 2,48 | 0,21 |
-| C: **feste Loben + Feinbewegung (gewählt)** | 223 ms | – | 1,91 | 0,04 |
+Vier Adapter aus 0.8 sind entfallen; die Ersatzwege stehen in [ADAPTER.md](ADAPTER.md#umstieg-von-08).
 
-Gewählt ist C: 37 feste Loben je Wolke auf dem Prozessor, dazu feine Bewegung auf der Grafikseite. A verformt alles gleichmäßig und wirkt wie unter Wasser. B zeigt beim Überblenden doppelte Kanten, braucht laufend neue Körper und ändert sich am stärksten von Bild zu Bild. C bleibt am ruhigsten, ohne Zwischenkörper.
+## 4. Leistung
+| | 0.8.0 | 0.9.0 |
+|---|---|---|
+| Hauptszene mit Gelände, 1600×900, stehende Kamera | 1.776 ms | 1.002 ms |
+| dieselbe, bewegte Kamera | 1.964 ms | 1.182 ms |
+| Übersetzte Shader bei 12 Stilwechseln | 192 | 0 |
+| Hochgeladene Daten bei 12 Stilwechseln | 64,3 MB | 29,5 MB |
+| Bildschirmkopien je 10 Bilder, stehende Kamera | 10 | 1 |
+| Radarbild „Weich“ aufbereiten | 189 ms | 43 ms |
+| Ein Wolkenbild, Mittel | 223 ms | 222 ms |
+
+Die Zeiten gelten nur im Vergleich untereinander. Ob ein Handy 30 Bilder je Sekunde schafft, zeigt erst die Gerätediagnose auf dem Gerät.
 
 ## 5. Gefundene und behobene Fehler
-| Befund | Folge | Behebung |
-|---|---|---|
-| Viele eigene Ebenen zwischen Kartenebenen | bei 3D-Gelände rund 1,1 GB Grafikspeicher, Absturz des Browsers | Ebenen gebündelt, Zwischenbilder begrenzt: rund 520 MB (0.7: rund 450 MB) |
-| Kontextverlust bei 3D-Gelände (im Dauerlauf entdeckt) | Ausnahme beim Zeichnen, danach laufend Grafikfehler | Zustand sauber verworfen; Bild danach gleich, 0 Fehler |
-| Verzögert aufleuchtende Blitze nach Pause oder verborgener Karte | mehrere Impulse auf einmal | verpasste Impulse entfallen, die Blitze bleiben gezählt |
-| Grobe Schritte am Wolkenrand | feine Rillen auf steilen Flanken (Mittel, Hoch) | dreimal feinere Schritte nur dort, dafür weniger im Inneren |
-| Flacher Blick durch große Wolken | ein Keil des Körpers fehlte | volle Tiefe wird durchmessen, eigene Prüfung |
-| Dünner Schirm | dunkle Punkte am Rand | faserige Bereiche ohne Rücksprung |
-| Regenvorhang zu durchsichtig | bei Tag kaum zu sehen | dichter und heller, Radarfarben bleiben am Boden |
-| Kanäle in Segmenten gezeichnet | Perlenkette | Überlagerung nach Höchstwert |
-| Kanal in der Wolke fast unsichtbar | nur ein heller Fleck | schwächere Verdeckung, mehr Licht am Kanal |
-| Quellenzeile zu lang | überlappte auf dem Handy die Legende | gekürzt, Leiste darüber |
-| Einige Höhenquellen im Netz mit eingeschränkten Rechten | ungeeignet für ein öffentliches Repository | verworfen, NASA SRTM30 verwendet |
+| Befund | Betraf | Folge | Behebung |
+|---|---|---|---|
+| Altes Radarbild blieb nach Ausfall der Quelle | 0.8 | veraltete Lage wirkte aktuell | Ebene wird entfernt, Grund genannt |
+| Eine einzige langsame Messung hielt die Wolkenbewegung an | 0.8 | Wolke stand dauerhaft still | erst die zweite zählt, danach neuer Versuch |
+| Neue Messwerte hinterließen Kartenbilder | 0.8 | 600 je 200 Werte | werden freigegeben |
+| Netz des Geländes viermal feiner als nötig | 0.8 | unnötige Rechenzeit | passend zur Quelle |
+| Radarvorrang rechnete mit Zellrändern statt Bildpunktmitten | Entwicklung 0.9 | Abweichung von GewitterRadar am Rand der Messmaske | Regel angeglichen, 0 Abweichungen |
+| Fehlende DWD-Kachel sperrte auch OPERA | Entwicklung 0.9 | unnötige Lücke | OPERA ergänzt |
+| Werte unter Messstellen überdeckten ihr eigenes Symbol | Entwicklung 0.9 | Beschriftung fiel weg | Abstand vergrößert |
+| Quellenangaben der Prüfdaten nannten echte Dienste | Entwicklung 0.9 | erfundene Werte konnten echt wirken | „ERFUNDEN (Form: …)“ |
 
 ## 6. Grenzen und Schwächen
-1. Bildrate, Wärme, Akku und Grafikspeicher auf echten Geräten sind unbekannt. „Automatisch“ regelt herunter oder hält die Bewegung an.
-2. Höhen mit 900 m Rasterweite: Täler und Grate wirken weich, einzelne Gipfel sind zu niedrig (Zugspitze 2465 statt 2962 m).
-3. Höhenkacheln gibt es nur für Europa. Der Betrieb braucht eine eigene, lizenzierte Quelle.
-4. Gelände, Wolken und Bewegung zusammen sind die teuerste Kombination.
-5. Radien liegen auf Standorthöhe und schmiegen sich nicht an jeden Hang.
-6. Sehr nah bleibt die Oberfläche der Wolke gleichmäßiger gekörnt als eine echte.
-7. Der eigene Code belegt rund 396 von 400 kB. Das Budget blieb unverändert; weitere Funktionen brauchen zuerst Aufräumarbeit.
-8. Firefox und WebKit laufen nur in der CI unter Linux. Das ersetzt kein Safari auf iPhone oder iPad.
-9. In der öffentlichen Versionsgeschichte stehen weiterhin ältere interne Bezeichner. Sie wurden wie vorgegeben nicht umgeschrieben.
+1. Keine echte Antwort und keine echte Kachel war beteiligt. Abweichungen zwischen Quelltext und Betrieb zeigt erst die Einbindung.
+2. Wind, Stationsliste, Niederschlagsreihe und Blitzliste der Prüfdaten sind nachgebaut; die übrigen Antworten hat der Router selbst gerechnet oder geprüft.
+3. Der Router nennt nur beim DWD eine amtliche Stufe. Andere Warnungen erscheinen als Hinweis, nicht als Fläche.
+4. Gründe des Routers erscheinen im Original (`provider_disabled`); die Übersetzung gehört in die Anwendung.
+5. Verbotene Worker meldet MapLibre nicht. Die Anwendung braucht eine Frist; die Probekarte zeigt wie.
+6. Der eigene Code liegt knapp unter 400 kB. Weitere Funktionen brauchen zuerst eine Entscheidung über Umfang oder Grenze.
+7. Die Ersatzkarte ohne WebGL zeichnet keine Radarkacheln und sagt das.
+8. Ältere interne Bezeichner in der öffentlichen Versionsgeschichte bleiben unverändert.
 
-## 7. Einbindung und Rückfall
-PME ist nirgends eingebaut; das verlangt einen eigenen Auftrag ([INTEGRATION.md](INTEGRATION.md)). Alle neuen Effekte lassen sich einzeln abschalten; Classic startet ohne sie. **Rückfall:** 0.7.0-dev, Commit `cdde5e2`. Prüfsummen aller Paketdateien stehen im Manifest von `scripts/build.py` und im CI-Artefakt.
+## 7. Bitte besonders prüfen
+1. Am Handy: Labor → Steuerung → Gerätediagnose → Messlauf → Bericht kopieren. Welche Stufe und Bildrate stehen da?
+2. Bild 1: Ist erkennbar, dass zwei Radarquellen nebeneinander stehen, ohne dass es stört?
+3. Bilder 4 und 9: Versteht man sofort, was fehlt?
+4. Ganglinie: Sind Messung, Gezeiten und Prognose klar getrennt?
+5. Vorher/Nachher: Fällt irgendwo ein Unterschied zu 0.8 auf?
+6. Welche Höhenquelle soll es werden? Vorschlag: DGM200.
 
-## 8. Bitte besonders prüfen
-1. Film 01: Lebt die Wolke, ohne zu pulsieren? Ist „Sanft“ zu ruhig?
-2. Film 03: Wirken die Blitze wie in den Wolken oder davor?
-3. Zielbild 09: Was fehlt dir am meisten?
-4. Bleiben Warnungen in „Gefahrenlage“ das Erste, was man sieht?
-5. Ist erkennbar, was Darstellung und was Messung ist?
+**Rückfall:** 0.8.0-dev, Commit `4ee8028`.
 
-## 9. Bilder
-Links in den Konzepttafeln steht das Zielbild; es ist kein Prüfbeleg. Alles Weitere: [Galerie](bilder/0.8.0-dev/GALERIE.md).
+## 8. Bilder
+Alle Bilder: [Galerie 0.9.0-dev](bilder/0.9.0-dev/GALERIE.md). Unveränderte Ansichten stehen in der [Galerie 0.8.0-dev](bilder/0.8.0-dev/GALERIE.md).
 
-**Hauptszene**  
-![Hauptszene](bilder/0.8.0-dev/atmosphaere/01-hauptszene.jpg)  
-<https://raw.githubusercontent.com/TheDaimos/premium-map-engine-dev/main/docs/bilder/0.8.0-dev/atmosphaere/01-hauptszene.jpg>
+**1 · Radar aus zwei Quellen (simuliert)**  
+![1 · Radar aus zwei Quellen (simuliert)](bilder/0.9.0-dev/echtdaten/01-radar-dwd-opera.jpg)  
+<https://raw.githubusercontent.com/TheDaimos/premium-map-engine-dev/main/docs/bilder/0.9.0-dev/echtdaten/01-radar-dwd-opera.jpg>
 
-**Zielbild 08 und Umsetzung**  
-![Zielbild 08 und Umsetzung](bilder/0.8.0-dev/konzeptvergleich/08-lightning-inside-clouds.jpg)  
-<https://raw.githubusercontent.com/TheDaimos/premium-map-engine-dev/main/docs/bilder/0.8.0-dev/konzeptvergleich/08-lightning-inside-clouds.jpg>
+**2 · Dieselbe Lage präzise, Anbieterfarben**  
+![2 · Dieselbe Lage präzise, Anbieterfarben](bilder/0.9.0-dev/echtdaten/02-radar-praezise.jpg)  
+<https://raw.githubusercontent.com/TheDaimos/premium-map-engine-dev/main/docs/bilder/0.9.0-dev/echtdaten/02-radar-praezise.jpg>
 
-**Zielbild 09 und Umsetzung**  
-![Zielbild 09 und Umsetzung](bilder/0.8.0-dev/konzeptvergleich/09-cinematic-terrain-and-light.jpg)  
-<https://raw.githubusercontent.com/TheDaimos/premium-map-engine-dev/main/docs/bilder/0.8.0-dev/konzeptvergleich/09-cinematic-terrain-and-light.jpg>
+**3 · Lücke im Radarverlauf bleibt leer**  
+![3 · Lücke im Radarverlauf bleibt leer](bilder/0.9.0-dev/echtdaten/03-radarverlauf-luecke.jpg)  
+<https://raw.githubusercontent.com/TheDaimos/premium-map-engine-dev/main/docs/bilder/0.9.0-dev/echtdaten/03-radarverlauf-luecke.jpg>
 
-**Zielbild 10 und Umsetzung**  
-![Zielbild 10 und Umsetzung](bilder/0.8.0-dev/konzeptvergleich/10-organic-cloud-motion.jpg)  
-<https://raw.githubusercontent.com/TheDaimos/premium-map-engine-dev/main/docs/bilder/0.8.0-dev/konzeptvergleich/10-organic-cloud-motion.jpg>
+**4 · Zwei von vier Warnungen darstellbar, der Rest wird genannt**  
+![4 · Zwei von vier Warnungen darstellbar, der Rest wird genannt](bilder/0.9.0-dev/echtdaten/04-warnungen.jpg)  
+<https://raw.githubusercontent.com/TheDaimos/premium-map-engine-dev/main/docs/bilder/0.9.0-dev/echtdaten/04-warnungen.jpg>
 
-**Zielbild 01 und Umsetzung**  
-![Zielbild 01 und Umsetzung](bilder/0.8.0-dev/konzeptvergleich/01-atmospheric-engine.jpg)  
-<https://raw.githubusercontent.com/TheDaimos/premium-map-engine-dev/main/docs/bilder/0.8.0-dev/konzeptvergleich/01-atmospheric-engine.jpg>
+**5 · Blitze ohne gelieferten Typ**  
+![5 · Blitze ohne gelieferten Typ](bilder/0.9.0-dev/echtdaten/05-blitze-ohne-typ.jpg)  
+<https://raw.githubusercontent.com/TheDaimos/premium-map-engine-dev/main/docs/bilder/0.9.0-dev/echtdaten/05-blitze-ohne-typ.jpg>
 
-**0.7 und 0.8: Hauptszene**  
-![0.7 und 0.8: Hauptszene](bilder/0.8.0-dev/vergleich/10-vorher-nachher-hauptszene.jpg)  
-<https://raw.githubusercontent.com/TheDaimos/premium-map-engine-dev/main/docs/bilder/0.8.0-dev/vergleich/10-vorher-nachher-hauptszene.jpg>
+**6 · Pegel mit Ganglinie**  
+![6 · Pegel mit Ganglinie](bilder/0.9.0-dev/echtdaten/08-pegel-ganglinie.jpg)  
+<https://raw.githubusercontent.com/TheDaimos/premium-map-engine-dev/main/docs/bilder/0.9.0-dev/echtdaten/08-pegel-ganglinie.jpg>
 
-**0.7 und 0.8: Nacht (ohne gelieferten Typ jetzt kein Kanal mehr)**  
-![0.7 und 0.8: Nacht (ohne gelieferten Typ jetzt kein Kanal mehr)](bilder/0.8.0-dev/vergleich/13-vorher-nachher-nachtblitz.jpg)  
-<https://raw.githubusercontent.com/TheDaimos/premium-map-engine-dev/main/docs/bilder/0.8.0-dev/vergleich/13-vorher-nachher-nachtblitz.jpg>
+**7 · Ohne gelieferte Prognose**  
+![7 · Ohne gelieferte Prognose](bilder/0.9.0-dev/echtdaten/09-pegel-ohne-prognose.jpg)  
+<https://raw.githubusercontent.com/TheDaimos/premium-map-engine-dev/main/docs/bilder/0.9.0-dev/echtdaten/09-pegel-ohne-prognose.jpg>
 
-**Vier Überarbeitungen**  
-![Vier Überarbeitungen](bilder/0.8.0-dev/vergleich/21-ueberarbeitungen.jpg)  
-<https://raw.githubusercontent.com/TheDaimos/premium-map-engine-dev/main/docs/bilder/0.8.0-dev/vergleich/21-ueberarbeitungen.jpg>
+**8 · Wetterembleme**  
+![8 · Wetterembleme](bilder/0.9.0-dev/echtdaten/10-wetterembleme.jpg)  
+<https://raw.githubusercontent.com/TheDaimos/premium-map-engine-dev/main/docs/bilder/0.9.0-dev/echtdaten/10-wetterembleme.jpg>
 
-**Drei Bewegungsverfahren**  
-![Drei Bewegungsverfahren](bilder/0.8.0-dev/vergleich/20-bewegungsverfahren.jpg)  
-<https://raw.githubusercontent.com/TheDaimos/premium-map-engine-dev/main/docs/bilder/0.8.0-dev/vergleich/20-bewegungsverfahren.jpg>
+**9 · Teilweise verfügbare Daten**  
+![9 · Teilweise verfügbare Daten](bilder/0.9.0-dev/echtdaten/12-teilweise-verfuegbar.jpg)  
+<https://raw.githubusercontent.com/TheDaimos/premium-map-engine-dev/main/docs/bilder/0.9.0-dev/echtdaten/12-teilweise-verfuegbar.jpg>
 
-**Dieselbe Wolke nach 0, 10, 20, 30 Sekunden**  
-![Dieselbe Wolke nach 0, 10, 20, 30 Sekunden](bilder/0.8.0-dev/vergleich/08-bewegung-0-30s.jpg)  
-<https://raw.githubusercontent.com/TheDaimos/premium-map-engine-dev/main/docs/bilder/0.8.0-dev/vergleich/08-bewegung-0-30s.jpg>
+**10 · Sechs Ebenen aus einem Aufruf**  
+![10 · Sechs Ebenen aus einem Aufruf](bilder/0.9.0-dev/echtdaten/13-wetterstation.jpg)  
+<https://raw.githubusercontent.com/TheDaimos/premium-map-engine-dev/main/docs/bilder/0.9.0-dev/echtdaten/13-wetterstation.jpg>
 
-**Vier Blitzarten**  
-![Vier Blitzarten](bilder/0.8.0-dev/vergleich/09-blitzarten.jpg)  
-<https://raw.githubusercontent.com/TheDaimos/premium-map-engine-dev/main/docs/bilder/0.8.0-dev/vergleich/09-blitzarten.jpg>
+**11 · Einbettungsprobe**  
+![11 · Einbettungsprobe](bilder/0.9.0-dev/einbettung/01-shadow-dom-csp.jpg)  
+<https://raw.githubusercontent.com/TheDaimos/premium-map-engine-dev/main/docs/bilder/0.9.0-dev/einbettung/01-shadow-dom-csp.jpg>
 
-**Derselbe Kanal aus vier Winkeln**  
-![Derselbe Kanal aus vier Winkeln](bilder/0.8.0-dev/vergleich/30-kanal-vier-winkel.jpg)  
-<https://raw.githubusercontent.com/TheDaimos/premium-map-engine-dev/main/docs/bilder/0.8.0-dev/vergleich/30-kanal-vier-winkel.jpg>
+**12 · Gerätediagnose**  
+![12 · Gerätediagnose](bilder/0.9.0-dev/einbettung/03-geraetediagnose.jpg)  
+<https://raw.githubusercontent.com/TheDaimos/premium-map-engine-dev/main/docs/bilder/0.9.0-dev/einbettung/03-geraetediagnose.jpg>
 
-**Küste im Abendlicht**  
-![Küste im Abendlicht](bilder/0.8.0-dev/gelaende/01-kueste-abend.jpg)  
-<https://raw.githubusercontent.com/TheDaimos/premium-map-engine-dev/main/docs/bilder/0.8.0-dev/gelaende/01-kueste-abend.jpg>
+**13 · Hauptszene 0.9**  
+![13 · Hauptszene 0.9](bilder/0.9.0-dev/atmosphaere/01-hauptszene.jpg)  
+<https://raw.githubusercontent.com/TheDaimos/premium-map-engine-dev/main/docs/bilder/0.9.0-dev/atmosphaere/01-hauptszene.jpg>
 
-**Alpen aus echten Höhen**  
-![Alpen aus echten Höhen](bilder/0.8.0-dev/gelaende/02-alpen.jpg)  
-<https://raw.githubusercontent.com/TheDaimos/premium-map-engine-dev/main/docs/bilder/0.8.0-dev/gelaende/02-alpen.jpg>
+**14 · 0.8 neben 0.9**  
+![14 · 0.8 neben 0.9](bilder/0.9.0-dev/vergleich/10-vorher-nachher-hauptszene.jpg)  
+<https://raw.githubusercontent.com/TheDaimos/premium-map-engine-dev/main/docs/bilder/0.9.0-dev/vergleich/10-vorher-nachher-hauptszene.jpg>
 
-**Norddeutschland bleibt flach**  
-![Norddeutschland bleibt flach](bilder/0.8.0-dev/gelaende/04-norddeutschland-flach.jpg)  
-<https://raw.githubusercontent.com/TheDaimos/premium-map-engine-dev/main/docs/bilder/0.8.0-dev/gelaende/04-norddeutschland-flach.jpg>
+**15 · Alpen 0.8 neben 0.9**  
+![15 · Alpen 0.8 neben 0.9](bilder/0.9.0-dev/vergleich/17-vorher-nachher-alpen.jpg)  
+<https://raw.githubusercontent.com/TheDaimos/premium-map-engine-dev/main/docs/bilder/0.9.0-dev/vergleich/17-vorher-nachher-alpen.jpg>
 
-**Wasserglanz**  
-![Wasserglanz](bilder/0.8.0-dev/wasser/01-abendglanz.jpg)  
-<https://raw.githubusercontent.com/TheDaimos/premium-map-engine-dev/main/docs/bilder/0.8.0-dev/wasser/01-abendglanz.jpg>
+**16 · Zielbild 01 und Umsetzung**  
+![16 · Zielbild 01 und Umsetzung](bilder/0.9.0-dev/konzeptvergleich/01-atmospheric-engine.jpg)  
+<https://raw.githubusercontent.com/TheDaimos/premium-map-engine-dev/main/docs/bilder/0.9.0-dev/konzeptvergleich/01-atmospheric-engine.jpg>
 
-**Sturmflut mit amtlicher Grundlage (simuliert)**  
-![Sturmflut mit amtlicher Grundlage (simuliert)](bilder/0.8.0-dev/wasser/02-sturmflut.jpg)  
-<https://raw.githubusercontent.com/TheDaimos/premium-map-engine-dev/main/docs/bilder/0.8.0-dev/wasser/02-sturmflut.jpg>
+**17 · Zielbild 08 und Umsetzung**  
+![17 · Zielbild 08 und Umsetzung](bilder/0.9.0-dev/konzeptvergleich/08-lightning-inside-clouds.jpg)  
+<https://raw.githubusercontent.com/TheDaimos/premium-map-engine-dev/main/docs/bilder/0.9.0-dev/konzeptvergleich/08-lightning-inside-clouds.jpg>
 
-**Regenvorhang und Radar getrennt**  
-![Regenvorhang und Radar getrennt](bilder/0.8.0-dev/niederschlag/04-vorhang-und-radar.jpg)  
-<https://raw.githubusercontent.com/TheDaimos/premium-map-engine-dev/main/docs/bilder/0.8.0-dev/niederschlag/04-vorhang-und-radar.jpg>
-
-**Zehn Profile**  
-![Zehn Profile](bilder/0.8.0-dev/vergleich/01-profile.jpg)  
-<https://raw.githubusercontent.com/TheDaimos/premium-map-engine-dev/main/docs/bilder/0.8.0-dev/vergleich/01-profile.jpg>
-
-**Sechs Lichtstimmungen**  
-![Sechs Lichtstimmungen](bilder/0.8.0-dev/vergleich/02-licht.jpg)  
-<https://raw.githubusercontent.com/TheDaimos/premium-map-engine-dev/main/docs/bilder/0.8.0-dev/vergleich/02-licht.jpg>
-
-**Horizont bei fünf Neigungen**  
-![Horizont bei fünf Neigungen](bilder/0.8.0-dev/vergleich/32-horizont.jpg)  
-<https://raw.githubusercontent.com/TheDaimos/premium-map-engine-dev/main/docs/bilder/0.8.0-dev/vergleich/32-horizont.jpg>
-
-**Zeitreise**  
-![Zeitreise](bilder/0.8.0-dev/zeitreise/01-zeitleiste.jpg)  
-<https://raw.githubusercontent.com/TheDaimos/premium-map-engine-dev/main/docs/bilder/0.8.0-dev/zeitreise/01-zeitleiste.jpg>
-
-**Gefahrenlage: alles zugleich**  
-![Gefahrenlage: alles zugleich](bilder/0.8.0-dev/gefahren/02-alles.jpg)  
-<https://raw.githubusercontent.com/TheDaimos/premium-map-engine-dev/main/docs/bilder/0.8.0-dev/gefahren/02-alles.jpg>
-
-**Classic, unverändert**  
-![Classic, unverändert](bilder/0.8.0-dev/ansichten/01-classic.jpg)  
-<https://raw.githubusercontent.com/TheDaimos/premium-map-engine-dev/main/docs/bilder/0.8.0-dev/ansichten/01-classic.jpg>
-
-**Ansichtsfamilie auf dem Handy**  
-![Ansichtsfamilie auf dem Handy](bilder/0.8.0-dev/konzeptvergleich/06-gewitterradar-view-family.jpg)  
-<https://raw.githubusercontent.com/TheDaimos/premium-map-engine-dev/main/docs/bilder/0.8.0-dev/konzeptvergleich/06-gewitterradar-view-family.jpg>
-
-## 10. Filme
-- [Wolke in normalem Tempo, 36 s](bilder/0.8.0-dev/filme/01-wolke-normaltempo.mp4) · <https://raw.githubusercontent.com/TheDaimos/premium-map-engine-dev/main/docs/bilder/0.8.0-dev/filme/01-wolke-normaltempo.mp4>
-- [Dieselbe Wolke im Zeitraffer](bilder/0.8.0-dev/filme/02-wolke-zeitraffer.mp4) · <https://raw.githubusercontent.com/TheDaimos/premium-map-engine-dev/main/docs/bilder/0.8.0-dev/filme/02-wolke-zeitraffer.mp4>
-- [Vier Blitzarten](bilder/0.8.0-dev/filme/03-blitzarten.mp4) · <https://raw.githubusercontent.com/TheDaimos/premium-map-engine-dev/main/docs/bilder/0.8.0-dev/filme/03-blitzarten.mp4>
-- [Nachtgewitter](bilder/0.8.0-dev/filme/04-nachtgewitter.mp4) · <https://raw.githubusercontent.com/TheDaimos/premium-map-engine-dev/main/docs/bilder/0.8.0-dev/filme/04-nachtgewitter.mp4>
-- [Küstenflug](bilder/0.8.0-dev/filme/05-kuestenflug.mp4) · <https://raw.githubusercontent.com/TheDaimos/premium-map-engine-dev/main/docs/bilder/0.8.0-dev/filme/05-kuestenflug.mp4>
-- [Zeitreise vor und zurück](bilder/0.8.0-dev/filme/06-zeitreise.mp4) · <https://raw.githubusercontent.com/TheDaimos/premium-map-engine-dev/main/docs/bilder/0.8.0-dev/filme/06-zeitreise.mp4>
-- [Niederschlag und Regenvorhang](bilder/0.8.0-dev/filme/07-niederschlag.mp4) · <https://raw.githubusercontent.com/TheDaimos/premium-map-engine-dev/main/docs/bilder/0.8.0-dev/filme/07-niederschlag.mp4>
-- [Desktop zu Handy](bilder/0.8.0-dev/filme/08-desktop-handy.mp4) · <https://raw.githubusercontent.com/TheDaimos/premium-map-engine-dev/main/docs/bilder/0.8.0-dev/filme/08-desktop-handy.mp4>
-- [Alpenflug](bilder/0.8.0-dev/filme/09-alpenflug.mp4) · <https://raw.githubusercontent.com/TheDaimos/premium-map-engine-dev/main/docs/bilder/0.8.0-dev/filme/09-alpenflug.mp4>
-- [Tageslauf](bilder/0.8.0-dev/filme/10-tageslauf.mp4) · <https://raw.githubusercontent.com/TheDaimos/premium-map-engine-dev/main/docs/bilder/0.8.0-dev/filme/10-tageslauf.mp4>
+**Film · Radarverlauf mit Lücke**  
+[Film ansehen](bilder/0.9.0-dev/filme/11-radarverlauf.mp4)  
+<https://raw.githubusercontent.com/TheDaimos/premium-map-engine-dev/main/docs/bilder/0.9.0-dev/filme/11-radarverlauf.mp4>
