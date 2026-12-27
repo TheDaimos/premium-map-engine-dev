@@ -1,5 +1,4 @@
-// Meldet, ob eine Karte gerade gesehen werden kann. Alle Animationen richten sich danach:
-// verborgener Tab, geschlossene oder weggescrollte Karte -> keine Schleife, keine Rechenzeit.
+// Meldet, ob die Karte gesehen werden kann; alle Animationen richten sich danach.
 const known = new WeakMap();
 
 function create(map) {

@@ -60,3 +60,11 @@
 .pme-effects input[type=checkbox]:checked{border-color:#d9b76a;background:#3a3018 radial-gradient(circle at 26px 50%,#f0d08c 0 7px,transparent 7.5px)}
 .pme-effects :focus-visible{outline:2px solid #f0d08c;outline-offset:2px}
 .pme-effects :disabled{opacity:.4;cursor:not-allowed}
+.pme-series{--observation:#3d9bd6;--forecast:#c98a2b;--tide:#93a3b5;margin:0;color:#dfe6ee;font:12px/1.4 system-ui,sans-serif}
+.pme-series figcaption,.pme-series-legend,.pme-series output{display:flex;flex-wrap:wrap;gap:2px 14px;min-height:18px;margin:5px 0 0}.pme-series figcaption b{font-size:13.5px}.pme-series figcaption span,.pme-series-legend,.pme-series summary{color:#a9bbcf}
+.pme-series svg{display:block;width:100%;height:auto;margin-top:5px;border-radius:10px;background:#0b1828;touch-action:pan-y}.pme-series svg:focus-visible{outline:2px solid #f0d08c;outline-offset:2px}
+.pme-series .grid{stroke:#ffffff14}.pme-series .tick{fill:#a9bbcf;font-size:10.5px}.pme-series .mark{stroke:#dfe6ee99;stroke-dasharray:10 3 2 3}.pme-series .now{stroke:#e6c077}.pme-series .hair{stroke:#dfe6ee80}
+.pme-series .observation{--c:var(--observation)}.pme-series .forecast{--c:var(--forecast)}.pme-series .tide{--c:var(--tide)}.pme-series .line{fill:none;stroke:var(--c);stroke-width:2;stroke-linejoin:round}.pme-series .dot{fill:var(--c)}
+.pme-series .key::before{content:"";display:inline-block;width:18px;margin-right:6px;vertical-align:middle;border-top:2px solid var(--c)}.pme-series .key.forecast::before{border-top-style:dashed}.pme-series .key.tide::before{border-top-style:dotted}
+.pme-series details{max-height:240px;overflow:auto}.pme-series :is(td,th){padding:2px 12px 2px 0;text-align:left;font-variant-numeric:tabular-nums}.pme-series-empty{margin:0;padding:18px 12px;border:1px dashed #35516f;border-radius:10px;color:#a9bbcf}
+.pme-status{display:grid;gap:4px;margin:0;padding:0;list-style:none;font:12px/1.35 system-ui,sans-serif;color:#dfe6ee}.pme-status li{padding-left:16px;background:radial-gradient(circle at 5px .7em,var(--c,#7bc47f) 0 4px,transparent 4.5px)}.pme-status [data-quality=stale]{--c:#e6c077}.pme-status [data-quality=partial]{--c:#5cc6f2}.pme-status [data-quality=missing]{--c:#ff8f86}

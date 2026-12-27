@@ -1,0 +1,76 @@
+{
+ "0.8.0": {
+  "szene": {
+   "MB_bestellt": 84.8,
+   "objekte": {
+    "Texture": 224,
+    "Buffer": 290,
+    "Program": 25,
+    "Framebuffer": 5,
+    "Renderbuffer": 0,
+    "VertexArray": 152
+   },
+   "shader_uebersetzt": 50
+  },
+  "zehn_bilder_stehende_kamera": {
+   "bildschirmkopien": 10,
+   "kopierte_Mpx": 2.62,
+   "zeichenaufrufe": 4180
+  },
+  "zwoelf_stilwechsel": {
+   "shader_uebersetzt": 192,
+   "MB_hochgeladen": 64.3,
+   "ms_median": 2262,
+   "objekte_zuwachs": {
+    "Texture": 36,
+    "Buffer": 48,
+    "Program": 0,
+    "Framebuffer": 0,
+    "Renderbuffer": 0,
+    "VertexArray": 84
+   },
+   "MB_zuwachs": 1.6
+  },
+  "200_neue_messwerte": {
+   "bilder_zuwachs": 600
+  },
+  "fehler": []
+ },
+ "0.9": {
+  "szene": {
+   "MB_bestellt": 85.9,
+   "objekte": {
+    "Texture": 225,
+    "Buffer": 290,
+    "Program": 26,
+    "Framebuffer": 6,
+    "Renderbuffer": 0,
+    "VertexArray": 152
+   },
+   "shader_uebersetzt": 52
+  },
+  "zehn_bilder_stehende_kamera": {
+   "bildschirmkopien": 1,
+   "kopierte_Mpx": 0.26,
+   "zeichenaufrufe": 4181
+  },
+  "zwoelf_stilwechsel": {
+   "shader_uebersetzt": 0,
+   "MB_hochgeladen": 29.5,
+   "ms_median": 2259,
+   "objekte_zuwachs": {
+    "Texture": 36,
+    "Buffer": 48,
+    "Program": 0,
+    "Framebuffer": 0,
+    "Renderbuffer": 0,
+    "VertexArray": 84
+   },
+   "MB_zuwachs": 1.6
+  },
+  "200_neue_messwerte": {
+   "bilder_zuwachs": -4
+  },
+  "fehler": []
+ }
+}

@@ -1,8 +1,4 @@
-// Vertrag für synoptische Karten. PME prüft und zeichnet; Quelle, Modell und Bewertung liegen bei der Anwendung.
-// Frame: { product, source, kind: 'analysis'|'forecast', runTime?, validTime, receivedAt?, crs?, quality?, attribution?, coverage?,
-//   pressure?: Feld in hPa auf Meereshöhe, temperature?: Feld in °C, wind?: { …Gitter, u, v } in m/s,
-//   centers?: [{ id?, type:'H'|'L', lngLat, hPa? }], fronts?: [{ id, type, coordinates, side?:'left'|'right', name? }] }
-// Feld: { west, south, east, north, width, height, values (Zeile 0 = Norden, null = keine Daten), unit, level? }; Werte gelten in der Zellmitte.
+// Vertrag für synoptische Frames (docs/API.md). Zeile 0 = Norden, Werte in der Zellmitte.
 import { isoOrNull } from '../core/contract.js';
 
 export const FRONT_TYPES = Object.freeze({
@@ -13,7 +9,7 @@ export const FRONT_TYPES = Object.freeze({
 });
 const bad = (m) => { throw new TypeError(`Synoptik: ${m}`); };
 
-export function validateField(f, { unit, name, range }) {
+function validateField(f, { unit, name, range }) {
   if (!f || ![f.west, f.east, f.south, f.north].every(Number.isFinite)) bad(`${name}: Ausdehnung fehlt`);
   if (!(f.east > f.west) || f.east - f.west > 360 || !(f.north > f.south) || f.north > 90 || f.south < -90) bad(`${name}: Ausdehnung ungültig`);
   if (!(f.width >= 2 && f.height >= 2) || f.values?.length !== f.width * f.height) bad(`${name}: Gitter passt nicht zur Wertezahl`);
@@ -52,11 +48,16 @@ export function normalizeFrame(frame) {
   const centers = frame.centers?.map((c, i) => {
     if (c.type !== 'H' && c.type !== 'L') bad(`Druckzentrum: Typ ${c.type}`);
     if (!Number.isFinite(c.lngLat?.[0]) || !Number.isFinite(c.lngLat?.[1])) bad('Druckzentrum ohne Position');
-    return { id: String(c.id ?? `zentrum-${i}`), type: c.type, lngLat: c.lngLat, hPa: Number.isFinite(c.hPa) ? c.hPa : null, derived: false };
+    return { id: String(c.id ?? `zentrum-${i}`), type: c.type, lngLat: c.lngLat, hPa: Number.isFinite(c.hPa) ? c.hPa : null, derived: c.derived === true };
   }) ?? null;
-  return Object.freeze({ product: String(frame.product ?? ''), source: String(frame.source), kind: frame.kind, runTime, validTime, receivedAt: isoOrNull(frame.receivedAt), quality: frame.quality ?? 'ok', attribution: frame.attribution ?? null, coverage: frame.coverage ?? null, pressure: p, temperature: frame.temperature ?? null, wind: w, fronts, centers });
+  // Gelieferte Isobaren: LineString oder MultiLineString mit Druckstufe; PME rechnet dann keine eigenen.
+  const isobars = frame.isobars?.flatMap((l) => {
+    const lines = { LineString: [l.geometry?.coordinates], MultiLineString: l.geometry?.coordinates }[l.geometry?.type];
+    if (!lines || !(l.level >= 850 && l.level <= 1100)) bad(`Isobare ungültig: ${l.level}`);
+    return lines.map((c) => ({ level: l.level, points: unwrap(c), closed: c.length > 3 && c[0][0] === c.at(-1)[0] && c[0][1] === c.at(-1)[1] }));
+  }) ?? null;
+  return Object.freeze({ isobars, product: String(frame.product ?? ''), source: String(frame.source), kind: frame.kind, runTime, validTime, receivedAt: isoOrNull(frame.receivedAt), quality: frame.quality ?? 'ok', attribution: frame.attribution ?? null, coverage: frame.coverage ?? null, pressure: p, temperature: frame.temperature ?? null, wind: w, fronts, centers });
 }
-/** Linien über die Datumsgrenze zusammenhängend führen (Längen dürfen dafür über ±180 hinauslaufen). */
 export function unwrap(line) {
   let last = line[0][0];
   return line.map(([x, y]) => { let lon = x; while (lon - last > 180) lon -= 360; while (last - lon > 180) lon += 360; last = lon; return [lon, y]; });

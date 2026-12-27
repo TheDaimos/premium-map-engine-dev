@@ -1,5 +1,4 @@
-// Darstellungsgeometrie der Synoptik für einen Kartenmaßstab: Beschriftungslücken, Frontsymbole und Windfiedern.
-// Alle Abstände in Bildschirmpunkten; die Formen liegen in der Kartenebene und bleiben bei Drehung und Neigung richtig.
+// Darstellungsgeometrie der Synoptik für einen Kartenmaßstab.
 import { sampleField } from '../layers/wind.js';
 
 const RAD = Math.PI / 180;
@@ -11,8 +10,7 @@ export const projector = (zoom) => {
     from: ([x, y]) => [(x / size) * 360 - 180, (2 * Math.atan(Math.exp(Math.PI * (1 - (2 * y) / size))) - Math.PI / 2) / RAD],
   };
 };
-/** Linie mit Bogenlängen; at(s) liefert Punkt und Richtung. */
-export function measured(points) {
+function measured(points) {
   const at = [0];
   for (let i = 1; i < points.length; i++) at.push(at[i - 1] + Math.hypot(points[i][0] - points[i - 1][0], points[i][1] - points[i - 1][1]));
   const length = at.at(-1);
@@ -26,7 +24,6 @@ export function measured(points) {
   return { length, at: locate, slice };
 }
 
-/** Isobaren mit freien Stellen für ihre Zahl. Beschriftungen halten Abstand zueinander; bearing sorgt für aufrechte Zahlen. */
 export function layoutIsobars(lines, { zoom, bearing = 0, spacing = 460, gap = 46, avoid = 78, blocked = [] }) {
   const pr = projector(zoom), taken = blocked.map((c) => pr.to(c)), segments = [], labels = [];
   for (const line of [...lines].sort((a, b) => b.points.length - a.points.length)) {
@@ -41,7 +38,6 @@ export function layoutIsobars(lines, { zoom, bearing = 0, spacing = 460, gap = 4
           const s = want + shift;
           if (s < gap || s > m.length - gap) continue;
           const hit = m.at(s), a = m.at(s - gap / 2).p, b = m.at(s + gap / 2).p;
-          // Nur auf ruhigen Abschnitten beschriften und Abstand zu anderen Zahlen halten.
           if (Math.hypot(b[0] - a[0], b[1] - a[1]) < gap * 0.9 || taken.some((q) => Math.hypot(q[0] - hit.p[0], q[1] - hit.p[1]) < avoid)) continue;
           let turn = Math.atan2(b[1] - a[1], b[0] - a[0]) / RAD, seen = ((turn - bearing + 540) % 360) - 180;
           if (seen > 90 || seen < -90) turn += 180;
@@ -58,10 +54,7 @@ export function layoutIsobars(lines, { zoom, bearing = 0, spacing = 460, gap = 4
   return { segments, labels };
 }
 
-/**
- * Frontsymbole. side = Seite, zu der die Front zieht (bei stationären Fronten: Seite der Kaltluft-Dreiecke).
- * Ohne gelieferte Seite entsteht nur eine neutrale Linie – die Richtung wird nicht geraten.
- */
+/** side = Seite, zu der die Front zieht. */
 export function layoutFront(front, { zoom, size = 9, spacing = 44 }) {
   const pr = projector(zoom), m = measured(front.coordinates.map(pr.to)), lines = [], shapes = [];
   const add = (kind, s, sign) => {
@@ -86,19 +79,16 @@ export function layoutFront(front, { zoom, size = 9, spacing = 44 }) {
   return { lines, shapes };
 }
 
-/** Windfieder in Knoten: 50 = Wimpel, 10 = ganzer, 5 = halber Strich; auf 5 kn gerundet. */
 export function barb(knots) {
   let rest = Math.round(knots / 5) * 5;
   const flags = Math.floor(rest / 50); rest -= flags * 50;
   const full = Math.floor(rest / 10); rest -= full * 10;
   return { calm: knots < 2.5, flags, full, half: rest / 5 };
 }
-export const KNOTS = 1.943844;
-/** Stützstellen des Windfelds in festem Bildschirmabstand; Orte ohne Daten entfallen. */
+const KNOTS = 1.943844;
 export function layoutWind(wind, { zoom, spacing = 74, limit = 900 }) {
   const pr = projector(zoom), a = pr.to([wind.west, wind.north]), b = pr.to([wind.east, wind.south]), out = [];
   const step = Math.max(spacing, Math.sqrt(((b[0] - a[0]) * (b[1] - a[1])) / limit));
-  // An festen Weltpunkten ausgerichtet, damit sich das Muster beim Verschieben nicht bewegt.
   for (let y = Math.ceil(a[1] / step) * step; y <= b[1]; y += step) for (let x = Math.ceil(a[0] / step) * step; x <= b[0]; x += step) {
     const lngLat = pr.from([x, y]), uv = sampleField(wind, lngLat[0], lngLat[1]);
     if (!uv) continue;

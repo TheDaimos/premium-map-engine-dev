@@ -1,24 +1,16 @@
-// Plastische Wolkenkörper: Aus einem Profil und einer festen Kennung entsteht ein Verbund aus Quellkörpern („Puffs“),
-// daraus ein Abstandsfeld samt vorgerechneter Besonnung und Himmelsverdeckung. Reine Rechenfunktionen, läuft im Worker.
-// GRAFIK, KEINE MESSUNG: Profil und Dichte gibt die Anwendung vor; Höhe und Aufbau sind Gestaltung.
-// Einheiten: 1 = Radius des Wolkengebiets; x = Abströmrichtung (Amboss), y quer, z ab Wolkenbasis nach oben.
+// Wolkenkörper: aus Profil und Kennung ein Verbund von Quellkörpern, daraus ein Volumen. Bitgleich wiederholbar, ohne WebGL.
 import { noiseVolume, NOISE_SIZE } from './noise3d.js';
 export const SDF_RANGE = 0.20; // im Volumen darstellbarer Abstand zur Oberfläche: je größer, desto weiter dürfen Strahlen durch leeren Raum springen
-export const VOLUME_VERSION = 2;
 
-/** Kleiner, plattformgleicher Zufallsgenerator (nur 32-Bit-Ganzzahlen). */
 export function rng(seed) {
   let a = (seed >>> 0) || 1;
   return () => { a = (a + 0x6d2b79f5) | 0; let t = Math.imul(a ^ (a >>> 15), 1 | a); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; };
 }
-/** Stabile Zahl aus einer Kennung: dieselbe ID ergibt immer dieselbe Wolke. */
 export function seedOf(id) { let h = 2166136261; for (const c of String(id)) h = Math.imul(h ^ c.codePointAt(0), 16777619); return h >>> 0; }
 
 const TAU = Math.PI * 2;
-/** Ein Puff: Mitte, Radius, Streckung je Achse, soft = faserig (0..1). */
 const puff = (x, y, z, r, sx = 1, sy = 1, sz = 1, soft = 0) => ({ x, y, z, r, sx, sy, sz, soft });
 
-/** Quellt eine Mutterform auf: wenige große und viele kleine Töchter, dicht an dicht auf der Oberseite, kaum an der Unterseite. */
 function sprout(out, m, rand, { n = 8, size = 0.5, depth = 1, up = 0.35 } = {}) {
   const lead = rand() * TAU; // Quellseite: eine Seite entwickelt sich stärker, die andere bleibt glatter
   for (let i = 0; i < n; i++) {
@@ -29,18 +21,15 @@ function sprout(out, m, rand, { n = 8, size = 0.5, depth = 1, up = 0.35 } = {}) 
     if (depth > 1 && big > 0.3) sprout(out, p, rand, { n: Math.max(3, Math.round(n * 0.55)), size, depth: depth - 1, up });
   }
 }
-/** Ein Quellturm: ein durchgehender Stamm aus stark überlappenden Körpern, der sich nach oben verjüngt und in einer Kuppel endet. */
 function tower(out, x, y, height, width, rand, { lean = 0, n = 9, depth = 2, base = 0 } = {}) {
   const steps = Math.max(2, Math.round((height - base) / (width * 0.50))), sway = rand() * TAU, twist = 2.6 + 1.6 * rand();
   for (let i = 0; i <= steps; i++) {
-    // Stamm ungleich dick und leicht gewunden, dazu abwechselnd vortretende Etagen: keine Säule
     const h = i / steps, r = width * (1.10 - 0.44 * h ** 1.3) * (0.76 + 0.36 * rand()), off = width * (0.20 + 0.14 * (i % 2));
     const m = puff(x + lean * h * h + Math.cos(sway + h * twist + i * 2.1) * off, y + Math.sin(sway + h * twist + i * 2.1) * off, base + r * 0.6 + Math.max(0, height - base - r * 1.45) * h, r, 1, 1, 0.98);
     out.push(m);
     sprout(out, m, rand, { n: Math.round(n * (0.6 + 0.7 * h)), depth, up: 0.2 + 0.5 * h });
   }
 }
-/** Zusammenhängende, flache Wolkenbasis. */
 function deck(out, radius, thick, n, rand, { x = 0, y = 0, sx = 1, sy = 1 } = {}) {
   for (let i = 0; i < n; i++) {
     const a = rand() * TAU, d = Math.sqrt(rand()) * radius, r = thick * (1.0 + 0.9 * rand());
@@ -51,17 +40,13 @@ function deck(out, radius, thick, n, rand, { x = 0, y = 0, sx = 1, sy = 1 } = {}
 const BUILD = {
   storm(out, rand, rise) {
     deck(out, 0.74, 0.15, 40, rand, { x: 0.02 });
-    // Ein beherrschender Aufwindturm; Nachbartürme verschiedener Größe wachsen aus derselben Masse.
     tower(out, 0.02, 0.02, rise * 0.96, 0.36, rand, { lean: 0.10, n: 12 });
     tower(out, -0.27, -0.20, rise * 0.74, 0.25, rand, { lean: 0.05, n: 11 });
     tower(out, 0.22, 0.29, rise * 0.60, 0.24, rand, { lean: 0.05, n: 10 });
     tower(out, 0.30, -0.27, rise * 0.50, 0.23, rand, { n: 10 });
     tower(out, -0.34, 0.24, rise * 0.47, 0.22, rand, { n: 9 });
-    // Flankenlinie: zur Anströmseite in Stufen niedriger werdend
     for (let i = 0; i < 4; i++) tower(out, -0.52 - i * 0.13, -0.16 + (rand() - 0.5) * 0.34, rise * (0.40 - i * 0.075), 0.185 - i * 0.026, rand, { n: 8 });
-    // Randquellungen ungleicher Größe
     for (let i = 0; i < 6; i++) { const a = (i / 6) * TAU + rand() * 0.9, big = rand() ** 2.2; tower(out, 0.05 + Math.cos(a) * (0.52 + 0.14 * rand()), Math.sin(a) * (0.50 + 0.14 * rand()), rise * (0.10 + 0.24 * big), 0.10 + 0.10 * big, rand, { n: 6 }); }
-    // Der Turm geht ohne Absatz in den Schirm über: unten breit am Stamm, nach außen dünn und faserig; der Scheitel ragt nur wenig darüber.
     const h = rise * 0.92;
     for (let i = 0; i < 16; i++) { const a = rand() * TAU, d = 0.10 + 0.30 * rand(), m = puff(0.10 + Math.cos(a) * d, Math.sin(a) * d, h - rise * 0.10 + rise * 0.10 * d + 0.02 * rand(), 0.19, 1.4, 1.3, 0.56, 0.05); out.push(m); if (i % 2) sprout(out, m, rand, { n: 8, size: 0.42, up: 0.5 }); }
     const crown = puff(0.07, 0.02, rise * 1.0, 0.17, 1.4, 1.25, 0.55); out.push(crown); sprout(out, crown, rand, { n: 14, depth: 2, size: 0.46 });
@@ -136,7 +121,6 @@ const BUILD = {
 };
 export const BODY_STYLES = Object.freeze(Object.keys(BUILD));
 
-/** Körperliste und Ausdehnung einer Wolke; rise = Höhe in Gebietsradien. */
 export function buildBody(style, seed, rise) {
   const make = BUILD[style];
   if (!make) throw new Error(`Unbekannter Wolkenkörper: ${style}`);
@@ -153,7 +137,6 @@ export function buildBody(style, seed, rise) {
 }
 
 let grain = null;
-/** Kachelbares Quellrauschen, dreilinear gelesen (0..1). */
 function billow(x, y, z) {
   grain ??= noiseVolume();
   const N = NOISE_SIZE, X = (x - Math.floor(x)) * N, Y = (y - Math.floor(y)) * N, Z = (z - Math.floor(z)) * N, i = X | 0, j = Y | 0, k = Z | 0, u = X - i, v = Y - j, w = Z - k;
@@ -161,17 +144,13 @@ function billow(x, y, z) {
   return l(l(l(g(i, j, k), g(i + 1, j, k), u), l(g(i, j + 1, k), g(i + 1, j + 1, k), u), v), l(l(g(i, j, k + 1), g(i + 1, j, k + 1), u), l(g(i, j + 1, k + 1), g(i + 1, j + 1, k + 1), u), v), w) / 255;
 }
 
-/**
- * Rechnet das Volumen: R = Abstand zur Oberfläche, G = Besonnung, B = Himmelslicht, A = Faserigkeit.
- * sun = Lichtrichtung im Wolkensystem, k = Dichte je Längeneinheit, size = Zellen entlang der längsten Seite, relief = Stärke der Quellungen.
- */
+/** R = Abstand zur Oberfläche, G = Besonnung, B = Himmelslicht, A = Faserigkeit. */
 export function bakeVolume({ style, seed, rise, sun, k = 60, size = 128, relief = 1 }) {
   const { puffs, box } = buildBody(style, seed, rise);
   const lx = box.x1 - box.x0, ly = box.y1 - box.y0, lz = box.z1 - box.z0, cell = Math.max(lx, ly) / size;
   const nx = Math.max(8, Math.ceil(lx / cell)), ny = Math.max(8, Math.ceil(ly / cell)), nz = Math.min(96, Math.max(12, Math.ceil(lz / (cell * 0.8))));
   const dx = lx / nx, dy = ly / ny, dz = lz / nz, count = nx * ny * nz, R = SDF_RANGE;
   const field = new Float32Array(count).fill(-R), soft = new Float32Array(count);
-  // Große Körper zuerst: Kleine Quellungen wachsen weich aus ihnen heraus, statt wie Kugeln aufzuliegen.
   for (const p of puffs.sort((a, b) => b.r - a.r)) {
     const m = R, i0 = Math.max(0, Math.floor((p.x - p.r * p.sx - m - box.x0) / dx)), i1 = Math.min(nx - 1, Math.ceil((p.x + p.r * p.sx + m - box.x0) / dx));
     const j0 = Math.max(0, Math.floor((p.y - p.r * p.sy - m - box.y0) / dy)), j1 = Math.min(ny - 1, Math.ceil((p.y + p.r * p.sy + m - box.y0) / dy));
@@ -185,14 +164,13 @@ export function bakeVolume({ style, seed, rise, sun, k = 60, size = 128, relief 
           if (s > -R) field[at] = Math.max(s, f) + (e > 0 ? e * e * q : 0); // weiches Maximum
         } } }
   }
-  // Blumenkohlrelief gehört zum Körper: So wirft jede Quellung auch ihren richtigen Schatten. Oben kräftig, an der Basis glatt.
+  // Relief gehört zum Körper und wirft Schatten. Oben kräftig, an der Basis glatt.
   const shift = (seed % 97) / 97;
   for (let l = 0, at = 0; l < nz; l++) for (let j = 0; j < ny; j++) for (let i = 0; i < nx; i++, at++) {
     const f = field[at]; if (f <= -0.09 || f >= 0.11) continue;
     const x = (i + 0.5) * dx + box.x0, y = (j + 0.5) * dy + box.y0, z = (l + 0.5) * dz, up = Math.min(1, 0.14 + z / (0.40 * rise)), a = billow(x * 0.62 + shift, y * 0.62 + shift * 1.7, z * 0.62), b = billow(x * 1.55 + 0.31, y * 1.55 + shift, z * 1.55), rough = 0.6 + 1.1 * Math.max(0, Math.min(1, (billow(x * 0.17 + 0.6, y * 0.17 + shift, z * 0.2) - 0.36) * 4)); // glatte und stark quellende Partien wechseln
     field[at] = f + ((a - 0.52) * 0.13 + (b - 0.52) * 0.065 * rough) * up * relief * (1 - 0.75 * soft[at]);
   }
-  // Undurchsichtigkeit je Zelle; faserige Bereiche sind dünner.
   const mass = new Float32Array(count);
   for (let i = 0; i < count; i++) { const e = 0.03 + 0.05 * soft[i], s = Math.min(1, Math.max(0, (field[i] + 0.012) / e)); mass[i] = s * s * (3 - 2 * s) * (1 - 0.72 * soft[i]); }
   const direct = sweep(mass, [nx, ny, nz], [dx, dy, dz], sun, k);
@@ -208,7 +186,6 @@ export function bakeVolume({ style, seed, rise, sun, k = 60, size = 128, relief 
   return { data, nx, ny, nz, box };
 }
 
-/** Summiert die Dichte zum Licht hin, Schicht für Schicht entlang der Hauptachse (ein Durchlauf, linearer Aufwand). */
 export function sweep(mass, n, d, dir, k) {
   const len = Math.hypot(...dir), v = dir.map((c) => c / len), out = new Float32Array(mass.length), stride = [1, n[0], n[0] * n[1]];
   const m = [0, 1, 2].reduce((a, b) => (Math.abs(v[b]) / d[b] > Math.abs(v[a]) / d[a] ? b : a)), [u, w] = [0, 1, 2].filter((a) => a !== m);
@@ -247,7 +224,6 @@ function ask(job) {
   });
 }
 export const volumeKey = (job) => [job.style, job.seed, job.rise.toFixed(3), job.sun.map((v) => v.toFixed(2)), job.k, job.size, job.relief ?? 1].join('|');
-/** Volumen aus dem gemeinsamen Vorrat (höchstens 24) oder neu gerechnet. */
 export function loadVolume(job) {
   const key = volumeKey(job);
   let hit = cache.get(key);

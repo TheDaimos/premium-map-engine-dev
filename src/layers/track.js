@@ -1,10 +1,8 @@
-// Zugbahnen: beobachtete Orte als durchgezogene Linie mit Zeitpunkten, Prognose gestrichelt.
-// Eine Unsicherheitsfläche erscheint nur, wenn die Anwendung sie liefert; nichts wird verlängert oder geschätzt.
-// Daten: [{ id, name?, observed: [{ time, lngLat, label? }], forecast?: [{ time, lngLat }], runTime?, uncertainty?: Polygon | MultiPolygon }]
+// Zugbahnen. Unsicherheit nur, wenn geliefert; nichts wird verlängert oder geschätzt.
 import { featureCollection, feature, assertLngLat } from '../core/geo.js';
 import { unwrap } from '../synoptic/frame.js';
 import { bind, geojson, setData } from './base.js';
-import { ensureImage, chipImage } from './icons.js';
+import { canvas, ensureImage, chipImage } from './icons.js';
 
 export function trackData(tracks = [], { now = Infinity, showForecast = true, maxGapMinutes = 90 } = {}) {
   const out = [], t = new Date(now).getTime(), limit = Number.isFinite(t) ? t : Infinity, at = (p) => new Date(p.time).getTime();
@@ -12,7 +10,6 @@ export function trackData(tracks = [], { now = Infinity, showForecast = true, ma
     const sorted = (list) => (list ?? []).filter((p) => Number.isFinite(at(p)) && assertLngLat(p.lngLat)).sort((a, b) => at(a) - at(b));
     const seen = sorted(k.observed).filter((p) => at(p) <= limit); // kein Vorgriff auf spätere Beobachtungen
     const props = { id: String(k.id), name: k.name ?? null };
-    // Eine Beobachtungslücke bleibt sichtbar: Die Linie wird dort unterbrochen.
     for (let i = 0, part = []; i <= seen.length; i++) {
       if (i < seen.length && (!part.length || at(seen[i]) - at(part.at(-1)) <= maxGapMinutes * 60000)) { part.push(seen[i]); continue; }
       if (part.length > 1) out.push(feature({ type: 'LineString', coordinates: unwrap(part.map((p) => p.lngLat)) }, { ...props, part: 'observed' }));
@@ -57,9 +54,8 @@ export const trackLayer = {
     });
   },
 };
-/** Wegpunkt: Scheibe mit Buchstabe (beobachtet) oder offener Ring (Prognose). */
 function wayIcon(label, forecast) {
-  const c = document.createElement('canvas'), r = label ? 10 : 4.5, s = r * 2 + 4; c.width = c.height = s * 4; const g = c.getContext('2d'); g.scale(4, 4); g.translate(s / 2, s / 2);
+  const r = label ? 10 : 4.5, s = r * 2 + 4, [c, g] = canvas(s, s); g.translate(s / 2, s / 2);
   g.beginPath(); g.arc(0, 0, r, 0, Math.PI * 2); g.fillStyle = label ? '#0b1622' : forecast ? '#4a3390' : '#ffffff'; g.fill(); if (forecast) g.setLineDash([2.6, 1.8]); g.lineWidth = 1.6; g.strokeStyle = forecast ? '#b79cff' : label ? '#ffffff' : '#0b1622'; g.stroke();
   if (label) { g.fillStyle = '#ffffff'; g.font = '700 11px system-ui, sans-serif'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(label, 0, 0.5); }
   return c;

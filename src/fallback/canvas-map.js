@@ -1,6 +1,4 @@
-// Ersatzkarte ohne WebGL: einfache 2D-Zeichnung derselben Fachdaten in der Draufsicht. Kein Premium-Bild, aber keine Warnung geht verloren.
-// Gezeichnet werden Grundkarte, Niederschlag (Rohraster), Warnflächen, Gewässerabschnitte, Blitz-Cluster, Punkte, Pegel, Radien und Wolken als Scheiben.
-// Alles andere meldet unsupported() ausdrücklich, statt still zu fehlen.
+// Ersatzkarte ohne WebGL: dieselben Fachdaten in der Draufsicht. Nicht Darstellbares meldet unsupported().
 import { CONTRACT_VERSION } from '../core/contract.js';
 import { LayerManager } from '../core/layer-manager.js';
 import { assertLngLat, boundsOfRing, circleRing, distanceKm } from '../core/geo.js';
@@ -30,7 +28,6 @@ export function createFallbackMap({ container: target, themeId = 'mitternacht', 
   const g = canvas.getContext('2d'), emit = (n, d) => { for (const fn of listeners.get(n) ?? []) fn(d); };
   let frame = 0;
   const draw = () => { if (!frame && !state.gone) frame = requestAnimationFrame(paint); };
-  // LayerManager ohne Karte: gleiche Prüfung von Herkunft und Reihenfolge, aber keine MapLibre-Ebenen.
   const known = Object.fromEntries(['field', 'tint', 'atmosphere', 'area', 'hazard', 'cluster', 'point'].map((slot) => [slot, { slot, mount: () => null }]));
   const slotFor = { precipitation: 'field', clouds: 'atmosphere', warnings: 'area', 'water-sections': 'hazard', lightning: 'cluster' };
   const manager = new LayerManager(null, new Proxy({}, { get: (_, type) => (typeof type === 'string' ? known[slotFor[type] ?? 'point'] : undefined) }));
@@ -41,7 +38,7 @@ export function createFallbackMap({ container: target, themeId = 'mitternacht', 
   const PAINT = {
     precipitation(v, { data }) {
       const grid = data?.tiles ? mergeGrids(data.tiles) : data; validateGrid(grid);
-      if (!images.has(data)) { const m = toMercator(grid, 3), rgba = renderPrecise(m), gaps = renderNoData(m); for (let i = 0; i < m.mask.length; i++) if (!m.mask[i]) rgba.set(gaps.subarray(i * 4, i * 4 + 4), i * 4); const c = document.createElement('canvas'); c.width = m.width; c.height = m.height; c.getContext('2d').putImageData(new ImageData(rgba, m.width, m.height), 0, 0); images.set(data, c); }
+      if (!images.has(data)) { const m = toMercator(grid, 3), rgba = renderNoData(m, renderPrecise(m)), c = document.createElement('canvas'); c.width = m.width; c.height = m.height; c.getContext('2d').putImageData(new ImageData(rgba, m.width, m.height), 0, 0); images.set(data, c); }
       const a = v.to([grid.west, grid.north]), b = v.to([grid.east, grid.south]); g.imageSmoothingEnabled = false; g.drawImage(images.get(data), a[0], a[1], b[0] - a[0], b[1] - a[1]);
     },
     clouds(v, { data, options }) {
@@ -82,7 +79,7 @@ export function createFallbackMap({ container: target, themeId = 'mitternacht', 
   for (const n of ['pointerup', 'pointercancel']) canvas.addEventListener(n, () => { drag = null; emit('camera', api.getCamera()); });
   canvas.addEventListener('wheel', (e) => { e.preventDefault(); api.setCamera({ zoom: state.zoom - e.deltaY / 400 }); }, { passive: false });
 
-  const api = {
+  const none = () => null, api = {
     contractVersion: CONTRACT_VERSION, fallback: true, map: null, ready: true,
     get themeId() { return state.themeId; }, get reference() { return [...state.reference]; }, get radiusKm() { return state.radii.observation; }, get radii() { return { ...state.radii }; },
     on(name, fn) { if (!listeners.has(name)) listeners.set(name, new Set()); listeners.get(name).add(fn); if (name === 'ready') queueMicrotask(() => !state.gone && fn()); return () => listeners.get(name).delete(fn); },
@@ -98,8 +95,8 @@ export function createFallbackMap({ container: target, themeId = 'mitternacht', 
     addLayer(id, spec) { manager.add(id, spec); records.set(id, { id, type: spec.type, data: spec.data, options: { ...spec.options }, visible: spec.visible !== false, opacity: spec.opacity ?? 1 }); draw(); emit('layers', api.listLayers()); },
     updateLayer(id, { data, options, meta } = {}) { manager.update(id, { meta }); const r = records.get(id); if (data !== undefined) r.data = data; if (options) r.options = { ...r.options, ...options }; draw(); },
     setLayerVisible(id, v) { manager.setVisible(id, v); records.get(id).visible = !!v; draw(); }, setLayerOpacity(id, k) { manager.setOpacity(id, k); records.get(id).opacity = k; draw(); }, moveLayer(id, d) { manager.move(id, d); }, removeLayer(id) { manager.remove(id); records.delete(id); draw(); },
-    hasLayer: (id) => records.has(id), listLayers: () => manager.list(), getLightningCounts: () => state.counts ?? null, getClusters: () => [], getSelectedCluster: () => null, selectCluster: () => null, stepCluster: () => null, endClusterBrowse() {}, focusCluster: () => false,
-    getDiagnostics: () => ({ canvas: [canvas.width, canvas.height], fallback: true, layers: {} }), setViewMode() {},
+    hasLayer: (id) => records.has(id), listLayers: () => manager.list(), getLightningCounts: () => state.counts ?? null, getClusters: () => [], getSelectedCluster: none, selectCluster: none, stepCluster: none, endClusterBrowse: none, focusCluster: none, sampleRadar: none, setScene: none, resetDiagnostics: none,
+    getDiagnostics: () => ({ canvas: [canvas.width, canvas.height], fallback: true, layers: {} }), setViewMode: none,
     getCapabilities: () => capabilities(api.listLayers(), { webgl2: false }),
     applyView(id, { overrides } = {}) { const plan = planView(id, api.listLayers(), overrides); for (const l of plan.layers) api.setLayerVisible(l.id, l.visible); emit('view', plan); return plan; },
     inspect: (p) => [...records.values()].filter((r) => r.visible && r.type === 'precipitation').map((r) => ({ layer: r.id, kind: 'precipitation', ...cellAt(r.data?.tiles ? mergeGrids(r.data.tiles) : r.data, p) })),
@@ -110,7 +107,6 @@ export function createFallbackMap({ container: target, themeId = 'mitternacht', 
   draw();
   return api;
 }
-/** Prüft WebGL2 ohne einen Kontext liegen zu lassen. */
 export function hasWebGL2() {
   try { const gl = document.createElement('canvas').getContext('webgl2'); if (!gl) return false; gl.getExtension('WEBGL_lose_context')?.loseContext(); return true; } catch { return false; }
 }

@@ -1,0 +1,19 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<!-- Strenge Regeln: nichts von fremden Servern, kein eval, keine eingebetteten Skripte oder Stile. -->
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self' data: blob:; connect-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'">
+<title>PME · Einbettungsprobe</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="einbettung.css">
+<script src="gl-meter.js"></script>
+<script type="module" src="einbettung.js"></script>
+</head>
+<body>
+<h1>Einbettungsprobe</h1>
+<p>Karten in verschachteltem Shadow DOM mit strenger Inhaltsrichtlinie. <b>SIMULATION – keine echten Wetterdaten oder Warnungen.</b></p>
+<main id="cards"></main>
+</body>
+</html>

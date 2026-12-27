@@ -1,5 +1,3 @@
-// Kleine WebGL2-Helfer für die eigenen Kartenebenen.
-/** Übersetzt ein Shaderpaar. Bei jedem Fehler werden alle Teilobjekte wieder freigegeben. */
 export function compile(gl, vs, fs) {
   const p = gl.createProgram(), shaders = [];
   try {
@@ -25,28 +23,38 @@ export function compile(gl, vs, fs) {
   }
 }
 
-/** Sammelt GL-Objekte, damit Abbau und fehlgeschlagener Aufbau denselben Weg nehmen. */
+// Bestand je Grafikkontext: Shader und Wolkenkörper überdauern Stilwechsel, statt neu übersetzt und hochgeladen zu werden.
+const stores = new WeakMap(), storeOf = (gl) => { if (!stores.has(gl)) stores.set(gl, new Map()); return stores.get(gl); };
+export function shared(gl, key, make, alive = (v) => gl.isTexture(v)) {
+  const store = storeOf(gl); let e = store.get(key);
+  if (!e || !alive(e.value)) store.set(key, (e = { value: make(), refs: 0 }));
+  clearTimeout(e.timer); e.refs++;
+  return e.value;
+}
+/** Zurückgeben; ohne weiteren Nutzer wird nach 8 Sekunden gelöscht (ein Stilwechsel ist bis dahin fertig). */
+export function unshare(gl, key) {
+  const store = storeOf(gl), e = store.get(key);
+  if (e && --e.refs <= 0) { clearTimeout(e.timer); e.timer = setTimeout(() => { if (store.get(key) === e) { store.delete(key); if (!gl.isContextLost()) gl.deleteTexture(e.value); } }, 8000); }
+}
+
+/** Sammelt GL-Objekte, damit Abbau und fehlgeschlagener Aufbau denselben Weg nehmen. Programme gehören dem Kontext und bleiben. */
 export function createPool(gl) {
   const list = [];
   const kinds = { Program: 0, Texture: 0, Buffer: 0, Framebuffer: 0, VertexArray: 0 };
   const add = (kind, object) => { if (!object) throw new Error(`WebGL: ${kind} nicht verfügbar`); list.push([kind, object]); kinds[kind]++; return object; };
   return {
-    program(vs, fs) { const c = compile(gl, vs, fs); add('Program', c.p); return c; },
+    program(vs, fs) { kinds.Program++; return shared(gl, vs + fs, () => compile(gl, vs, fs), (c) => gl.isProgram(c.p)); },
     texture: () => add('Texture', gl.createTexture()),
     buffer: () => add('Buffer', gl.createBuffer()),
     framebuffer: () => add('Framebuffer', gl.createFramebuffer()),
     vertexArray: () => add('VertexArray', gl.createVertexArray()),
-    get count() { return list.length; },
+    get count() { return list.length + kinds.Program; },
     kinds,
     dispose() { for (const [kind, object] of list.splice(0).reverse()) gl[`delete${kind}`](object); for (const k of Object.keys(kinds)) kinds[k] = 0; },
   };
 }
 
-/**
- * Führt fn aus und stellt danach den gesamten veränderten GL-Zustand wieder her.
- * MapLibre 6.6 markiert seinen eigenen Zustand nach custom layers als ungültig (context.setDirty);
- * Scissor, 3D-Texturen und Pufferbindung verfolgt es aber nicht. Deshalb hier vollständig.
- */
+/** Stellt den gesamten GL-Zustand wieder her: MapLibre 6.6 verfolgt Scissor, 3D-Texturen und Pufferbindung nicht. */
 export function guard(gl, fn) {
   if (gl.isContextLost()) return undefined; // verlorener Kontext liefert nur null
   const get = (k) => gl.getParameter(k), flags = [gl.BLEND, gl.DEPTH_TEST, gl.STENCIL_TEST, gl.SCISSOR_TEST, gl.CULL_FACE];
@@ -72,14 +80,50 @@ export function guard(gl, fn) {
   } }
 }
 
-/** Grundzustand für flache, vormultipliziert überblendete Zeichnung. */
+/** Rahmen eigener Ebenen: Aufbau beim ersten Zeichnen, ein einziger Fehlversuch, geschützter Zustand, Abbau. */
+export function customLayer(map, id, { mode = '2d', active, build, draw, reset }) {
+  let gl = null, pool = null, res = null, failed = false;
+  return {
+    id, type: 'custom', renderingMode: mode,
+    onAdd(_m, context) { gl = context; pool = res = null; failed = false; reset?.(); },
+    render(_gl, args) {
+      if (failed || !active() || !isWebGL2(gl)) return;
+      guard(gl, () => {
+        if (!pool) { const next = createPool(gl); try { res = build(gl, next); pool = next; } catch (error) { next.dispose(); failed = true; map.fire?.('error', { error }); return; } }
+        draw(gl, res, args);
+      });
+    },
+    onRemove() { pool?.dispose(); pool = res = null; },
+    get objects() { return pool?.count ?? 0; },
+  };
+}
+export function viewRay(map, args) {
+  const c = map.getCenter(), at = mercator([c.lng, c.lat]), zoom = map.getZoom();
+  const inverse = invert(localMatrix(args.defaultProjectionData.mainMatrix, at.x, at.y, 900 / (512 * 2 ** zoom)));
+  return inverse && { inverse: Float32Array.from(inverse), at, zoom };
+}
+/** Bindet Attribute [[Name, Größe], …] lückenlos hintereinander; divisor 1 = je Exemplar. */
+export function attributes(gl, program, vao, buffer, list, divisor = 0) {
+  gl.bindVertexArray(vao); gl.bindBuffer(gl.ARRAY_BUFFER, buffer);
+  const stride = list.reduce((n, [, size]) => n + size, 0) * 4; let at = 0;
+  for (const [name, size] of list) { const loc = gl.getAttribLocation(program, name); if (loc >= 0) { gl.enableVertexAttribArray(loc); gl.vertexAttribPointer(loc, size, gl.FLOAT, false, stride, at); gl.vertexAttribDivisor(loc, divisor); } at += size * 4; }
+  gl.bindVertexArray(null);
+}
+/** Ruft done auf, sobald die Grafikkarte alles bis hierher erledigt hat. */
+export function whenDone(gl, done) {
+  const sync = gl.fenceSync(gl.SYNC_GPU_COMMANDS_COMPLETE, 0); gl.flush();
+  const check = () => { if (gl.isContextLost()) done(false); else if (gl.getSyncParameter(sync, gl.SYNC_STATUS) === gl.SIGNALED) { gl.deleteSync(sync); done(true); } else setTimeout(check, 3); };
+  setTimeout(check, 0);
+}
+export const SCREEN_VS = `#version 300 es
+out vec2 v; void main(){ v=vec2(float((gl_VertexID<<1)&2), float(gl_VertexID&2))*2.0-1.0; gl_Position=vec4(v,0.0,1.0); }`;
+
 export function flatState(gl) {
   for (const f of [gl.DEPTH_TEST, gl.STENCIL_TEST, gl.SCISSOR_TEST, gl.CULL_FACE]) gl.disable(f);
   gl.colorMask(true, true, true, true); gl.depthMask(false);
   gl.enable(gl.BLEND); gl.blendEquation(gl.FUNC_ADD); gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA);
 }
 
-/** Sichtbare Weltkopien (0 = Hauptkarte), damit Symbole an der Datumsgrenze nicht verschwinden. */
 export function worldCopies(map) {
   const b = map.getBounds?.();
   if (!b || map.getRenderWorldCopies?.() === false) return [0];
@@ -91,13 +135,11 @@ export function worldCopies(map) {
 export const isWebGL2 = (gl) => typeof WebGL2RenderingContext !== 'undefined' && gl instanceof WebGL2RenderingContext;
 export const reducedMotion = () => globalThis.matchMedia?.('(prefers-reduced-motion: reduce)').matches === true;
 
-/** Web-Mercator in Kartenkoordinaten 0..1 (doppelte Genauigkeit). */
 export function mercator([lon, lat]) {
   const rad = (lat * Math.PI) / 180;
   return { x: (lon + 180) / 360, y: (1 - Math.log(Math.tan(Math.PI / 4 + rad / 2)) / Math.PI) / 2, unit: 1 / (40075016.686 * Math.cos(rad)) };
 }
 
-/** Höhe des dargestellten Geländes an einem Ort in Kartenkoordinaten; ohne Gelände 0. */
 export function groundZ(map, lngLat) {
   const t = map.terrain;
   if (!t) return 0;
@@ -107,7 +149,6 @@ export function groundZ(map, lngLat) {
   return m * mercator([0, c.lat]).unit;
 }
 
-/** m * Verschiebung(x,y,z) * Skalierung(s) – spaltenweise wie in WebGL. */
 export function localMatrix(m, x, y, s, z = 0) {
   const out = new Float64Array(16);
   for (let r = 0; r < 4; r++) {

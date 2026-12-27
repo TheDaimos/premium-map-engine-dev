@@ -1,10 +1,8 @@
-// Wolkenkörper als sortierte, beleuchtete Scheiben auf einer 2D-Zeichenfläche. Dient ohne WebGL als Ersatzdarstellung
-// und als technische Vergleichsvariante zu den Volumenwolken. Gleiche Körper, gleiche Kennung, deutlich einfacheres Licht.
+// Wolkenkörper als beleuchtete Scheiben auf 2D-Zeichenfläche (Ersatzdarstellung).
 import { buildBody, seedOf } from './cloud-volume.js';
 import { CLOUD_STYLES, heightScale, resolveLight } from '../layers/cloud-model.js';
 
 const css = (c, a) => `rgba(${c.map((v) => Math.round(255 * Math.min(1, v))).join()},${a})`;
-/** project([ost, süd, hoch] in Gebietsradien) -> { x, y, scale (Pixel je Radius), depth } oder null. */
 export function drawCloudSprites(g, { id, style = 'cumulus', density = 1, radiusKm, bearingDeg, project, lighting = 'day', opacity = 1, detail = 0.05 }) {
   const st = CLOUD_STYLES[style] ?? CLOUD_STYLES.cumulus, tall = heightScale(radiusKm), light = resolveLight(lighting), { puffs } = buildBody(st.body, seedOf(id) % 100000, st.rise * tall);
   const turn = ((bearingDeg ?? st.turn) * Math.PI) / 180, ax = Math.sin(turn), ay = -Math.cos(turn), top = st.rise * tall;

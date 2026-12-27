@@ -209,8 +209,7 @@ import { geometryProblem } from '../../src/core/geo.js';
 import { prepareWarnings, rejectedWarnings } from '../../src/layers/warnings.js';
 import { prepareSections } from '../../src/layers/hydrology.js';
 import { locate } from '../../src/layers/lightning.js';
-import { fromWeatherRouter, synopticToLayer } from '../../src/adapters/index.js';
-import { CONSUMER_PROFILES, VIEW_IDS } from '../../src/views/profiles.js';
+import { synopticToLayer } from '../../src/adapters/index.js';
 
 test('P0-04/05: ungültige Warnung wird gemeldet statt still verworfen; Löcher und Mehrfachflächen bleiben unverändert', () => {
   const ring = [[8, 53], [9, 53], [9, 54], [8, 53]], hole = [[8.4, 53.2], [8.5, 53.2], [8.5, 53.3], [8.4, 53.2]], geometry = { type: 'MultiPolygon', coordinates: [[ring, hole], [[[1, 1], [2, 1], [2, 2], [1, 1]]]] };
@@ -228,10 +227,8 @@ test('Härtung: gelieferte Entfernung gilt nicht mehr, wenn der Bezugsort wechse
   assert.ok(locate(s, [10, 53], true)[0].distance > 100);
 });
 
-test('Adapter: Synoptik wird geprüft übernommen, Stationsdruck abgelehnt; Einbettungsprofile sind vollständig', () => {
-  const p = grid(4, 4, (x) => 1000 + x), ok = fromWeatherRouter({ fields: [{ kind: 'synoptic', frame: { ...base, pressure: p, fronts: [{ id: 'f', type: 'cold', coordinates: [[0, 50], [1, 51]] }] } }] });
+test('Adapter: Synoptik wird geprüft übernommen, Stationsdruck abgelehnt', () => {
+  const p = grid(4, 4, (x) => 1000 + x), ok = synopticToLayer({ ...base, pressure: p, fronts: [{ id: 'f', type: 'cold', coordinates: [[0, 50], [1, 51]] }] });
   assert.equal(ok.layers[0].type, 'synoptic'); assert.match(ok.rejected[0].reason, /Zugseite/);
   assert.equal(synopticToLayer({ ...base, pressure: { ...p, level: 'station' } }).layers.length, 0);
-  assert.equal(CONSUMER_PROFILES.gewitterradar.start, 'classic');
-  for (const c of Object.values(CONSUMER_PROFILES)) { assert.ok(VIEW_IDS.includes(c.start)); assert.ok(c.views.every((v) => VIEW_IDS.includes(v))); }
 });

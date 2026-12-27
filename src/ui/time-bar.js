@@ -1,15 +1,10 @@
-// Zeitleiste: links Vergangenheit, Mitte Jetzt, rechts Prognose. Kompakt eine Zeile, aufgeklappt mit Vorschaubildern.
-// Steuert nur die übergebene Zeitachse; Daten, Lücken und Beschriftung liefert die Anwendung.
+// Zeitleiste: Vergangenheit, Jetzt, Prognose. Steuert nur die übergebene Zeitachse.
 import { formatTime } from '../core/time-machine.js';
 
 const el = (tag, cls, attrs = {}) => { const n = document.createElement(tag); if (cls) n.className = cls; for (const [k, v] of Object.entries(attrs)) n.setAttribute(k, v); return n; };
 const SVG = { start: '<path d="M6 5v14M19 5 9 12l10 7Z"/>', back: '<path d="M16 5 7 12l9 7Z"/>', play: '<path d="M7 4.5v15l12-7.5Z"/>', pause: '<path d="M8 5v14M16 5v14"/>', forward: '<path d="m8 5 9 7-9 7Z"/>', end: '<path d="M18 5v14M5 5l10 7L5 19Z"/>', open: '<path d="m6 15 6-6 6 6"/>' };
 const PHASE = { live: 'Jetzt', history: 'Rückblick', forecast: 'Prognose' };
 
-/**
- * createTimeBar({ root, timeline, times, now, timeZone?, gaps?: [{from,to}], onOpen? })
- * -> { element, refresh(), setGaps(), setThumbnails([{ time, canvas }]), setOpen(), destroy() }
- */
 export function createTimeBar({ root, timeline, times, now, timeZone = 'UTC', gaps = [], onOpen }) {
   const list = times.map((t) => new Date(t).getTime()).sort((a, b) => a - b), first = list[0], last = list.at(-1), nowMs = new Date(now).getTime(), share = (t) => ((t - first) / Math.max(1, last - first)) * 100;
   const nowAt = Math.min(100, Math.max(0, share(nowMs))), hours = (last - first) / 36e5;
@@ -27,7 +22,6 @@ export function createTimeBar({ root, timeline, times, now, timeZone = 'UTC', ga
   input.addEventListener('input', () => { timeline.pause(); timeline.seek(+input.value); });
   input.addEventListener('keydown', (e) => { if (e.key === ' ') { e.preventDefault(); play.click(); } });
 
-  // Teilstriche in ganzen Stunden, höchstens etwa neun Beschriftungen.
   const step = [0.5, 1, 2, 3, 6, 12, 24, 48].find((s) => hours / s <= 8) ?? 96;
   for (let k = Math.ceil((first - nowMs) / 36e5 / step); nowMs + k * step * 36e5 <= last; k++) {
     const h = k * step, s = el('span'); s.style.left = `${share(nowMs + h * 36e5)}%`; s.textContent = h === 0 ? 'Jetzt' : `${h > 0 ? '+' : '−'}${String(Math.abs(h)).replace('.', ',')} h`; if (!h) s.className = 'now'; ticks.append(s);

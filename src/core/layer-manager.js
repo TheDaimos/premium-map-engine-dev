@@ -1,8 +1,8 @@
-// Verwaltet Fachlayer über einem Kartenobjekt mit MapLibre-kompatibler API.
-// Ein Layertyp beschreibt nur, welche Quellen/Ebenen er braucht und wie er Daten überträgt.
+// Verwaltet Fachlayer. Ein Layertyp beschreibt nur, welche Quellen und Ebenen er braucht.
 import { normalizeMeta } from './contract.js';
+import { trackImages } from '../layers/icons.js';
 
-/** Zeichenreihenfolge von unten nach oben. Grenzen liegen über den Wetterflächen, aber unter den Wolken; Fachinformation liegt über allem. */
+/** Zeichenreihenfolge von unten nach oben (docs/ARCHITEKTUR.md). */
 export const SLOTS = Object.freeze([
   'field',      // Niederschlag und weitere Rasterfelder
   'tint',       // Füllungen der Warnflächen: unter den Wolken, damit eine Wolke nie eine Warnfarbe annimmt
@@ -19,6 +19,9 @@ export const SLOTS = Object.freeze([
 ]);
 export const anchorId = (slot) => `pme-anchor-${slot}`;
 
+/** Veraltete Rasterfelder treten sichtbar zurück; Warnungen und Messwerte behalten ihre volle Zeichnung. */
+const strength = (r) => r.opacity * (r.meta.quality === 'stale' && r.def.slot === 'field' ? 0.55 : 1);
+
 export class LayerManager {
   #map; #types; #layers = new Map(); #order = 0; #listeners = new Set(); #context = { dark: true }; #highlight = []; #notify;
 
@@ -27,9 +30,7 @@ export class LayerManager {
   register(name, type) { this.#types[name] = type; }
   onChange(fn) { this.#listeners.add(fn); return () => this.#listeners.delete(fn); }
   #emit() { this.#publish(); for (const fn of this.#listeners) fn(this.list()); }
-  /** Darstellungskontext (z. B. dunkles Thema). Layer erfahren zusätzlich, ob Warnflächen sichtbar sind. */
   setContext(patch) { this.#context = { ...this.#context, ...patch }; this.#publish(); }
-  /** Ausgewählte Objekt-IDs hervorheben. */
   highlight(ids) { this.#highlight = [...ids]; for (const r of this.#layers.values()) r.handle?.highlight?.(this.#highlight); }
   #publish() {
     const warnings = [...this.#layers.values()].some((r) => r.type === 'warnings' && r.visible);
@@ -52,7 +53,7 @@ export class LayerManager {
     if (data !== undefined) rec.data = data;
     if (meta !== undefined) rec.meta = normalizeMeta({ ...rec.meta, ...meta });
     if (options !== undefined) rec.options = { ...rec.options, ...options };
-    if (rec.handle) rec.handle.update(rec.data, rec.options);
+    if (rec.handle) trackImages(this.#map, rec, () => { rec.handle.update(rec.data, rec.options); rec.handle.setOpacity(strength(rec)); });
     this.#emit();
   }
 
@@ -61,11 +62,10 @@ export class LayerManager {
   setOpacity(id, opacity) {
     const r = this.#get(id);
     r.opacity = Math.min(1, Math.max(0, Number(opacity)));
-    r.handle?.setOpacity(r.opacity);
+    r.handle?.setOpacity(strength(r));
     this.#emit();
   }
 
-  /** Verschiebt einen Layer innerhalb seines Slots; delta > 0 = weiter nach oben. */
   move(id, delta) {
     const rec = this.#get(id);
     const peers = this.#sorted().filter((r) => r.def.slot === rec.def.slot);
@@ -78,16 +78,12 @@ export class LayerManager {
 
   remove(id) {
     const rec = this.#get(id);
-    rec.handle?.remove();
+    rec.handle?.remove(); trackImages(this.#map, rec, () => {});
     this.#layers.delete(id);
     this.#emit();
   }
 
-  /**
-   * Vor einem Stilwechsel: Ebenen abbauen, Daten und Zustand bleiben im Speicher. MapLibre ruft beim Ersetzen des Stils
-   * onRemove eigener Ebenen nicht auf – ohne diesen Abbau blieben ihre GPU-Objekte bei jedem Wechsel liegen.
-   * Nach einem Kontextverlust gibt es nichts mehr freizugeben, dann werden nur Zeitgeber und Beobachter gelöst.
-   */
+  /** Vor einem Stilwechsel abbauen: MapLibre ruft onRemove eigener Ebenen dabei nicht auf. */
   detachAll({ contextLost = false } = {}) {
     for (const rec of this.#layers.values()) {
       if (contextLost && rec.handle?.detach) rec.handle.detach(); else if (!contextLost) rec.handle?.remove();
@@ -95,7 +91,6 @@ export class LayerManager {
     }
   }
 
-  /** Nach einem Stilwechsel: Ebenen neu anlegen, Daten und Zustand bleiben im Speicher. */
   remountAll() {
     if ([...this.#layers.values()].some((r) => r.handle)) this.detachAll();
     for (const rec of this.#sorted()) this.#mount(rec);
@@ -112,18 +107,12 @@ export class LayerManager {
     return this.#sorted().map(({ id, type, meta, visible, opacity, def }) => ({ id, type, slot: def.slot, meta, visible, opacity }));
   }
   handle(id) { return this.#layers.get(id)?.handle ?? null; }
-  /** Laufzeitwerte der Ebenen für die Leistungsdiagnose. */
   stats() { return Object.fromEntries([...this.#layers.values()].map((r) => [r.id, r.handle?.stats?.() ?? r.handle?.lightning?.stats() ?? null]).filter(([, v]) => v)); }
-  /** Fachlayer zu einer MapLibre-Ebene. */
   ownerOf(layerId) { for (const r of this.#layers.values()) if (r.handle?.selectable?.includes(layerId)) return r.id; return null; }
-  /** Treffer von Ebenen, die selbst zeichnen und deshalb nicht über MapLibre abfragbar sind. */
   pick(point) { return [...this.#layers.values()].filter((r) => r.visible && r.handle?.pick).flatMap((r) => r.handle.pick(point).map((properties) => ({ layer: r.id, properties }))); }
-  /** Originalwerte der Rasterfelder an einem Ort. */
   inspect(lngLat) { return [...this.#layers.values()].filter((r) => r.visible && r.handle?.inspect).map((r) => ({ layer: r.id, ...r.handle.inspect(lngLat) })); }
-  /** Rechnet noch eine Ebene an ihrem Bild (z. B. Wolkenkörper im Worker)? */
   busy() { return [...this.#layers.values()].some((r) => { const s = r.visible && r.handle?.stats?.(); return s && (s.pending > 0 || (s.refineTarget && s.areas && s.refined < s.refineTarget && !s.animating)); }); }
   has(id) { return this.#layers.has(id); }
-  /** MapLibre-Ebenen-IDs, die der Nutzer anklicken kann. */
   selectableIds() { return [...this.#layers.values()].filter((r) => r.visible).flatMap((r) => r.handle?.selectable ?? []); }
 
   #get(id) { const r = this.#layers.get(id); if (!r) throw new Error(`Unbekannter Layer: ${id}`); return r; }
@@ -131,8 +120,8 @@ export class LayerManager {
 
   #mount(rec) {
     if (!this.#map) return;
-    rec.handle = rec.def.mount({ map: this.#map, id: `pme-${rec.id}`, before: anchorId(rec.def.slot), data: rec.data, options: rec.options, context: this.#context, emit: (name, detail) => this.#notify?.(name, { layer: rec.id, detail }) });
-    rec.handle.setOpacity(rec.opacity);
+    rec.handle = trackImages(this.#map, rec, () => rec.def.mount({ map: this.#map, id: `pme-${rec.id}`, before: anchorId(rec.def.slot), data: rec.data, options: rec.options, context: this.#context, emit: (name, detail) => this.#notify?.(name, { layer: rec.id, detail }) }));
+    rec.handle.setOpacity(strength(rec));
     rec.handle.setVisible(rec.visible);
     rec.handle.highlight?.(this.#highlight);
   }

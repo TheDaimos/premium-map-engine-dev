@@ -1,5 +1,4 @@
-// Geodätische Grundrechnungen (Kugelmodell, ausreichend für Darstellungsradien bis ~1000 km).
-export const EARTH_RADIUS_KM = 6371.0088;
+const EARTH_RADIUS_KM = 6371.0088;
 const RAD = Math.PI / 180;
 
 export function assertLngLat(p, label = 'Koordinate') {
@@ -34,7 +33,6 @@ export function boundsOfRing(ring) {
   return [[w, s], [e, n]];
 }
 
-/** Prüft Koordinaten einer GeoJSON-Geometrie; liefert null oder den Grund der Ablehnung. */
 export function geometryProblem(geometry) {
   if (!geometry) return 'keine Fläche geliefert';
   const depth = { Point: 0, LineString: 1, MultiPoint: 1, Polygon: 2, MultiLineString: 2, MultiPolygon: 3 }[geometry.type];

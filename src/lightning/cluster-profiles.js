@@ -1,14 +1,10 @@
-// Fachliche Regeln der Blitz-Cluster. Werte und Verhalten nach GewitterRadar 4.14.46 DEV
-// (map.clusters-recent 1.0.85, Originalentwicklung: Christian Köhler, Gemeinschaftslizenz Modell B).
-// Belegt durch tests/parity. Änderungen hier nur zusammen mit der Referenz.
+// Fachliche Regeln der Blitz-Cluster nach GewitterRadar 4.14.46 DEV. Änderungen nur mit Paritätstest.
 
 export const HISTORY_MINUTES = 120;
 export const ACTIVE_MINUTES = 10;
 export const RECENT_MINUTES = 30;
 
-/** Fachfarben. Gold = aktuell, Blau = älter, Violett = extreme Aktivität, Rot = von der Anwendung gemeldete Gefahr. */
 export const CLUSTER_COLORS = Object.freeze({ active: '#F6C344', older: '#4FA3F7', extreme: '#B35CFF', danger: '#FF5A67' });
-/** Zeitfarben der Einzelblitz-Ansicht (filigrane Kreuze). */
 export const STRIKE_COLORS = Object.freeze({
   danger: '#FF4657', active: '#F3B51B', recent: '#2E93E8', hour: '#7657EE', older: '#6A737E', extreme: '#7A4EF2', extremeHalo: '#5A35C9',
 });
@@ -38,13 +34,10 @@ export function cellPixels(zoom, outsideObservation) {
 
 export const isExtreme = (fresh, recent, threshold) => fresh >= threshold || (recent >= threshold * 2 && fresh >= Math.max(4, Math.round(threshold * 0.25)));
 
-/** Durchmesser in CSS-Pixeln, logarithmisch 30–58. */
 export const bubbleSize = (count) => Math.min(58, Math.max(30, 27 + Math.log2(Math.max(2, count)) * 4.5));
 
-/** Zellgröße der Dichteanalyse in der Einzelblitz-Ansicht. */
 export const densityCell = (zoom) => (zoom <= 6 ? 34 : zoom <= 8 ? 40 : zoom <= 10 ? 46 : 54);
 
-/** Aussehen eines Einzelblitzes nach Alter, Gefahr und Zoom. */
 export function strikeStyle(ageMinutes, danger, zoom) {
   const band = danger ? 'danger' : ageMinutes <= ACTIVE_MINUTES ? 'active' : ageMinutes <= RECENT_MINUTES ? 'recent' : ageMinutes <= 60 ? 'hour' : 'older';
   const half = zoom <= 5 ? 1.06 : zoom <= 6 ? 1.22 : zoom <= 8 ? 1.5 : zoom <= 10 ? 1.78 : zoom <= 12 ? 2.06 : 2.34;

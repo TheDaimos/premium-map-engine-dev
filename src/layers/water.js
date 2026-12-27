@@ -1,10 +1,7 @@
-// Wasseroptik: Himmelsspiegelung und Sonnenglanz auf den echten Wasserflächen der Grundkarte, im gemeinsamen Licht der Szene.
-// GRAFIK: kein Seegang, kein Wind, kein Pegel und kein Wasserstand. Das feine Relief steht still und sagt nichts über Wellen aus.
-// Begrenzung: Glanz entsteht nur, wo die Grundkarte unmittelbar davor ihre Wasserfarbe gezeichnet hat – bildpunktgenau, ohne eigene Uferlinie.
-import { createPool, flatState, guard, invert, isWebGL2, mercator } from '../fx/gl.js';
+// Himmelsspiegelung und Sonnenglanz nur dort, wo die Grundkarte Wasser gezeichnet hat.
+// GRAFIK: kein Seegang, kein Wind, kein Pegel.
+import { customLayer, flatState, SCREEN_VS, viewRay } from '../fx/gl.js';
 
-const VS = `#version 300 es
-out vec2 v; void main(){ v=vec2(float((gl_VertexID<<1)&2), float(gl_VertexID&2))*2.0-1.0; gl_Position=vec4(v,0.0,1.0); }`;
 const FS = `#version 300 es
 precision highp float; uniform mat4 u_inv; uniform vec3 u_top, u_low, u_glow, u_sun, u_light, u_water; uniform vec4 u_at; uniform vec2 u_mix; uniform float u_strength; uniform sampler2D u_screen; in vec2 v; out vec4 o;
 float h(vec2 p){ p=fract(p*vec2(0.1031,0.1030)+vec2(0.11,0.37)); p+=dot(p,p.yx+33.33); return fract((p.x+p.y)*p.x*7.13); }
@@ -15,50 +12,61 @@ void main(){
   if(d.z>=-0.002) discard;
   float mask=1.0-smoothstep(0.015,0.100,length(texelFetch(u_screen,ivec2(gl_FragCoord.xy),0).rgb-u_water)); if(mask<=0.0) discard;
   vec2 g=(p-d*(p.z/d.z)).xy; float far=length(g);
-  // Zwei Rasterweiten blenden ineinander: Das Korn bleibt beim Zoomen gleich fein und haftet an der Karte.
   vec2 s=mix(slope(u_at.xy+g*u_mix.y*26.0),slope(u_at.zw+g*u_mix.y*52.0),u_mix.x)*0.085/(1.0+far*0.55);
   vec3 m=normalize(vec3(s,1.0)), r=reflect(d,m); float c=clamp(-d.z,0.0,1.0), f=(0.02+0.98*pow(1.0-c,5.0))*0.62;
   vec3 sky=mix(u_low,u_top,1.0-exp(-max(0.0,r.z)*5.5));
   float az=max(0.0,dot(normalize(d.xy+1e-6),normalize(u_sun.xy+1e-6))); sky+=u_glow*pow(az,3.0)*0.7;
-  // Glanzbahn zur Sonne: breit gestreute Spiegelung am fein gerauten Wasser
   vec3 sun=normalize(vec3(u_sun.xy,max(0.05,u_sun.z))), half_=normalize(sun-d); float t=max(0.0,1.0-dot(half_,m)*dot(half_,m))/max(1e-3,dot(half_,m)*dot(half_,m));
   float spec=exp(-t/0.045)*0.20+exp(-t/0.010)*0.42; spec*=0.25+0.75*pow(1.0-c,2.0);
   float k=u_strength*mask; o=vec4((sky*f+u_light*spec)*k,f*k);
 }`;
 
-/** look(): { top, low, glow, dir, sun, strength 0..1, water:[r,g,b] }; before = erste Ebene über den Gewässern. */
+const COPY = `#version 300 es
+precision highp float; uniform sampler2D u_image; out vec4 o; void main(){ o=texelFetch(u_image,ivec2(gl_FragCoord.xy),0); }`;
+
+/** Bei stehender Kamera wird der Glanz einmal gerechnet und danach kopiert. */
 export function createWater(map, look, { before }) {
-  const id = 'pme-water';
-  let gl, pool = null, res = null, failed = false;
-  const layer = {
-    id, type: 'custom', renderingMode: '2d',
-    onAdd(_m, context) { gl = context; pool = null; failed = false; },
-    render(_gl, args) {
-      const l = look(), ramp = Math.min(1, Math.max(0, (map.getPitch() - 14) / 30)), strength = l.strength * ramp;
-      if (!(strength > 0) || failed || !isWebGL2(gl)) return;
-      guard(gl, () => {
-        if (!pool) { const next = createPool(gl); try { res = { ...next.program(VS, FS), screen: next.texture() }; pool = next; } catch (error) { next.dispose(); failed = true; map.fire?.('error', { error }); return; } }
-        const c = map.getCenter(), at = mercator([c.lng, c.lat]), z = map.getZoom(), size = 900 / (512 * 2 ** z), m = args.defaultProjectionData.mainMatrix, local = new Float64Array(16);
-        for (let r = 0; r < 4; r++) { local[r] = m[r] * size; local[4 + r] = m[4 + r] * size; local[8 + r] = m[8 + r] * size; local[12 + r] = m[r] * at.x + m[4 + r] * at.y + m[12 + r]; }
-        const inverse = invert(local);
-        if (!inverse) return;
-        flatState(gl); gl.useProgram(res.p); gl.bindVertexArray(null);
-        const { width, height } = map.getCanvas();
-        gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, res.screen);
-        for (const k of [gl.TEXTURE_MIN_FILTER, gl.TEXTURE_MAG_FILTER]) gl.texParameteri(gl.TEXTURE_2D, k, gl.NEAREST);
-        for (const k of [gl.TEXTURE_WRAP_S, gl.TEXTURE_WRAP_T]) gl.texParameteri(gl.TEXTURE_2D, k, gl.CLAMP_TO_EDGE);
-        gl.copyTexImage2D(gl.TEXTURE_2D, 0, gl.RGBA, 0, 0, width, height, 0); gl.uniform1i(res.u.u_screen, 0);
-        // Rasterursprung in doppelter Genauigkeit, damit nichts zittert
-        const level = Math.floor(z), cell = (n) => { const k = (26 * 512 * 2 ** n) / 900; return [(at.x * k) % 4096, (at.y * k) % 4096]; };
-        gl.uniform4f(res.u.u_at, ...cell(level), ...cell(level + 1)); gl.uniform2f(res.u.u_mix, z - level, 2 ** (level - z));
-        gl.uniformMatrix4fv(res.u.u_inv, false, Float32Array.from(inverse));
-        for (const [k, v] of [['u_top', l.top], ['u_low', l.low], ['u_glow', l.glow], ['u_sun', l.dir], ['u_light', l.sun], ['u_water', l.water]]) gl.uniform3fv(res.u[k], v);
-        gl.uniform1f(res.u.u_strength, strength);
+  const id = 'pme-water', power = () => look().strength * Math.min(1, Math.max(0, (map.getPitch() - 14) / 30));
+  let key = '', stored = false, stamp = 0, changed = 0;
+  const onData = () => { stamp++; changed = performance.now(); };
+  map.on('data', onData);
+  const layer = customLayer(map, id, {
+    active: () => power() > 0,
+    reset() { key = ''; stored = false; },
+    build: (gl, pool) => ({ main: pool.program(SCREEN_VS, FS), copy: pool.program(SCREEN_VS, COPY), screen: pool.texture(), result: pool.texture(), fbo: pool.framebuffer(), size: '' }),
+    draw(gl, res, args) {
+      const { width, height } = map.getCanvas(), l = look(), strength = power(), u = res.main.u;
+      const now = [...args.defaultProjectionData.mainMatrix, width, height, strength, stamp, l.top, l.low, l.glow, l.dir, l.sun, l.water].join();
+      const still = now === key && performance.now() - changed > 400 && map.areTilesLoaded();
+      flatState(gl); gl.bindVertexArray(null); gl.activeTexture(gl.TEXTURE0);
+      if (res.size !== `${width}|${height}`) {
+        for (const t of [res.screen, res.result]) {
+          gl.bindTexture(gl.TEXTURE_2D, t); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA8, width, height, 0, gl.RGBA, gl.UNSIGNED_BYTE, null);
+          for (const k of [gl.TEXTURE_MIN_FILTER, gl.TEXTURE_MAG_FILTER]) gl.texParameteri(gl.TEXTURE_2D, k, gl.NEAREST);
+          for (const k of [gl.TEXTURE_WRAP_S, gl.TEXTURE_WRAP_T]) gl.texParameteri(gl.TEXTURE_2D, k, gl.CLAMP_TO_EDGE);
+        }
+        res.size = `${width}|${height}`; stored = false;
+      }
+      if (!still) { key = now; stored = false; }
+      if (!stored) {
+        const ray = viewRay(map, args), out = still ? gl.getParameter(gl.FRAMEBUFFER_BINDING) : null;
+        if (!ray) return;
+        gl.bindTexture(gl.TEXTURE_2D, res.screen); gl.copyTexSubImage2D(gl.TEXTURE_2D, 0, 0, 0, 0, 0, width, height);
+        if (still) { gl.bindFramebuffer(gl.FRAMEBUFFER, res.fbo); gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0, gl.TEXTURE_2D, res.result, 0); gl.clearColor(0, 0, 0, 0); gl.clear(gl.COLOR_BUFFER_BIT); }
+        gl.useProgram(res.main.p); gl.uniform1i(u.u_screen, 0);
+        const { at, zoom: z } = ray, level = Math.floor(z), cell = (n) => { const k = (26 * 512 * 2 ** n) / 900; return [(at.x * k) % 4096, (at.y * k) % 4096]; };
+        gl.uniform4f(u.u_at, ...cell(level), ...cell(level + 1)); gl.uniform2f(u.u_mix, z - level, 2 ** (level - z));
+        gl.uniformMatrix4fv(u.u_inv, false, ray.inverse);
+        for (const [k, v] of [['u_top', l.top], ['u_low', l.low], ['u_glow', l.glow], ['u_sun', l.dir], ['u_light', l.sun], ['u_water', l.water]]) gl.uniform3fv(u[k], v);
+        gl.uniform1f(u.u_strength, strength);
         gl.drawArrays(gl.TRIANGLES, 0, 3);
-      });
+        if (!still) return;
+        gl.bindFramebuffer(gl.FRAMEBUFFER, out); stored = true;
+      }
+      gl.useProgram(res.copy.p); gl.bindTexture(gl.TEXTURE_2D, res.result); gl.uniform1i(res.copy.u.u_image, 0);
+      gl.drawArrays(gl.TRIANGLES, 0, 3);
     },
-    onRemove() { pool?.dispose(); pool = res = null; },
-  };
+  });
   map.addLayer(layer, before);
-  return { detach() { if (map.getLayer(id)) map.removeLayer(id); }, get objects() { return pool?.count ?? 0; } };
+  return { detach() { map.off('data', onData); if (map.getLayer(id)) map.removeLayer(id); } };
 }

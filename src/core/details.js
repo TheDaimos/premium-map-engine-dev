@@ -1,4 +1,3 @@
-// Einheitliche Detaildaten zu angetippten Objekten. Nur gelieferte Angaben, fehlende bleiben null.
 import { LEVELS, PHENOMENA } from '../layers/warnings.js';
 import { SECTION_BASES, SECTION_STATUS } from '../layers/hydrology.js';
 

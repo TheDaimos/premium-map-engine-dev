@@ -1,4 +1,3 @@
-// Registrierung der eingebauten Layertypen. Wolken brauchen MapLibre und werden separat registriert.
 import { precipitationLayer } from './raster-field.js';
 import { warningsLayer } from './warnings.js';
 import { sectionsLayer, gaugesLayer } from './hydrology.js';

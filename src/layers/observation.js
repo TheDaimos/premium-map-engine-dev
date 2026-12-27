@@ -1,13 +1,11 @@
-// Goldene Beobachtungsringe und Premium-Standortmarker (nicht Teil der Wetterlayer).
 import { circleRing, destination, featureCollection, feature } from '../core/geo.js';
 import { bind, geojson, setData } from './base.js';
 import { theme } from '../styles/themes.js';
-import { ensureImage, textImage } from './icons.js';
+import { ensureImage, textImage, trackImages } from './icons.js';
 import { CLUSTER_COLORS } from '../lightning/cluster-profiles.js';
 import { AURA_DEFAULT, createRadiusAura } from './radius-aura.js';
 
-/** Mit Gewitter- und Gefahrenradius entfallen die Drittelringe, damit jede Linie eine Bedeutung hat. */
-export function ringData(reference, radiusKm, radii = {}) {
+function ringData(reference, radiusKm, radii = {}) {
   const zones = [['storm', radii.storm], ['danger', radii.danger]].filter(([, km]) => km > 0);
   const fractions = zones.length ? [1] : [1, 2 / 3, 1 / 3];
   const rings = fractions.map((f, i) => feature({ type: 'LineString', coordinates: circleRing(reference, radiusKm * f) }, { main: i === 0, zone: 'observation', km: Math.round(radiusKm * f) }));
@@ -15,15 +13,14 @@ export function ringData(reference, radiusKm, radii = {}) {
   return featureCollection(rings);
 }
 
-/** Ringzahlen am Nordpunkt; die äußere hat Vorrang, wenn es eng wird. */
-export function ringLabelData(reference, radiusKm, radii = {}) {
+function ringLabelData(reference, radiusKm, radii = {}) {
   const zones = [radii.storm, radii.danger].filter((km) => km > 0);
   const labels = zones.length ? [1, ...zones.map((km) => km / radiusKm)] : [1, 2 / 3, 1 / 3];
   return featureCollection(labels.map((f, i) => feature({ type: 'Point', coordinates: destination(reference, radiusKm * f, 0) }, { text: `${Math.round(radiusKm * f)} km`, order: i })));
 }
 
 export function createObservation(maplibre, map, state) {
-  let handle, marker, aura;
+  let handle, marker, aura; const owner = {};
   const id = 'pme-observation';
 
   function drawMarker() {
@@ -41,7 +38,7 @@ export function createObservation(maplibre, map, state) {
   function labelData() {
     const t = theme(state.themeId);
     const out = ringLabelData(state.reference, state.radiusKm, state.radii);
-    for (const f of out.features) f.properties.image = ensureImage(map, `pme-ringlabel|${state.themeId}|${f.properties.text}`, () => textImage(f.properties.text, t.text, t.halo, 10));
+    trackImages(map, owner, () => { for (const f of out.features) f.properties.image = ensureImage(map, `pme-ringlabel|${state.themeId}|${f.properties.text}`, () => textImage(f.properties.text, t.text, t.halo, 10)); });
     return out;
   }
 

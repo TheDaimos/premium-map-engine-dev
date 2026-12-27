@@ -1,5 +1,4 @@
-// PremiumMap: Lebenszyklus, Kamera, Referenzstandort, Beobachtungsradius, Layer und Auswahl.
-// MapLibre wird injiziert (keine harte Abhängigkeit, kein CDN).
+// PremiumMap: Lebenszyklus, Kamera, Ebenen, Auswahl. MapLibre wird injiziert. Vertrag: docs/API.md
 import { CONTRACT_VERSION } from './contract.js';
 import { LayerManager } from './layer-manager.js';
 import { assertLngLat, boundsOfRing, circleRing } from './geo.js';
@@ -12,9 +11,11 @@ import { createHorizon } from '../layers/horizon.js';
 import { createWater } from '../layers/water.js';
 import { createObservation } from '../layers/observation.js';
 import { createCloudsLayerType } from '../layers/clouds.js';
+import { createRadarTilesType } from '../layers/radar-tiles.js';
 import { planView, capabilities } from '../views/profiles.js';
 import { describe } from './details.js';
 import { reducedMotion } from '../fx/gl.js';
+import { frameMeter } from '../fx/quality.js';
 
 export const VIEW_MODES = Object.freeze({
   flat: { label: 'Classic 2D', pitch: 0 },
@@ -25,7 +26,13 @@ export const VIEW_MODES = Object.freeze({
 });
 export const MAX_PITCH = 78;
 
-export function createPremiumMap({ maplibre, container, themeId = 'mitternacht', base = 'offline', geoBase, center = [8.48, 53.33], zoom = 7, radiusKm = 50, interactive = true, lighting = 'day', dem = null, scene = {} }) {
+/** Stylesheets in den Baum der Karte: im Shadow DOM wirken die der Seite nicht. */
+export function ensureStyles(node, urls) {
+  const home = node.getRootNode?.() instanceof ShadowRoot ? node.getRootNode() : document.head;
+  return Promise.all(urls.map((href) => [...home.querySelectorAll('link')].some((l) => l.href === new URL(href, document.baseURI).href) || new Promise((ok, no) => { const l = document.createElement('link'); l.rel = 'stylesheet'; l.href = href; l.onload = ok; l.onerror = () => no(new Error(`Stylesheet nicht geladen: ${href}`)); home.append(l); })));
+}
+
+export function createPremiumMap({ maplibre, container, themeId = 'mitternacht', base = 'offline', geoBase, center = [8.48, 53.33], zoom = 7, radiusKm = 50, interactive = true, lighting = 'day', dem = null, scene = {}, antialias = 'auto', pixelRatio }) {
   if (!maplibre?.Map) throw new Error('MapLibre GL fehlt');
   assertLngLat(center, 'center');
   validateDem(dem);
@@ -34,26 +41,25 @@ export function createPremiumMap({ maplibre, container, themeId = 'mitternacht',
   const emit = (name, detail) => { for (const fn of listeners.get(name) ?? []) fn(detail); };
   const styleOf = () => buildStyle(state.themeId, { base: state.base, ...(state.geoBase ? { geoBase: state.geoBase } : {}), dem: state.dem });
   const reduced = reducedMotion;
-  /** Von der Anwendung vorgegebene Radien; PME leitet daraus keine Gefahrenstufe ab. */
   const contextOf = () => ({ dark: theme(state.themeId).dark, lighting: state.lighting, sun: state.sun, reference: [...state.reference], radii: { observation: state.radiusKm, ...state.radii } });
 
   const map = new maplibre.Map({
     container, style: styleOf(), center, zoom, pitch: 0, bearing: 0,
     maxPitch: MAX_PITCH, interactive, trackResize: false, attributionControl: { compact: true },
-    canvasContextAttributes: { antialias: true },
+    // Kantenglättung vervierfacht den Bildspeicher. Ab doppelter Pixeldichte sind die Stufen ohnehin kleiner als ein CSS-Pixel.
+    canvasContextAttributes: { antialias: antialias === 'auto' ? !((pixelRatio ?? globalThis.devicePixelRatio) >= 2) : !!antialias }, ...(pixelRatio ? { pixelRatio } : {}),
   });
-  // Eigene Größenbeobachtung: Bei verborgener Karte (0×0) darf MapLibre nicht umrechnen, sonst zeichnet es gelegentlich endlos weiter.
+  // Eigene Größenbeobachtung: Bei 0×0 darf MapLibre nicht umrechnen, sonst zeichnet es endlos weiter.
   const fit = () => { const el = map.getContainer(); if (!state.destroyed && el.clientWidth > 0 && el.clientHeight > 0) map.resize(); };
   const sizes = typeof ResizeObserver === 'undefined' ? null : new ResizeObserver(fit);
   sizes?.observe(map.getContainer());
   map.addControl(new maplibre.ScaleControl({ unit: 'metric' }), 'bottom-left');
 
   let layers = null, observation = null, places = null, horizon = null, water = null;
-  /** Ein Licht für alles: Himmel, Dunst, Wasser und Gelände lesen denselben Zustand wie die Wolken. */
   const light = () => resolveLight(state.lighting, state.sun);
   const look = () => { const l = light(), t = theme(state.themeId); return { ...skyColors(t, l), dir: l.dir, sun: l.sun, strength: (state.view === 'hazard' ? 0.45 : 1) * Number(state.scene.water), water: rgbOf(t.water) }; };
   const addWater = () => {
-    // Eigene Ebenen trennen bei Gelände die Zeichenstapel (je Stapel ein Texturensatz): deshalb direkt über den Gewässern, nicht unter dem Land.
+    // Bei Gelände kostet jede eigene Ebene zwischen Kartenebenen einen Texturensatz: daher direkt über den Gewässern.
     const order = map.getStyle().layers.map((l) => l.id);
     water = createWater(map, look, { before: order[order.indexOf('water') + 1] });
   };
@@ -63,7 +69,7 @@ export function createPremiumMap({ maplibre, container, themeId = 'mitternacht',
   const onStyle = () => {
     if (state.destroyed || !map.getLayer('pme-anchor-label')) return;
     if (!layers) {
-      layers = new LayerManager(map, { ...LAYER_TYPES, clouds: createCloudsLayerType() }, (name, info) => emit(name, info));
+      layers = new LayerManager(map, { ...LAYER_TYPES, clouds: createCloudsLayerType(), 'radar-tiles': createRadarTilesType(maplibre) }, (name, info) => emit(name, info));
       layers.onChange((list) => emit('layers', list));
       layers.setContext(contextOf());
       applyLighting();
@@ -89,7 +95,6 @@ export function createPremiumMap({ maplibre, container, themeId = 'mitternacht',
   };
   map.once('load', onStyle);
 
-  /** Nachtstimmung: Schleier über der Grundkarte, unter allen Wetterdaten. Fachfarben bleiben unverändert. */
   function applyLighting() {
     const l = light(), veil = l.veil, dark = theme(state.themeId).dark, night = Math.min(1, Math.max(0, (veil - 0.2) / 0.22));
     map.setSky?.(skyOf(state.themeId, l));
@@ -103,21 +108,21 @@ export function createPremiumMap({ maplibre, container, themeId = 'mitternacht',
     }
   }
 
-  /** Gelände in 3D (nur mit gelieferter Höhenquelle), Schummerung und Wasserglanz. Ohne Quelle bleibt die flache Karte – nichts wird ersetzt. */
+  /** Ohne Höhenquelle bleibt die flache Karte – nichts wird ersetzt. */
   function applyScene() {
     const s = state.scene, on = !!state.dem && s.terrain && !!map.getSource('pme-dem');
     for (const id of ['terrain-tint', 'terrain-shade']) if (map.getLayer(id)) map.setLayoutProperty(id, 'visibility', s.shading ? 'visible' : 'none');
     const now = map.getTerrain?.() ?? null;
     if (on ? now?.exaggeration !== s.exaggeration : now) {
       map.setTerrain(on ? { source: 'pme-dem', exaggeration: s.exaggeration } : null);
-      // Bodentexturen passend zur Anzeige statt immer 1024²: spart auf einfachen Bildschirmen fast die Hälfte des Grafikspeichers.
+      // Bodentexturen passend zur Anzeige statt immer 1024²: spart Grafikspeicher.
       const r = on ? map.painter?.renderToTexture : null, dpr = map.getPixelRatio?.() ?? 1;
       if (r?.rttSize) r.rttSize = Math.min(r.rttSize, dpr >= 1.5 ? 1024 : 768);
     }
     map.triggerRepaint();
   }
 
-  // MapLibre kann eigene Ebenen nach einem Kontextverlust nicht selbst wiederherstellen: alles aus dem Speicher neu aufbauen.
+  // Nach Kontextverlust alles aus dem Speicher neu aufbauen.
   map.on('webglcontextlost', () => { if (!layers || state.destroyed) return; state.ready = false; layers.detachAll({ contextLost: true }); if (map.terrain) { try { map.terrain.destroy(); } catch { /* Kontext ist schon weg */ } map.terrain = null; if (map._camera) map._camera.terrain = null; } emit('context', 'lost'); });
   map.on('webglcontextrestored', () => {
     if (!layers || state.destroyed) return;
@@ -158,15 +163,13 @@ export function createPremiumMap({ maplibre, container, themeId = 'mitternacht',
     recenter() { api.setCamera({ center: state.reference }); },
     fitRadius() { api.fitBounds(boundsOfRing(circleRing(state.reference, state.radiusKm))); },
 
-    /** Bezugsstandort ändern. Die Kamera bleibt, wo sie ist. */
     setReference(lngLat) { state.reference = [...assertLngLat(lngLat, 'Referenzstandort')]; whenReady(() => { observation.refresh(); layers.setContext(contextOf()); }); },
-    /** Fachlicher Radius. Ändert weder Kamera noch sichtbare Wetterdaten. */
     setObservationRadius(km) {
       if (!(km > 0 && km <= 2000)) throw new RangeError(`Radius außerhalb 0–2000 km: ${km}`);
       state.radiusKm = km;
       whenReady(() => { observation.refresh(); layers.setContext(contextOf()); });
     },
-    /** Zusätzlich Gewitter- und Gefahrenradius (km oder null). Reihenfolge Gefahr ≤ Gewitter ≤ Beobachtung wird eingehalten. */
+    /** Reihenfolge Gefahr ≤ Gewitter ≤ Beobachtung wird eingehalten. */
     setRadii({ observation: km = state.radiusKm, storm = state.radii.storm, danger = state.radii.danger, aura = state.aura } = {}) {
       for (const v of [storm, danger]) if (v !== null && !(v > 0)) throw new RangeError(`Radius ungültig: ${v}`);
       const s = storm === null ? null : Math.min(storm, km);
@@ -176,16 +179,13 @@ export function createPremiumMap({ maplibre, container, themeId = 'mitternacht',
     },
     get radii() { return { observation: state.radiusKm, ...state.radii }; },
 
-    /** Lichtstimmung der Darstellung; sun = optional { altitudeDeg, azimuthDeg } der Anwendung. */
     setLighting(profile, sun = null) {
       if (profile !== 'auto' && !LIGHT_PROFILES[profile]) throw new Error(`Unbekannte Lichtstimmung: ${profile}`);
       state.lighting = profile; state.sun = sun;
       whenReady(() => { applyLighting(); layers.setContext(contextOf()); });
     },
     get lighting() { return state.lighting; },
-    /** Der wirksame gemeinsame Lichtzustand; source 'caller' = gelieferte Sonne, 'style' = gestaltete Stimmung. */
     getLight() { const { label, source, altitude, azimuth, dir, exposure } = light(); return { profile: state.lighting, label, source, altitudeDeg: altitude, azimuthDeg: azimuth, dir: [...dir], exposure }; },
-    /** Räumliche Szene: { terrain, exaggeration (1 = echte Höhen), shading, water 0..1 }. */
     setScene(patch = {}) {
       const next = { ...state.scene, ...patch };
       if (!(next.exaggeration >= 1 && next.exaggeration <= 6)) throw new RangeError('Überhöhung nur von 1 bis 6');
@@ -195,7 +195,6 @@ export function createPremiumMap({ maplibre, container, themeId = 'mitternacht',
     },
     getScene() { return { ...state.scene, terrainAvailable: !!state.dem, terrainActive: !!map.getTerrain?.(), relief: state.dem ? 'Höhenquelle' : 'Natural-Earth-Schummerung' }; },
 
-    // Blitz-Cluster: Daten und Aktionen für die Navigation der Anwendung. id = Layername, Vorgabe „lightning“.
     getClusters(id = 'lightning') { return layers?.handle(id)?.lightning?.clusters() ?? []; },
     getSelectedCluster(id = 'lightning') { return layers?.handle(id)?.lightning?.selected() ?? null; },
     selectCluster(clusterId, id = 'lightning') { return layers?.handle(id)?.lightning?.select(clusterId) ?? null; },
@@ -207,7 +206,12 @@ export function createPremiumMap({ maplibre, container, themeId = 'mitternacht',
     endClusterBrowse(id = 'lightning') { layers?.handle(id)?.lightning?.endBrowse(); },
     focusCluster(clusterId, id = 'lightning') { return layers?.handle(id)?.lightning?.focus(clusterId, { duration: reduced() ? 0 : 1220 }) ?? false; },
     getLightningCounts(id = 'lightning') { return layers?.handle(id)?.lightning?.counts() ?? null; },
-    getDiagnostics() { const c = map.getCanvas(); return { canvas: [c.width, c.height], pixelRatio: map.getPixelRatio?.() ?? null, layers: layers?.stats() ?? {} }; },
+    /** Prozessor-, Akku- und tatsächlichen Grafikspeicherbedarf verrät kein Browser. */
+    getDiagnostics() {
+      const c = map.getCanvas(), gl = map.painter?.context?.gl, info = gl?.getExtension?.('WEBGL_debug_renderer_info');
+      return { canvas: [c.width, c.height], pixelRatio: map.getPixelRatio?.() ?? null, antialias: gl?.getContextAttributes?.()?.antialias ?? null, renderer: info ? gl.getParameter(info.UNMASKED_RENDERER_WEBGL) : null, frame: frameMeter(map).stats(), scene: api.getScene(), images: map.listImages?.().length ?? null, layers: layers?.stats() ?? {} };
+    },
+    resetDiagnostics() { frameMeter(map).reset(); },
 
     addLayer(id, spec) { whenReady(() => layers.add(id, spec)); },
     updateLayer(id, patch) { whenReady(() => layers.update(id, patch)); },
@@ -218,12 +222,10 @@ export function createPremiumMap({ maplibre, container, themeId = 'mitternacht',
     hasLayer(id) { return !!layers?.has(id); },
     listLayers() { return layers?.list() ?? []; },
 
-    /** Stilwechsel ohne Neuinitialisierung: Kamera und Layerdaten bleiben erhalten. */
     setTheme(id, newBase = state.base) {
       theme(id);
       if (id === state.themeId && newBase === state.base) return;
       state.themeId = id; state.base = newBase;
-      // Während des Wechsels werden Layer-Aufrufe eingereiht und danach ausgeführt.
       whenReady(() => {
         state.ready = false;
         layers.detachAll();
@@ -234,10 +236,7 @@ export function createPremiumMap({ maplibre, container, themeId = 'mitternacht',
       });
     },
 
-    /**
-     * Wechselt die Ansicht auf derselben Karte. Mittelpunkt, Zoom, Auswahl, Daten und Kartenstil bleiben erhalten.
-     * Rückgabe: { missing } – benötigte, aber nicht gelieferte Ebenen. Von Hand gesetzte Sichtbarkeit (overrides) hat Vorrang.
-     */
+    /** Ansicht wechseln; Ausschnitt, Auswahl und Daten bleiben. Von Hand gesetzte Sichtbarkeit (overrides) hat Vorrang. */
     applyView(id, { camera = true, overrides } = {}) {
       const plan = planView(id, api.listLayers(), overrides);
       if (!plan.overlay) state.view = id;
@@ -250,9 +249,8 @@ export function createPremiumMap({ maplibre, container, themeId = 'mitternacht',
     },
     get view() { return state.view ?? null; },
     getCapabilities() { return capabilities(api.listLayers(), { terrain: !!state.dem, webgl2: typeof WebGL2RenderingContext !== 'undefined', reducedMotion: reduced() }); },
-    /** Originalwerte der Rasterfelder an einem Ort (nicht der eingefärbte oder geglättete Bildwert). */
     inspect(lngLat) { assertLngLat(lngLat); return layers?.inspect(lngLat) ?? []; },
-    /** Kleines Standbild der fertigen Karte, z. B. für Zeitvorschauen. */
+    sampleRadar(bounds, { id = 'radar', width, height } = {}) { return layers?.handle(id)?.grid?.(bounds, width, height) ?? null; },
     snapshot({ width = 240, height = 135, timeout = 20000 } = {}) {
       return new Promise((resolve) => {
         const done = () => { clearTimeout(timer); map.off('idle', take); };

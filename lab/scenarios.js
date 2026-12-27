@@ -11,7 +11,7 @@ const iso = (min) => new Date(NOW + min * 60000).toISOString();
 const hash = (n) => { const x = Math.sin(n * 127.1) * 43758.5453; return x - Math.floor(x); };
 
 /** Zusammenhängendes 2D-Rauschen 0..1. */
-function smooth(x, y) {
+export function smooth(x, y) {
   const i = Math.floor(x), j = Math.floor(y), a = x - i, b = y - j;
   const u = a * a * (3 - 2 * a), v = b * b * (3 - 2 * b);
   const at = (p, q) => hash(p * 17.13 + q * 113.57);

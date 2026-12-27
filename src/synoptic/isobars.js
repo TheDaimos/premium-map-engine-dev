@@ -1,7 +1,6 @@
-// Isolinien aus einem Rasterfeld (Marching Squares) und Druckzentren. Reine Rechnung, keine Karte.
 const ok = (v) => v !== null && v !== undefined;
 
-/** Isolinien aller Stufen. Zellen mit fehlender Ecke bleiben leer, Sattelpunkte entscheidet der Zellmittelwert. */
+/** Zellen mit fehlender Ecke bleiben leer, Sattelpunkte entscheidet der Zellmittelwert. */
 export function isolines(field, { step = 4, base = 0, closed360 = field.east - field.west >= 359.99 } = {}) {
   if (!(step > 0)) throw new RangeError('Schrittweite muss positiv sein');
   const { width: w, height: h, values } = field, dx = (field.east - field.west) / w, dy = (field.north - field.south) / h;
@@ -42,7 +41,6 @@ export function isolines(field, { step = 4, base = 0, closed360 = field.east - f
   return out;
 }
 
-/** Eckenschneiden (Chaikin): optische Glättung, Abweichung höchstens ein Viertel einer Gitterzelle. */
 export function smoothLine(points, closed, rounds = 2) {
   let p = points;
   for (let r = 0; r < rounds && p.length > 2; r++) {
@@ -54,10 +52,7 @@ export function smoothLine(points, closed, rounds = 2) {
   return p;
 }
 
-/**
- * Hoch- und Tiefzentren aus dem Feld: Extremwert im Umkreis, gegenüber dem Rand des Umkreises um mindestens
- * `prominence` abgesetzt, nicht am Feldrand und nicht neben fehlenden Werten. Ergebnis ist als abgeleitet gekennzeichnet.
- */
+/** Extremwert im Umkreis, gegenüber dem Rand um prominence herausgehoben. */
 export function deriveCenters(field, { radiusDeg = 4, prominence = 2 } = {}) {
   const { width: w, height: h, values } = field, dx = (field.east - field.west) / w, dy = (field.north - field.south) / h, out = [];
   for (let y = 1; y < h - 1; y++) {

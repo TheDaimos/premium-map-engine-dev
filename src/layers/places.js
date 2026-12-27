@@ -1,5 +1,3 @@
-// Ortsnamen für die Offline-Grundkarte, als gezeichnete Bilder (keine Schriftdateien nötig).
-// Als Kartensymbole weichen sie Warn-, Pegel- und Blitzsymbolen aus.
 import { theme } from '../styles/themes.js';
 import { anchorId } from '../core/layer-manager.js';
 import { ensureImage, textImage } from './icons.js';

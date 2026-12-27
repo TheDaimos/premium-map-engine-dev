@@ -1,9 +1,7 @@
-// Stabile Clusteridentitäten über Datenaktualisierungen, Zoomwechsel und Umgruppierungen hinweg.
-// Live: Abgleich über gemeinsame Blitz-IDs (Jaccard), Nähe und Größe wie im Original.
-// Wiedergabe: IDs folgen nur aus dem Inhalt – jeder Zeitpunkt ergibt immer dieselben IDs, auch rückwärts.
+// Stabile Identitäten über Aktualisierung, Zoomwechsel und Umgruppierung.
 import { cellPixels, worldPixel } from './cluster-profiles.js';
 
-export const RETAIN_MS = 15000;
+const RETAIN_MS = 15000;
 
 export function createIdentity() {
   let nextId = 1, nextOrder = 1, known = [];
@@ -23,7 +21,6 @@ export function createIdentity() {
       const limit = Math.max(72, cellPixels(zoom, !draft.inObservation) * 1.45);
       for (let pIndex = 0; pIndex < previous.length; pIndex++) {
         const before = old[pIndex], overlap = shared.size ? shared.get(pIndex) ?? 0 : 0, dx = at[0] - before.at[0], dy = at[1] - before.at[1];
-        // Ohne gemeinsame Blitze zählt nur Nähe: weit entfernte Paare sofort verwerfen.
         if (!overlap && (dx > limit || dx < -limit || dy > limit || dy < -limit)) continue;
         const distance = Math.sqrt(dx * dx + dy * dy), sizeRatio = Math.min(before.size, size) / Math.max(before.size, size);
         if (!overlap && (distance > limit || sizeRatio < 0.32)) continue;

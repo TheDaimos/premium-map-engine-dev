@@ -1,5 +1,4 @@
-// Blitze: Cluster, Einzelblitze und räumlicher Lichteffekt aus denselben gelieferten Ereignissen.
-// Farbe folgt dem Alter; Rot nur bei aktueller Gefahr nach Vorgabe der Anwendung (danger je Blitz oder Gefahrenradius).
+// Blitze: Cluster, Einzelblitze und Lichteffekt. Rot nur bei aktueller Gefahr nach Vorgabe der Anwendung.
 import { distanceKm, featureCollection } from '../core/geo.js';
 import { anchorId } from '../core/layer-manager.js';
 import { bind, geojson, setData } from './base.js';
@@ -19,7 +18,6 @@ export const LIGHTNING_MODES = Object.freeze({
   combined: { label: 'Kombiniert', grouped: true, markers: true, effects: true },
   atmosphere: { label: 'Atmosphäre', grouped: false, markers: false, effects: true },
 });
-/** Ältere Angabe grouped:true|false bleibt gültig. */
 export const modeOf = (o = {}) => (LIGHTNING_MODES[o.mode] ? o.mode : o.grouped === false ? 'single' : 'combined');
 
 export function prepareStrikes(fc, { now = Date.now() } = {}) {
@@ -37,23 +35,18 @@ export function prepareStrikes(fc, { now = Date.now() } = {}) {
 const TINTS = { fresh: [0.66, 0.66, 1], danger: [1, 0.42, 0.5] };
 const seedOf = (text) => [...String(text)].reduce((a, c) => (Math.imul(a, 31) + c.charCodeAt(0)) | 0, 7) >>> 0;
 
-/** Frische Einschläge für den Blitzeffekt, neueste zuerst. */
 export function effectStrikes(prepared) {
   return prepared.features.filter((f) => f.properties.fresh === 1)
     .sort((a, b) => a.properties.age - b.properties.age)
     .map((f) => { const id = String(f.properties.id ?? f.geometry.coordinates.join()); const p = f.properties; return { id, lngLat: f.geometry.coordinates, type: strikeType(p), ...(p.cloudId !== undefined ? { cloudId: p.cloudId } : {}), ...(Array.isArray(p.cloudIds) ? { cloudIds: p.cloudIds } : {}), ...(Array.isArray(p.to) ? { to: p.to } : {}), ...(p.ground === false || Array.isArray(p.ground) ? { ground: p.ground } : {}), color: f.properties.danger ? TINTS.danger : TINTS.fresh, seed: seedOf(id) }; });
 }
 
-/**
- * Lichteffekte im Live-Betrieb nur nahe an der echten Uhrzeit. Historie blitzt nur im ausdrücklichen
- * Wiedergabemodus (phase 'replay'), erfundene Daten nur als 'simulation'.
- */
+/** Live nur nahe der echten Uhrzeit; Historie blitzt nur im Wiedergabemodus. */
 export const effectsAllowed = ({ phase = 'live', now }, wallClock = Date.now()) => phase === 'replay' || phase === 'simulation' || Math.abs(wallClock - new Date(now ?? wallClock).getTime()) <= 2 * 60000;
 
-/** Entfernungen ergänzen. Gelieferte Werte gelten nur für den Bezugsort, zu dem sie geliefert wurden (stale = Ort seither geändert). */
+/** Gelieferte Entfernungen gelten nur für den Bezugsort der Lieferung. */
 export const locate = (strikes, home, stale = false) => (home ? strikes.map((s) => (s.distance === null || stale ? { ...s, distance: distanceKm(home, [s.lon, s.lat]) } : s)) : strikes);
 
-// Bezugsort je gelieferter Datenmenge; übersteht auch den Neuaufbau nach einem Stilwechsel.
 const deliveredFor = new WeakMap();
 const homeOf = (data, home) => { if (!data) return String(home); if (!deliveredFor.has(data)) deliveredFor.set(data, String(home)); return deliveredFor.get(data); };
 
@@ -75,7 +68,6 @@ export const lightningLayer = {
     }, { phase: () => opts.effectPhase, loop: opts.effectLoop === true, soft: () => opts.damped === true });
 
     const clusterPoints = () => featureCollection(view.clusters.map((c) => ({ type: 'Feature', geometry: { type: 'Point', coordinates: [c.lon, c.lat] }, properties: { scale: c.size / 64 } })));
-    /** Treffer an einer Bildschirmstelle, oberster Cluster zuerst. Rechnet direkt mit den Daten, wartet auf keine Kachel. */
     function pick(point) {
       const lift = opts.pins === true ? pinLift(map.getPitch()) : 0;
       const near = (lon, lat, reach, up = 0) => { const wrap = Math.round((map.getCenter().lng - lon) / 360) * 360, q = map.project([lon + wrap, lat]); return Math.hypot(q.x - point.x, q.y - up - point.y) <= reach; };
@@ -100,7 +92,6 @@ export const lightningLayer = {
     }
 
     if (!map.hasImage('pme-hit')) map.addImage('pme-hit', { width: 64, height: 64, data: new Uint8ClampedArray(64 * 64 * 4) });
-    // Unsichtbare Platzhalter: halten Ortsnamen von den Clustern fern.
     const hits = bind(map, {
       before,
       sources: { [`${id}-c`]: geojson(featureCollection()) },
@@ -124,7 +115,6 @@ export const lightningLayer = {
       select(cid) { const c = engine.select(cid); redraw(); emit?.('cluster-select', c ? detail(c) : null); return c ? detail(c) : null; },
       step(delta) { const hit = grouped ? engine.step(delta) : null; if (!hit) return null; redraw(); const out = { ...detail(hit.cluster), index: hit.index, total: hit.total }; emit?.('cluster-select', out); return out; },
       endBrowse: () => engine.endBrowse(),
-      /** Übersichtsebene: nie hineinzoomen, höchstens bis zur Fokusstufe des Profils. */
       focus(cid, { duration = 1220 } = {}) {
         const c = engine.get(cid ?? engine.selectedId);
         if (!c) return false;

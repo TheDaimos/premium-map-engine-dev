@@ -1,6 +1,5 @@
-// Einzelblitze als ein gebündelter Zeichenaufruf (keine HTML-Marker), auch bei vielen Tausend Treffern.
-// Formen der Vorlage: filigranes X (Einzelblitz-Ansicht), „+“ und vierzackiger Stern für Gefahr (Cluster-Ansicht).
-import { flatState, localMatrix, mercator } from '../fx/gl.js';
+// Einzelblitze als ein Zeichenaufruf. Formen der Vorlage: X, „+“ und Stern für Gefahr.
+import { attributes, flatState, localMatrix, mercator } from '../fx/gl.js';
 import { STRIKE_COLORS } from './cluster-profiles.js';
 import { rgb } from './cluster-renderer.js';
 
@@ -54,12 +53,7 @@ void main(){
 
 export function createStrikeRenderer(gl, pool) {
   const { p, u } = pool.program(VS, FS), vao = pool.vertexArray(), buffer = pool.buffer();
-  gl.bindVertexArray(vao); gl.bindBuffer(gl.ARRAY_BUFFER, buffer);
-  for (const [name, size, offset] of [['a_pos', 3, 0], ['a_color', 4, 12], ['a_form', 4, 28], ['a_extreme', 1, 44]]) {
-    const loc = gl.getAttribLocation(p, name);
-    gl.enableVertexAttribArray(loc); gl.vertexAttribPointer(loc, size, gl.FLOAT, false, STRIDE * 4, offset); gl.vertexAttribDivisor(loc, 1);
-  }
-  gl.bindVertexArray(null);
+  attributes(gl, p, vao, buffer, [['a_pos', 3], ['a_color', 4], ['a_form', 4], ['a_extreme', 1]], 1);
   let origin = { x: 0, y: 0 }, count = 0;
   const cache = new Map(), color = (hex) => { if (!cache.has(hex)) cache.set(hex, rgb(hex)); return cache.get(hex); };
   return {
@@ -90,7 +84,6 @@ export function createStrikeRenderer(gl, pool) {
   };
 }
 
-/** Darstellungsdaten der Einzelblitze in der Cluster-Ansicht („+“ bzw. Stern bei aktueller Gefahr). */
 export const glyphOf = (i) => (i.status === 'danger'
   ? { ...i, danger: true, shape: SHAPES.star, radius: 9, weight: 1, glow: 1 }
   : { ...i, danger: false, shape: SHAPES.plus, radius: 3.7, weight: 1.45, glow: 1 });

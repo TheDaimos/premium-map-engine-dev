@@ -1,5 +1,4 @@
-// Amtliche Warngebiete. Geometrie wird unverändert durchgereicht: kein Puffern, Glätten oder Weichzeichnen.
-// Farbe = amtliche Stufe, Muster = Gefahrenart (getrennte Kanäle).
+// Amtliche Warngebiete, Geometrie unverändert. Farbe = Stufe, Muster = Gefahrenart.
 import { featureCollection, geometryProblem } from '../core/geo.js';
 import { bind, geojson, setData } from './base.js';
 import { chipImage } from './icons.js';
@@ -16,7 +15,7 @@ export const PHENOMENA = Object.freeze({
   flood: 'Hochwasser', storm_surge: 'Sturmflut', other: 'Sonstiges',
 });
 
-export function warningStatus(props, now) {
+function warningStatus(props, now) {
   const t = new Date(now).getTime();
   const from = props.onset ? new Date(props.onset).getTime() : -Infinity;
   const to = props.expires ? new Date(props.expires).getTime() : Infinity;
@@ -40,7 +39,6 @@ export function prepareWarnings(fc, { now = Date.now(), showExpired = false } = 
   return featureCollection(out);
 }
 
-/** Nicht darstellbare Warnungen mit Grund, damit die Anwendung sie als Text zeigen kann und keine verschwindet. */
 export function rejectedWarnings(fc) {
   return (fc?.features ?? []).flatMap((f) => {
     const p = f.properties ?? {}, reason = !LEVELS[p.level] ? `Stufe ${p.level ?? 'fehlt'} unbekannt` : geometryProblem(f.geometry) ?? (['Polygon', 'MultiPolygon'].includes(f.geometry.type) ? null : 'keine Fläche');
@@ -48,8 +46,7 @@ export function rejectedWarnings(fc) {
   });
 }
 
-/** Zeichnet die Schraffuren als RGBA-Kacheln (ohne DOM, daher testbar). */
-export function patternPixels(kind, size = 128, rgba = [20, 24, 34, 120]) {
+function patternPixels(kind, size = 128, rgba = [20, 24, 34, 120]) {
   const base = size / 2; // Motiv auf 64 entworfen, mit 4× für 32 CSS-Pixel ausgegeben
   const data = new Uint8ClampedArray(size * size * 4);
   const test = {
@@ -69,8 +66,7 @@ export function patternPixels(kind, size = 128, rgba = [20, 24, 34, 120]) {
   return { width: size, height: size, data };
 }
 
-/** Beschriftungspunkt je Warnung: nördlichster Eckpunkt. Die Geometrie selbst bleibt unberührt. */
-export function warningAnchors(fc) {
+function warningAnchors(fc) {
   return featureCollection(fc.features.map((f) => {
     const rings = f.geometry.type === 'Polygon' ? [f.geometry.coordinates[0]] : f.geometry.coordinates.map((p) => p[0]);
     const top = rings.flat().reduce((a, b) => (b[1] > a[1] ? b : a));

@@ -1,7 +1,5 @@
-// Entscheidet, welche Lichterscheinung zu einem gelieferten Blitz gehört, und legt ihren Verlauf fest (ohne WebGL, testbar).
-// Der Typ kommt AUSSCHLIESSLICH aus dem Feld strikeType der Quelle. Aus Ort, Radar oder Wolke wird nie ein Typ, eine Höhe oder ein
-// zweiter Endpunkt abgeleitet: Ohne Typ gibt es nur diffuses Wetterleuchten in der gelieferten Wolke, ohne Wolke nur das Kartenzeichen.
-// Verlauf und Höhe eines Kanals sind Gestaltung, keine Messung.
+// Wählt die Lichterscheinung zu einem Blitz. Der Typ kommt AUSSCHLIESSLICH aus strikeType; nie werden Typ, Höhe oder Endpunkt abgeleitet.
+// Verlauf und Höhe eines Kanals sind Gestaltung.
 import { rng, SDF_RANGE } from '../fx/cloud-volume.js';
 import { mercator } from '../fx/gl.js';
 
@@ -9,13 +7,8 @@ export const STRIKE_TYPES = Object.freeze({ ic: 'in der Wolke', cc: 'Wolke zu Wo
 export const strikeType = (props) => { const t = String(props?.strikeType ?? '').toLowerCase(); return t !== 'unknown' && Object.hasOwn(STRIKE_TYPES, t) ? t : 'unknown'; };
 
 const within = (b, at) => Math.hypot(b.c.x - at.x, b.c.y - at.y) < b.radius * 0.96;
-/** Kleinste gelieferte Wolke über einem Ort. */
 const above = (bodies, at) => bodies.filter((b) => !b.high && within(b, at)).sort((a, b) => a.radius - b.radius)[0] ?? null;
 
-/**
- * strike: { lngLat, type, cloudId?, cloudIds?: [von, nach], to?: [lon,lat], ground?: [lon,lat] | false }
- * Rückgabe kind: 'ic' | 'cc' | 'cg' | 'diffuse' | 'none' samt beteiligten Wolken.
- */
 export function chooseEffect(strike, bodies) {
   const by = (id) => (id === undefined || id === null ? null : bodies.find((b) => b.id === String(id) && !b.high) ?? null);
   const at = mercator(strike.lngLat), home = strike.cloudId !== undefined ? by(strike.cloudId) : by(strike.cloudIds?.[0]) ?? above(bodies, at);
@@ -29,7 +22,6 @@ export function chooseEffect(strike, bodies) {
   return { kind: 'diffuse', from: home, to: null };
 }
 
-/** Abstand zur Oberfläche im Wolkenkörper (innen positiv); p in Wolkenkoordinaten. */
 export function depthAt(b, p) {
   const { volume: v, lo, hi } = b, i = [v.nx, v.ny, v.nz].map((n, a) => Math.floor(((p[a] - lo[a]) / (hi[a] - lo[a])) * n));
   if (i[0] < 0 || i[1] < 0 || i[2] < 0 || i[0] >= v.nx || i[1] >= v.ny || i[2] >= v.nz) return -SDF_RANGE;
@@ -39,7 +31,6 @@ const toCloud = (b, at) => { const x = (at.x - b.c.x) / b.radius, y = (at.y - b.
 const toMap = (b, p) => ({ x: b.c.x + (p[0] * b.axis[0] - p[1] * b.axis[1]) * b.radius, y: b.c.y + (p[0] * b.axis[1] + p[1] * b.axis[0]) * b.radius, z: b.ground + p[2] * b.radius });
 
 const mix = (a, b, t) => a.map((v, i) => v + (b[i] - v) * t), dist = (a, b) => Math.hypot(a[0] - b[0], a[1] - b[1], a[2] - b[2]);
-/** Fein gezackter Linienzug durch Stützpunkte; je feiner die Stufe, desto kleiner der Ausschlag. */
 function jag(points, rand, amount, levels, flat = 0.6) {
   let amp = amount;
   for (let l = 0; l < levels; l++, amp *= 0.55) {
@@ -49,7 +40,6 @@ function jag(points, rand, amount, levels, flat = 0.6) {
   }
   return points;
 }
-/** Verzweigter Kanal aus einem Hauptpfad. out: [ax,ay,az,bx,by,bz,stärke] in Kartenkoordinaten relativ zu origin. */
 function channel(path, rand, { width = 1, taper = 0.35, forks = 4, forkLength = 0.35, drop = 0, floor = -Infinity }) {
   const out = [], add = (pts, w, end) => { for (let i = 1; i < pts.length; i++) out.push([...pts[i - 1], ...pts[i], w * (1 - (1 - end) * (i / pts.length))]); };
   add(path, width, taper);
@@ -68,12 +58,10 @@ function channel(path, rand, { width = 1, taper = 0.35, forks = 4, forkLength = 
   return out;
 }
 
-/** Wanderung dicht unter der Oberfläche: Der Kanal taucht abschnittsweise aus der Wolke auf und verschwindet wieder in ihr. */
 function crawl(b, start, heading, rand, steps, length) {
   const pts = [start], floor = b.lo[2] + 0.05, step = length / steps; let p = start, d = heading;
   for (let i = 0; i < steps; i++) {
     const e = 0.03, s = depthAt(b, p), g = [0, 1, 2].map((k) => { const q = [...p], r = [...p]; q[k] += e; r[k] -= e; return depthAt(b, q) - depthAt(b, r); }), n = Math.hypot(...g) || 1;
-    // positiv = nach innen; Ziel: knapp unter der Oberfläche
     const pull = s < 0.004 ? 1.4 : s > 0.05 ? -0.9 : 0;
     d = d.map((v, k) => v * 0.95 + (rand() - 0.5) * 0.62 * (k === 2 ? 0.55 : 1) + (Math.hypot(...g) > 1e-4 ? (g[k] / n) * pull : k < 2 ? heading[k] * 0.25 : 0));
     const m = Math.hypot(...d) || 1; d = d.map((v) => v / m);
@@ -83,10 +71,6 @@ function crawl(b, start, heading, rand, steps, length) {
   return pts;
 }
 
-/**
- * Plan einer Lichterscheinung: { kind, soft, segments, origin, scale, lights, foot, bodies }.
- * segments in Einheiten von scale, relativ zu origin (Kartenkoordinaten); lights in Kartenkoordinaten.
- */
 export function planEffect(strike, bodies, { groundAt = () => 0, topHeight = 0 } = {}) {
   const choice = chooseEffect(strike, bodies), rand = rng(strike.seed), { kind, from: b } = choice;
   if (kind === 'none') return null;
@@ -110,7 +94,6 @@ export function planEffect(strike, bodies, { groundAt = () => 0, topHeight = 0 }
     const segments = channel(jag([[0, 0, 0], ...bow, e], rand, 0.19, 5, 0.8), rand, { forks: 7, forkLength: 0.24, taper: 0.8, floor: -p[2] + b.zb * 0.85 });
     return { ...base, segments, origin: P, scale, lights: [light(b, [p[0] * 0.92, p[1] * 0.92, p[2]], 1.2), light(b, [p[0] * 0.72, p[1] * 0.72, p[2] + 0.05], 0.5), light(o, [q[0] * 0.92, q[1] * 0.92, q[2]], 0.8)] };
   }
-  // Im Wolkeninneren: Ausgangspunkt über dem gelieferten Ort, Höhe ist Gestaltung.
   let z = b.lo[2] + H * (0.30 + 0.16 * rand());
   for (let i = 0; i < 24 && depthAt(b, [px, py, z]) < 0.01; i++) z = b.lo[2] + H * (0.5 - i * 0.02);
   const start = [px, py, z], turn = Math.atan2(py, px) + (rand() - 0.5) * 0.8;

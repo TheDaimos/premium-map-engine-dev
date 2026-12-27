@@ -62,7 +62,7 @@
       <label>Niederschlag rechts <select id="compareMode"><option value="precise">Präzise</option><option value="smooth">Interpoliert</option><option value="soft">Weich</option></select></label>
       <div class="row"><button id="phonePortrait">Handy hoch</button><button id="phoneLandscape">Handy quer</button></div>
     </details>
-    <details id="perf"><summary>Leistung</summary><dl id="perfBody"></dl><p class="hint">Werte dieses Geräts. Reguliert werden nur Effekte, nie Fachinformationen.</p><button id="loseContext" class="wide">Grafikkontext verlieren (Test)</button></details>
+    <details id="perf"><summary>Gerätediagnose</summary><div id="perfBody"></div><p class="hint">Reguliert werden nur Effekte, nie Fachinformationen.</p><button id="loseContext" class="wide">Grafikkontext verlieren (Test)</button></details>
   </aside>
   <section id="stage">
     <div id="maps"><div id="map" class="map" tabindex="-1"></div><div id="mapB" class="map" hidden></div></div>
@@ -85,6 +85,7 @@
       <div id="precipModes" class="seg" role="group" aria-label="Darstellung des Niederschlags" hidden></div>
       <div id="lightningModes" class="seg" role="group" aria-label="Darstellung der Blitze" hidden></div>
     </div>
+    <section id="series" aria-label="Verlauf" hidden><button id="seriesClose" aria-label="Verlauf schließen">✕</button><div id="seriesBody"></div></section>
     <details id="legend"><summary>Legende<span class="long"> &amp; Quellen</span></summary><div id="legendBody"></div></details>
   </section>
   <aside id="info" aria-label="Details" hidden><button id="infoClose" aria-label="Schließen">✕</button><div id="infoBody"></div></aside>
@@ -92,6 +93,7 @@
 <nav id="viewsBottom" aria-label="Ansichten"></nav>
 <div id="timeline"></div>
 <dialog id="phone"><button id="phoneClose" aria-label="Vorschau schließen">✕</button><div id="phoneFrame"></div></dialog>
+<script src="gl-meter.js"></script>
 <script type="module" src="lab.js"></script>
 </body>
 </html>

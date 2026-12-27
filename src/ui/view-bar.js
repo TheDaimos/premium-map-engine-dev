@@ -1,4 +1,4 @@
-// Ansichtsleiste für Anwendungen: liegt neben oder unter der Karte, nie darüber. Reines DOM, keine Globalen, Shadow-DOM-tauglich.
+// Ansichtsleiste: liegt neben der Karte.
 import { VIEW_PROFILES, VIEW_IDS } from '../views/profiles.js';
 
 const ICONS = {
@@ -9,10 +9,6 @@ const ICONS = {
   hazard: '<path d="M12 3.5 21.5 20h-19Z"/><path d="M12 9.5v5M12 17.2v.1"/>',
   time: '<circle cx="12" cy="12.5" r="8.5"/><path d="M12 7.5v5l3.4 2M4 3.5l1 4 4-1"/>',
 };
-/**
- * createViewBar({ root, onSelect, capabilities?, views? }) -> { element, set(view, { timeOpen }), setCapabilities(), destroy() }
- * Nicht verfügbare Ansichten bleiben sichtbar, sind gesperrt und nennen den Grund.
- */
 export function createViewBar({ root, onSelect, views = VIEW_IDS, label = 'Ansicht' }) {
   const nav = document.createElement('div'); nav.className = 'pme-views'; nav.setAttribute('role', 'toolbar'); nav.setAttribute('aria-label', label);
   const buttons = new Map(views.map((id) => {

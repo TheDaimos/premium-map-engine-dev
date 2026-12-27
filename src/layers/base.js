@@ -1,4 +1,3 @@
-// Gemeinsame Mechanik: GeoJSON- oder Bildquelle plus MapLibre-Ebenen mit Deckkraft/Sichtbarkeit.
 const OPACITY_PROPS = {
   fill: ['fill-opacity'], line: ['line-opacity'], circle: ['circle-opacity', 'circle-stroke-opacity'],
   symbol: ['icon-opacity', 'text-opacity'], raster: ['raster-opacity'],
@@ -17,7 +16,6 @@ function scale(value, k) {
 
 import { anchorId } from '../core/layer-manager.js';
 
-/** Bindet Quellen + Ebenen an die Karte und liefert das Handle für den LayerManager. */
 export function bind(map, { sources, layers, before, selectable = [], apply }) {
   for (const [sid, src] of Object.entries(sources)) if (!map.getSource(sid)) map.addSource(sid, src);
   const baseOpacity = new Map();

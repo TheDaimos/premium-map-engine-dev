@@ -1,5 +1,4 @@
-// Wind. Pfeile für Punktmessungen; Partikel nur für echte Vektorfelder.
-// Vektorfeld: { west,south,east,north,width,height,u:[],v:[] } in m/s, Zeile 0 = Norden, u=Ost, v=Nord.
+// Wind: Pfeile für Messpunkte, Partikel nur für Vektorfelder.
 import { featureCollection } from '../core/geo.js';
 import { activityOf } from '../fx/activity.js';
 import { bind, geojson, setData } from './base.js';
@@ -19,7 +18,6 @@ export function sampleField(f, lon, lat) {
   return u === null || v === null ? null : [u, v];
 }
 
-/** Stationspunkte: { fromDeg (Herkunft), speedKmh } -> Pfeil zeigt wohin der Wind weht, darunter km/h. */
 export const windArrowsLayer = {
   slot: 'point',
   mount({ map, id, before, data }) {
@@ -40,7 +38,6 @@ export const windArrowsLayer = {
   },
 };
 
-/** Partikel auf einem Canvas über der Karte. Pausiert unsichtbar; bei reduzierter Bewegung stehende Striche. */
 export const windFlowLayer = {
   slot: 'point',
   mount({ map, data, options, context }) {

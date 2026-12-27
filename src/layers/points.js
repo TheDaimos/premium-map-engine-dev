@@ -1,12 +1,11 @@
-// Punktbezogene Wetterdaten (Straßensensoren, Stationen, Modellpunkte) und Zugrichtungspfeile.
-// Punkte bleiben Punkte: keine Interpolation, keine Flächen.
+// Punktdaten und Zugrichtung. Punkte bleiben Punkte: keine Flächen.
 import { destination, featureCollection, feature } from '../core/geo.js';
 import { bind, geojson, setData } from './base.js';
 import { ensureImage, chipImage, conditionIcon, zoomSize } from './icons.js';
 
 export const POINT_KINDS = Object.freeze({
   black_ice: { color: '#d42a7a', label: 'Blitzeis' }, ice: { color: '#8e5bd9', label: 'Glätte' },
-  snow: { color: '#e8f4ff', label: 'Schnee' }, frost: { color: '#9fd8ff', label: 'Frost' },
+  freezing_rain: { color: '#c86bd0', label: 'Gefrierender Regen' }, snow: { color: '#e8f4ff', label: 'Schnee' }, frost: { color: '#9fd8ff', label: 'Frost' },
   fog: { color: '#aeb6bf', label: 'Nebel' }, dry: { color: '#7bc47f', label: 'Unauffällig' },
 });
 
@@ -27,6 +26,7 @@ export const pointsLayer = {
       for (const feat of out.features) {
         const p = feat.properties;
         const kind = POINT_KINDS[p.condition] ? p.condition : 'unknown';
+        if (p.text) p.chip = chipImage(m, [p.text], p.color);
         p.icon = ensureImage(m, `pme-cond-${kind}-${p.forecast}`, () => conditionIcon(kind, p.color, p.forecast === 1));
       }
       return out;
@@ -34,7 +34,7 @@ export const pointsLayer = {
     return bind(map, {
       before, selectable: [`${id}-dot`],
       sources: { [id]: geojson(prep(map, data)) },
-      layers: [{ id: `${id}-dot`, type: 'symbol', source: id, layout: { 'icon-image': ['get', 'icon'], 'icon-allow-overlap': true, 'icon-size': zoomSize() } }],
+      layers: [{ id: `${id}-text`, type: 'symbol', source: id, minzoom: 6.8, filter: ['has', 'chip'], layout: { 'icon-image': ['get', 'chip'], 'icon-anchor': 'top', 'icon-offset': [0, 21], 'icon-size': 0.9 } }, { id: `${id}-dot`, type: 'symbol', source: id, layout: { 'icon-image': ['get', 'icon'], 'icon-allow-overlap': true, 'icon-size': zoomSize() } }],
       apply: (m, d) => setData(m, id, prep(m, d)),
     });
   },
@@ -43,7 +43,6 @@ export const pointsLayer = {
 const COMPASS = ['N', 'NNO', 'NO', 'ONO', 'O', 'OSO', 'SO', 'SSO', 'S', 'SSW', 'SW', 'WSW', 'W', 'WNW', 'NW', 'NNW'];
 export const compass = (deg) => COMPASS[Math.round((((deg % 360) + 360) % 360) / 22.5) % 16];
 
-/** Zugrichtung aus der Anwendung: { from: [lon,lat], bearingDeg (wohin), speedKmh, minutes, spreadDeg } */
 export function motionData(motions = []) {
   const out = [];
   for (const m of motions) {

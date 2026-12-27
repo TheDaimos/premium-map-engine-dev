@@ -1,5 +1,4 @@
-// Hydrologie: hervorgehobene Gewässer-/Küstenabschnitte und Pegel.
-// Eine Linie entsteht nur mit ausdrücklicher fachlicher Grundlage – nie aus einem einzelnen Pegelwert.
+// Gewässerabschnitte und Pegel. Eine Linie entsteht nur mit fachlicher Grundlage, nie aus einem Pegelwert.
 import { featureCollection, geometryProblem } from '../core/geo.js';
 import { bind, geojson, setData } from './base.js';
 import { ensureImage, chipImage, gaugeIcon, zoomSize } from './icons.js';
@@ -77,8 +76,6 @@ export const gaugesLayer = {
       before, selectable: [`${id}-dot`],
       sources: { [id]: geojson(prep(map, data, options)) },
       layers: [
-        // Beschriftung weicht bei Platzmangel aus oder entfällt; das Symbol bleibt immer sichtbar
-        // und steht mit seiner unteren Spitze auf dem Messpunkt (der Standortmarker bleibt sichtbar).
         { id: `${id}-label`, type: 'symbol', source: id, minzoom: 6.8, layout: { 'icon-image': ['get', 'chip'], 'icon-anchor': 'bottom-left', 'icon-offset': [9, -14] } },
         { id: `${id}-dot`, type: 'symbol', source: id, layout: { 'icon-image': ['get', 'icon'], 'icon-anchor': 'bottom', 'icon-allow-overlap': true, 'icon-size': zoomSize() } },
       ],

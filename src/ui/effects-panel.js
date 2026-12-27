@@ -1,5 +1,4 @@
-// Kompakter Schalterblock für die Darstellung. Ändert nur Effekte, nie Fachinformationen. Reines DOM, tastaturbedienbar, Shadow-DOM-tauglich.
-// Der Zustand gehört der Anwendung: Sie speichert ihn und gibt ihn an Karte und Ebenen weiter.
+// Schalterblock der Darstellung. Ändert nie Fachinformationen; den Zustand speichert die Anwendung.
 import { LIGHT_PROFILES } from '../core/lighting.js';
 import { MOTION_PROFILES } from '../fx/cloud-motion.js';
 import { QUALITY_LEVELS } from '../layers/cloud-model.js';
@@ -17,7 +16,6 @@ const CONTROLS = [
   ['quality', 'Qualität', labels(QUALITY_LEVELS)],
 ];
 
-/** createEffectsPanel({ root, value, onChange(value, key), only? }) -> { element, value, set(patch), setCapabilities(c), destroy() } */
 export function createEffectsPanel({ root, value = {}, onChange = () => {}, only = null }) {
   const box = document.createElement('div'), inputs = new Map(); let state = { ...EFFECT_DEFAULTS, ...value };
   box.className = 'pme-effects'; box.setAttribute('role', 'group'); box.setAttribute('aria-label', 'Darstellung');
@@ -33,7 +31,6 @@ export function createEffectsPanel({ root, value = {}, onChange = () => {}, only
   return {
     element: box, get value() { return { ...state }; },
     set(patch) { state = { ...state, ...patch }; show(); },
-    /** Nicht Verfügbares bleibt sichtbar, ist gesperrt und nennt den Grund. */
     setCapabilities(c) { for (const { row, input, needs, why } of inputs.values()) { const ok = !needs || !!c[needs]; input.disabled = !ok; row.title = ok ? '' : why; } },
     destroy() { box.remove(); },
   };

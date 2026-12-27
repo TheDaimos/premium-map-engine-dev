@@ -62,7 +62,7 @@ test('Licht: gelieferte Sonnenposition wird übernommen, nachts gestaltetes Mond
 function fakeGl(fail = {}) {
   const open = new Set(), make = (kind) => () => { if (fail.create === kind) return null; const o = { kind }; open.add(o); return o; }, drop = (o) => open.delete(o);
   return {
-    open, VERTEX_SHADER: 1, FRAGMENT_SHADER: 2, COMPILE_STATUS: 3, LINK_STATUS: 4, ACTIVE_UNIFORMS: 5,
+    open, isProgram: (o) => open.has(o), VERTEX_SHADER: 1, FRAGMENT_SHADER: 2, COMPILE_STATUS: 3, LINK_STATUS: 4, ACTIVE_UNIFORMS: 5,
     createProgram: make('Program'), createShader: make('Shader'), createTexture: make('Texture'), createBuffer: make('Buffer'), createFramebuffer: make('Framebuffer'), createVertexArray: make('VertexArray'),
     deleteProgram: drop, deleteShader: drop, deleteTexture: drop, deleteBuffer: drop, deleteFramebuffer: drop, deleteVertexArray: drop,
     shaderSource(s, src) { s.src = src; }, compileShader() {}, attachShader() {}, linkProgram() {}, getShaderInfoLog: () => 'kaputt', getProgramInfoLog: () => 'kaputt',
@@ -79,7 +79,10 @@ test('Shaderfehler hinterlassen keine GL-Objekte', () => {
   pool.texture(); pool.program('vs', 'fs');
   assert.throws(() => pool.framebuffer());
   pool.dispose();
-  assert.equal(gl.open.size, 0);
+  // Seit 0.9 gehören fertige Programme dem Kontext und werden wiederverwendet; alles andere wird frei.
+  assert.deepEqual([...gl.open].map((o) => o.kind), ['Program']);
+  const again = createPool(gl); again.program('vs', 'fs'); again.dispose();
+  assert.equal(gl.open.size, 1, 'gleiches Shaderpaar wird nicht erneut übersetzt');
 });
 
 test('Zeichenhierarchie: Information liegt über Darstellung, Warnfüllung unter den Wolken', () => {

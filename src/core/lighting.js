@@ -1,9 +1,6 @@
-// Gemeinsames Licht der Szene: Wolken, Regen, Gelände, Wasser und Himmel lesen denselben Zustand.
-// Lichtstimmungen sind GESTALTUNG ohne Einfluss auf Wetterdaten und Fachfarben. Eine echte Sonnenrichtung gibt es nur,
-// wenn die Anwendung sie liefert – berechnet für die BETRACHTETE Zeit (Rückblick, Prognose), nicht für die Uhr des Geräts.
+// Gemeinsames Licht der Szene. GESTALTUNG ohne Einfluss auf Fachfarben; die Sonne gilt für die BETRACHTETE Zeit und kommt von der Anwendung.
 const RAD = Math.PI / 180;
 const LIGHT = (label, altitude, azimuth, sun, sky, ground, bounce, haze, top, low, glow, veil) => Object.freeze({ label, altitude, azimuth, sun, sky, ground, bounce, haze, top, low, glow, veil });
-/** sun/sky/bounce = Leuchtdichten, ground = Bodenschatten, haze = Dunst im Wolkenbild; top/low/glow = Himmel oben, am Horizont, um die Sonne; veil = Abdunklung der Grundkarte. */
 export const LIGHT_PROFILES = Object.freeze({
   day: LIGHT('Tag', 40, 248, [1.95, 1.82, 1.62], [0.23, 0.32, 0.48], 1, [0.16, 0.17, 0.17], [0.62, 0.72, 0.84], [0.17, 0.39, 0.66], [0.66, 0.78, 0.88], [0.10, 0.09, 0.06], 0),
   golden: LIGHT('Goldenes Licht', 23, 268, [3.05, 1.88, 0.90], [0.20, 0.28, 0.46], 0.95, [0.13, 0.11, 0.10], [0.40, 0.42, 0.50], [0.045, 0.125, 0.30], [0.50, 0.49, 0.54], [0.86, 0.44, 0.10], 0.04),
@@ -16,10 +13,6 @@ const vector = (altitude, azimuth) => [Math.sin(azimuth * RAD) * Math.cos(altitu
 const blend = (a, b, t) => (Array.isArray(a) ? a.map((v, i) => v + (b[i] - v) * t) : typeof a === 'number' ? a + (b - a) * t : t < 0.5 ? a : b);
 const STOPS = [[-9, 'night'], [0, 'dusk'], [15, 'golden'], [34, 'day']];
 
-/**
- * Licht in Kartenachsen (x Ost, y Süd, z oben). profile 'auto' folgt der gelieferten Sonne und bleibt ohne sie beim Tageslicht.
- * sun = { altitudeDeg, azimuthDeg } der Anwendung. source sagt, woher die Richtung stammt.
- */
 export function resolveLight(profile = 'day', sun = null) {
   const known = sun && Number.isFinite(sun.altitudeDeg) && Number.isFinite(sun.azimuthDeg), own = LIGHT_PROFILES[profile] ?? LIGHT_PROFILES.day;
   if (!known) return { ...own, exposure: 1, source: 'style', dir: vector(Math.max(12, own.altitude), own.azimuth) }; // sehr flaches Licht gäbe endlose Schatten
@@ -28,12 +21,11 @@ export function resolveLight(profile = 'day', sun = null) {
   let i = 0; while (i < STOPS.length - 2 && h > STOPS[i + 1][0]) i++;
   const [h0, a] = STOPS[i], [h1, b] = STOPS[i + 1], t = Math.min(1, Math.max(0, (h - h0) / (h1 - h0))), p = {};
   for (const k of Object.keys(own)) p[k] = blend(LIGHT_PROFILES[a][k], LIGHT_PROFILES[b][k], t);
-  // Unter dem Horizont geht die Richtung weich in das gestaltete Mondlicht über.
   const moon = Math.min(1, Math.max(0, (-h - 3) / 6)), day = vector(Math.max(12, h), sun.azimuthDeg), night = vector(LIGHT_PROFILES.night.altitude, LIGHT_PROFILES.night.azimuth), d = blend(day, night, moon), n = Math.hypot(...d) || 1;
   return { ...p, exposure: 1, source: 'caller', altitude: h, azimuth: sun.azimuthDeg, dir: d.map((v) => v / n) };
 }
 
-/** Sonnenstand für Zeit und Ort (Näherung nach Astronomical Almanac, rund 0,1°). Für Anwendungen, die Licht zur betrachteten Zeit liefern wollen. */
+/** Sonnenstand (Näherung, rund 0,1°). */
 export function sunAt(time, [lon, lat]) {
   const d = new Date(time).getTime() / 864e5 - 10957.5, g = (357.529 + 0.98560028 * d) * RAD, q = 280.459 + 0.98564736 * d, L = (q + 1.915 * Math.sin(g) + 0.02 * Math.sin(2 * g)) * RAD, e = (23.439 - 3.6e-7 * d) * RAD;
   if (!Number.isFinite(d)) throw new TypeError('Zeit ungültig');
@@ -44,7 +36,6 @@ export function sunAt(time, [lon, lat]) {
 
 export const rgbOf = (hex) => [1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16) / 255);
 export const hexOf = (c) => `#${c.map((v) => Math.round(Math.min(1, Math.max(0, v)) * 255).toString(16).padStart(2, '0')).join('')}`;
-/** Himmelsfarben: Dunkle Kartenstile behalten bei Tageslicht ihren eigenen Himmel. */
 export function skyColors(theme, light) {
   const own = light.label === 'Tag' && (theme.dark || light.source === 'style');
   return { top: own ? rgbOf(theme.sky[0]) : light.top, low: own ? rgbOf(theme.sky[1]) : light.low, glow: own && theme.dark ? [0, 0, 0] : light.glow };

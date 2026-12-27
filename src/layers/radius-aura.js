@@ -1,13 +1,10 @@
-// Innenaura der drei Radien als stufenloser Verlauf (Kennlinie wie GewitterRadar: Breite 15–60 %, Intensität 0–70 %).
-// Liegt unter allen Wetterdaten, damit keine Fachfarbe verfälscht wird.
 import { circleRing } from '../core/geo.js';
-import { createPool, flatState, groundZ, guard, isWebGL2, localMatrix, mercator } from '../fx/gl.js';
+import { attributes, customLayer, flatState, groundZ, localMatrix, mercator } from '../fx/gl.js';
 import { rgb } from '../lightning/cluster-renderer.js';
 
 export const AURA_DEFAULT = Object.freeze({ width: 40, intensity: 40 });
 const CURVE = [[0, 0], [0.2, 0.030303], [0.42, 0.121212], [0.62, 0.272727], [0.78, 0.5], [0.91, 0.757576], [1, 1]];
 
-/** Stützstellen [Anteil des Radius, Deckkraft]; der Gefahrenradius hat zusätzlich einen feinen Schleier. */
 export function auraStops({ width = AURA_DEFAULT.width, intensity = AURA_DEFAULT.intensity } = {}, danger = false) {
   const gain = (Math.min(70, Math.max(0, intensity)) / 70) ** 1.7;
   if (!gain) return [];
@@ -25,34 +22,27 @@ precision mediump float; in vec4 v_c; out vec4 o; void main(){ o=v_c; }`;
 const STEPS = 128;
 
 export function createRadiusAura(map, id) {
-  let gl, pool = null, res = null, home = [0, 0], items = [], origin = { x: 0, y: 0 }, vertices = new Float32Array(), dirty = true;
-  const layer = {
-    id, type: 'custom', renderingMode: '2d',
-    onAdd(_m, context) { gl = context; pool = res = null; dirty = true; },
-    render(_gl, args) {
-      if (!vertices.length || !isWebGL2(gl)) return;
-      guard(gl, () => {
-        if (!res) {
-          const next = createPool(gl);
-          try { res = { ...next.program(VS, FS), vao: next.vertexArray(), buffer: next.buffer() }; pool = next; } catch (error) { next.dispose(); vertices = new Float32Array(); map.fire?.('error', { error }); return; }
-          gl.bindVertexArray(res.vao); gl.bindBuffer(gl.ARRAY_BUFFER, res.buffer);
-          for (const [name, size, offset] of [['a_v', 4, 0], ['a_c', 3, 16]]) { const loc = gl.getAttribLocation(res.p, name); if (loc < 0) continue; gl.enableVertexAttribArray(loc); gl.vertexAttribPointer(loc, size, gl.FLOAT, false, 28, offset); }
-        }
-        gl.bindVertexArray(res.vao);
-        if (dirty) { gl.bindBuffer(gl.ARRAY_BUFFER, res.buffer); gl.bufferData(gl.ARRAY_BUFFER, vertices, gl.STATIC_DRAW); dirty = false; }
-        flatState(gl); gl.useProgram(res.p);
-        gl.uniformMatrix4fv(res.u.u_matrix, false, Float32Array.from(localMatrix(args.defaultProjectionData.mainMatrix, origin.x, origin.y, 1, groundZ(map, home))));
-        gl.drawArrays(gl.TRIANGLES, 0, vertices.length / 7);
-        gl.bindVertexArray(null);
-      });
+  let home = [0, 0], origin = { x: 0, y: 0 }, vertices = new Float32Array(), dirty = true;
+  const layer = customLayer(map, id, {
+    active: () => vertices.length > 0, reset() { dirty = true; },
+    build(gl, pool) {
+      const res = { ...pool.program(VS, FS), vao: pool.vertexArray(), buffer: pool.buffer() };
+      attributes(gl, res.p, res.vao, res.buffer, [['a_v', 4], ['a_c', 3]]);
+      return res;
     },
-    onRemove() { pool?.dispose(); pool = res = null; },
-  };
+    draw(gl, res, args) {
+      gl.bindVertexArray(res.vao);
+      if (dirty) { gl.bindBuffer(gl.ARRAY_BUFFER, res.buffer); gl.bufferData(gl.ARRAY_BUFFER, vertices, gl.STATIC_DRAW); dirty = false; }
+      flatState(gl); gl.useProgram(res.p);
+      gl.uniformMatrix4fv(res.u.u_matrix, false, Float32Array.from(localMatrix(args.defaultProjectionData.mainMatrix, origin.x, origin.y, 1, groundZ(map, home))));
+      gl.drawArrays(gl.TRIANGLES, 0, vertices.length / 7);
+      gl.bindVertexArray(null);
+    },
+  });
   return {
     layer,
-    /** items: [{ km, color, danger }] */
-    setData(reference, next, options) {
-      home = reference; items = next; origin = mercator(reference); dirty = true;
+    setData(reference, items, options) {
+      home = reference; origin = mercator(reference); dirty = true;
       const out = [];
       for (const { km, color, danger } of items) {
         const c = rgb(color), stops = auraStops(options, danger);

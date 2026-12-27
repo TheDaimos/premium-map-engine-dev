@@ -1,6 +1,3 @@
-// Gruppiert gelieferte Blitze zu Clustern. Reine Rechenlogik ohne Karte, DOM und Home Assistant.
-// Regeln wie GewitterRadar 4.14.46 (siehe cluster-profiles.js). Kein Blitz geht verloren:
-// Summe der Clustermitglieder + Einzelblitze = Blitze im Zeitfenster.
 import { ACTIVE_MINUTES, HISTORY_MINUTES, RECENT_MINUTES, bubbleSize, cellPixels, densityCell, extremeThreshold, isExtreme, profileOf, strikeStyle, worldPixel, CLUSTER_COLORS } from './cluster-profiles.js';
 import { createIdentity } from './cluster-identity.js';
 import { distanceKm } from '../core/geo.js';
@@ -9,7 +6,6 @@ const MIN = 60000;
 const within = (distance, radius) => distance !== null && radius !== null && distance <= radius;
 const num = (v) => (Number.isFinite(v) ? v : null);
 
-/** GeoJSON -> schlanke Blitzliste. Ungültige Orte/Zeiten entfallen und werden gezählt. */
 export function readStrikes(fc) {
   const strikes = [], seen = new Set();
   let invalid = 0, duplicates = 0;
@@ -25,11 +21,7 @@ export function readStrikes(fc) {
   return { strikes, invalid, duplicates };
 }
 
-/**
- * Ein Rechenschritt. zoom = ganzzahlige Stufe nach clusterZoom().
- * radii: { observation, storm, danger } in km – Vorgaben der Anwendung; null = nicht gesetzt.
- * danger am Blitz (Anwendung) hat Vorrang vor dem Gefahrenradius.
- */
+/** zoom = ganzzahlige Stufe nach clusterZoom(). */
 export function groupStrikes({ strikes, now, zoom, radii = {}, profile = 'classic' }) {
   const observation = num(radii.observation), storm = num(radii.storm), dangerKm = num(radii.danger);
   const rule = profileOf(profile), threshold = extremeThreshold(zoom);
@@ -78,7 +70,6 @@ export function groupStrikes({ strikes, now, zoom, radii = {}, profile = 'classi
   }) };
 }
 
-/** Einzelblitz-Ansicht: Zeitfarbe je Blitz plus Kennzeichen für extreme örtliche Dichte. */
 export function styleStrikes({ strikes, now, zoom, radii = {} }) {
   const cell = densityCell(zoom), threshold = extremeThreshold(zoom), cells = new Map(), list = [];
   for (const s of strikes) {
@@ -97,7 +88,6 @@ export function styleStrikes({ strikes, now, zoom, radii = {} }) {
   });
 }
 
-/** Clusterzustand mit stabilen Identitäten, Auswahl und Navigation. */
 export function createClusterEngine() {
   const identity = createIdentity();
   let selectedId = null, selectedMembers = null, browse = null, result = { clusters: [], individual: [], total: 0 };
@@ -107,7 +97,6 @@ export function createClusterEngine() {
     const stable = replay ? identity.replay(grouped.drafts) : identity.live(grouped.drafts, zoom, { selectedId, wallClock });
     const clusters = stable.map((c) => ({ ...c, distance: reference ? distanceKm(reference, [c.lon, c.lat]) : null }));
     if (selectedId && !clusters.some((c) => c.id === selectedId) && selectedMembers) {
-      // Auswahl folgt ihren Blitzen, wenn der Cluster neu gebildet wurde.
       let best = null, most = 0;
       for (const c of clusters) { let n = 0; for (const id of c.memberIds) if (selectedMembers.has(id)) n++; if (n > most) { most = n; best = c; } }
       selectedId = best?.id ?? null;
@@ -122,7 +111,6 @@ export function createClusterEngine() {
     return result;
   }
 
-  /** Reihenfolge der Navigation: nächster zuerst, wie im Cluster-Browser. */
   const ordered = () => [...result.clusters].sort((a, b) => (a.distance ?? 0) - (b.distance ?? 0) || String(a.id).localeCompare(String(b.id)));
   return {
     compute,
@@ -137,7 +125,6 @@ export function createClusterEngine() {
       if (!c) browse = null;
       return c ?? null;
     },
-    /** Durchlauf mit fester Reihenfolge und Anzahl; neue Cluster ändern einen laufenden Durchlauf nicht. */
     step(delta) {
       browse ??= ordered();
       if (!browse.length) { browse = null; return null; }

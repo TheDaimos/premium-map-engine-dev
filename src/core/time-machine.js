@@ -1,6 +1,4 @@
-// Zeitmodell der Zeitreise. Intern UTC; getrennt nach Ereignis-/Gültigkeitszeit, Modelllauf und Empfang.
-// Frame: { validTime, kind: 'observation'|'analysis'|'forecast', runTime?, receivedAt?, data }
-// Beobachtungen, Analysen und Prognosen werden nie stillschweigend gemischt; Lücken bleiben Lücken.
+// Zeitmodell in UTC. Beobachtung, Analyse und Prognose werden nie gemischt; Lücken bleiben Lücken.
 const ms = (t) => { const v = new Date(t).getTime(); if (!Number.isFinite(v)) throw new TypeError(`Ungültige Zeit: ${t}`); return v; };
 const KINDS = ['observation', 'analysis', 'forecast'];
 
@@ -20,14 +18,12 @@ export function createTimeMachine({ now = Date.now(), maxFrames = 240 } = {}) {
       const key = `${f.kind}|${f.valid}|${f.run}`, old = s.frames.get(key);
       if (!old || (f.received ?? 0) >= (old.received ?? 0)) s.frames.set(key, f); // spätere Lieferung derselben Zeit ersetzt die frühere
     }
-    // Speichergrenze: das von „jetzt“ am weitesten entfernte Bild weicht zuerst.
     if (s.frames.size > maxFrames) for (const [key] of [...s.frames].sort((a, b) => Math.abs(b[1].valid - nowMs) - Math.abs(a[1].valid - nowMs)).slice(0, s.frames.size - maxFrames)) s.frames.delete(key);
     generation++;
   }
   const ordered = (s) => [...s.frames.values()].sort((a, b) => a.valid - b.valid);
 
   const api = {
-    /** maxAgeMs: wie lange ein Bild für einen späteren Zeitpunkt noch gelten darf. */
     addSource(id, { frames = [], maxAgeMs = 10 * 60000 } = {}) { if (sources.has(id)) throw new Error(`Zeitquelle doppelt: ${id}`); sources.set(id, { frames: new Map(), maxAgeMs, run: null }); add(id, frames); },
     addFrames: add,
     removeSource(id) { sources.delete(id); generation++; },
@@ -39,11 +35,7 @@ export function createTimeMachine({ now = Date.now(), maxFrames = 240 } = {}) {
     selectRun(id, run) { const r = run === null ? null : ms(run); if (r !== null && !api.runs(id).includes(new Date(r).toISOString())) throw new Error(`Lauf nicht vorhanden: ${run}`); get(id).run = r; generation++; },
     selectedRun(id) { const r = get(id).run; return r === null ? null : new Date(r).toISOString(); },
 
-    /**
-     * Bild einer Quelle zu einem Zeitpunkt.
-     * Vergangenheit: nur Beobachtung/Analyse, außer mode 'forecast' verlangt ausdrücklich die damalige Prognose.
-     * Zukunft: nur Prognose. asOf = Kenntnisstand: später empfangene oder später gerechnete Daten bleiben verborgen.
-     */
+    /** Vergangenheit: nur Beobachtung/Analyse; Zukunft: nur Prognose. asOf verbirgt später Empfangenes. */
     at(id, time, { mode = 'auto', asOf = nowMs } = {}) {
       const s = get(id), t = ms(time), limit = ms(asOf), future = t > nowMs, wanted = mode === 'forecast' || (mode === 'auto' && future) ? ['forecast'] : ['observation', 'analysis'];
       let pool = ordered(s).filter((f) => wanted.includes(f.kind) && known(f, limit) && (f.run === null || f.run <= limit));
@@ -55,7 +47,6 @@ export function createTimeMachine({ now = Date.now(), maxFrames = 240 } = {}) {
       if (ageMs > s.maxAgeMs) return { frame: null, status: pool.some((f) => f.valid > t) ? 'gap' : 'ended', ageMs, lastValid: new Date(hit.valid).toISOString(), run: Number.isFinite(run) && run !== null ? new Date(run).toISOString() : null };
       return { frame: hit, status: 'ok', ageMs, kind: hit.kind, validTime: new Date(hit.valid).toISOString(), run: hit.run === null ? null : new Date(hit.run).toISOString() };
     },
-    /** Lücken der Beobachtungsreihe zwischen erstem und letztem Bild. */
     gaps(id) {
       const s = get(id), f = ordered(s).filter((x) => x.kind !== 'forecast'), out = [];
       for (let i = 1; i < f.length; i++) if (f[i].valid - f[i - 1].valid > s.maxAgeMs + 60000) out.push({ from: new Date(f[i - 1].valid + s.maxAgeMs).toISOString(), to: new Date(f[i].valid).toISOString() });
@@ -68,10 +59,7 @@ export function createTimeMachine({ now = Date.now(), maxFrames = 240 } = {}) {
   return api;
 }
 
-/**
- * Lädt Bilder über eine Funktion der Anwendung. Nur die jüngste Anfrage darf liefern: ältere werden abgebrochen,
- * verspätete Antworten verworfen. Begrenzter Vorrat, zuletzt benutzte bleiben.
- */
+/** Nur die jüngste Anfrage darf liefern, Verspätetes wird verworfen. */
 export function createFrameLoader(load, { limit = 24 } = {}) {
   const cache = new Map(); let serial = 0, active = null;
   return {

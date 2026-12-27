@@ -1,5 +1,3 @@
-// Kachelbares 3D-Rauschen für die Wolken. Eine einzige Fassung (512 kB) je Seite, möglichst im Worker berechnet.
-// R: Perlin-Worley (Grundform), G: feines Worley-Rauschen (Randauflösung).
 export const NOISE_SIZE = 64;
 let pending = null;
 

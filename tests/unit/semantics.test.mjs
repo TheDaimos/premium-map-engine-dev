@@ -7,7 +7,7 @@ import { preparePoints } from '../../src/layers/points.js';
 import { toMercator, toMercatorSmooth, noDataPoints, renderPrecise, renderSoft, renderSmooth, blendColor, validateGrid } from '../../src/layers/raster-field.js';
 import { validateCloudAreas } from '../../src/layers/cloud-model.js';
 import { prepareStrikes } from '../../src/layers/lightning.js';
-import { frameAt } from '../../src/core/timeline.js';
+import { createTimeMachine } from '../../src/core/time-machine.js';
 
 const poly = { type: 'Polygon', coordinates: [[[8, 53], [9, 53], [9, 54], [8, 53]]] };
 const line = { type: 'LineString', coordinates: [[8, 53], [8.5, 53.3]] };
@@ -85,9 +85,9 @@ test('Gefahr bei Blitzen kommt nur aus der Anwendung; Zukunft wird nicht gezeigt
 });
 
 test('Datenlücke bleibt Lücke', () => {
-  const series = [{ time: '2026-01-15T10:00:00Z', data: 1 }, { time: '2026-01-15T11:50:00Z', data: 2 }];
-  assert.equal(frameAt(series, '2026-01-15T11:00:00Z', 15 * 60000), null);
-  assert.equal(frameAt(series, now, 15 * 60000).data, 2);
+  const t = createTimeMachine({ now }); t.addSource('r', { maxAgeMs: 15 * 60000, frames: ['10:00', '11:50'].map((h, i) => ({ kind: 'observation', validTime: `2026-01-15T${h}:00Z`, data: i + 1 })) });
+  assert.deepEqual([t.at('r', '2026-01-15T11:00:00Z').frame, t.at('r', '2026-01-15T11:00:00Z').status], [null, 'gap']);
+  assert.equal(t.at('r', now).frame.data, 2);
 });
 
 test('Geglättet: Abdeckung gleich, nass bleibt nass, keine höheren Werte, Zellmitten erhalten', () => {

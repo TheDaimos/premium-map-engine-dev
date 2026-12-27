@@ -1,0 +1,3 @@
+:host{display:block;border:1px solid #24405f;border-radius:14px;overflow:hidden;background:#0a182b;color:#dfe6ee;font:13px/1.4 system-ui,sans-serif}
+.head{display:flex;justify-content:space-between;gap:10px;padding:9px 13px;font-weight:600}.sim{color:#ff9aa8;font-size:11px}
+.map{position:relative;height:340px}.foot{padding:4px 13px 12px}.foot:empty{display:none}
