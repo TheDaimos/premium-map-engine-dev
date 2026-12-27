@@ -1,6 +1,6 @@
-# Leistung und Rechenbudgets · 0.9.0-dev
+# Leistung und Rechenbudgets · 0.9.1-dev
 
-**Messumgebung:** Cloud-Rechner, 2 Kerne, **keine Grafikkarte** (Software-WebGL, llvmpipe), Chromium per Playwright, 1100×750. Die Zeichenzeiten taugen nur zum Vergleich untereinander. Auf echten Geräten ist nichts gemessen.
+**Messumgebung:** Cloud-Rechner, 2 Kerne, **keine Grafikkarte** (Software-WebGL, llvmpipe), Chromium per Playwright, 1100×750. Die Zeichenzeiten taugen nur zum Vergleich untereinander. Auf echten Geräten liegt keine Messung vor; Christian hat 0.9.0 auf seinem Android-Smartphone als vollständig flüssig beurteilt (Sichtprüfung, ohne Messwerte).
 
 ## Cluster-Engine (reines Rechnen, Node 22, Median aus 9)
 `node tests/bench/cluster-bench.mjs`
@@ -52,6 +52,31 @@ Die übrigen Objekte je Stilwechsel stammen von MapLibre: Eine Karte ohne PME ze
 
 **Bewegung** (480×360, Eco): 5,9 Schritte je Sekunde bei 17 ms je Wolkenbild; angehalten 0 Bilder in 3 Sekunden.
 
+## 0.9.0 gegen 0.9.1: bewegte Kamera und Blitze
+`python3 tests/bench/bewegt.py <0.9.0-Arbeitskopie>`, Szene X20, 900×600, Software-WebGL, je zwei Läufe, Median aus 14 Bildern. Rohwerte: [`bewegt.json`](../tests/bench/bewegt.json).
+
+| Kartenbild bei bewegter Kamera | 0.9.0 | 0.9.1 |
+|---|---|---|
+| Eco | 249 / 248 ms | 247 / 248 ms |
+| Sparsam | 294 / 293 ms | 301 / 296 ms |
+| Mittel | 297 / 301 ms | 306 / 315 ms |
+| Hoch | 405 / 410 ms | 453 / 445 ms |
+
+„Hoch“ kostet in Bewegung rund 10 % mehr, weil die Lichtproben gleich bleiben. Vorher wurde die Wolke beim Anfassen merklich heller oder dunkler. „Automatisch“ wählt „Hoch“ nur mit deutlicher Reserve.
+
+**Wolkenruhe** (reine Wolkenszene 640×400, Bewegtbild gegen das ruhende Bild derselben Kamera, Drehung):
+
+| | 0.9.0 | 0.9.1 |
+|---|---|---|
+| Abweichung Mittel (von 255) | 3,4 | 2,2 |
+| Abweichung Hoch | 5,4 | 2,2 |
+| erhaltene Feinzeichnung Mittel / Hoch | 63 / 65 % | 80 / 85 % |
+| erstes Bild einer Bewegung, Mittel | 3,3 | 1,2 |
+
+**Zusatzbilder durch atmosphärische Blitze** in 40 s bei stehender Wolke, Eco, auf diesem langsamen Rechner: keine 0, gering 32, mäßig 45, hoch 60, sehr hoch 84. Auf schneller Hardware entstehen je Impuls mehr Bilder, weil er dann flüssiger gezeichnet wird.
+
+**Grafikspeicher** (berechnet): bei bewegter Kamera zwei weitere Bilder in Wolkenauflösung und eine Tiefe, bei Blitzen zwei halbe. Handy 390×700, Stufe Mittel: rund 4 MB.
+
 ## Messen auf dem eigenen Gerät
 Labor → Steuerung → **Gerätediagnose** → „Messlauf starten“, danach „Bericht kopieren“. Der Bericht nennt Bildrate, Bildabstand, Rechenzeit, Stufe, bestellten Grafikspeicher, Grafikeinheit und Browser, aber keinen Standort.
 
@@ -66,12 +91,13 @@ Labor → Steuerung → **Gerätediagnose** → „Messlauf starten“, danach �
 - **Automatisch** beginnt bei „Mittel“ und regelt nach der gemessenen GPU-Zeit (Zeitabfrage; sonst Zeit bis zum Fence). Ziel ≤ 10 ms, rasch herunter, langsam hinauf. Kernzahl und Gerätename spielen keine Rolle.
 - Die gefundene Stufe gilt je Karte und übersteht Stilwechsel und Kontextverlust.
 - Radarkacheln: höchstens 96 Originalkacheln je Ebene im Vorrat; beim Wechsel der Zeit werden laufende Abrufe abgebrochen.
-- Während der Kamerabewegung eine Stufe sparsamer, ohne Verfeinerung. Ruhende Wolken ohne Animation: nach der Verfeinerung kein Rechnen mehr (geprüft).
+- Während der Kamerabewegung rechnet das Rohbild eine Stufe sparsamer, das gezeigte Bild behält die volle Auflösung. Liegen Wolke (unter 4,5 ms) und Kartenbild (unter 11 ms) klar im Budget, bleibt auch die Stufe; ab 7 ms sinkt sie noch in derselben Bewegung. Ruhende Wolken ohne Animation: nach der Verfeinerung kein Rechnen mehr (geprüft).
 - Wolkenkörper: einmal je Kennung, Profil und Licht im Worker, hier 30–460 ms und 0,7–4,8 MB je Volumen; Vorrat höchstens 24.
 - Mehrere große Gebiete teilen sich ein Schrittbudget; die kleinsten Gebiete über der Obergrenze entfallen.
 - Wolkenbewegung höchstens 15 Schritte/s und höchstens ein Viertel der Zeit; teure Kartenbilder verlangsamen sie bis auf knapp zwei Schritte/s. Verborgener Tab, geschlossene oder weggescrollte Karte, ausgeschaltete Ebene: keine Bilder (geprüft).
 - Vorschaubilder der Zeitleiste: eine Hilfskarte, höchstens sechs Bilder, danach abgebaut.
 - Blitzlicht wird je Ereignis höchstens dreimal in halber Auflösung gerechnet und danach nur gedimmt.
+- Atmosphärische Blitze: ohne Aktivität kein Bild und kein Zeitgeber mit Zeichenarbeit; auf Eco und Sparsam oder bei teuren Kartenbildern größere Abstände.
 - Fachinformationen hängen von keiner Qualitätsstufe ab.
 
 ## Dauerlauf

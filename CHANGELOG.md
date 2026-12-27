@@ -1,6 +1,37 @@
 # Änderungen
 
-## Nach 0.9.0-dev
+## 0.9.1-dev – 2026-12-27
+
+Auftrag „Atmospheric & Lightning Refinement“. Rückfallstand: 0.9.0-dev, Commit `aacf178`. Anlass: Christians erste Prüfung auf seinem Android-Smartphone.
+
+**Ruhige Wolken**
+- Behoben: Krisselige Wolken beim Drehen, Schieben, Zoomen und Neigen. Das vorige Bild wird lagerichtig übernommen, die Wolke bleibt scharf (D-41)
+- Nach dem Anhalten und bei neuen Daten blendet das Bild weich über statt neu zu beginnen
+- Leistungsstarke Geräte behalten in Bewegung ihre volle Stufe, solange Zeitreserve da ist
+- Behoben: Helligkeitssprung beim Anfassen der Karte in Stufe „Hoch“ (D-44)
+- Blitzlicht wird über mehrere Durchgänge gemittelt und bei bewegter Kamera mitgeführt
+
+**Atmosphärische Blitze** (neu, D-42)
+- Leuchten, Blitze in der Wolke und zwischen Wolken nach gelieferter Gewitteraktivität in fünf Stufen; ohne Lieferung nichts
+- Keine Wirkung auf Zählung, Cluster, Gefahr, Warnungen oder Historie; im Bild als Illustration benannt
+
+**Ereignisblitze**
+- Neu: Erdblitz als Illustration bei unbekanntem Blitztyp, Vorgabe aus (D-43)
+- Neu: dezenter Schein auf dem Gelände und Lichtbahn auf dem Wasser; Wolken vor dem Kanal verdecken ihn
+- Dasselbe Ereignis mit anderer Kennung oder ohne ID leuchtet nur einmal
+- Behoben: Ereignis ohne Ort konnte den Effekt abbrechen
+- Meldet der WeatherRouter „cloud“, entsteht kein Erdblitz
+
+**Bedienung und Adapter**
+- Sechs neue Schalter, unabhängig voneinander; sie überstehen Ansicht, Stil und neue Daten
+- `strikesFromHomeAssistant`, `activity` in `fromGewitterRadar`, `lightningOptions`, `readActivity`
+- Labor: Szenarien Z01–Z10
+
+**Weitere Korrekturen**
+- Behoben: Stilwechsel mit 3D-Gelände konnte einen MapLibre-Fehler auslösen, wenn gerade ein Blitz leuchtete
+- Behoben: Warnungen des Browsers beim Löschen alter Texturen nach Kontextverlust
+
+**Seit dem Abschluss von 0.9.0**
 - Behoben: „Einzelblitze“ sprang beim Wechsel der Ansicht zurück auf Cluster. Die Wahl bleibt jetzt erhalten, auch mit Wolken und Blitzlicht (D-39)
 - Behoben: Neue Daten über den Adapter schalteten das Blitzlicht der gewählten Ansicht ab
 - Labor: Höhen für Deutschland aus dem DGM200 des BKG (200 statt 900 m), außerhalb weiter NASA SRTM30; Quellenvermerk mit Verweisen (D-38, D-40)

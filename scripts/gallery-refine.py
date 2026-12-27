@@ -27,12 +27,9 @@ def lab(b, base, query, size, js=""):
     pg.wait_for_timeout(1800); pg.wait_for_function(CALM, timeout=180000); return pg
 def find(pg, kinds, after=0.0):
     """Helligster Moment eines Impulses der gewünschten Art."""
-    t = after + 0.05; best = None
-    while t < after + 90:
-        pg.evaluate(PHASE, t); e = pg.evaluate("(()=>{const e=pmeLab.map.getDiagnostics().layers.lightning.effect;return [e.kind,e.source,e.id]})()")
-        if e[0] in kinds: return t + (0.12 if e[1] == "atmosphere" else 0.06)
-        t += 0.1
-    raise SystemExit(f"kein Impuls {kinds}")
+    hit = pg.evaluate("([kinds,from])=>{const at=t=>{pmeLab.map.updateLayer('lightning',{options:{effectPhase:t}});return pmeLab.map.getDiagnostics().layers.lightning.effect};for(let t=from+0.05;t<from+90;t+=0.1){const e=at(t);if(!kinds.includes(e.kind))continue;let s=t;while(s>0&&at(s-0.01).id===e.id)s-=0.01;return [s,e.source]}return null}", [list(kinds), after])
+    if not hit: raise SystemExit(f"kein Impuls {kinds}")
+    return hit[0] + 0.09  # kurz nach dem Beginn ist der Impuls am hellsten
 def still(pg, t):
     if t is not None:
         for _ in range(4): pg.evaluate(PHASE, t); pg.wait_for_timeout(500)
@@ -88,7 +85,7 @@ with sync_playwright() as p:
                         for i in range(9): im = shot(pg, {**c, "bearing": c["bearing"] + 0.6 * i})
                     else: pg.evaluate("c=>{pmeLab.map.map.jumpTo(c)}", {**c, "bearing": c["bearing"] + 4.8}); pg.wait_for_timeout(500); pg.wait_for_function(CALM, timeout=120000); im = shot(pg)
                     w, h = im.size; cells.append((label, im.crop((int(box[0] * w), int(box[1] * h), int(box[2] * w), int(box[3] * h))))); pg.close()
-                n = f"vergleich/02-bewegung-{tag}"; save(titled(cells, 3), n); note(n, "Wolke während einer Drehung: 0.9.0, 0.9.1 und das ruhende Bild, Handyauflösung", sc.upper(), (420, 700, 2))
+                n = f"vergleich/02-bewegung-{tag}"; o = titled(cells, 3); ImageDraw.Draw(o).text((14, o.height - 26), MARK, font=font(16), fill="#ffb4bd", stroke_width=2, stroke_fill="#07121f"); save(o, n); note(n, "Wolke während einer Drehung: 0.9.0, 0.9.1 und das ruhende Bild, Handyauflösung", sc.upper(), (420, 700, 2))
     else:
         ease = lambda t: t * t * (3 - 2 * t)
         if want("filme/01"):

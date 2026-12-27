@@ -18,7 +18,7 @@ Grundlage ist der veröffentlichte WeatherRouter **1.0.7** ([weather-router-pub]
 |---|---|---|---|
 | `radarFromRouter(a, {load, mode})` | `resolve_mosaic`, Vertrag 2 | `radar-tiles` | Reihenfolge, Ausschlüsse, Kachelplan und Messmaske werden ausgeführt, nicht ersetzt |
 | `warningsFromRouter(a, {history})` | `warning_center`, Vertrag 1 | `warnings` | ohne amtliche Fläche oder Stufe keine Warnfläche |
-| `lightningFromRouter(a, {home, radii})` | Ereignisliste `weather.lightning.observed.events` | `lightning` | „cloud“ und „ground_or_unspecified“ sind **kein** Blitztyp |
+| `lightningFromRouter(a, {home, radii})` | Ereignisliste `weather.lightning.observed.events` | `lightning` | „cloud“ und „ground_or_unspecified“ sind **kein** Blitztyp; bei „cloud“ entsteht auch mit `groundUnknown` nie ein Erdblitz (`ground: false`) |
 | `windFromRouter` | `resolve_wind_field` | `wind-flow` | Süd-Nord-Raster wird gedreht, fehlende Knoten bleiben leer |
 | `temperatureFromRouter` | `resolve_temperature_field` | `synoptic` | nur Einheit K, umgerechnet in °C |
 | `synopticFromRouter` | `resolve_synoptic` (Isobaren, Zentren **oder** Fronten) | `synoptic` | je Antwort eine Ebene mit eigenem Lauf; Zugseite nur bei `symbol_side_authorized` |
@@ -42,7 +42,25 @@ Der Mosaikvertrag kennt neben `latest_coherent` auch `time: { mode: 'at_time', t
 Karte und Ganglinie sind vorbereitet. Der Router speichert diese Datensätze intern; einen Abruf für Anwendungen haben wir in 1.0.7 nicht gefunden. Für die spätere Gewässer-Anwendung fehlt außerdem die amtliche Zuordnung von Warngebieten zu Uferlinien. Bis dahin zeigt PME die Messstelle, keine gefärbte Strecke.
 
 ## GewitterRadar
-`fromGewitterRadar({ home, radii, aura, profile, mode, grouped, now, replay, quality, source, strikes: [{ id, lat, lon, firstSeen, distance?, danger?, strikeType?, cloudId?, cloudIds?, to?, ground? }] })` → Ebene `lightning`. `grouped` ist der Schalter „Gruppiert / Einzelblitze“ und bleibt über Ansichtswechsel erhalten; gruppiert lösen sich Cluster je nach `profile` beim Hineinzoomen auf. Gefahr entscheidet die Anwendung. `strikeType` nur weitergeben, wenn die Quelle ihn ausdrücklich nennt; die Ereignisse von Blitzortung enthalten keinen.
+`fromGewitterRadar({ home, radii, aura, profile, mode, grouped, now, replay, quality, source, activity, strikes: [{ id, lat, lon, firstSeen, distance?, danger?, strikeType?, cloudId?, cloudIds?, to?, ground? }] })` → Ebene `lightning`. `grouped` ist der Schalter „Gruppiert / Einzelblitze“ und bleibt über Ansichtswechsel erhalten; gruppiert lösen sich Cluster je nach `profile` beim Hineinzoomen auf. Gefahr entscheidet die Anwendung. `strikeType` nur weitergeben, wenn die Quelle ihn ausdrücklich nennt; die Ereignisse von Blitzortung enthalten keinen.
+
+### Gewitteraktivität
+`activity` wird unverändert an die Ebene durchgereicht ([Form](API.md#atmosphärische-blitze)). Die Auswertung bleibt in der Anwendung, zum Beispiel aus ihrer eigenen Blitzfrequenz:
+```js
+const recent = strikes.filter((s) => now - s.firstSeen <= 10 * 60000).length;
+fromGewitterRadar({ …, strikes, activity: { time: now, strikesPerMinute: recent / 10 } });
+```
+Fehlt `activity`, gibt es keine atmosphärischen Blitze. PME zählt dafür nie selbst.
+
+### Ereignisse aus Home Assistant
+`strikesFromHomeAssistant(hass.states)` liest `geo_location.lightning_strike*` (Blitzortung und gleich gebaute Quellen) und liefert `{ strikes, rejected }` für `fromGewitterRadar`. Die Anwendung übergibt die Zustände, PME ruft nichts ab. Sensoren mit Entfernung und Richtung, aber ohne Ort, ergeben kein Ereignis: PME rechnet daraus keinen Einschlagort.
+
+| Quelle | Weg | Blitztyp |
+|---|---|---|
+| Blitzortung über Home Assistant | `strikesFromHomeAssistant` → `fromGewitterRadar` | nicht geliefert |
+| GewitterRadar | `fromGewitterRadar` | nur, wenn die Anwendung ihn hat |
+| WeatherRouter | `lightningFromRouter` | nicht geliefert; „cloud“ schließt den Boden aus |
+| künftige Quellen | `fromGewitterRadar` mit `{ id, lat, lon, firstSeen }` | `strikeType` nur bei ausdrücklicher Angabe |
 
 ## Weitere
 `synopticToLayer(frame)`, `gaugesToLayer(liste)`, `stationsToPoints(liste)`, `layerSpec(type, data, meta, options)` für eigene Daten in den Formen der [API](API.md). `asSimulation(ergebnis)` kennzeichnet Testdaten; dasselbe bewirkt `simulated: true` in `fromWeatherStation`.

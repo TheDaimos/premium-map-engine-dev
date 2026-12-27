@@ -9,7 +9,7 @@
 | PME-004 | Bedienung, Grenzen | REVIEW | echte Touch-Geräte, Tastaturauswahl einzelner Objekte |
 | PME-005 | Radius/Kamera | REVIEW | |
 | PME-006 | Perspektive | REVIEW | Neigungen am Gerät wählen |
-| PME-007 | Wolken, Licht, Vorhänge | REVIEW | Bildrate auf echten Geräten |
+| PME-007 | Wolken, Licht, Vorhänge | REVIEW | 0.9.0 von Christian auf Android als flüssig beurteilt; Ruhe der Wolken in 0.9.1 am Gerät ansehen, Messwerte fehlen |
 | PME-008 | Niederschlag präzise/weich/interpoliert, Radarkacheln DWD/OPERA | REVIEW | Sicht auf echte Kacheln in einer Anwendung |
 | PME-009 | Glätte, Schnee, Nebel | REVIEW | Sichtabnahme der Embleme |
 | PME-010 | Warnflächen | REVIEW | echte Meldungen; der Router nennt nur beim DWD eine Stufe, andere Meldungen ergeben keine Fläche |
@@ -22,9 +22,21 @@
 | PME-017 | Wind, Temperatur | REVIEW | Sicht auf echte Felder |
 | PME-018 | Synoptik, Fronten | REVIEW | Datenquelle, fachliche Sichtprüfung |
 | PME-019 | Qualität, Performance, Gerätediagnose | IMPLEMENTED | Messung auf echten Geräten |
-| PME-020 | Gelände in 3D | REVIEW | feinere Höhen: Weg vorbereitet ([HOEHENQUELLEN.md](docs/HOEHENQUELLEN.md)), Daten nicht eingebunden |
+| PME-020 | Gelände in 3D | REVIEW | DGM200 im Labor eingebunden und von Christian positiv beurteilt; Anwendungen liefern eigene Höhen |
+| PME-022 | Atmosphärische und Ereignisblitze | REVIEW | Sichtprüfung am Gerät; Aktivitätsstufe aus einer echten Anwendung |
 | PME-021 | Gewässer-Anwendung Weser, Hunte, Elbe | TODO | eigener Auftrag; amtliche Zuordnung Warngebiet → Uferlinie |
 | PME-FUTURE-001 | Earth 3D | FUTURE | |
+
+## Auftrag „Atmospheric & Lightning Refinement“ 0.9.1 (27.12.2026)
+| Paket | Status | Offen |
+|---|---|---|
+| Bestandsschutz, Rückfallstand | REVIEW | |
+| Wolkenruhe bei Kamerabewegung | REVIEW | Christians Urteil am Smartphone |
+| Atmosphärische Blitze, dynamische Intensität | REVIEW | echte Aktivitätswerte einer Anwendung |
+| Ereignisblitze, Erdblitz bei unbekanntem Typ | REVIEW | echte Ereignisse; Entscheidung über die Vorgabe je Anwendung |
+| Gemeinsames Licht, Gelände, Wasser | REVIEW | Christians Urteil |
+| Einstellungen, Labor Z01–Z10 | REVIEW | |
+| Leistung | IMPLEMENTED | Messlauf auf echten Geräten |
 
 ## Auftrag „Real Weather, Performance & Integration Readiness“ 0.9 (27.12.2026)
 | Paket | Status | Offen |

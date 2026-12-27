@@ -66,7 +66,8 @@ Geprüft gegen MapLibre GL JS 6.6.0: Nach eigenen Ebenen markiert MapLibre seine
 1. `fx/cloud-volume.js` baut aus Profil und Kennung einen Verbund von Quellkörpern und rechnet daraus im Worker ein Volumen: Abstand zur Oberfläche, Besonnung, Himmelslicht, Faserigkeit. Reines Rechnen, in Node getestet, bitgleich wiederholbar. Vorrat: 24 Volumen je Seite.
 2. `layers/cloud-shader.js` verfolgt den Sehstrahl, überspringt leeren Raum mithilfe des Abstandsfelds und ergänzt Feinstruktur, Streuung, Vorhang, Bodenschatten und Blitzlicht.
 3. `fx/cloud-motion.js` liefert ein grobes Verformungsfeld (28×28×16) aus 37 festen Loben je Wolke; der Shader verschiebt damit nur seine Lesestelle. Je Loben steht die Wirkung fest, zeitlich ändern sich wenige Zahlen. Das Volumen wird nie neu gerechnet. Basis und Rand ruhen.
-4. `layers/clouds.js` mittelt bei ruhender Kamera wenige leicht versetzte Bilder. Jede Änderung an Kamera, Daten oder Licht beginnt neu, daher kein Nachziehen.
+4. `layers/clouds.js` mittelt bei ruhender Kamera wenige leicht versetzte Bilder. Das Ergebnis hängt nur von Kamera, Daten und Licht ab.
+   **Bewegte Kamera** (`fx/steady.js`, seit 0.9.1): Das zuletzt gezeigte Bild wird über die mittlere Tiefe je Bildpunkt lagerichtig in die neue Ansicht übernommen und mit dem neuen, sparsameren Rohbild verrechnet, in voller Auflösung. Was nicht mehr zur Umgebung passt, wird begrenzt: keine Geisterbilder. Nach dem Anhalten löst das sauber gemittelte Standbild das Bewegtbild weich ab und bleibt allein übrig. Neue Daten bei ruhender Kamera blenden ebenso über. Große Kamerasprünge beginnen neu.
 5. **Blitzlicht** hat eine eigene Shaderfassung und ein eigenes Bild in halber Auflösung. Es wird je Ereignis höchstens dreimal gerechnet und danach nur gedimmt; die ruhende Wolke bleibt unangetastet. Der Kanal prüft seine Verdeckung im selben Volumen.
 
 Beim Lichtwechsel bleibt der alte Körper stehen, bis der neue fertig ist.

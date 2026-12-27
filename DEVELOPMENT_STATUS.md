@@ -1,16 +1,24 @@
-# Entwicklungsstand · 0.9.0-dev · 27.12.2026
+# Entwicklungsstand · 0.9.1-dev · 27.12.2026
 
-Status je Arbeitspaket: [ROADMAP.md](ROADMAP.md) · Nachweis je Punkt: [docs/ABNAHME_0.9.md](docs/ABNAHME_0.9.md). Nichts ist ACCEPTED, auch 0.8 nicht. Rückfallstand: 0.8.0-dev, Commit `4ee8028`.
+Status je Arbeitspaket: [ROADMAP.md](ROADMAP.md) · Nachweis je Punkt: [docs/ABNAHME_0.9.1.md](docs/ABNAHME_0.9.1.md). Nichts ist ACCEPTED, auch 0.8 und 0.9.0 nicht. Rückfallstand: 0.9.0-dev, Commit `aacf17887504b100752effc5fb3c9ac2d3db44df`.
+
+## Durchgeführte Geräteprüfung
+| Wer, wann | Stand | Gerät | Ergebnis | Nicht erfasst |
+|---|---|---|---|---|
+| Christian Köhler, 27.12.2026, Videoaufnahme gemeinsam mit ChatGPT ausgewertet | 0.9.0-dev | sein Android-Smartphone | vollständig flüssig, keine Einschränkung; positiv: Wolkenkörper, Kamera, Beleuchtung, Wolkenblitze, DGM200, Lichtstimmungen. **Befund:** Wolken bei Kamerabewegung teilweise krisselig | Modell, Browser, Qualitätsstufe, Bildrate, Wärme, Akku |
+
+Das ist eine Sichtprüfung, keine Messung und keine Abnahme. Claude kennt das Video nicht, nur die Beschreibung im Auftrag. **0.9.1 hat noch niemand auf einem echten Gerät gesehen.**
 
 ## Geprüft (Cloud-Umgebung, Software-WebGL, Offline-Grundkarte, erfundene Wetterdaten)
 | Prüfung | Umfang | Ergebnis |
 |---|---|---|
-| `node --test tests/unit/*.test.mjs` | Fachsperren, Cluster, Wolken, Licht, Synoptik, Zeit, Adapter gegen Antworten des WeatherRouter 1.0.7 | 96/96 |
+| `node --test tests/unit/*.test.mjs` | Fachsperren, Cluster, Wolken, Licht, Synoptik, Zeit, Adapter gegen Antworten des WeatherRouter 1.0.7, Bildübernahme, Aktivität, Ereignisse, Schalter | 110/110 |
 | `node tests/parity/run.mjs --ref …` | direkter Vergleich mit dem GewitterRadar-Original | 19 Fälle, 120 Schritte, 0 Abweichungen |
 | `node --test tests/parity/golden.test.mjs` | aufgezeichnete Referenz, unverändert | 19/19 |
 | `node tests/contract/ausschluss.mjs …` | DWD/OPERA-Vorrang gegen GewitterRadar | 1.572.864 Bildpunkte, 0 Abweichungen |
-| `tests/browser/smoke.py` | 15 Fenstergrößen, 74 Szenarien, 10 Stile, Bedienung | 0 Fehler |
+| `tests/browser/smoke.py` | 15 Fenstergrößen, 84 Szenarien, 10 Stile, Bedienung | 0 Fehler |
 | `tests/browser/engine.py`, `nextgen.py`, `cinematic.py` | alle Prüfungen aus 0.6 bis 0.8 | 0 Fehler |
+| `tests/browser/refine.py` | Wolkenruhe, atmosphärische Blitze in echter Zeit, Ereignisse genau einmal, Verankerung am Ort, Schalter, Kontextverlust, reduzierte Bewegung | 0 Fehler |
 | `tests/browser/real.py` | Radar, Verlauf, Warnungen, Ganglinie, Datenqualität, Gerätediagnose | 0 Fehler |
 | `tests/browser/embed.py` | Shadow DOM, strenge CSP, drei Karten, Umhängen, Abbau, ohne Worker, Handygröße | 0 Fehler |
 | `tests/browser/images.py` | kein Symbol und keine Zahl ohne Bild nach Zoom-, Zeit- und Stilwechseln | 0 Fehler |
@@ -22,8 +30,10 @@ Status je Arbeitspaket: [ROADMAP.md](ROADMAP.md) · Nachweis je Punkt: [docs/ABN
 
 ## Ungeprüft – bitte auf echten Geräten oder in einer Anwendung
 1. **Keine echte Wettermessung war beteiligt.** Die Antwortformen stammen aus dem Quelltext des WeatherRouter 1.0.7, die Werte sind erfunden.
-2. Android, iPhone, iPad, Companion-App: Bildrate, Wärme, Akku, gewählte Stufe. Dafür „Gerätediagnose“ im Labor öffnen, Messlauf starten, Bericht kopieren.
-3. Safari auf iPhone, iPad, Mac sowie Edge.
-4. Kontextverlust auf dem Handy (App lange im Hintergrund), Vollbild auf dem iPhone, Wischen über eine Karte in einer scrollenden Seite.
-5. OpenFreeMap-Grundkarte ansehen, besonders den Wasserglanz.
-6. Fachliche Sichtprüfung der Synoptik.
+2. 0.9.1 auf Christians Smartphone: Ist die Körnung weg? Szenario Z09, danach Z07.
+3. Android mit Messwerten, iPhone, iPad, Companion-App: Bildrate, Wärme, Akku, gewählte Stufe. Dafür „Gerätediagnose“ im Labor öffnen, Messlauf starten, Bericht kopieren.
+4. Safari auf iPhone, iPad, Mac sowie Edge.
+5. Kontextverlust auf dem Handy (App lange im Hintergrund), Vollbild auf dem iPhone, Wischen über eine Karte in einer scrollenden Seite.
+6. OpenFreeMap-Grundkarte ansehen, besonders den Wasserglanz.
+7. Fachliche Sichtprüfung der Synoptik.
+8. Atmosphärische Blitze mit einer Aktivitätsstufe aus einer echten Anwendung.

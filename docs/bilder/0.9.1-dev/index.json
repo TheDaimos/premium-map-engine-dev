@@ -1,0 +1,162 @@
+{
+ "blitze/01-referenz-in-der-wolke": {
+  "text": "Referenz Z01, unverändert aus 0.9.0: Blitz in der Wolke",
+  "version": "0.9.1-dev",
+  "scenario": "Z01",
+  "theme": "horizont",
+  "quality": null,
+  "mode": null,
+  "size": "1600×900",
+  "dpr": 1
+ },
+ "blitze/02-referenz-wolke-zu-wolke": {
+  "text": "Referenz Z01: Wolke zu Wolke",
+  "version": "0.9.1-dev",
+  "scenario": "Z01",
+  "theme": "horizont",
+  "quality": null,
+  "mode": null,
+  "size": "1600×900",
+  "dpr": 1
+ },
+ "blitze/03-referenz-bodenblitz": {
+  "text": "Referenz Z01: Bodenblitz mit geliefertem Typ, neu mit dezentem Schein auf dem Boden",
+  "version": "0.9.1-dev",
+  "scenario": "Z01",
+  "theme": "horizont",
+  "quality": null,
+  "mode": null,
+  "size": "1600×900",
+  "dpr": 1
+ },
+ "blitze/04-atmosphaerisch-in-der-wolke": {
+  "text": "Atmosphärischer Blitz in der Wolke bei mäßiger Aktivität, im Bild als Illustration benannt",
+  "version": "0.9.1-dev",
+  "scenario": "Z04",
+  "theme": "horizont",
+  "quality": null,
+  "mode": null,
+  "size": "1600×900",
+  "dpr": 1
+ },
+ "blitze/05-atmosphaerisch-leuchten": {
+  "text": "Atmosphärisches Aufleuchten ohne Kanal",
+  "version": "0.9.1-dev",
+  "scenario": "Z04",
+  "theme": "horizont",
+  "quality": null,
+  "mode": null,
+  "size": "1600×900",
+  "dpr": 1
+ },
+ "blitze/06-atmosphaerisch-wolke-zu-wolke": {
+  "text": "Atmosphärischer Blitz zwischen zwei Gewitterwolken bei hoher Aktivität",
+  "version": "0.9.1-dev",
+  "scenario": "Z03",
+  "theme": "horizont",
+  "quality": null,
+  "mode": null,
+  "size": "1600×900",
+  "dpr": 1
+ },
+ "blitze/07-aktivitaet-stufen": {
+  "text": "Fünf Stufen nebeneinander: links keine, rechts sehr hohe Aktivität",
+  "version": "0.9.1-dev",
+  "scenario": "Z02",
+  "theme": "horizont",
+  "quality": null,
+  "mode": null,
+  "size": "1600×900",
+  "dpr": 1
+ },
+ "blitze/08-erdblitz-ereignis": {
+  "text": "Erdblitz zu einem gelieferten Ereignis mit Typ „Wolke zum Boden“",
+  "version": "0.9.1-dev",
+  "scenario": "Z05",
+  "theme": "horizont",
+  "quality": null,
+  "mode": null,
+  "size": "1600×900",
+  "dpr": 1
+ },
+ "blitze/09-erdblitz-unbekannter-typ": {
+  "text": "Ereignis ohne Typ: eingeschalteter Erdblitz als Illustration, der Typ bleibt unbekannt",
+  "version": "0.9.1-dev",
+  "scenario": "Z06",
+  "theme": "horizont",
+  "quality": null,
+  "mode": null,
+  "size": "1600×900",
+  "dpr": 1
+ },
+ "blitze/10-alles-zusammen": {
+  "text": "Alles zusammen: Atmosphäre, Ereignisse, Cluster, Regen, Gelände und Wasser",
+  "version": "0.9.1-dev",
+  "scenario": "Z07",
+  "theme": "horizont",
+  "quality": null,
+  "mode": null,
+  "size": "1600×900",
+  "dpr": 1
+ },
+ "blitze/11-licht-auf-wasser": {
+  "text": "Ereignis über der Jade: Schein und Lichtbahn auf dem Wasser",
+  "version": "0.9.1-dev",
+  "scenario": "Z06",
+  "theme": "horizont",
+  "quality": null,
+  "mode": null,
+  "size": "1600×900",
+  "dpr": 1
+ },
+ "geraete/01-handy": {
+  "text": "Handy: alle Effekte",
+  "version": "0.9.1-dev",
+  "scenario": "Z10",
+  "theme": "horizont",
+  "quality": null,
+  "mode": null,
+  "size": "390×844",
+  "dpr": 2
+ },
+ "geraete/02-handy-schalter": {
+  "text": "Handy: neue Schalter für Atmosphäre und Ereignisse",
+  "version": "0.9.1-dev",
+  "scenario": "Z10",
+  "theme": "horizont",
+  "quality": null,
+  "mode": null,
+  "size": "390×844",
+  "dpr": 2
+ },
+ "vergleich/01-tag-abend-nacht": {
+  "text": "Dieselben Blitze bei Tag, im Abendlicht und bei Nacht",
+  "version": "0.9.1-dev",
+  "scenario": "Z08",
+  "theme": "horizont",
+  "quality": null,
+  "mode": null,
+  "size": "900×540",
+  "dpr": 1
+ },
+ "vergleich/02-bewegung-gewitterturm": {
+  "text": "Wolke während einer Drehung: 0.9.0, 0.9.1 und das ruhende Bild, Handyauflösung",
+  "version": "0.9.1-dev",
+  "scenario": "X20",
+  "theme": "horizont",
+  "quality": null,
+  "mode": null,
+  "size": "420×700",
+  "dpr": 2
+ },
+ "vergleich/02-bewegung-regenzelle": {
+  "text": "Wolke während einer Drehung: 0.9.0, 0.9.1 und das ruhende Bild, Handyauflösung",
+  "version": "0.9.1-dev",
+  "scenario": "X11",
+  "theme": "horizont",
+  "quality": null,
+  "mode": null,
+  "size": "420×700",
+  "dpr": 2
+ }
+}

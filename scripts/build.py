@@ -23,7 +23,7 @@ manifest = {
 entries["manifest.json"] = json.dumps(manifest, indent=1, sort_keys=True).encode()
 entries["SHA256SUMS"] = "".join(f"{sha(b)}  {n}\n" for n, b in sorted(entries.items())).encode()
 own = sum(len(b) for n, b in entries.items() if n.startswith("src/"))
-LAST = ("0.9.0-dev", 399_911)  # Vergleichswert, keine Grenze (D-36); bei neuer Version nachführen
+LAST = ("0.9.0-dev", 401_010)  # Vergleichswert, keine Grenze (D-36); bei neuer Version nachführen
 growth = own / LAST[1] - 1
 if growth > 0.25:
     print(f"Hinweis: eigener Code seit {LAST[0]} um {growth:.0%} gewachsen. Gewollt? Der Bau läuft weiter.")

@@ -113,3 +113,15 @@ Entscheidung von Christian: gleiches Verfahren wie in GewitterRadar. Vorgabe sin
 
 ## D-40 · Leichtes Geländenetz auch für 200-m-Höhen (27.12.2026)
 Ändert D-35: 64 Teilungen gelten jetzt bis einschließlich Kachelstufe 8. Volles Netz kostet mit dem DGM200 im Vergleich 745 statt 463 ms (Alpenrand) und 921 statt 535 ms (Harz) je Bild (Software-Grafik); im Bild ist der Unterschied kaum zu sehen, weil die Schummerung die Einzelheiten trägt. Ab Stufe 9 gilt das volle Netz.
+
+## D-41 · Bewegte Wolken übernehmen das vorige Bild (27.12.2026)
+Bis 0.9.0 begann bei jedem Kameraschritt die Bildverfeinerung neu. Zu sehen war ein einzelnes Rohbild in geringerer Auflösung; sein festes Streumuster wirkte wie Körnung oder ein Webmuster. Jetzt wird das vorige Bild über die Tiefe in die neue Ansicht übernommen und mit dem neuen verrechnet. Geprüft und verworfen: längere Verfeinerung je Bild (zu teuer), stärkeres Weichzeichnen (Wolken verlieren Zeichnung). Das ruhende Bild ist Bildpunkt für Bildpunkt von der Vorgeschichte unabhängig.
+
+## D-42 · Zwei Blitzmechanismen, ein Licht (27.12.2026)
+Auftrag 0.9.1 erlaubt atmosphärische Blitze ohne einzelnes Ereignis, wenn die Anwendung Gewitteraktivität liefert. Damit ändert sich die bisherige Regel „kein Lichteffekt ohne geliefertes Ereignis“; `AGENTS.md` ist angepasst. Atmosphärische Impulse entstehen erst beim Zeichnen und sind kein Datensatz. Deshalb können sie weder gezählt noch bewertet werden. Es leuchtet immer nur eine Quelle; Ereignisse haben Vorrang. Höchstens zwei Impulse je Sekunde (unter der üblichen Schwelle von drei).
+
+## D-43 · Erdblitz bei unbekanntem Typ ist abschaltbare Illustration (27.12.2026)
+Ergänzt D-24. Die Blitzortung nennt keinen Typ. `groundUnknown` zeichnet auf Wunsch der Anwendung trotzdem einen Kanal bis zum gelieferten Ort. Der Typ bleibt „nicht geliefert“. Vorgabe ist **aus**, damit niemand unbemerkt einen Einschlag behauptet. Nennt die Quelle „Wolke“, entsteht nie ein Erdblitz.
+
+## D-44 · Gleiche Lichtproben in Bewegung (27.12.2026)
+In Stufe „Hoch“ rechnete das Bewegtbild mit weniger Lichtproben und änderte dabei die Helligkeit der Wolke. Die Proben bleiben jetzt gleich; das kostet dort rund 10 % je Bild.

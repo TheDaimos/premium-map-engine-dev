@@ -48,7 +48,7 @@ Weitere Optionen: `pixelRatio` (begrenzt die Zeichenfläche, z. B. 2), `antialia
 | `warnings` | GeoJSON-Flächen: `level 1–4`, `phenomenon`, `onset`, `expires`, `headline`, `description`, `instruction` | `now`, `showExpired` (Historie), `patterns: selected\|always` |
 | `water-sections` | GeoJSON-Linien: `basis: official_warning\|official_section`, `status: confirmed\|forecast`, `water: river\|coast` | |
 | `gauges` | GeoJSON-Punkte: `level`, `unit`, `datum`, `trend`, `time`, `forecast`, `forecastAt`, `classification`, `sourceHealth` | `stale` |
-| `lightning` | GeoJSON-Punkte: `id`, `time` (ISO oder ms), `distance` (km), `danger` (von der Anwendung); optional `strikeType: ic\|cc\|cg` und Zuordnung, siehe [Blitzarten](#blitzarten) | `now`, `mode: cluster\|single\|combined\|atmosphere`, `grouped` (`false` = Einzelblitze, übersteht jeden Ansichtswechsel), `profile: classic\|early\|balanced\|late`, `radii`, `phase: live\|replay\|simulation`, `effects`, `damped` (nur gedämpftes Wolkenlicht), `effectLoop`, `pins` (angehobene Cluster in 3D) |
+| `lightning` | GeoJSON-Punkte: `id`, `time` (ISO oder ms), `distance` (km), `danger` (von der Anwendung); neben `features` optional `activity`, siehe [Atmosphärische Blitze](#atmosphärische-blitze); optional `strikeType: ic\|cc\|cg` und Zuordnung, siehe [Blitzarten](#blitzarten) | `now`, `mode: cluster\|single\|combined\|atmosphere`, `grouped` (`false` = Einzelblitze, übersteht jeden Ansichtswechsel), `profile: classic\|early\|balanced\|late`, `radii`, `phase: live\|replay\|simulation`, `effects` (Hauptschalter), `atmosphere`, `atmosphereStrength`, `dynamicActivity`, `events`, `eventStrength`, `groundUnknown`, `groundLight` (Schein am Boden und auf Wasser), `damped` (nur gedämpftes Wolkenlicht), `effectLoop`, `pins` (angehobene Cluster in 3D) |
 | `points` | GeoJSON-Punkte: `condition` (`black_ice`, `ice`, `freezing_rain`, `snow`, `frost`, `fog`, `dry`), `semantics`, `text` (Messwerte unter dem Emblem, ab Zoom 6,8) | |
 | `motion` | `[{from,bearingDeg,speedKmh,minutes,spreadDeg}]` | |
 | `wind-arrows` | GeoJSON-Punkte: `fromDeg`, `speedKmh` | |
@@ -72,12 +72,51 @@ Der Typ kommt nur aus dem Feld `strikeType`. PME leitet ihn nie aus Ort, Polarit
 | `cc` mit `cloudIds: [von, nach]` oder `to: [lon, lat]` in einer zweiten Wolke | Verbindung in der Luft, beide Wolken leuchten |
 | `cg` | Kanal bis genau zum gelieferten Ort (oder `ground: [lon, lat]`) |
 | `cc` ohne zweite Wolke, `cg` mit `ground: false`, kein Typ | nur diffuses Leuchten in der Wolke am Ort |
+| kein Typ, Anwendung setzt `groundUnknown: true` | Erdblitz bis genau zum gelieferten Ort als **Illustration**; der Typ bleibt „nicht geliefert“. Bei `ground: false` weiter nur Leuchten |
 | ohne gelieferte Wolke am Ort (außer `cg`) | nur das Kartenzeichen |
 
 Form, Höhe und Licht des Kanals sind Gestaltung. In der Legende steht deshalb „Wolkeneffekte illustrativ“; Anwendungen sollen das übernehmen.
 
+## Atmosphärische Blitze
+Zweiter, unabhängiger Mechanismus: Lichtimpulse in und zwischen gelieferten Gewitterwolken, ohne Bezug zu einzelnen Ereignissen. **Illustration, keine Messung.** Sie erzeugen kein Ereignis und berühren Zählung, Cluster, Gefahr, Warnungen, Historie und Einschlagorte nicht. Anwendungen müssen sie sichtbar als Illustration benennen; das Labor zeigt wie.
+
+```js
+data: { type: 'FeatureCollection', features: [...], activity: {
+  time: Date.now(),              // Pflicht; ohne Zeit keine Animation
+  level: 'high',                 // none | low | moderate | high | extreme oder 0…1
+  // statt level: strikesPerMinute, strikesPerKm2Minute
+  validMinutes: 15,              // danach erlischt die Animation, höchstens 60
+  areas: [{ cloudId: 'zelle-1', level: 'extreme' }, { center: [8.1, 53.4], radiusKm: 20, level: 'low' }], // optional: dann blitzen nur diese
+} }
+```
+| Stufe | Wert | mittlerer Abstand | Darstellung |
+|---|---|---|---|
+| `none` | 0 | – | nichts |
+| `low` | 0,25 | rund 12 s | dezentes Aufleuchten |
+| `moderate` | 0,5 | rund 7 s | dazu Blitze in der Wolke |
+| `high` | 0,75 | rund 3 s | dazu Wolke zu Wolke |
+| `extreme` | 1 | rund 1,5 s | häufiger und kräftiger |
+
+- Die Stufe wertet die **Anwendung** aus. PME verteilt gelieferte Raten nur logarithmisch auf die Darstellung (60 Blitze je Minute oder 0,05 je km² und Minute ergeben 1) und bewertet keine Gefahr.
+- Ein Gesamtwert gilt für Wolken der Profile `storm`, `showers` und `front`. Ohne Wolke am Ort bleibt es dunkel.
+- Höchstens zwei Impulse je Sekunde, dazwischen mindestens 0,45 s Ruhe, unregelmäßige Folge. Stufenwechsel wirken über rund zwölf Sekunden. Auf schwachen Geräten kommen weniger Impulse, nicht weniger Bilder.
+- Ereignisse haben Vorrang. Es leuchtet immer nur eine der beiden Quellen, denn beide teilen sich ein Licht.
+- Es gelten dieselben Zeitregeln wie für Ereignisse: live nur nahe der Uhrzeit, Rückblick nur in der Wiedergabe. „Bewegung reduzieren“ schaltet beide ab.
+- `readActivity(activity, { now })` nennt Stufe und Grund. `getDiagnostics().layers.lightning` liefert `activity` und im Feld `effect` Quelle (`event`, `atmosphere`), `illustrative`, `shown` (Ereignisse) und `atmospheric` (Impulse).
+
+| Schalter | Vorgabe | Wirkung |
+|---|---|---|
+| `atmosphere` | an | atmosphärische Blitze |
+| `atmosphereStrength` | 1 | 0 bis 1,4 |
+| `dynamicActivity` | an | folgt der Stufe; aus = gleichbleibend mäßig, solange Aktivität geliefert wird |
+| `events` | an | Lichteffekte zu Ereignissen; Marken und Cluster bleiben immer |
+| `eventStrength` | 1 | 0 bis 1,4 |
+| `groundUnknown` | **aus** | Erdblitz als Illustration bei unbekanntem Typ |
+
+Alle Schalter überstehen Ansichts- und Stilwechsel sowie neue Daten. `lightningOptions(panel.value)` übersetzt den Schalterblock in diese Optionen.
+
 ## Lichteffekte
-Jeder gelieferte Blitz leuchtet live höchstens einmal, frühestens alle 2,4 s und nur im Bildausschnitt. Warten mehrere, leuchten bis zu zwei weitere im selben Impuls schwach mit; gezählt werden weiter alle. Nach Pause, verborgenem Tab oder Rücksprung aus der Zeitreise wird nichts nachgeholt. Weicht `now` mehr als zwei Minuten von der Uhrzeit ab, blitzt nichts – außer die Anwendung setzt `phase: 'replay'` und kennzeichnet die Wiedergabe. `effectLoop` wiederholt Blitze und ist nur für Vorführungen gedacht.
+Jeder gelieferte Blitz leuchtet live höchstens einmal (gleiche `id` oder gleicher Ort und gleiche Zeit gelten als dasselbe Ereignis), frühestens alle 2,4 s und nur im Bildausschnitt. Warten mehrere, leuchten bis zu zwei weitere im selben Impuls schwach mit; gezählt werden weiter alle. Nach Pause, verborgenem Tab oder Rücksprung aus der Zeitreise wird nichts nachgeholt. Weicht `now` mehr als zwei Minuten von der Uhrzeit ab, blitzt nichts – außer die Anwendung setzt `phase: 'replay'` und kennzeichnet die Wiedergabe. `effectLoop` wiederholt Blitze und ist nur für Vorführungen gedacht.
 
 ## Niederschlagsvorhänge
 Brauchen `curtains: true` und dasselbe Raster (mm/h) in `data.precipitation`. Ohne belegten Niederschlag ab 0,5 mm/h entsteht nichts.
@@ -95,7 +134,7 @@ map.setScene({ terrain: true, exaggeration: 1, water: 0.85 });
 Die Bibliothek enthält keine Höhendaten und ruft keine ab. Ohne `dem` bleibt die flache Karte mit Schummerung (`getCapabilities().terrain === false`). `exaggeration` über 1 bitte sichtbar kennzeichnen. Wasserglanz entsteht nur, wo die Grundkarte Wasser gezeichnet hat; er sagt nichts über Wellen, Wind oder Pegel. In „Gefahrenlage“ ist er zurückgenommen.
 
 ## Schalterblock
-`createEffectsPanel({ root, value, onChange, only? })` liefert Schalter für Bewegung, Blitze, Vorhänge, Licht, Gelände, Wasser und Qualität. Den Zustand speichert die Anwendung. `setCapabilities(map.getCapabilities())` sperrt Nichtverfügbares mit Grund.
+`createEffectsPanel({ root, value, onChange, only? })` liefert Schalter für Bewegung, atmosphärische Blitze, Ereignisblitze, Vorhänge, Licht, Gelände, Wasser und Qualität. Den Zustand speichert die Anwendung. `setCapabilities(map.getCapabilities())` sperrt Nichtverfügbares mit Grund.
 
 ## Radarkacheln
 ```js
