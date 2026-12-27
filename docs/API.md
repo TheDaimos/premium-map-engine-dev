@@ -48,7 +48,7 @@ Weitere Optionen: `pixelRatio` (begrenzt die Zeichenfläche, z. B. 2), `antialia
 | `warnings` | GeoJSON-Flächen: `level 1–4`, `phenomenon`, `onset`, `expires`, `headline`, `description`, `instruction` | `now`, `showExpired` (Historie), `patterns: selected\|always` |
 | `water-sections` | GeoJSON-Linien: `basis: official_warning\|official_section`, `status: confirmed\|forecast`, `water: river\|coast` | |
 | `gauges` | GeoJSON-Punkte: `level`, `unit`, `datum`, `trend`, `time`, `forecast`, `forecastAt`, `classification`, `sourceHealth` | `stale` |
-| `lightning` | GeoJSON-Punkte: `id`, `time` (ISO oder ms), `distance` (km), `danger` (von der Anwendung); optional `strikeType: ic\|cc\|cg` und Zuordnung, siehe [Blitzarten](#blitzarten) | `now`, `mode: cluster\|single\|combined\|atmosphere`, `profile: classic\|early\|balanced\|late`, `radii`, `phase: live\|replay\|simulation`, `effects`, `damped` (nur gedämpftes Wolkenlicht), `effectLoop`, `pins` (angehobene Cluster in 3D) |
+| `lightning` | GeoJSON-Punkte: `id`, `time` (ISO oder ms), `distance` (km), `danger` (von der Anwendung); optional `strikeType: ic\|cc\|cg` und Zuordnung, siehe [Blitzarten](#blitzarten) | `now`, `mode: cluster\|single\|combined\|atmosphere`, `grouped` (`false` = Einzelblitze, übersteht jeden Ansichtswechsel), `profile: classic\|early\|balanced\|late`, `radii`, `phase: live\|replay\|simulation`, `effects`, `damped` (nur gedämpftes Wolkenlicht), `effectLoop`, `pins` (angehobene Cluster in 3D) |
 | `points` | GeoJSON-Punkte: `condition` (`black_ice`, `ice`, `freezing_rain`, `snow`, `frost`, `fog`, `dry`), `semantics`, `text` (Messwerte unter dem Emblem, ab Zoom 6,8) | |
 | `motion` | `[{from,bearingDeg,speedKmh,minutes,spreadDeg}]` | |
 | `wind-arrows` | GeoJSON-Punkte: `fromDeg`, `speedKmh` | |
@@ -140,7 +140,7 @@ const loader = createFrameLoader((key, signal) => holeAusRouter(key, signal)); /
 `createTimeBar({ root, timeline, times, now, timeZone, gaps })`, `createViewBar({ root, onSelect })` und `createSnapshots(…)` sind freiwillige DOM-Bausteine. Sie gehören neben die Karte, nicht darüber.
 
 ## Ansichten
-`map.applyView('storm3d')` ändert Sichtbarkeit, Neigung und Darstellungsoptionen der vorhandenen Ebenen und liefert `missing` für fehlende Daten. Mittelpunkt, Zoom, Auswahl, Radien und Clusterprofil bleiben. `overrides` (Map Ebene → sichtbar) hat Vorrang. Vorschläge je Anwendung: [INTEGRATION.md](INTEGRATION.md).
+`map.applyView('storm3d')` ändert Sichtbarkeit, Neigung und Darstellungsoptionen der vorhandenen Ebenen und liefert `missing` für fehlende Daten. Mittelpunkt, Zoom, Auswahl, Radien und Clusterprofil bleiben. `overrides` (Map Ebene → sichtbar) hat Vorrang. Vorgaben der Ansicht gelten, bis die Anwendung dieselbe Angabe ändert; eine unveränderte Wiederholung mit neuen Daten zählt nicht. Die Wahl „Cluster / Einzelblitze“ (`grouped` oder `mode: 'single'`) bleibt immer erhalten. Vorschläge je Anwendung: [INTEGRATION.md](INTEGRATION.md).
 
 ## Rasterwerte abfragen
 `map.inspect([lon, lat])` → `[{ layer, state, value, unit, col, row }]`, unabhängig von der Darstellung. Zustände: `uncovered` (keine Messung), `no-echo`, `zero`, `below-threshold`, `precipitation`, `outside`. Keiner davon bedeutet „trocken“.

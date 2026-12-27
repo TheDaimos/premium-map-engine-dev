@@ -107,3 +107,6 @@ Entscheidung von Christian. Seine originalen Premiumgrafiken kommen nicht in das
 
 ## D-38 · DGM200 als Höhenquelle gewählt (27.12.2026)
 Christian hat dem Vorschlag aus D-34 zugestimmt. Die Daten sind noch nicht eingebunden: Der Server des BKG ist aus der Entwicklungsumgebung nicht erreichbar.
+
+## D-39 · Cluster als Vorgabe, Einzelblitze umschaltbar (27.12.2026)
+Entscheidung von Christian: gleiches Verfahren wie in GewitterRadar. Vorgabe sind Cluster, die sich ab der Zoomstufe des gewählten Profils in Einzelblitze auflösen; Treffer im Gefahrenradius bleiben immer einzeln. Umschalten auf „Einzelblitze“ ist die Wahl des Nutzers und gilt über Ansichtswechsel, Stilwechsel und neue Daten hinweg, auch mit Wolken und Blitzlicht. Bisher setzte jeder Ansichtswechsel sie zurück, und die nächste Datenlieferung über den Adapter schaltete das Blitzlicht der Ansicht ab.

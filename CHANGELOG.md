@@ -1,5 +1,9 @@
 # Änderungen
 
+## Nach 0.9.0-dev
+- Behoben: „Einzelblitze“ sprang beim Wechsel der Ansicht zurück auf Cluster. Die Wahl bleibt jetzt erhalten, auch mit Wolken und Blitzlicht (D-39)
+- Behoben: Neue Daten über den Adapter schalteten das Blitzlicht der gewählten Ansicht ab
+
 ## 0.9.0-dev – 2026-12-27
 
 Auftrag „Real Weather, Performance & Integration Readiness“. Rückfallstand: 0.8.0-dev, Commit `4ee8028`. Optik, Cluster und Qualitätsstufen aus 0.8 sind unverändert.

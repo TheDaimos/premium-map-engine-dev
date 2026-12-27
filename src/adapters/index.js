@@ -28,7 +28,7 @@ export function fromGewitterRadar(input) {
   return {
     ...(home ? { reference: home } : {}), ...(input.radii ? { radii: { ...input.radii, ...(input.aura !== undefined ? { aura: input.aura } : {}) } } : {}),
     layers: [{ id: 'lightning', ...layerSpec('lightning', featureCollection(features), { title: 'Blitze', source: input.source ?? 'Anwendung', semantics: semanticsOf(input, 'observation'), quality: input.quality, validAt: input.now }, {
-      now: input.now, profile: input.profile ?? 'classic', mode: input.mode ?? (input.grouped === false ? 'single' : 'cluster'), phase: input.simulated ? 'simulation' : input.replay ? 'replay' : 'live',
+      now: input.now, profile: input.profile ?? 'classic', mode: input.mode ?? 'cluster', grouped: input.grouped ?? input.mode !== 'single', phase: input.simulated ? 'simulation' : input.replay ? 'replay' : 'live',
     }) }],
     rejected,
   };

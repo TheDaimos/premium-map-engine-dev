@@ -18,6 +18,8 @@ export const LIGHTNING_MODES = Object.freeze({
   combined: { label: 'Kombiniert', grouped: true, markers: true, effects: true },
   atmosphere: { label: 'Atmosphäre', grouped: false, markers: false, effects: true },
 });
+/** Gruppiert oder einzeln ist die Wahl der Anwendung; `mode` einer Ansicht bestimmt daneben nur Licht und Marken. */
+export const isGrouped = (o = {}) => LIGHTNING_MODES[modeOf(o)].grouped && o.grouped !== false;
 export const modeOf = (o = {}) => (LIGHTNING_MODES[o.mode] ? o.mode : o.grouped === false ? 'single' : 'combined');
 
 export function prepareStrikes(fc, { now = Date.now() } = {}) {
@@ -52,6 +54,7 @@ const homeOf = (data, home) => { if (!data) return String(home); if (!deliveredF
 
 export const lightningLayer = {
   slot: 'cluster',
+  keep: (o) => (o.mode === 'single' ? { grouped: false } : null),
   mount({ map, id, before, data, options, context, emit }) {
     let opts = { ...options }, ctx = context ?? {}, source = data, read = readStrikes(data), visible = true, zoom = clusterZoom(map.getZoom()), view = { clusters: [], items: [] };
     const engine = createClusterEngine(), marker = createMarkerLayer(map, id);
@@ -81,7 +84,7 @@ export const lightningLayer = {
       grouped = false;
       const now = nowOf(), m = mode();
       const strikes = m.markers ? located() : [];
-      if (m.markers && m.grouped) {
+      if (m.markers && isGrouped(opts)) {
         const result = engine.compute({ strikes, now, zoom, radii: radii(), profile: opts.profile, reference: reference(), replay: opts.phase === 'replay' });
         view = { clusters: result.clusters, items: result.individual.map(glyphOf) };
         grouped = true;

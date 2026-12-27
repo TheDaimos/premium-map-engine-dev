@@ -2,7 +2,10 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { createClusterEngine, groupStrikes, readStrikes, styleStrikes } from '../../src/lightning/cluster-engine.js';
 import { RESOLUTION_PROFILES, clusterZoom, worldPixel } from '../../src/lightning/cluster-profiles.js';
-import { effectsAllowed, modeOf, LIGHTNING_MODES } from '../../src/layers/lightning.js';
+import { LayerManager } from '../../src/core/layer-manager.js';
+import { fromGewitterRadar } from '../../src/adapters/index.js';
+import { VIEW_PROFILES } from '../../src/views/profiles.js';
+import { effectsAllowed, isGrouped, lightningLayer, modeOf, LIGHTNING_MODES } from '../../src/layers/lightning.js';
 import { createFlashQueue, FLASH_PERIOD, FLASH_LENGTH } from '../../src/fx/flash-queue.js';
 import { CASES, HOME, T0 } from '../parity/cases.mjs';
 
@@ -88,6 +91,25 @@ test('Einzelblitze: Alter bestimmt Farbe und Deckkraft; außerhalb von 120 min u
 test('Darstellungsmodi und Altangabe grouped', () => {
   assert.deepEqual(Object.keys(LIGHTNING_MODES), ['cluster', 'single', 'combined', 'atmosphere']);
   assert.deepEqual([modeOf({}), modeOf({ grouped: false }), modeOf({ mode: 'atmosphere', grouped: true })], ['combined', 'single', 'atmosphere']);
+});
+
+test('Wahl „Cluster / Einzelblitze“ übersteht Ansichtswechsel und Datenlieferungen', () => {
+  let seen;
+  const map = { getLayer: () => null, addLayer() {}, removeLayer() {}, hasImage: () => false, removeImage() {}, style: { imageManager: null } };
+  const m = new LayerManager(map, { lightning: { slot: 'cluster', keep: lightningLayer.keep, mount: ({ options }) => { seen = options; return { layerIds: [], update: (d, o) => { seen = o; }, setVisible() {}, setOpacity() {}, detach() {}, remove() {} }; } } });
+  const app = (o = {}) => fromGewitterRadar({ home: [9, 53], radii: {}, now: 0, strikes: [], ...o }).layers[0].options;
+  const view = (id) => m.setViewOptions('l', VIEW_PROFILES[id].options.lightning);
+  const now = () => [modeOf(seen), isGrouped(seen)];
+  m.add('l', { type: 'lightning', options: app() });
+  assert.deepEqual(now(), ['cluster', true], 'Vorgabe: Cluster');
+  view('storm3d'); assert.deepEqual(now(), ['combined', true]);
+  m.update('l', { options: app({ now: 1 }) }); assert.deepEqual(now(), ['combined', true], 'neue Daten schalten das Licht der Ansicht nicht ab');
+  m.update('l', { options: app({ grouped: false }) }); assert.deepEqual(now(), ['combined', false], 'Einzelblitze, Licht der Ansicht bleibt');
+  for (const v of ['hazard', 'classic', 'storm3d']) { view(v); assert.equal(isGrouped(seen), false, v); }
+  m.remountAll(); assert.deepEqual(now(), ['combined', false], 'Stilwechsel');
+  m.update('l', { options: app({ grouped: true }) }); assert.deepEqual(now(), ['combined', true], 'zurück zu Clustern');
+  m.update('l', { options: app({ mode: 'single' }) }); view('hazard'); assert.equal(isGrouped(seen), false, 'Wahl über mode');
+  m.update('l', { options: app({ mode: 'atmosphere' }) }); assert.equal(modeOf(seen), 'atmosphere', 'geänderte Angabe geht der Ansicht vor');
 });
 
 test('Lichteffekte: live nur nahe der Uhrzeit, Historie nur in ausdrücklicher Wiedergabe', () => {

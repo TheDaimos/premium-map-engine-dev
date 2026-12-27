@@ -104,6 +104,17 @@ with sync_playwright() as p:
     check(len(set(seen[:5])) == 5 and seen[0] == seen[5] and "clouds" not in seen[0], f"UX-01: fünf Darstellungen, Classic unverändert zurück: {seen[0]}")
     check(js("pmeLab.map.getSelectedCluster()?.id===sel && canvas0===document.querySelector('#map canvas')"), "UX-01: Auswahl und Karteninstanz bleiben erhalten")
 
+    # UX-01: Cluster oder Einzelblitze ist die Wahl des Nutzers, keine Ansicht nimmt sie zurück
+    count = "(()=>{const c=pmeLab.map.getLightningCounts();return [c.clustered,c.individual]})()"
+    js("pmeLab.loadScenario('w18')"); page.wait_for_timeout(1200); grouped = js(count)
+    js("document.querySelector('#lightningModes button[data-mode=single]').click()"); page.wait_for_timeout(600); seen = {}
+    for v in ["storm3d", "hazard", "classic", "storm3d"]:
+        js(f"pmeLab.setView('{v}')"); page.wait_for_timeout(900); seen[v] = js(count) + [js("document.querySelector('#lightningModes [aria-pressed=true]')?.dataset.mode")]
+    check(grouped[0] > 0 and all(c == 0 and n == sum(grouped) and m == "single" for c, n, m in seen.values()), f"UX-01: Einzelblitze bleiben über alle Ansichten, kein Blitz geht verloren: {grouped} → {seen}")
+    check(js("pmeLab.map.listLayers().some(l=>l.type==='clouds'&&l.visible)"), "UX-01: Einzelblitze in Storm 3D mit Wolken")
+    js("document.querySelector('#lightningModes button[data-mode=cluster]').click()"); page.wait_for_timeout(600)
+    check(js(count) == grouped, "UX-01: zurück zu denselben Clustern")
+
     # TIME-05: Vorschaubilder ohne Rest
     js("pmeLab.setView('time')"); page.wait_for_function("document.querySelectorAll('.pme-time-thumbs canvas').length>=4", timeout=90000)
     check(js("document.querySelectorAll('.maplibregl-canvas').length") == 1, "TIME-05: Hilfskarte für Vorschaubilder ist abgebaut")

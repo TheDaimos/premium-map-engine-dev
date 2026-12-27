@@ -22,6 +22,9 @@ export const anchorId = (slot) => `pme-anchor-${slot}`;
 /** Veraltete Rasterfelder treten sichtbar zurück; Warnungen und Messwerte behalten ihre volle Zeichnung. */
 const strength = (r) => r.opacity * (r.meta.quality === 'stale' && r.def.slot === 'field' ? 0.55 : 1);
 
+/** Was gezeichnet wird: Anwendung, darüber die Ansicht, darüber eine Wahl, die jede Ansicht überdauert. */
+const effective = (rec) => ({ ...rec.options, ...rec.view, ...rec.def.keep?.(rec.options) });
+
 export class LayerManager {
   #map; #types; #layers = new Map(); #order = 0; #listeners = new Set(); #context = { dark: true }; #highlight = []; #notify;
 
@@ -41,7 +44,7 @@ export class LayerManager {
     if (this.#layers.has(id)) throw new Error(`Layer bereits vorhanden: ${id}`);
     const def = this.#types[type];
     if (!def) throw new Error(`Unbekannter Layertyp: ${type}`);
-    const rec = { id, type, def, data, meta: normalizeMeta(meta), visible, opacity, options, order: ++this.#order, handle: null };
+    const rec = { id, type, def, data, meta: normalizeMeta(meta), visible, opacity, options, order: ++this.#order, handle: null, view: {} };
     this.#layers.set(id, rec);
     this.#mount(rec);
     this.#emit();
@@ -52,8 +55,19 @@ export class LayerManager {
     const rec = this.#get(id);
     if (data !== undefined) rec.data = data;
     if (meta !== undefined) rec.meta = normalizeMeta({ ...rec.meta, ...meta });
-    if (options !== undefined) rec.options = { ...rec.options, ...options };
-    if (rec.handle) trackImages(this.#map, rec, () => { rec.handle.update(rec.data, rec.options); rec.handle.setOpacity(strength(rec)); });
+    if (options !== undefined) {
+      // Nur eine geänderte Angabe ist eine neue Wahl. Dieselbe Angabe mit frischen Daten lässt die Vorgabe der Ansicht stehen.
+      for (const k of Object.keys(options)) if (k in rec.view && !Object.is(options[k], rec.options[k])) delete rec.view[k];
+      rec.options = { ...rec.options, ...options };
+    }
+    this.#refresh(rec);
+  }
+
+  /** Vorgaben einer Ansicht liegen über den Angaben der Anwendung, ohne sie zu überschreiben. */
+  setViewOptions(id, options) { const rec = this.#get(id); rec.view = { ...rec.view, ...options }; this.#refresh(rec); }
+
+  #refresh(rec) {
+    if (rec.handle) trackImages(this.#map, rec, () => { rec.handle.update(rec.data, effective(rec)); rec.handle.setOpacity(strength(rec)); });
     this.#emit();
   }
 
@@ -120,7 +134,7 @@ export class LayerManager {
 
   #mount(rec) {
     if (!this.#map) return;
-    rec.handle = trackImages(this.#map, rec, () => rec.def.mount({ map: this.#map, id: `pme-${rec.id}`, before: anchorId(rec.def.slot), data: rec.data, options: rec.options, context: this.#context, emit: (name, detail) => this.#notify?.(name, { layer: rec.id, detail }) }));
+    rec.handle = trackImages(this.#map, rec, () => rec.def.mount({ map: this.#map, id: `pme-${rec.id}`, before: anchorId(rec.def.slot), data: rec.data, options: effective(rec), context: this.#context, emit: (name, detail) => this.#notify?.(name, { layer: rec.id, detail }) }));
     rec.handle.setOpacity(strength(rec));
     rec.handle.setVisible(rec.visible);
     rec.handle.highlight?.(this.#highlight);

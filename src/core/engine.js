@@ -242,7 +242,7 @@ export function createPremiumMap({ maplibre, container, themeId = 'mitternacht',
       const plan = planView(id, api.listLayers(), overrides);
       if (!plan.overlay) state.view = id;
       whenReady(() => {
-        for (const l of plan.layers) { if (!layers.has(l.id)) continue; if (l.options) layers.update(l.id, { options: l.options }); layers.setVisible(l.id, l.visible); }
+        for (const l of plan.layers) { if (!layers.has(l.id)) continue; if (l.options) layers.setViewOptions(l.id, l.options); layers.setVisible(l.id, l.visible); }
         if (camera && plan.camera) api.setCamera(plan.camera);
         emit('view', plan);
       });

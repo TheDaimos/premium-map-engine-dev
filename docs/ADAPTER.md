@@ -42,7 +42,7 @@ Der Mosaikvertrag kennt neben `latest_coherent` auch `time: { mode: 'at_time', t
 Karte und Ganglinie sind vorbereitet. Der Router speichert diese Datensätze intern; einen Abruf für Anwendungen haben wir in 1.0.7 nicht gefunden. Für die spätere Gewässer-Anwendung fehlt außerdem die amtliche Zuordnung von Warngebieten zu Uferlinien. Bis dahin zeigt PME die Messstelle, keine gefärbte Strecke.
 
 ## GewitterRadar
-`fromGewitterRadar({ home, radii, aura, profile, mode, grouped, now, replay, quality, source, strikes: [{ id, lat, lon, firstSeen, distance?, danger?, strikeType?, cloudId?, cloudIds?, to?, ground? }] })` → Ebene `lightning`. Gefahr entscheidet die Anwendung. `strikeType` nur weitergeben, wenn die Quelle ihn ausdrücklich nennt; die Ereignisse von Blitzortung enthalten keinen.
+`fromGewitterRadar({ home, radii, aura, profile, mode, grouped, now, replay, quality, source, strikes: [{ id, lat, lon, firstSeen, distance?, danger?, strikeType?, cloudId?, cloudIds?, to?, ground? }] })` → Ebene `lightning`. `grouped` ist der Schalter „Gruppiert / Einzelblitze“ und bleibt über Ansichtswechsel erhalten; gruppiert lösen sich Cluster je nach `profile` beim Hineinzoomen auf. Gefahr entscheidet die Anwendung. `strikeType` nur weitergeben, wenn die Quelle ihn ausdrücklich nennt; die Ereignisse von Blitzortung enthalten keinen.
 
 ## Weitere
 `synopticToLayer(frame)`, `gaugesToLayer(liste)`, `stationsToPoints(liste)`, `layerSpec(type, data, meta, options)` für eigene Daten in den Formen der [API](API.md). `asSimulation(ergebnis)` kennzeichnet Testdaten; dasselbe bewirkt `simulated: true` in `fromWeatherStation`.

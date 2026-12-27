@@ -20,7 +20,7 @@ const state = {
   base: params.get('base') === 'openfreemap' ? 'openfreemap' : 'offline',
   scenario: SCENARIOS[params.get('scenario')] ? params.get('scenario') : 'rain',
   precip: 'smooth', cloudStyle: null, fx: { ...EFFECT_DEFAULTS, quality: QUALITY_LEVELS[params.get('quality')] ? params.get('quality') : 'auto', motion: params.has('still') ? 'static' : 'calm', flashes: !params.has('still') || params.has('flash') },
-  mode: 'combined', profile: 'classic', patterns: 'selected', // ?still: ruhiges Bild für Prüfungen; mit ?flash zusätzlich ein eingefrorener Blitz
+  mode: 'combined', grouped: true, profile: 'classic', patterns: 'selected', // ?still: ruhiges Bild für Prüfungen; mit ?flash zusätzlich ein eingefrorener Blitz
   radii: { observation: 50, storm: null, danger: null }, aura: 40, view: null, viewOptions: {}, run: null, step: 0, wind: '', temperature: false, zone: 'UTC',
 };
 const small = matchMedia('(max-width:820px),(max-height:500px)');
@@ -59,7 +59,7 @@ function optionsFor(spec, minutes, precipMode) {
   if (spec.type === 'clouds') { own.style = state.cloudStyle ?? own.style; own.quality = state.fx.quality; own.motion = state.fx.motion; own.motionTime = state.motionTime ?? (timeline.state().phase === 'live' ? undefined : motionTimeAt(timeline.state().time)); }
   if (spec.type === 'lightning') {
     // Erfundene Daten dürfen blitzen, weil das Labor dauerhaft als Simulation gekennzeichnet ist; Wiederholung nur hier.
-    Object.assign(own, { mode: state.mode, profile: state.profile, effects: state.fx.flashes, effectLoop: true, phase: timeline.state().phase === 'live' ? 'simulation' : 'replay' });
+    Object.assign(own, { mode: state.mode, grouped: state.grouped, profile: state.profile, effects: state.fx.flashes, effectLoop: true, phase: timeline.state().phase === 'live' ? 'simulation' : 'replay' });
     if (flashPreview !== null) own.effectPhase = flashPreview;
   }
   if (spec.type === 'synoptic') Object.assign(own, state.step ? { step: state.step } : {}, state.wind ? { wind: state.wind === 'off' ? false : state.wind } : {}, { temperature: state.temperature || !!own.temperature });
@@ -77,7 +77,7 @@ function fill(target, precipMode) {
 }
 /** Darstellungsmodus steuert auch, ob Wolken gezeigt werden; der einzelne Ebenenschalter hat Vorrang. */
 const viewHides = (type) => !!state.view && VIEW_PROFILES[state.view].hide.includes(type);
-const modeHides = (type) => type === 'clouds' && specs.some((s) => s.type === 'lightning') && !LIGHTNING_MODES[state.mode].effects;
+const modeHides = (type) => type === 'clouds' && specs.some((s) => s.type === 'lightning') && !LIGHTNING_MODES[state.grouped ? state.mode : state.viewOptions.lightning?.mode ?? state.mode].effects;
 const shown = (s) => (userShown.has(s.id) ? userShown.get(s.id) : !viewHides(s.type) && !(modeHides(s.type) && state.view !== 'storm3d'));
 function clear(target) { for (const l of target.listLayers()) target.removeLayer(l.id); }
 
@@ -86,7 +86,7 @@ function loadScenario(id) {
   state.scenario = id;
   $('scenario').value = id;
   state.cloudStyle = null;
-  state.mode = sc.mode ?? 'combined'; state.profile = sc.profile ?? 'classic'; $('profile').value = state.profile;
+  state.mode = sc.mode ?? 'combined'; state.grouped = state.mode !== 'single'; state.profile = sc.profile ?? 'classic'; $('profile').value = state.profile;
   state.radii = { observation: 50, storm: null, danger: null, ...sc.radii };
   userShown.clear();
   state.view = sc.view3d ?? null; state.viewOptions = state.view ? { ...VIEW_PROFILES[state.view].options } : {}; if (sc.mode && state.view !== 'classic' && state.viewOptions.lightning) state.viewOptions.lightning = { ...state.viewOptions.lightning, mode: sc.mode };
@@ -313,7 +313,13 @@ document.addEventListener('fullscreenchange', () => { if (!document.fullscreenEl
 // --- Blitze: Darstellung und Cluster-Navigation ---
 for (const [id, m] of Object.entries(LIGHTNING_MODES)) {
   const b = el('button', { type: 'button', textContent: { single: 'Einzeln', atmosphere: 'Atmo' }[id] && small.matches ? { single: 'Einzeln', atmosphere: 'Atmo' }[id] : m.label }); b.dataset.mode = id;
-  b.onclick = () => { state.mode = id; if (state.viewOptions.lightning) state.viewOptions = { ...state.viewOptions, lightning: { ...state.viewOptions.lightning, mode: id } }; userShown.delete('clouds'); applyTime(); };
+  b.onclick = () => {
+    if (id !== 'atmosphere') state.grouped = id !== 'single'; // gilt über Ansichtswechsel hinweg
+    state.mode = id;
+    // „Einzeln“ lässt Wolken und Blitzlicht der gewählten Ansicht stehen
+    if (state.viewOptions.lightning) state.viewOptions = { ...state.viewOptions, lightning: { ...state.viewOptions.lightning, mode: id === 'single' ? VIEW_PROFILES[state.view].options.lightning.mode : id } };
+    userShown.delete('clouds'); applyTime();
+  };
   $('lightningModes').append(b);
 }
 for (const [id, text] of [['precise', 'Präzise'], ['soft', 'Weich'], ['smooth', 'Interpoliert']]) { const b = el('button', { type: 'button', textContent: text }); b.dataset.mode = id; b.onclick = () => { state.precip = id; $('precipMode').value = id; applyTime(); }; $('precipModes').append(b); }
@@ -328,6 +334,7 @@ function setView(id) {
   if (synoptic && map.getCamera().zoom > 5.4) { state.zoomBefore = map.getCamera(); map.setCamera({ zoom: 4.6, pitch: 0, bearing: 0 }); } else if (!synoptic && state.zoomBefore) { map.setCamera({ ...state.zoomBefore, pitch: VIEW_PROFILES[id].camera.pitch }); state.zoomBefore = null; }
   syncViews(); applyTime(); renderLegend(map.listLayers());
 }
+const activeMode = () => { const m = state.viewOptions.lightning?.mode ?? state.mode; return m !== 'atmosphere' && !state.grouped ? 'single' : m; };
 function syncViews() { const c = map.getCapabilities(); for (const b of viewBars) { b.set(state.view, { timeOpen: bar?.isOpen }); b.setCapabilities(c); } fxPanel.setCapabilities(c); fxQuick.setCapabilities(c); }
 
 /** Vorschaubilder: eine einzige kleine Hilfskarte, nacheinander gezeichnet und danach abgebaut. */
@@ -357,7 +364,7 @@ function syncDock() {
   if (state.view && state.view !== 'classic' && state.view !== 'storm3d' && state.view !== 'hazard') $('lightningModes').hidden = true;
   $('precipModes').hidden = !rainOnly; document.body.classList.toggle('tiles', tiles);
   document.querySelectorAll('#precipModes button').forEach((b) => { b.hidden = tiles && b.dataset.mode === 'smooth'; b.setAttribute('aria-pressed', String(b.dataset.mode === (tiles && state.precip === 'smooth' ? 'soft' : state.precip))); });
-  document.querySelectorAll('#lightningModes button').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.mode === (state.viewOptions.lightning?.mode ?? state.mode))));
+  document.querySelectorAll('#lightningModes button').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.mode === activeMode())));
   const list = has && !viewHides('lightning') ? map.getClusters() : [], chosen = map.getSelectedCluster();
   $('clusterNav').hidden = !list.length;
   $('clusterText').textContent = chosen ? `${chosen.count} Blitze · ${Math.round(chosen.distance)} km` : `${list.length} Cluster`;
