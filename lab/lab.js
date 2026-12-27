@@ -355,7 +355,7 @@ function syncDock() {
   $('lightningModes').hidden = !has; $('lightningPanel').open ||= has;
   const tiles = specs.some((s) => s.type === 'radar-tiles'), rainOnly = tiles || (state.view === 'radar' && specs.some((s) => s.type === 'precipitation'));
   if (state.view && state.view !== 'classic' && state.view !== 'storm3d' && state.view !== 'hazard') $('lightningModes').hidden = true;
-  $('precipModes').hidden = !rainOnly;
+  $('precipModes').hidden = !rainOnly; document.body.classList.toggle('tiles', tiles);
   document.querySelectorAll('#precipModes button').forEach((b) => { b.hidden = tiles && b.dataset.mode === 'smooth'; b.setAttribute('aria-pressed', String(b.dataset.mode === (tiles && state.precip === 'smooth' ? 'soft' : state.precip))); });
   document.querySelectorAll('#lightningModes button').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.mode === (state.viewOptions.lightning?.mode ?? state.mode))));
   const list = has && !viewHides('lightning') ? map.getClusters() : [], chosen = map.getSelectedCluster();

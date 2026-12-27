@@ -38,9 +38,9 @@ Die übrigen Objekte je Stilwechsel stammen von MapLibre: Eine Karte ohne PME ze
 
 | | 0.8.0 | 0.9.0 |
 |---|---|---|
-| Wolkenbild Eco, 1 / 4 / 12 Wolken | 38 / 49 / 93 ms | 38 / 49 / 93 ms |
-| Wolkenbild Mittel, 1 / 4 / 12 Wolken | 223 / 290 / 599 ms | 222 / 280 / 598 ms |
-| Wolkenbild Hoch, 1 Wolke | 444 ms | 443 ms |
+| Wolkenbild Eco, 1 / 4 / 12 Wolken | 38 / 48 / 92 ms | 38 / 49 / 93 ms |
+| Wolkenbild Mittel, 1 / 4 / 12 Wolken | 221 / 282 / 600 ms | 222 / 280 / 598 ms |
+| Wolkenbild Hoch, 1 Wolke | 442 ms | 443 ms |
 | Leere Karte ohne Wasserglanz | 194 ms | 204 ms |
 | Leere Karte mit Wasserglanz | 232 ms | 211 ms |
 | Dazu Gelände in 3D | 580 ms | **324 ms** |

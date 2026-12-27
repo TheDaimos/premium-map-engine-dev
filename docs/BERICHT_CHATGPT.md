@@ -58,7 +58,7 @@ Vier Adapter aus 0.8 sind entfallen; die Ersatzwege stehen in [ADAPTER.md](ADAPT
 | Hochgeladene Daten bei 12 Stilwechseln | 64,3 MB | 29,5 MB |
 | Bildschirmkopien je 10 Bilder, stehende Kamera | 10 | 1 |
 | Radarbild „Weich“ aufbereiten | 189 ms | 43 ms |
-| Ein Wolkenbild, Mittel | 223 ms | 222 ms |
+| Ein Wolkenbild, Mittel | 221 ms | 222 ms |
 
 Die Zeiten gelten nur im Vergleich untereinander. Ob ein Handy 30 Bilder je Sekunde schafft, zeigt erst die Gerätediagnose auf dem Gerät.
 
@@ -83,7 +83,8 @@ Die Zeiten gelten nur im Vergleich untereinander. Ob ein Handy 30 Bilder je Seku
 5. Verbotene Worker meldet MapLibre nicht. Die Anwendung braucht eine Frist; die Probekarte zeigt wie.
 6. Der eigene Code liegt knapp unter 400 kB. Weitere Funktionen brauchen zuerst eine Entscheidung über Umfang oder Grenze.
 7. Die Ersatzkarte ohne WebGL zeichnet keine Radarkacheln und sagt das.
-8. Ältere interne Bezeichner in der öffentlichen Versionsgeschichte bleiben unverändert.
+8. In einem Prüflauf brach Chromium einmal wegen Speichermangels ab. Nicht wiederholbar, Ursache offen ([Status](../DEVELOPMENT_STATUS.md)).
+9. Ältere interne Bezeichner in der öffentlichen Versionsgeschichte bleiben unverändert.
 
 ## 7. Bitte besonders prüfen
 1. Am Handy: Labor → Steuerung → Gerätediagnose → Messlauf → Bericht kopieren. Welche Stufe und Bildrate stehen da?
