@@ -20,4 +20,5 @@ with zipfile.ZipFile(own / "bundle/pme-bundle.zip") as z:
                 p = out / "t" / s["tree"] / name; p.parent.mkdir(parents=True, exist_ok=True); p.write_bytes(z.read(f"objects/{f['sha256']}"))
     data = {"schema": "pme.platform.v1", "suites": suites, "profiles": load("profiles/"), "features": read("features.json")["features"], "codes": read("codes.json")["codes"], "consumers": read("consumers.json")["consumers"], "terrain": "../fixtures/dem/"}
 (out / "platform.json").write_text(json.dumps(data, ensure_ascii=False), encoding="utf-8")
+shutil.copytree(own / "frontend", out / "frontend")
 print(f"{len(suites)} Verbünde nach {out}")

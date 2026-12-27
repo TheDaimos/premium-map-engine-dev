@@ -3,7 +3,7 @@
 Aufruf: live.py [--shots Ordner] [--keep]   (Umgebung mit homeassistant, home-assistant-frontend und playwright)
 Benutzer und Kennwort gelten nur für den Wegwerf-Ordner dieses Laufs.
 """
-import json, os, pathlib, secrets, shutil, signal, socket, subprocess, sys, tempfile, time, urllib.error, urllib.parse, urllib.request, zipfile
+import json, pathlib, re, secrets, shutil, signal, socket, subprocess, sys, tempfile, time, urllib.error, urllib.parse, urllib.request, zipfile
 from playwright.sync_api import sync_playwright
 
 ROOT = pathlib.Path(__file__).resolve().parents[2]; DOMAIN = "premium_map_engine"; failures = []; frames = []
@@ -70,6 +70,9 @@ try:
         page.locator(PANEL).get_by_role("button", name="Neue Revision").click(); dialog = page.locator(PANEL).locator("dialog"); dialog.get_by_label("Windströmung").uncheck(); snap(page, "5-revision"); dialog.get_by_role("button", name="Revision anlegen").click(); text(page, "Revision 2")
         page.locator(PANEL).get_by_role("button", name="Aktivieren").click(); dialog.get_by_text("Windströmung").wait_for(); snap(page, "6-aktivieren"); dialog.get_by_role("button", name="Aktivieren").click(); page.locator(PANEL).get_by_role("button", name="Zurückrollen").and_(page.locator("button:enabled")).wait_for(); page.wait_for_timeout(600)
         check(page.locator(PANEL).locator("dl dd").nth(1).inner_text() == "2", "Revision 2 ist aktiv, Revision 1 ist Rückfall"); page.locator(PANEL).get_by_role("button", name="Zurückrollen").click(); page.wait_for_timeout(1500); check(page.locator(PANEL).locator("dl dd").nth(1).inner_text() == "1", "Zurückgerollt auf Revision 1")
+        if "--record" in sys.argv:  # Vorschau der Verwaltung im öffentlichen Labor, aus diesem Wegwerf-System
+            demo = page.evaluate("""async()=>{const f=(r)=>{for(const n of r.querySelectorAll('*')){if(n.localName==='pme-admin-panel')return n;if(n.shadowRoot){const x=f(n.shadowRoot);if(x)return x}}};const p=f(document),o=await p.call('admin/overview'),profiles={};for(const x of o.profiles)profiles[x.id]=await p.call('admin/profile',{profile:x.id});return {'admin/overview':o,'admin/storage':await p.call('admin/storage'),'admin/export':await p.call('admin/export'),profiles,compare:await p.call('admin/compare',{a:['GR-DEV',1],b:['GR-DEV',2]})}}""")
+            assert not re.search("Prüferin|" + re.escape(str(config)), json.dumps(demo, ensure_ascii=False)); (ROOT / "lab/verwaltung.json").write_text(json.dumps(demo, ensure_ascii=False) + "\n", encoding="utf-8"); print("Vorschau aufgezeichnet")
         # Testkarte: echte Engine aus dem Versionspool
         go(page, "Laboratory"); page.locator(PANEL).get_by_role("button", name="Testkarte starten").click()
         page.wait_for_function("""()=>{const f=(r)=>{for(const n of r.querySelectorAll('*')){if(n.localName==='pme-admin-panel')return n;if(n.shadowRoot){const x=f(n.shadowRoot);if(x)return x}}};const p=f(document);window.pmePanel=p;return ['running','failed'].includes(p.state.lab?.status)}""", timeout=120000)

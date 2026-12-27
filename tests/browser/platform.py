@@ -39,6 +39,13 @@ with sync_playwright() as p:
     check(s[GR] == ["own", "module.load_failed"], f"Nicht ladbare Module: {s}"); check(s["Unbekannte Anwendung"] == ["own", "profile.unknown"], f"Unbekannte Anwendung wird benannt: {s}")
     check(page.evaluate("()=>document.documentElement.scrollWidth<=innerWidth"), "Handy: kein seitliches Verschieben")
     if "--shots" in sys.argv: page.screenshot(path=str(ROOT / "shots/plattform-handy.png"))
+    page.close(); page = b.new_page(viewport={"width": 390, "height": 844}); preview = watch(page); page.goto(lab + "verwaltung.html"); page.get_by_text("Alles in Ordnung").or_(page.get_by_text("Hinweise vorhanden")).first.wait_for(timeout=30000)
+    if "--shots" in sys.argv: page.screenshot(path=str(ROOT / "shots/verwaltung-handy.png"))
+    for part in ("modules", "pool", "profiles", "consumers", "diagnosis", "storage", "updates", "recovery", "laboratory"):
+        page.evaluate("s=>document.querySelector('pme-admin-panel').go(s)", part); page.wait_for_timeout(150)
+    page.get_by_role("button", name="Testkarte starten").click(); page.wait_for_function("()=>['running','failed'].includes(document.querySelector('pme-admin-panel').state.lab?.status)", timeout=90000)
+    check(page.evaluate("()=>document.querySelector('pme-admin-panel').state.lab.status") == "running" and not preview, f"Vorschau der Verwaltung mit echter Testkarte: {preview[:2]}")
+    page.goto(lab + "verwaltung.html?sprache=en"); page.get_by_text("Everything is fine").or_(page.get_by_text("There are notices")).first.wait_for(timeout=30000); check(True, "Verwaltung auf Englisch")
     check(not [e for e in errors if "ERR_" not in e], f"Keine unbehandelten Fehler: {errors[:4]}")
     b.close()
 print(f"\n{len(failures)} Fehler"); sys.exit(1 if failures else 0)
