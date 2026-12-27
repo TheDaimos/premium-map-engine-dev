@@ -1,4 +1,4 @@
-# Leistung und Rechenbudgets · 0.9.1-dev
+# Leistung und Rechenbudgets · 0.9.2-dev
 
 **Messumgebung:** Cloud-Rechner, 2 Kerne, **keine Grafikkarte** (Software-WebGL, llvmpipe), Chromium per Playwright, 1100×750. Die Zeichenzeiten taugen nur zum Vergleich untereinander. Auf echten Geräten liegt keine Messung vor; Christian hat 0.9.0 auf seinem Android-Smartphone als vollständig flüssig beurteilt (Sichtprüfung, ohne Messwerte).
 
@@ -83,6 +83,9 @@ Die übrigen Objekte je Stilwechsel stammen von MapLibre: Eine Karte ohne PME ze
 **Zusatzbilder durch atmosphärische Blitze** in 40 s bei stehender Wolke, Eco, auf diesem langsamen Rechner: keine 0, gering 32, mäßig 45, hoch 60, sehr hoch 84. Auf schneller Hardware entstehen je Impuls mehr Bilder, weil er dann flüssiger gezeichnet wird.
 
 **Grafikspeicher** (berechnet): bei bewegter Kamera zwei weitere Bilder in Wolkenauflösung und eine Tiefe, bei Blitzen zwei halbe. Handy 390×700, Stufe Mittel: rund 4 MB.
+
+## Himmel (0.9.2)
+Gerechnet wird der Sternstand nur bei neuer Zeit oder neuem Ort. Gezeichnet wird er nur, wenn Himmel im Bild ist (ab etwa 72 Grad Neigung). Funkeln löst höchstens neun Kartenbilder je Sekunde aus, in Stufe „Eco“ vier; während einer Sternschnuppe läuft die Karte bis rund zwei Sekunden mit voller Bildrate. In „Gefahrenlage“, bei „Bewegung reduzieren“ und bei verborgener Karte entfällt das. **Akku, Wärme und Bildrate auf echten Geräten sind nicht gemessen.**
 
 ## Messen auf dem eigenen Gerät
 Labor → Steuerung → **Gerätediagnose** → „Messlauf starten“, danach „Bericht kopieren“. Der Bericht nennt Bildrate, Bildabstand, Rechenzeit, Stufe, bestellten Grafikspeicher, Grafikeinheit und Browser, aber keinen Standort.

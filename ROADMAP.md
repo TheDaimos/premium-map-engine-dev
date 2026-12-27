@@ -24,8 +24,21 @@
 | PME-019 | Qualität, Performance, Gerätediagnose | IMPLEMENTED | Messung auf echten Geräten |
 | PME-020 | Gelände in 3D | REVIEW | DGM200 im Labor eingebunden und von Christian positiv beurteilt; Anwendungen liefern eigene Höhen |
 | PME-022 | Atmosphärische und Ereignisblitze | REVIEW | Sichtprüfung am Gerät; Aktivitätsstufe aus einer echten Anwendung |
+| PME-023 | Celestial Engine: Sonne, Mond, Finsternis, Planeten, Sterne, Sternschnuppen | REVIEW | Christians Abnahme; Messwerte vom Gerät |
 | PME-021 | Gewässer-Anwendung Weser, Hunte, Elbe | TODO | eigener Auftrag; amtliche Zuordnung Warngebiet → Uferlinie |
 | PME-FUTURE-001 | Earth 3D | FUTURE | |
+
+## Celestial Engine 0.9.2 (27.12.2026)
+| Paket | Status | Offen |
+|---|---|---|
+| Sonne, Mond, Mondfinsternis mit Christians Mondbildern | REVIEW | Abnahme |
+| Sterne, Sternbilder, Planeten, Milchstraße | REVIEW | Abnahme |
+| Sternschnuppen in vier Stärken | REVIEW | Abnahme |
+| Eigenes Modul, Herkunft je Angabe | REVIEW | |
+| Gefahrenlage standardmäßig ohne Himmel | REVIEW | Sichtprüfung |
+| Leistung | IMPLEMENTED | Akku, Wärme, Bildrate auf echten Geräten |
+
+**Nach der Abnahme:** 0.10 DEV, Integrationspilot mit GewitterRadar auf VM109, nur mit eigenem Auftrag. Status TODO.
 
 ## Auftrag „Atmospheric & Lightning Refinement“ 0.9.1 (27.12.2026)
 | Paket | Status | Offen |
@@ -35,7 +48,7 @@
 | Atmosphärische Blitze, dynamische Intensität | REVIEW | echte Aktivitätswerte einer Anwendung |
 | Ereignisblitze, Erdblitz bei unbekanntem Typ | REVIEW | echte Ereignisse; Entscheidung über die Vorgabe je Anwendung |
 | Gemeinsames Licht, Gelände, Wasser | REVIEW | Christians Urteil |
-| Einstellungen, Labor Z01–Z14 mit Gewitterreglern | REVIEW | |
+| Einstellungen, Labor Z01–Z11 mit Gewitterreglern | REVIEW | |
 | Leistung | IMPLEMENTED | Messlauf auf echten Geräten |
 
 ## Auftrag „Real Weather, Performance & Integration Readiness“ 0.9 (27.12.2026)

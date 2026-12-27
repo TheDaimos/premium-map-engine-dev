@@ -25,6 +25,8 @@ Christian Köhler ist Schöpfer und Projektgründer. Sprache der Doku: Deutsch.
 - Kein Lichteffekt ohne Lieferung: Ereignisblitze nur zu gelieferten Ereignissen mit Ort, atmosphärische Blitze nur bei gelieferter, gültiger Gewitteraktivität und nur in gelieferten Wolken. Historie leuchtet nur im gekennzeichneten Wiedergabemodus.
 - Atmosphärische Blitze sind Illustration: keine Wirkung auf Zählung, Cluster, Gefahr, Warnungen, Historie oder Einschlagorte; sie sind im Bild als Illustration benannt.
 - Der Blitztyp kommt nur aus der Quelle. Ein Erdblitz bei unbekanntem Typ ist abschaltbare Illustration (Vorgabe an, D-45) und entsteht nie bei „Wolke“ als Quellenangabe.
+- Himmel (`src/celestial/`): Stand von Sonne, Mond, Planeten und Sternen ist Berechnung; Funkeln, Sternschnuppen, Größen und Höhen im Bild sind Illustration. Nichts davon ist eine Messung, nichts beeinflusst Wetterdaten oder Warnungen. In „Gefahrenlage“ bleibt er standardmäßig aus (D-53).
+- Messung, Berechnung und Illustration sind immer unterscheidbar (`CELESTIAL_BASIS`, `semantics`).
 - Simulationsdaten sind dauerhaft sichtbar gekennzeichnet.
 
 ## Öffentliches Repository

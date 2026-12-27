@@ -146,3 +146,9 @@ Wunsch von Christian. `moonImages: { silver, blood }` nimmt Bilder der Anwendung
 
 ## D-51 · Dämmerung ohne Lichtsprung (27.12.2026)
 Zwischen 3 und 9 Grad unter dem Horizont mischte „Automatisch“ Abendlicht und Nachtlicht samt ihrer Richtungen. Stehen Sonne und Mond gegenüber, ergab das eine helle Lampe von oben, und die Wolke leuchtete auf. Jetzt verlischt das Sonnenlicht bis 5 Grad unter dem Horizont, danach kommt das Mondlicht aus seiner Richtung. Das Abendrot bleibt beim echten Sonnenort.
+
+## D-52 · Celestial Engine, eigene Version 0.9.2 (27.12.2026)
+Sonne, Mond, Sterne und Sternschnuppen kamen erst nach dem Auftrag 0.9.1 hinzu. Christian hat dafür **0.9.2** festgelegt; die Empfehlung der Zweitbewertung, alles unter 0.9.1 zu führen, ist damit überholt. 0.9.1 endet mit Commit `c479c83` (D-45, D-46). Der Himmel wird innerhalb der PME als eigenständige Celestial Engine geführt: Berechnung (`ephemeris.js`, `planets.js`, `star-field.js`), Auswahl je Ansicht (`index.js`) und Zeichnung (`renderer.js`) sind getrennt. Sie kennt nur Zeit, Ort, Lichtstil, Ansicht und Schalter. Die Szene liest weiter ein gemeinsames Licht aus `core/lighting.js`. Beim Umbau blieb das Bild gleich: sechs Himmelsansichten, größte Abweichung 3 von 255.
+
+## D-53 · Gefahrenlage ohne Himmel (27.12.2026)
+Vorschlag von Claude, von der Zweitbewertung bestätigt und von Christian beauftragt. `celestial: 'auto'` lässt den Himmel in „Gefahrenlage“ leer, damit nichts von Warnungen ablenkt; `'on'` zeigt ihn überall, `'off'` nirgends. Entfernt ist nichts: Beim Wechsel in eine andere Ansicht ist alles wieder da. Himmelsverlauf, Dunst und Licht auf Wolken und Gelände bleiben in jeder Ansicht gleich.

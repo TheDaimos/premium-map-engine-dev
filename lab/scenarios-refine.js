@@ -1,4 +1,4 @@
-// Prüfszenarien Z01–Z14 der Ausbaustufe 0.9.1. ALLE Wetterdaten, Aktivitätsstufen, Blitze und Zuordnungen sind erfunden.
+// Prüfszenarien Z01–Z14 der Ausbaustufen 0.9.1 (Z01–Z11) und 0.9.2 (Z12–Z14). ALLE Wetterdaten, Aktivitätsstufen, Blitze und Zuordnungen sind erfunden.
 import { featureCollection, feature } from '../src/core/geo.js';
 import { NOW, precipLayer, cloudLayer, lightningLayer, field } from './scenarios.js';
 import { events } from './scenarios-cinema.js';

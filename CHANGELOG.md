@@ -1,5 +1,22 @@
 # Änderungen
 
+## 0.9.2-dev – 2026-12-27
+
+Wünsche von Christian nach dem Auftrag 0.9.1. Vorgänger: 0.9.1-dev, Commit `c479c83`. Wolken, Blitze, Cluster und Wetterdaten sind gegenüber 0.9.1 unverändert.
+
+**Celestial Engine** (neu, D-52)
+- Der Himmel ist ein eigener Teil der PME: `src/celestial/`, ohne Zugriff auf Wetterdaten. `getSky()` nennt Stand, Grund für einen leeren Himmel und zu jeder Angabe „berechnet“ oder „illustrativ“
+- In der Ansicht „Gefahrenlage“ ist der Himmel standardmäßig aus; Schalter „Himmel“: automatisch, in jeder Ansicht, aus (D-53)
+
+**Sonne, Mond und Sterne** (neu, D-47 bis D-50)
+- Mond aus Christians Hi-Res-Bildern: Silbermond mit berechneter Phase, Blutmond bei echten Mondfinsternissen samt Teilphasen (D-50); Szenario Z14
+- Sternschnuppen in vier Stärken mit langem Schweif und nachleuchtender Spur, mit den echten Tagen großer Ströme, Milchstraße, helle Planeten; Szenario Z13
+- Echter Sternenhimmel mit Sternbildern und deutschen Namen, funkelnd, nahe dem Horizont stärker; Schalter „Sternenhimmel“ (aus, Sterne, Sterne und Sternbilder)
+- Echte Himmelsrichtung und Mondphase zur betrachteten Zeit, Wolken und Gelände verdecken sie; `moonAt`, `getSky()`, dritter Wert in `setLighting`
+- Behoben: Wolken leuchteten kurz nach Sonnenuntergang auf (D-51)
+- Labor: Knopf ☀/☾ dreht die Karte hin und zurück, Szenario Z12; Neigung bis 85 Grad
+- Labor: lädt eine neue Version beim Öffnen selbst und zeigt ihren Zeitpunkt oben
+
 ## 0.9.1-dev – 2026-12-27
 
 Auftrag „Atmospheric & Lightning Refinement“. Rückfallstand: 0.9.0-dev, Commit `aacf178`. Anlass: Christians erste Prüfung auf seinem Android-Smartphone.
@@ -24,19 +41,10 @@ Auftrag „Atmospheric & Lightning Refinement“. Rückfallstand: 0.9.0-dev, Com
 - Behoben: Ereignis ohne Ort konnte den Effekt abbrechen
 - Meldet der WeatherRouter „cloud“, entsteht kein Erdblitz
 
-**Sonne, Mond und Sterne** (neu, D-47, D-48, D-49)
-- Mond aus Christians Hi-Res-Bildern: Silbermond mit berechneter Phase, Blutmond bei echten Mondfinsternissen samt Teilphasen (D-50); Szenario Z14
-- Sternschnuppen in vier Stärken mit langem Schweif und nachleuchtender Spur, mit den echten Tagen großer Ströme, Milchstraße, helle Planeten; Szenario Z13
-- Echter Sternenhimmel mit Sternbildern und deutschen Namen, funkelnd, nahe dem Horizont stärker; Schalter „Sternenhimmel“ (aus, Sterne, Sterne und Sternbilder)
-- Echte Himmelsrichtung und Mondphase zur betrachteten Zeit, Wolken und Gelände verdecken sie; `moonAt`, `getSky()`, dritter Wert in `setLighting`
-- Behoben: Wolken leuchteten kurz nach Sonnenuntergang auf (D-51)
-- Labor: Knopf ☀/☾ dreht die Karte hin und zurück, Szenario Z12; Neigung bis 85 Grad
-- Labor: lädt eine neue Version beim Öffnen selbst und zeigt ihren Zeitpunkt oben
-
 **Bedienung und Adapter**
 - Sechs neue Schalter, unabhängig voneinander; sie überstehen Ansicht, Stil und neue Daten
 - `strikesFromHomeAssistant`, `activity` in `fromGewitterRadar`, `lightningOptions`, `readActivity`
-- Labor: Szenarien Z01–Z14; Regler „Gewitterstärke“ und „Gemeldete Blitze“ unter ✦ und in der Steuerung
+- Labor: Szenarien Z01–Z11; Regler „Gewitterstärke“ und „Gemeldete Blitze“ unter ✦ und in der Steuerung
 
 **Weitere Korrekturen**
 - Behoben: Stilwechsel mit 3D-Gelände konnte einen MapLibre-Fehler auslösen, wenn gerade ein Blitz leuchtete

@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Bilder und Filme des Himmels (D-45 bis D-50) nach docs/bilder/<Version>/. Aufruf: python3 scripts/gallery-sky.py [--only TEXT] [--videos]"""
+"""Bilder und Filme des Himmels (D-47 bis D-53) nach docs/bilder/<Version>/. Aufruf: python3 scripts/gallery-sky.py [--only TEXT] [--videos]"""
 import argparse, base64, io, json, pathlib, re, subprocess, sys
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parents[1] / "tests/browser"))
 from PIL import Image, ImageDraw, ImageFont
@@ -14,7 +14,7 @@ HOOK = "(()=>{const r=Math.random.bind(Math),n=performance.now.bind(performance)
 CALM = "()=>{const d=pmeLab.map.getDiagnostics().layers.clouds;return pmeLab.map.map.loaded()&&(!d||d.pending===0&&d.refined>=d.refineTarget)}"
 SNAP = "()=>new Promise(r=>{const m=pmeLab.map.map;m.once('render',()=>r(m.getCanvas().toDataURL('image/jpeg',0.94)));m.triggerRepaint()})"
 def note(name, text, scenario, size):
-    p = OUT / "index.json"; meta = json.loads(p.read_text()); meta[name] = {"text": text, "version": VERSION, "scenario": scenario, "theme": "mitternacht", "quality": None, "mode": None, "size": f"{size[0]}×{size[1]}", "dpr": size[2]}; p.write_text(json.dumps(dict(sorted(meta.items())), ensure_ascii=False, indent=1))
+    p = OUT / "index.json"; meta = json.loads(p.read_text()) if p.exists() else {}; meta[name] = {"text": text, "version": VERSION, "scenario": scenario, "theme": "mitternacht", "quality": None, "mode": None, "size": f"{size[0]}×{size[1]}", "dpr": size[2]}; p.write_text(json.dumps(dict(sorted(meta.items())), ensure_ascii=False, indent=1))
 def save(im, name): f = OUT / f"{name}.jpg"; f.parent.mkdir(parents=True, exist_ok=True); im.convert("RGB").save(f, quality=90); print(name, im.size, flush=True)
 def lab(b, scenario, size, still=True, full=True, quality="medium"):
     c = b.new_context(viewport={"width": size[0], "height": size[1]}, device_scale_factor=size[2]); c.add_init_script(HOOK); pg = c.new_page(); pg.goto(f"{url}?{'still=1&' if still else ''}embed=1&quality={quality}&scenario={scenario}"); pg.wait_for_selector("body[data-ready]", timeout=90000)
@@ -60,21 +60,26 @@ with sync_playwright() as p:
         pg = lab(b, "z13", (412, 700, 2), still=False, quality="eco"); pg.wait_for_timeout(3000); T = pg.evaluate("performance.now()"); cells = []
         for title, kind, dt in (("schwach und schnell", .2, .14), ("normal", .6, .30), ("hell", .9, .42), ("Feuerkugel", .98, .5), ("nachleuchtende Spur", .98, 1.5)): im, T = meteor(pg, kind, T, dt); cells.append((title, im.crop((170, 0, 824, 480))))
         save(titled(cells), "himmel/08-sternschnuppen"); note("himmel/08-sternschnuppen", "Sternschnuppen in vier Stärken und eine nachleuchtende Spur, Perseidennacht", "Z13", (412, 700, 2)); pg.context.close()
-    for name, text, sc, js in [("geraete/03-handy-gewitterregler", "Handy: Regler für Gewitterstärke und gemeldete Blitze", "z11", "#fxOpen"), ("geraete/04-handy-mond", "Handy: Knopf ☾ dreht die Karte zum Mond", "z12", None)]:
+    for name, text, sc, js in [("geraete/03-handy-gewitterregler", "Handy: Regler für Gewitterstärke und gemeldete Blitze", "z11", "#fxOpen"), ("geraete/01-handy-mond", "Handy: Knopf ☾ dreht die Karte zum Mond", "z12", None)]:
         if not want(name): continue
         pg = lab(b, sc, P, full=False)
         if js: pg.click(js); pg.wait_for_timeout(800)
         else: pg.wait_for_function(CALM, timeout=180000); pg.wait_for_timeout(1500)
         save(Image.open(io.BytesIO(pg.screenshot(timeout=180000))), name); note(name, text, sc.upper(), P); pg.context.close()
-    if args.videos and want("filme/06"):
+    if want("vergleich/01"):
+        pg = lab(b, "z12", (800, 520, 1)); cells = []
+        for title, view, mode in (("Storm 3D: Himmel sichtbar", "storm3d", "auto"), ("Gefahrenlage: Himmel standardmäßig aus", "hazard", "auto")):
+            pg.evaluate("v=>{pmeLab.setView(v)}", view); at(pg, "2026-01-28T19:00:00Z", 156, 83); cells.append((title, canvas(pg)))
+        save(titled(cells), "vergleich/01-gefahrenlage"); note("vergleich/01-gefahrenlage", "Dieselbe Nacht: links Storm 3D, rechts Gefahrenlage ohne Sonne, Mond und Sterne", "Z12", (800, 520, 1)); pg.context.close()
+    if args.videos and want("filme/01"):
         pg = lab(b, "z14", (960, 540, 1), quality="eco")
         def run():
             for i in range(112):
                 m = 15 * 60 + 2 + i * 2; pg.evaluate("([t,b])=>{const c=pmeLab.map.getCamera(),at=c.center,l=pmeLab.astro;pmeLab.map.setLighting('auto',l.sunAt(t,at),l.moonAt(t,at),{time:t,lngLat:at});const k=pmeLab.map.getSky().moon;if(k)pmeLab.map.map.jumpTo({bearing:k.azimuthDeg+6,pitch:84})}", [int(1861833600000 + m * 60000), 0]); im = canvas(pg); d = ImageDraw.Draw(im); d.text((im.width - 170, 14), f"{int(m // 60):02d}:{int(m % 60):02d} UTC", font=font(22), fill="#e6c077")
                 if i > 2: yield mark(im)  # die ersten Bilder tragen noch das vorige Licht
-        encode("filme/06-mondfinsternis", run(), 12); note("filme/06-mondfinsternis", "Totale Mondfinsternis am 31.12.2028 im Zeitraffer: Erdschatten, Blutmond, Rückkehr des Silbermonds", "Z14", (960, 540, 1)); pg.context.close()
-    if args.videos and want("filme/07"):
+        encode("filme/01-mondfinsternis", run(), 12); note("filme/01-mondfinsternis", "Totale Mondfinsternis am 31.12.2028 im Zeitraffer: Erdschatten, Blutmond, Rückkehr des Silbermonds", "Z14", (960, 540, 1)); pg.context.close()
+    if args.videos and want("filme/02"):
         pg = lab(b, "z13", (800, 500, 1), still=False, quality="eco"); pg.evaluate("()=>{Object.assign(pmeLab.state.fx,{motion:'static',terrain:false,atmosphere:false});pmeLab.applyLook();pmeLab.applyTime()}"); pg.wait_for_timeout(6000); T = pg.evaluate("performance.now()") + 60000; pg.evaluate("t=>{window.__q=null;window.__f=t}", T)
         def run():
             for i in range(20 * 24): pg.evaluate("t=>{window.__f=t}", T + i * 1000 / 20); yield mark(canvas(pg))
-        encode("filme/07-sternschnuppennacht", run(), 20); note("filme/07-sternschnuppennacht", "Perseidennacht in Echtzeit: funkelnde Sterne und Sternschnuppen verschiedener Stärke", "Z13", (800, 500, 1)); pg.context.close()
+        encode("filme/02-sternschnuppennacht", run(), 20); note("filme/02-sternschnuppennacht", "Perseidennacht in Echtzeit: funkelnde Sterne und Sternschnuppen verschiedener Stärke", "Z13", (800, 500, 1)); pg.context.close()

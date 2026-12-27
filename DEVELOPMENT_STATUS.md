@@ -1,26 +1,29 @@
-# Entwicklungsstand · 0.9.1-dev · 27.12.2026
+# Entwicklungsstand · 0.9.2-dev · 27.12.2026
 
-Status je Arbeitspaket: [ROADMAP.md](ROADMAP.md) · Nachweis je Punkt: [docs/ABNAHME_0.9.1.md](docs/ABNAHME_0.9.1.md). Nichts ist ACCEPTED, auch 0.8 und 0.9.0 nicht. Rückfallstand: 0.9.0-dev, Commit `aacf17887504b100752effc5fb3c9ac2d3db44df`.
+Status je Arbeitspaket: [ROADMAP.md](ROADMAP.md) · Nachweis je Punkt: [docs/ABNAHME_0.9.2.md](docs/ABNAHME_0.9.2.md), für 0.9.1 [docs/ABNAHME_0.9.1.md](docs/ABNAHME_0.9.1.md). Nichts ist ACCEPTED, auch 0.8 bis 0.9.1 nicht. Rückfallstand: 0.9.0-dev, Commit `aacf17887504b100752effc5fb3c9ac2d3db44df`.
 
 ## Durchgeführte Geräteprüfung
 | Wer, wann | Stand | Gerät | Ergebnis | Nicht erfasst |
 |---|---|---|---|---|
 | Christian Köhler, 27.12.2026, Videoaufnahme gemeinsam mit ChatGPT ausgewertet | 0.9.0-dev | sein Android-Smartphone | vollständig flüssig, keine Einschränkung; positiv: Wolkenkörper, Kamera, Beleuchtung, Wolkenblitze, DGM200, Lichtstimmungen. **Befund:** Wolken bei Kamerabewegung teilweise krisselig | Modell, Browser, Qualitätsstufe, Bildrate, Wärme, Akku |
 | Christian Köhler, 27.12.2026, 15:46 | 0.9.1-dev | sein Smartphone | Krisseln und Flimmern „fast verschwunden“, deutlich besser. Restliches Flimmern: Ursache gefunden, siehe D-46 | Messwerte, Szenario, Browser |
-| Christian Köhler, 27.12.2026, 16:38 bis 18:37 | 0.9.1-dev mit Himmel, bis Commit `ef4887f` | sein Smartphone | „Läuft alles sehr gut“; Gesamtstand: „Sehr sehr gut, ich denke das können wir so lassen.“ Keine formelle Abnahme | Messwerte, Browserversion |
+| Christian Köhler, 27.12.2026, 16:38 bis 18:37 | heutiges 0.9.2-dev, bis Commit `ef4887f` | sein Smartphone | „Läuft alles sehr gut“; Gesamtstand: „Sehr sehr gut, ich denke das können wir so lassen.“ Keine formelle Abnahme | Messwerte, Browserversion |
 
 Das ist eine Sichtprüfung, keine Messung und keine Abnahme. Claude kennt das Video nicht, nur die Beschreibung im Auftrag. Auch die weiteren Rückmeldungen sind Eindrücke ohne Messwerte.
+
+**Zweitbewertung durch ChatGPT, 27.12.2026:** Bericht, Abnahmematrix, ausgewählte Bilder und 13 grüne Prüfreihen angesehen; technisch und visuell positiv. Das ist keine Abnahme und keine Geräteprüfung.
 
 ## Geprüft (Cloud-Umgebung, Software-WebGL, Offline-Grundkarte, erfundene Wetterdaten)
 | Prüfung | Umfang | Ergebnis |
 |---|---|---|
-| `node --test tests/unit/*.test.mjs` | Fachsperren, Cluster, Wolken, Licht, Synoptik, Zeit, Adapter gegen Antworten des WeatherRouter 1.0.7, Bildübernahme, Aktivität, Ereignisse, Schalter | 119/119 |
+| `node --test tests/unit/*.test.mjs` | Fachsperren, Cluster, Wolken, Licht, Synoptik, Zeit, Adapter gegen Antworten des WeatherRouter 1.0.7, Bildübernahme, Aktivität, Ereignisse, Schalter | 122/122 |
 | `node tests/parity/run.mjs --ref …` | direkter Vergleich mit dem GewitterRadar-Original | 19 Fälle, 120 Schritte, 0 Abweichungen |
 | `node --test tests/parity/golden.test.mjs` | aufgezeichnete Referenz, unverändert | 19/19 |
 | `node tests/contract/ausschluss.mjs …` | DWD/OPERA-Vorrang gegen GewitterRadar | 1.572.864 Bildpunkte, 0 Abweichungen |
 | `tests/browser/smoke.py` | 15 Fenstergrößen, 88 Szenarien, 10 Stile, Bedienung | 0 Fehler |
 | `tests/browser/engine.py`, `nextgen.py`, `cinematic.py` | alle Prüfungen aus 0.6 bis 0.8 | 0 Fehler |
 | `tests/browser/refine.py` | Wolkenruhe, atmosphärische Blitze in echter Zeit, Ereignisse genau einmal, Verankerung am Ort, Schalter, Kontextverlust, reduzierte Bewegung | 0 Fehler |
+| `tests/browser/celestial.py` | Himmelsstand, Finsternis, Sterne, Sternschnuppen, Gefahrenlage, Schalter, Stilwechsel | 0 Fehler |
 | `tests/browser/real.py` | Radar, Verlauf, Warnungen, Ganglinie, Datenqualität, Gerätediagnose | 0 Fehler |
 | `tests/browser/embed.py` | Shadow DOM, strenge CSP, drei Karten, Umhängen, Abbau, ohne Worker, Handygröße | 0 Fehler |
 | `tests/browser/images.py` | kein Symbol und keine Zahl ohne Bild nach Zoom-, Zeit- und Stilwechseln | 0 Fehler |

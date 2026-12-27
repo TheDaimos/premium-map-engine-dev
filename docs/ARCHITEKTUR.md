@@ -74,7 +74,18 @@ Beim Lichtwechsel bleibt der alte Körper stehen, bis der neue fertig ist.
 
 ## Licht, Gelände, Wasser
 - `core/lighting.js` liefert **einen** Zustand (Richtung, Farben, Himmel, Dunst, Schleier) mit Herkunft `caller` oder `style`. Zwischen den Stimmungen wird nach Sonnenhöhe stetig überblendet.
-- `layers/horizon.js` zeichnet Himmel und Dunst aus derselben Formel, unter allen Wetterdaten.
+- `layers/horizon.js` zeichnet Himmelsverlauf und Dunst aus derselben Formel, unter allen Wetterdaten.
+
+**Celestial Engine** (`src/celestial/`, seit 0.9.2)
+| Datei | Aufgabe |
+|---|---|
+| `index.js` | einzige Schnittstelle: Schalter, Regel je Ansicht, Bild für den Zeichner, Auskunft mit Herkunft |
+| `ephemeris.js`, `planets.js` | Berechnung von Sonne, Mond, Finsternis, Planeten |
+| `bodies.js`, `star-field.js`, `star-data.js` | Ort im Bild: gestauchte Höhen, verkleinerte Sternbilder |
+| `meteors.js` | Sternschnuppen: echte Ströme, erfundene Bahnen |
+| `renderer.js`, `star-layer.js` | Zeichnung, eingebettet in die Horizontebene |
+
+Eingaben sind nur Zeit, Ort, Lichtstil, Ansicht, Schalter und auf Wunsch Mondbilder. Die Engine liest keine Wetterdaten und schreibt nichts zurück. Das Licht der Szene bleibt in `core/lighting.js`; es gilt auch bei leerem Himmel.
 - `layers/water.js` liest die eben gezeichnete Grundkarte und legt Spiegelung nur auf deren Wasserfarbe. Bei stehender Kamera wird das Ergebnis einmal gerechnet und danach kopiert.
 - **Gelände:** MapLibre `raster-dem` mit `setTerrain`. Flächen, Linien und Raster legt MapLibre selbst auf das Gelände. Eigene Ebenen fragen die Höhe ab (`groundZ`): Cluster, Blitze, Bodenpunkte, Wolkengebiet. Die Aura nimmt die Höhe des Standorts. Jede eigene Ebene zwischen Kartenebenen kostet bei Gelände einen weiteren Texturensatz; deshalb liegen sie gebündelt.
 

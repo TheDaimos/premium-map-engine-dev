@@ -1,0 +1,122 @@
+{
+ "filme/01-mondfinsternis": {
+  "text": "Totale Mondfinsternis am 31.12.2028 im Zeitraffer: Erdschatten, Blutmond, Rückkehr des Silbermonds",
+  "version": "0.9.2-dev",
+  "scenario": "Z14",
+  "theme": "mitternacht",
+  "quality": null,
+  "mode": null,
+  "size": "960×540",
+  "dpr": 1
+ },
+ "filme/02-sternschnuppennacht": {
+  "text": "Perseidennacht in Echtzeit: funkelnde Sterne und Sternschnuppen verschiedener Stärke",
+  "version": "0.9.2-dev",
+  "scenario": "Z13",
+  "theme": "mitternacht",
+  "quality": null,
+  "mode": null,
+  "size": "800×500",
+  "dpr": 1
+ },
+ "geraete/01-handy-mond": {
+  "text": "Handy: Knopf ☾ dreht die Karte zum Mond",
+  "version": "0.9.2-dev",
+  "scenario": "Z12",
+  "theme": "mitternacht",
+  "quality": null,
+  "mode": null,
+  "size": "412×860",
+  "dpr": 2
+ },
+ "himmel/01-sonne-mittag": {
+  "text": "Wintersonne am Mittag, Lichtbahn auf dem Wasser",
+  "version": "0.9.2-dev",
+  "scenario": "Z12",
+  "theme": "mitternacht",
+  "quality": null,
+  "mode": null,
+  "size": "1600×900",
+  "dpr": 1
+ },
+ "himmel/02-sonnenuntergang": {
+  "text": "Untergehende Sonne hinter einer Gewitterwolke",
+  "version": "0.9.2-dev",
+  "scenario": "Z12",
+  "theme": "mitternacht",
+  "quality": null,
+  "mode": null,
+  "size": "1600×900",
+  "dpr": 1
+ },
+ "himmel/03-silbermond": {
+  "text": "Silbermond mit berechneter Phase, Orion und Hase; Mondbild von Christian Köhler",
+  "version": "0.9.2-dev",
+  "scenario": "Z12",
+  "theme": "mitternacht",
+  "quality": null,
+  "mode": null,
+  "size": "1600×900",
+  "dpr": 1
+ },
+ "himmel/04-grosser-baer": {
+  "text": "Großer Bär mit dem Großen Wagen im Nordosten",
+  "version": "0.9.2-dev",
+  "scenario": "Z12",
+  "theme": "mitternacht",
+  "quality": null,
+  "mode": null,
+  "size": "1600×900",
+  "dpr": 1
+ },
+ "himmel/05-jupiter": {
+  "text": "Jupiter in den Zwillingen, am echten Platz",
+  "version": "0.9.2-dev",
+  "scenario": "Z12",
+  "theme": "mitternacht",
+  "quality": null,
+  "mode": null,
+  "size": "1600×900",
+  "dpr": 1
+ },
+ "himmel/06-milchstrasse": {
+  "text": "Mondlose Augustnacht: Milchstraße, Adler, Schütze",
+  "version": "0.9.2-dev",
+  "scenario": "Z13",
+  "theme": "mitternacht",
+  "quality": null,
+  "mode": null,
+  "size": "1600×900",
+  "dpr": 1
+ },
+ "himmel/07-mondfinsternis": {
+  "text": "Totale Mondfinsternis am 31.12.2028 in sechs Schritten, vom Silbermond zum Blutmond und zurück; Mondbilder von Christian Köhler",
+  "version": "0.9.2-dev",
+  "scenario": "Z14",
+  "theme": "mitternacht",
+  "quality": null,
+  "mode": null,
+  "size": "460×620",
+  "dpr": 2
+ },
+ "himmel/08-sternschnuppen": {
+  "text": "Sternschnuppen in vier Stärken und eine nachleuchtende Spur, Perseidennacht",
+  "version": "0.9.2-dev",
+  "scenario": "Z13",
+  "theme": "mitternacht",
+  "quality": null,
+  "mode": null,
+  "size": "412×700",
+  "dpr": 2
+ },
+ "vergleich/01-gefahrenlage": {
+  "text": "Dieselbe Nacht: links Storm 3D, rechts Gefahrenlage ohne Sonne, Mond und Sterne",
+  "version": "0.9.2-dev",
+  "scenario": "Z12",
+  "theme": "mitternacht",
+  "quality": null,
+  "mode": null,
+  "size": "800×520",
+  "dpr": 1
+ }
+}
