@@ -38,7 +38,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        suite: [smoke, engine, visual, nextgen, cinematic, refine, celestial, real, embed, images, platform]
+        suite: [smoke, engine, visual, nextgen, cinematic, refine, celestial, real, embed, images, plattform]
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
