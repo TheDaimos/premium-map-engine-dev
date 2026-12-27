@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
-"""Kosten 0.7 gegen 0.8 bei gleicher Szene, Kamera, Auflösung und Schrittvorgabe. ACHTUNG: Software-WebGL ohne Grafikkarte –
-nur zum Vergleich untereinander, keine Aussage über echte Geräte. Aufruf: python3 tests/bench/vergleich.py ORDNER_0.7.0"""
+"""Kosten 0.8 gegen 0.9 bei gleicher Szene, Kamera, Auflösung und Schrittvorgabe. ACHTUNG: Software-WebGL ohne Grafikkarte –
+nur zum Vergleich untereinander, keine Aussage über echte Geräte. Aufruf: python3 tests/bench/vergleich.py ORDNER_0.8.0"""
 import functools, http.server, json, pathlib, sys, threading
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parents[1] / "browser"))
 from playwright.sync_api import sync_playwright
@@ -16,13 +16,13 @@ with sync_playwright() as p:
     b = p.chromium.launch(args=ARGS)
     def lab(base, q, size=(1100, 750), extra="still=1&"):
         pg = b.new_page(viewport={"width": size[0], "height": size[1]}); pg.goto(f"{base}?{extra}embed=1&theme=horizont&scenario=calm"); pg.wait_for_selector("body[data-ready]", timeout=90000); pg.evaluate(f"window.Q='{q}';0"); return pg
-    for name, base in (("0.7.0-dev", f"http://127.0.0.1:{old.server_port}/lab/"), ("0.8.0-dev", url)):
+    for name, base in (("0.8.0-dev", f"http://127.0.0.1:{old.server_port}/lab/"), ("0.9.0-dev", url)):
         for q in STUFEN:
             for n in ((1, 4, 12) if q in ("eco", "medium") else (1,)):
                 pg = lab(base, q); pg.evaluate(SETUP, n); pg.wait_for_timeout(900); pg.wait_for_function(READY, timeout=120000); d = pg.evaluate("pmeLab.map.getDiagnostics().layers.clouds")
                 out["wolkenbild_ms"].append({"version": name, "stufe": q, "wolken": n, "puffer": f"{d['width']}×{d['height']}", "schritte": d["steps"], **pg.evaluate(MS)}); print(out["wolkenbild_ms"][-1], flush=True); pg.close()
         pg = lab(base, "eco"); pg.evaluate("pmeLab.map.removeLayer(pmeLab.map.listLayers()[0].id);pmeLab.map.setCamera({center:[8.4,53.6],zoom:7,pitch:62},{animate:false})"); pg.wait_for_timeout(2500)
-        cases = {"leere Karte": "0"} if name.startswith("0.7") else {"leere Karte, ohne Wasserglanz": "pmeLab.map.setScene({water:0})", "leere Karte mit Wasserglanz": "pmeLab.map.setScene({water:0.85})", "zusätzlich Gelände in 3D": "pmeLab.map.setScene({terrain:true})"}
+        cases = {"leere Karte, ohne Wasserglanz": "pmeLab.map.setScene({water:0})", "leere Karte mit Wasserglanz": "pmeLab.map.setScene({water:0.85})", "zusätzlich Gelände in 3D": "pmeLab.map.setScene({terrain:true})"}
         for label, js in cases.items(): pg.evaluate(js + ";0"); pg.wait_for_timeout(3500); out["kartenbild_ms"][f"{name} · {label}"] = pg.evaluate(FRAME); print(label, out["kartenbild_ms"][f"{name} · {label}"], flush=True)
         pg.close()
     for q in ("eco", "auto"): # Dauerlast der Bewegung auf kleiner Karte, danach angehalten

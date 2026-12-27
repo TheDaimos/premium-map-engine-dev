@@ -1,0 +1,202 @@
+{
+ "wolkenbild_ms": [
+  {
+   "version": "0.7.0-dev",
+   "stufe": "eco",
+   "wolken": 1,
+   "puffer": "440×261",
+   "schritte": 30,
+   "median": 18,
+   "p95": 24
+  },
+  {
+   "version": "0.7.0-dev",
+   "stufe": "eco",
+   "wolken": 4,
+   "puffer": "440×261",
+   "schritte": 30,
+   "median": 24,
+   "p95": 28
+  },
+  {
+   "version": "0.7.0-dev",
+   "stufe": "eco",
+   "wolken": 12,
+   "puffer": "440×261",
+   "schritte": 30,
+   "median": 44,
+   "p95": 46
+  },
+  {
+   "version": "0.7.0-dev",
+   "stufe": "low",
+   "wolken": 1,
+   "puffer": "605×359",
+   "schritte": 42,
+   "median": 47,
+   "p95": 51
+  },
+  {
+   "version": "0.7.0-dev",
+   "stufe": "medium",
+   "wolken": 1,
+   "puffer": "880×522",
+   "schritte": 64,
+   "median": 132,
+   "p95": 140
+  },
+  {
+   "version": "0.7.0-dev",
+   "stufe": "medium",
+   "wolken": 4,
+   "puffer": "880×522",
+   "schritte": 64,
+   "median": 175,
+   "p95": 178
+  },
+  {
+   "version": "0.7.0-dev",
+   "stufe": "medium",
+   "wolken": 12,
+   "puffer": "880×522",
+   "schritte": 64,
+   "median": 364,
+   "p95": 382
+  },
+  {
+   "version": "0.7.0-dev",
+   "stufe": "high",
+   "wolken": 1,
+   "puffer": "1100×652",
+   "schritte": 92,
+   "median": 274,
+   "p95": 289
+  },
+  {
+   "version": "0.7.0-dev",
+   "stufe": "ultra",
+   "wolken": 1,
+   "puffer": "1100×652",
+   "schritte": 132,
+   "median": 318,
+   "p95": 321
+  },
+  {
+   "version": "0.8.0-dev",
+   "stufe": "eco",
+   "wolken": 1,
+   "puffer": "440×261",
+   "schritte": 26,
+   "median": 38,
+   "p95": 42
+  },
+  {
+   "version": "0.8.0-dev",
+   "stufe": "eco",
+   "wolken": 4,
+   "puffer": "440×261",
+   "schritte": 26,
+   "median": 48,
+   "p95": 55
+  },
+  {
+   "version": "0.8.0-dev",
+   "stufe": "eco",
+   "wolken": 12,
+   "puffer": "440×261",
+   "schritte": 26,
+   "median": 91,
+   "p95": 93
+  },
+  {
+   "version": "0.8.0-dev",
+   "stufe": "low",
+   "wolken": 1,
+   "puffer": "605×359",
+   "schritte": 35,
+   "median": 87,
+   "p95": 92
+  },
+  {
+   "version": "0.8.0-dev",
+   "stufe": "medium",
+   "wolken": 1,
+   "puffer": "880×522",
+   "schritte": 50,
+   "median": 222,
+   "p95": 244
+  },
+  {
+   "version": "0.8.0-dev",
+   "stufe": "medium",
+   "wolken": 4,
+   "puffer": "880×522",
+   "schritte": 50,
+   "median": 281,
+   "p95": 284
+  },
+  {
+   "version": "0.8.0-dev",
+   "stufe": "medium",
+   "wolken": 12,
+   "puffer": "880×522",
+   "schritte": 50,
+   "median": 600,
+   "p95": 615
+  },
+  {
+   "version": "0.8.0-dev",
+   "stufe": "high",
+   "wolken": 1,
+   "puffer": "1100×652",
+   "schritte": 70,
+   "median": 444,
+   "p95": 465
+  },
+  {
+   "version": "0.8.0-dev",
+   "stufe": "ultra",
+   "wolken": 1,
+   "puffer": "1100×652",
+   "schritte": 100,
+   "median": 538,
+   "p95": 543
+  }
+ ],
+ "kartenbild_ms": {
+  "0.7.0-dev · leere Karte": {
+   "median": 171,
+   "p95": 174
+  },
+  "0.8.0-dev · leere Karte, ohne Wasserglanz": {
+   "median": 210,
+   "p95": 224
+  },
+  "0.8.0-dev · leere Karte mit Wasserglanz": {
+   "median": 247,
+   "p95": 254
+  },
+  "0.8.0-dev · zusätzlich Gelände in 3D": {
+   "median": 583,
+   "p95": 591
+  }
+ },
+ "bewegung": [
+  {
+   "vorgabe": "eco",
+   "karte": "480×360",
+   "stufe": "eco",
+   "ms_je_wolkenbild": 17,
+   "schritte_je_s": 5.8,
+   "bilder_angehalten_3s": 0
+  },
+  {
+   "vorgabe": "auto",
+   "karte": "480×360",
+   "stufe": "eco",
+   "ms_je_wolkenbild": 17,
+   "schritte_je_s": 5.9,
+   "bilder_angehalten_3s": 0
+  }
+ ]
+}
