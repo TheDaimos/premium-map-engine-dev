@@ -116,6 +116,7 @@ body.full header,body.full #panel,body.full #timeline,body.full #viewsBottom{dis
 #fxQuick[hidden]{display:none}
 #fxOpen[aria-expanded=true]{border-color:var(--gold);color:#f0d08c}
 #fxPanel{margin-top:8px}
+.storm-control{padding-bottom:10px;margin-bottom:10px;border-bottom:1px solid #d9b76a40}.storm-title{margin:0 0 6px;color:var(--gold);font-weight:600;font-size:13px}
 #perfBody h4{margin:12px 0 4px;color:var(--gold);font-size:12px}#perfBody dl{display:grid;grid-template-columns:1fr auto;gap:3px 12px;margin:0;font-size:12px}#perfBody dt{color:#a9bbcf}#perfBody dd{margin:0;text-align:right;overflow-wrap:anywhere;max-width:170px;font-variant-numeric:tabular-nums}#perfBody dd.none{color:#8fa4bd;font-style:italic}#perfBody button{margin-top:8px}#perfBody textarea{width:100%;margin-top:6px;font:11px/1.35 ui-monospace,monospace;background:#0b1828;color:#dfe6ee;border:1px solid #24405f;border-radius:8px}
 #series{position:absolute;z-index:4;left:calc(10px + var(--sl));right:calc(64px + var(--sr));bottom:46px;max-width:620px;max-height:62%;overflow:auto;padding:10px 14px 12px;border:1px solid #d9b76a55;border-radius:14px;background:#07121ff5;box-shadow:0 14px 44px #000a}
 #series[hidden]{display:none}#seriesClose{float:right;width:34px;height:34px;padding:0;margin:-3px -6px 0 8px}

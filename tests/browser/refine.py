@@ -33,6 +33,12 @@ with sync_playwright() as p:
     check(keep > 0.7, f"CLD9-02: Wolke bleibt in Bewegung scharf ({keep:.2f} der Feinzeichnung; 0.9.0: 0,64)")
     js("pmeLab.map.map.fire('moveend')"); rest(page); check(rms(frame(cams[-1], False), refs[-1]) < 0.01, "CLD9-03: nach dem Anhalten exakt dasselbe Bild wie ohne Bewegung, kein Nachbild")
     n = js("pmeLab.map.getDiagnostics().layers.clouds.marches"); page.wait_for_timeout(1500); check(js("pmeLab.map.getDiagnostics().layers.clouds.marches") == n, "CLD9-03: danach keine weitere Rechenarbeit")
+    # Stehende Karte, lebende Wolke: Die Feinzeichnung folgt der Wolke, sie flimmert nicht.
+    js("pmeLab.map.updateLayer('clouds',{options:{motion:'calm'}})"); page.wait_for_timeout(5000)
+    live = js("()=>new Promise(r=>{const m=pmeLab.map.map,o=[];let u=-1;const S=()=>pmeLab.map.getDiagnostics().layers.clouds,g=()=>{const s=S();if(s.updates!==u){u=s.updates;o.push(m.getCanvas().toDataURL('image/png'))}if(o.length>=8){m.off('render',g);r(o)}};m.on('render',g);setTimeout(()=>{m.off('render',g);r(o)},45000)})")
+    run = [Image.open(io.BytesIO(base64.b64decode(x.split(",")[1]))).convert("RGB") for x in live]
+    noise = [rms(fine(a), fine(b)) for a, b in zip(run, run[1:])]; mean = sum(noise) / max(1, len(noise))
+    check(len(run) == 8 and 0 < mean < 0.45, f"CLD9-04: stehende Karte, bewegte Wolke: Feinzeichnung ruhig ({mean:.2f} je Bild)")
     check(errors == [], f"CLD9: keine Fehler {errors[:2]}"); page.close()
 
     # ATM9 in echter Zeit
@@ -61,13 +67,26 @@ with sync_playwright() as p:
     # EVT9 in echter Zeit: eintreffende Ereignisse, jedes genau einmal
     page, errors = open_lab(b, url, "embed=1&quality=low&scenario=z06", viewport={"width": 760, "height": 480}); js = page.evaluate
     page.wait_for_function(f"{FX}.effect.shown>=3", timeout=90000); e = page.wait_for_function(f"(()=>{{const e={FX}.effect;return e.kind==='cg'&&e}})()", timeout=30000).json_value()
-    check(e["illustrative"] and e["source"] == "event" and e["atmospheric"] == 0, "EVT9-06: unbekannter Typ zeichnet auf Wunsch einen Erdblitz, geführt als Illustration")
+    check(e["illustrative"] and e["source"] == "event" and e["atmospheric"] == 0, "EVT9-06: unbekannter Typ zeichnet einen Erdblitz, geführt als Illustration")
     js("pmeLab.stopStream();0"); page.wait_for_timeout(9000); n, count = js(FX + ".effect.shown"), js("pmeLab.map.getLightningCounts().delivered")
     for _ in range(3): js("pmeLab.applyTime();0"); page.wait_for_timeout(1500)
     js("pmeLab.setTheme('platin');0"); page.wait_for_timeout(4000); page.wait_for_function("()=>pmeLab.map.ready", timeout=60000)
     after = js(FX + ".effect"); check(n <= count and after["shown"] == 0 and after["pending"] == 0, f"EVT9-07: {count} Ereignisse, höchstens {n} Impulse; Wiederlieferung und Stilwechsel lösen nichts erneut aus")
-    js("pmeLab.loadScenario('z01');0"); page.wait_for_timeout(800); check(js("pmeLab.state.fx.groundUnknown") is False, "SET9-04: Vorgabe eines Szenarios endet mit ihm")
+    js("pmeLab.loadScenario('z01');0"); page.wait_for_timeout(800); check(js("pmeLab.state.fx.groundUnknown") is False, "SET9-04: Szenario darf den Erdblitz ohne Typ abschalten")
+    js("pmeLab.loadScenario('z02');0"); page.wait_for_timeout(800); check(js("pmeLab.state.fx.groundUnknown") is True, "SET9-04: Vorgabe eines Szenarios endet mit ihm")
     check(errors == [], f"EVT9: keine Fehler {errors[:2]}"); page.close()
+
+    # Gewitterregler des Labors
+    storm = lambda key, v: js("([k,v])=>{const e=document.querySelector(`#stormQuick [data-storm=${k}]`);e.value=v;e.dispatchEvent(new Event('change'))}", [key, v])
+    page, errors = open_lab(b, url, "embed=1&quality=low&scenario=wind", viewport={"width": 400, "height": 760}); js = page.evaluate
+    page.click("#fxOpen"); check(page.locator("#stormQuick select").count() == 2 and page.locator("#stormQuick select").first.is_visible(), "LAB9-01: Gewitterstärke steht am Handy oben unter dem Effektknopf")
+    storm("level", "extreme"); page.wait_for_function("()=>pmeLab.state.scenario==='z11'&&pmeLab.map.ready", timeout=60000)
+    page.wait_for_function(f"{FX}?.activity?.level===1", timeout=60000); check(js("[...document.querySelectorAll('[data-storm=level]')].every(e=>e.value==='extreme')"), "LAB9-02: Ohne Gewitterwolke öffnet sich das freie Gewitter; Stufe gilt sofort, beide Bedienfelder stimmen überein")
+    storm("level", "none"); storm("rate", "0"); page.wait_for_timeout(900); fx = js(FX); check(fx["activity"]["level"] == 0 and js("pmeLab.map.getLightningCounts().delivered") == 0, "LAB9-03: keine Aktivität und keine Ereignisse bleiben auch aus")
+    storm("rate", "60"); page.wait_for_timeout(6500); n = js("pmeLab.map.getLightningCounts().delivered"); check(3 <= n <= 9, f"LAB9-04: 60 je Minute liefern laufend erfundene Ereignisse ({n} nach 6,5 s)")
+    page.wait_for_function(f"(()=>{{const e={FX}.effect;return e.kind==='cg'&&e.illustrative}})()", timeout=60000); check(True, "LAB9-05: Erdblitz zum gemeldeten Ort ist Vorgabe und als Illustration geführt")
+    js("pmeLab.loadScenario('z03');0"); page.wait_for_timeout(700); check(js("pmeLab.state.storm") == {"level": "", "rate": ""} and js(FX + ".activity.level") == 0.75, "LAB9-06: Ein anderes Szenario zeigt wieder seine eigenen Vorgaben")
+    check(errors == [], f"LAB9: keine Fehler {errors[:2]}"); page.close()
 
     # Verankerung: Der Kanal trifft den gelieferten Ort am Boden, bei jeder Kamera
     page, errors = open_lab(b, url, "still=1&embed=1&quality=low&scenario=z01&flash=0.09", viewport={"width": 900, "height": 560}); js = page.evaluate; rest(page, 800)

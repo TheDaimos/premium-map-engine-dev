@@ -4,6 +4,7 @@ import { SCENARIOS as BASE_SCENARIOS, REFERENCE, NOW, TIMES } from './scenarios.
 import { NEXT_SCENARIOS, synopticMachine } from './scenarios-next.js';
 import { CINEMA_SCENARIOS } from './scenarios-cinema.js';
 import { REFINE_SCENARIOS } from './scenarios-refine.js';
+import { createStormControl, makeStrike, trim } from './storm-control.js';
 import { createDiagnosis } from './diagnosis.js';
 import { ROUTER_SCENARIOS, seriesFor } from './scenarios-router.js';
 const SCENARIOS = { ...BASE_SCENARIOS, ...NEXT_SCENARIOS, ...CINEMA_SCENARIOS, ...ROUTER_SCENARIOS, ...REFINE_SCENARIOS };
@@ -92,11 +93,45 @@ function borrow(sc) {
 function startStream(sc) {
   clearInterval(streaming); state.stream = null;
   if (!sc.stream || params.has('still')) return;
-  const spec = specs.find((s) => s.type === 'lightning'), list = [], source = spec.at; let i = 0;
+  const list = []; let i = 0;
   state.stream = list;
-  spec.at = (m) => { const own = source(m); return { ...own, features: [...own.features, ...list] }; };
   streaming = setInterval(() => { if (document.hidden) return; list.push(sc.stream.make(i++)); if (list.length > 60) list.shift(); applyTime(); }, sc.stream.every);
 }
+/** Gewitterregler: überschreibt nur die erfundenen Labordaten der Blitzebene, nie die Bibliothek. */
+const stormAreas = () => {
+  const s = specs.find((x) => x.type === 'clouds'); if (!s || !shown(s)) return [];
+  return s.at(minutesAt(), state.run).areas.filter((a) => ['storm', 'showers', 'front'].includes(a.style ?? s.options.style));
+};
+function setStorm(patch) {
+  const next = { ...state.storm, ...patch };
+  if ((next.level || next.rate) && !(stormAreas().length && specs.some((s) => s.type === 'lightning' && shown(s)))) loadScenario('z11'); // hier gibt es keine Gewitterwolke
+  state.storm = { ...state.storm, ...patch };
+  const wants = { flashes: true, ...(patch.level && patch.level !== 'none' ? { atmosphere: true } : {}), ...(Number(patch.rate) ? { events: true } : {}) };
+  if (Object.keys(wants).length > 1) Object.assign(state.fx, wants);
+  runStorm(); applyTime(); syncViews();
+  fxPanel.set(state.fx); fxQuick.set(state.fx);
+}
+function runStorm() {
+  const { level, rate } = state.storm, spec = specs.find((s) => s.type === 'lightning'), sc = SCENARIOS[state.scenario];
+  stormPanel.set(state.storm); stormQuick.set(state.storm);
+  if (!spec) return;
+  spec.plain ??= spec.at;
+  if (rate === '') startStream(sc);
+  else {
+    clearInterval(streaming); state.stream = [];
+    if (Number(rate) && !params.has('still')) {
+      const list = state.stream; let i = 0;
+      const drop = () => { const areas = stormAreas(); if (!areas.length) return; list.push(makeStrike(areas, i++, NOW + minutesAt() * 60000 - 1000)); trim(list); };
+      drop(); streaming = setInterval(() => { if (!document.hidden) { drop(); applyTime(); } }, 60000 / Number(rate));
+    }
+  }
+  const { plain } = spec, { stream } = state;
+  spec.at = (m) => {
+    const own = plain(m), features = rate !== '' ? stream : stream ? [...own.features, ...stream] : own.features;
+    return { ...own, features: [...features], ...(level ? { activity: { time: NOW + m * 60000, source: 'Simulation', level } } : {}) };
+  };
+}
+
 /** Ruhige Kamerafahrt; jede eigene Bedienung beendet sie. */
 function startFlight(sc) {
   clearTimeout(flying);
@@ -124,7 +159,7 @@ function loadScenario(id) {
   timeline.live();
   if (sc.start !== undefined) timeline.seekTime(NOW + sc.start * 60000);
   shots?.cancel(); clear(map); if (mapB) clear(mapB);
-  specs = sc.layers(geo); startStream(sc);
+  specs = sc.layers(geo); state.storm = { level: '', rate: '', ...sc.storm }; runStorm();
   fill(map, state.precip); if (mapB) fill(mapB, $('compareMode').value);
   $('scenarioText').textContent = sc.text; showSeries(sc.series ?? null);
   const cloud = specs.find((s) => s.type === 'clouds');
@@ -408,6 +443,7 @@ $('stage').addEventListener('keydown', (e) => { if (e.key === 'n') stepCluster(1
 for (const [id, p] of Object.entries(RESOLUTION_PROFILES)) $('profile').append(el('option', { value: id, textContent: p.label }));
 $('profile').onchange = () => { state.profile = $('profile').value; applyTime(); };
 // Ein Schalterblock, zweimal gezeigt: in der Steuerung und als Kurzwahl über der Karte
+const stormPanel = createStormControl({ root: $('stormPanel'), onChange: setStorm }), stormQuick = createStormControl({ root: $('stormQuick'), onChange: setStorm });
 const onFx = (value, key) => { state.fx = value; delete borrowed[key]; // eigene Wahl gilt weiter
   fxPanel.set(value); fxQuick.set(value); applyLook(); applyTime(); };
 const fxPanel = createEffectsPanel({ root: $('fxPanel'), value: state.fx, onChange: onFx }), fxQuick = createEffectsPanel({ root: $('fxQuick'), value: state.fx, onChange: onFx });

@@ -43,6 +43,7 @@
     </details>
     <details open><summary>Darstellung &amp; Effekte</summary>
       <label>Wolkenart <select id="cloudStyle"></select></label>
+      <div id="stormPanel"></div>
       <div id="fxPanel"></div>
     </details>
     <details open><summary>Wetterebenen</summary><ul id="layers"></ul>
@@ -79,7 +80,7 @@
       <button id="tilt" aria-label="2D oder 3D" title="2D / 3D">3D</button>
       <button id="fxOpen" aria-label="Effekte" title="Effekte" aria-expanded="false" aria-controls="fxQuick">✦</button>
     </div>
-    <div id="fxQuick" hidden></div>
+    <div id="fxQuick" hidden><div id="stormQuick"></div></div>
     <div id="dock">
       <div id="clusterNav" hidden><button id="clusterPrev" aria-label="Vorheriger Cluster">‹</button><button id="clusterText" aria-live="polite">Cluster</button><button id="clusterNext" aria-label="Nächster Cluster">›</button></div>
       <div id="precipModes" class="seg" role="group" aria-label="Darstellung des Niederschlags" hidden></div>
