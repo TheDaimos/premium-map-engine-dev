@@ -27,11 +27,26 @@ export function fromGewitterRadar(input) {
   });
   return {
     ...(home ? { reference: home } : {}), ...(input.radii ? { radii: { ...input.radii, ...(input.aura !== undefined ? { aura: input.aura } : {}) } } : {}),
-    layers: [{ id: 'lightning', ...layerSpec('lightning', featureCollection(features), { title: 'Blitze', source: input.source ?? 'Anwendung', semantics: semanticsOf(input, 'observation'), quality: input.quality, validAt: input.now }, {
+    layers: [{ id: 'lightning', ...layerSpec('lightning', { ...featureCollection(features), ...(input.activity ? { activity: input.activity } : {}) }, { title: 'Blitze', source: input.source ?? 'Anwendung', semantics: semanticsOf(input, 'observation'), quality: input.quality, validAt: input.now }, {
       now: input.now, profile: input.profile ?? 'classic', mode: input.mode ?? 'cluster', grouped: input.grouped ?? input.mode !== 'single', phase: input.simulated ? 'simulation' : input.replay ? 'replay' : 'live',
     }) }],
     rejected,
   };
+}
+
+/**
+ * Blitzereignisse aus Zuständen von Home Assistant (geo_location der Blitzortung oder gleich gebaute). Die Anwendung übergibt hass.states; hier wird nichts abgerufen.
+ * Entfernung und Richtung aus den Attributen gelten für den HA-Standort und bleiben deshalb unbeachtet. Sensoren ohne Ort ergeben kein Ereignis.
+ */
+export function strikesFromHomeAssistant(states, { match = /^geo_location\.lightning_strike/ } = {}) {
+  const strikes = [], rejected = [];
+  for (const [id, s] of Object.entries(states ?? {})) {
+    if (!match.test(id)) continue;
+    const a = s.attributes ?? {}, time = Date.parse(a.publication_date ?? s.last_changed ?? s.last_updated ?? '');
+    if (finite(a.latitude) === null || finite(a.longitude) === null || !Number.isFinite(time)) { rejected.push({ what: `Blitz ${id}`, reason: 'Ort oder Zeit fehlt' }); continue; }
+    strikes.push({ id, lat: a.latitude, lon: a.longitude, firstSeen: time });
+  }
+  return { strikes, rejected };
 }
 
 /** Weather Station: Antworten des WeatherRouter und eigene Daten; layers = fertige eigene Ebenen. */

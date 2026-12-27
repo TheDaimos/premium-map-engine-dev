@@ -9,6 +9,7 @@ import { createMarkerLayer } from '../lightning/marker-layer.js';
 import { pinLift } from '../lightning/cluster-renderer.js';
 import { glyphOf, SHAPES } from '../lightning/strike-renderer.js';
 import { strikeType } from '../lightning/strike-effects.js';
+import { readActivity } from '../lightning/storm-activity.js';
 
 export const LIGHTNING_COLORS = Object.freeze({ fresh: CLUSTER_COLORS.active, older: CLUSTER_COLORS.older, danger: CLUSTER_COLORS.danger, extreme: CLUSTER_COLORS.extreme });
 export const FRESH_MINUTES = ACTIVE_MINUTES;
@@ -37,11 +38,17 @@ export function prepareStrikes(fc, { now = Date.now() } = {}) {
 const TINTS = { fresh: [0.66, 0.66, 1], danger: [1, 0.42, 0.5] };
 const seedOf = (text) => [...String(text)].reduce((a, c) => (Math.imul(a, 31) + c.charCodeAt(0)) | 0, 7) >>> 0;
 
-export function effectStrikes(prepared) {
-  return prepared.features.filter((f) => f.properties.fresh === 1)
+const placed = (f) => f.geometry?.type === 'Point' && Array.isArray(f.geometry.coordinates) && f.geometry.coordinates.slice(0, 2).every(Number.isFinite);
+
+/** Lichteffekte gelieferter Ereignisse. Ohne Ort entsteht nichts; sketch = Erdblitz als Illustration bei unbekanntem Typ. */
+export function effectStrikes(prepared, { sketch = false } = {}) {
+  return prepared.features.filter((f) => f.properties.fresh === 1 && placed(f))
     .sort((a, b) => a.properties.age - b.properties.age)
-    .map((f) => { const id = String(f.properties.id ?? f.geometry.coordinates.join()); const p = f.properties; return { id, lngLat: f.geometry.coordinates, type: strikeType(p), ...(p.cloudId !== undefined ? { cloudId: p.cloudId } : {}), ...(Array.isArray(p.cloudIds) ? { cloudIds: p.cloudIds } : {}), ...(Array.isArray(p.to) ? { to: p.to } : {}), ...(p.ground === false || Array.isArray(p.ground) ? { ground: p.ground } : {}), color: f.properties.danger ? TINTS.danger : TINTS.fresh, seed: seedOf(id) }; });
+    .map((f) => { const p = f.properties, where = f.geometry.coordinates.slice(0, 2).map((v) => v.toFixed(5)).join(), key = `${where}@${new Date(p.time).getTime()}`, id = String(p.id ?? key); return { id, key, ...(sketch ? { sketch } : {}), lngLat: f.geometry.coordinates, type: strikeType(p), ...(p.cloudId !== undefined ? { cloudId: p.cloudId } : {}), ...(Array.isArray(p.cloudIds) ? { cloudIds: p.cloudIds } : {}), ...(Array.isArray(p.to) ? { to: p.to } : {}), ...(p.ground === false || Array.isArray(p.ground) ? { ground: p.ground } : {}), color: f.properties.danger ? TINTS.danger : TINTS.fresh, seed: seedOf(id) }; });
 }
+
+/** Helligkeit eines Effekts: 0 … 1,4, Vorgabe 1. */
+export const strengthOf = (v) => (Number.isFinite(v) ? Math.min(1.4, Math.max(0, v)) : 1);
 
 /** Live nur nahe der echten Uhrzeit; Historie blitzt nur im Wiedergabemodus. */
 export const effectsAllowed = ({ phase = 'live', now }, wallClock = Date.now()) => phase === 'replay' || phase === 'simulation' || Math.abs(wallClock - new Date(now ?? wallClock).getTime()) <= 2 * 60000;
@@ -65,10 +72,19 @@ export const lightningLayer = {
     marker.setLight(ctx.dark === false); marker.setPins(opts.pins === true);
 
     const located = () => locate(read.strikes, reference(), String(reference()) !== homeOf(source, reference()));
+    // Atmosphärische Blitze: nur mit gelieferter, gültiger Aktivität; dieselben Zeitregeln wie bei Ereignissen
+    let known = null, told = '';
+    const active = () => { const now = nowOf(), key = `${now}`; if (known?.source !== source?.activity || told !== key) { known = { source: source?.activity, ...readActivity(source?.activity, { now }) }; told = key; } return known; };
+    const air = () => {
+      if (!mode().effects || opts.effects === false || opts.atmosphere === false || !effectsAllowed({ phase: opts.phase, now: nowOf() })) return null;
+      const state = active();
+      return state.level > 0 ? { activity: state, strength: strengthOf(opts.atmosphereStrength), dynamic: opts.dynamicActivity !== false } : null;
+    };
     const effect = createBoltLayer(map, `${id}-fx`, () => {
       if (!mode().effects || opts.effects === false || !effectsAllowed({ phase: opts.phase, now: nowOf() })) return [];
-      return effectStrikes(prepareStrikes({ features: source?.features ?? [] }, { now: nowOf() }));
-    }, { phase: () => opts.effectPhase, loop: opts.effectLoop === true, soft: () => opts.damped === true });
+      if (opts.events === false) return [];
+      return effectStrikes(prepareStrikes({ features: source?.features ?? [] }, { now: nowOf() }), { sketch: opts.groundUnknown === true });
+    }, { air, events: () => ({ strength: strengthOf(opts.eventStrength), ground: opts.groundLight !== false }), phase: () => opts.effectPhase, loop: opts.effectLoop === true, soft: () => opts.damped === true });
 
     const clusterPoints = () => featureCollection(view.clusters.map((c) => ({ type: 'Feature', geometry: { type: 'Point', coordinates: [c.lon, c.lat] }, properties: { scale: c.size / 64 } })));
     function pick(point) {
@@ -126,7 +142,7 @@ export const lightningLayer = {
         return true;
       },
       counts: () => ({ delivered: source?.features?.length ?? 0, invalid: read.invalid, duplicates: read.duplicates, clustered: view.clusters.reduce((n, c) => n + c.count, 0), individual: view.items.length }),
-      stats: () => ({ ...marker.stats(), effectRunning: effect.running, effect: effect.state, zoom }),
+      stats: () => ({ ...marker.stats(), effectRunning: effect.running, effect: effect.state, activity: { level: active().level, reason: active().reason }, zoom }),
     };
     refresh(); effect.refresh();
 

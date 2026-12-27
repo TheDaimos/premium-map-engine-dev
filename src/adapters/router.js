@@ -41,11 +41,11 @@ export const warningsFromRouter = guarded('Warnungen', (answer, { now, history =
   return { rejected, status: answer.spatial_filter?.official_warning_status ?? null, layers: [layer('warnings', 'warnings', featureCollection(features), { title: 'Amtliche Warnungen', source: answer.attribution, semantics: 'official_warning', quality: answer.source_stale ? 'stale' : answer.map_complete === false || rejected.length ? 'partial' : 'ok', validAt: answer.last_success_at }, { now, showExpired: history })] };
 });
 
-/** weather.lightning.observed.events. „Wolke“ oder „Boden oder unbestimmt“ ist kein PME-Blitztyp. */
+/** weather.lightning.observed.events. „Wolke“ oder „Boden oder unbestimmt“ ist kein PME-Blitztyp; „Wolke“ schließt aber einen Einschlag am Boden aus (ground: false). */
 export const lightningFromRouter = guarded('Blitze', (payload, o) => {
   need(Array.isArray(payload?.events), why(payload));
   return fromGewitterRadar({ source: payload.events[0]?.provenance?.attribution ?? 'WeatherRouter', quality: payload.time_normalization_error ? 'partial' : 'ok', ...o,
-    strikes: payload.events.filter((e) => /lightning/.test(e.event_type)).map((e) => ({ id: e.id, lat: e.latitude, lon: e.longitude, firstSeen: Date.parse(e.observed_at), distance: e.distance_km })) });
+    strikes: payload.events.filter((e) => /lightning/.test(e.event_type)).map((e) => ({ id: e.id, lat: e.latitude, lon: e.longitude, firstSeen: Date.parse(e.observed_at), distance: e.distance_km, ...(e.lightning_type === 'cloud' ? { ground: false } : {}) })) });
 });
 
 /** Router: Knotenwerte, Zeile 0 = Süden. nodes: Ausdehnung über die Knoten statt über die Zellränder. */

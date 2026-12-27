@@ -1,6 +1,7 @@
 // Himmelsspiegelung und Sonnenglanz nur dort, wo die Grundkarte Wasser gezeichnet hat.
 // GRAFIK: kein Seegang, kein Wind, kein Pegel.
 import { customLayer, flatState, SCREEN_VS, viewRay } from '../fx/gl.js';
+import { getFlash } from '../fx/storm-bus.js';
 
 const FS = `#version 300 es
 precision highp float; uniform mat4 u_inv; uniform vec3 u_top, u_low, u_glow, u_sun, u_light, u_water; uniform vec4 u_at; uniform vec2 u_mix; uniform float u_strength; uniform sampler2D u_screen; in vec2 v; out vec4 o;
@@ -21,6 +22,18 @@ void main(){
   float k=u_strength*mask; o=vec4((sky*f+u_light*spec)*k,f*k);
 }`;
 
+// Blitz auf dem Wasser: Lichtbahn zur Lichtquelle und schwacher Schein. Nur während eines Impulses gerechnet.
+const BOLT = `#version 300 es
+precision highp float; uniform mat4 u_inv; uniform vec4 u_lamp, u_at; uniform vec3 u_water, u_tint; uniform vec2 u_mix; uniform float u_i; uniform sampler2D u_screen; in vec2 v; out vec4 o;
+${FS.slice(FS.indexOf('float h(vec2 p)'), FS.indexOf('void main()'))}
+void main(){
+  vec4 a=u_inv*vec4(v,-1.0,1.0), b=u_inv*vec4(v,1.0,1.0); vec3 p=a.xyz/a.w, d=normalize(b.xyz/b.w-p); if(d.z>=-0.002) discard;
+  float mask=1.0-smoothstep(0.015,0.100,length(texelFetch(u_screen,ivec2(gl_FragCoord.xy),0).rgb-u_water)); if(mask<=0.0) discard;
+  vec2 g=(p-d*(p.z/d.z)).xy, s=mix(slope(u_at.xy+g*u_mix.y*26.0),slope(u_at.zw+g*u_mix.y*52.0),u_mix.x)*0.11/(1.0+length(g)*0.55);
+  vec3 m=normalize(vec3(s,1.0)), l=u_lamp.xyz-vec3(g,0.0); float q=length(l), t=max(0.0,dot(reflect(d,m),l/q)), h=max(u_lamp.z,1e-3), near_=1.0/(1.0+dot(l.xy,l.xy)/(h*h*5.0));
+  float k=(pow(t,26.0)*0.55+pow(t,5.0)*0.10+0.05)*near_*u_lamp.w*u_i*mask; o=vec4(mix(u_tint,vec3(1.0),0.25)*k,0.0);
+}`;
+
 const COPY = `#version 300 es
 precision highp float; uniform sampler2D u_image; out vec4 o; void main(){ o=texelFetch(u_image,ivec2(gl_FragCoord.xy),0); }`;
 
@@ -30,41 +43,59 @@ export function createWater(map, look, { before }) {
   let key = '', stored = false, stamp = 0, changed = 0;
   const onData = () => { stamp++; changed = performance.now(); };
   map.on('data', onData);
+  const waves = (z, at) => { const level = Math.floor(z), cell = (n) => { const k = (26 * 512 * 2 ** n) / 900; return [(at.x * k) % 4096, (at.y * k) % 4096]; }; return [[...cell(level), ...cell(level + 1)], [z - level, 2 ** (level - z)]]; };
+  function shine(gl, res, args, { lamp, intensity, color }) {
+    const ray = viewRay(map, args), l = look();
+    if (!ray) return;
+    res.bolt ??= res.pool.program(SCREEN_VS, BOLT);
+    const { p, u } = res.bolt, k = 900 / (512 * 2 ** ray.zoom), [at, mix] = waves(ray.zoom, ray.at);
+    gl.useProgram(p); gl.bindTexture(gl.TEXTURE_2D, res.screen); gl.uniform1i(u.u_screen, 0);
+    gl.uniform4fv(u.u_at, at); gl.uniform2fv(u.u_mix, mix); gl.uniformMatrix4fv(u.u_inv, false, ray.inverse);
+    gl.uniform4f(u.u_lamp, (lamp.x - ray.at.x) / k, (lamp.y - ray.at.y) / k, lamp.z / k, lamp.power);
+    gl.uniform3fv(u.u_water, l.water); gl.uniform3fv(u.u_tint, color ?? [0.7, 0.72, 1]); gl.uniform1f(u.u_i, intensity * power());
+    gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_COLOR); gl.drawArrays(gl.TRIANGLES, 0, 3); gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA);
+  }
+
+  function paint(gl, res, args) {
+    const { width, height } = map.getCanvas(), l = look(), strength = power(), u = res.main.u;
+    const now = [...args.defaultProjectionData.mainMatrix, width, height, strength, stamp, l.top, l.low, l.glow, l.dir, l.sun, l.water].join();
+    const still = now === key && performance.now() - changed > 400 && map.areTilesLoaded();
+    flatState(gl); gl.bindVertexArray(null); gl.activeTexture(gl.TEXTURE0);
+    if (res.size !== `${width}|${height}`) {
+      for (const t of [res.screen, res.result]) {
+        gl.bindTexture(gl.TEXTURE_2D, t); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA8, width, height, 0, gl.RGBA, gl.UNSIGNED_BYTE, null);
+        for (const k of [gl.TEXTURE_MIN_FILTER, gl.TEXTURE_MAG_FILTER]) gl.texParameteri(gl.TEXTURE_2D, k, gl.NEAREST);
+        for (const k of [gl.TEXTURE_WRAP_S, gl.TEXTURE_WRAP_T]) gl.texParameteri(gl.TEXTURE_2D, k, gl.CLAMP_TO_EDGE);
+      }
+      res.size = `${width}|${height}`; stored = false;
+    }
+    if (!still) { key = now; stored = false; }
+    if (!stored) {
+      const ray = viewRay(map, args), out = still ? gl.getParameter(gl.FRAMEBUFFER_BINDING) : null;
+      if (!ray) return;
+      gl.bindTexture(gl.TEXTURE_2D, res.screen); gl.copyTexSubImage2D(gl.TEXTURE_2D, 0, 0, 0, 0, 0, width, height);
+      if (still) { gl.bindFramebuffer(gl.FRAMEBUFFER, res.fbo); gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0, gl.TEXTURE_2D, res.result, 0); gl.clearColor(0, 0, 0, 0); gl.clear(gl.COLOR_BUFFER_BIT); }
+      gl.useProgram(res.main.p); gl.uniform1i(u.u_screen, 0);
+      const [cells, mix] = waves(ray.zoom, ray.at);
+      gl.uniform4fv(u.u_at, cells); gl.uniform2fv(u.u_mix, mix);
+      gl.uniformMatrix4fv(u.u_inv, false, ray.inverse);
+      for (const [k, v] of [['u_top', l.top], ['u_low', l.low], ['u_glow', l.glow], ['u_sun', l.dir], ['u_light', l.sun], ['u_water', l.water]]) gl.uniform3fv(u[k], v);
+      gl.uniform1f(u.u_strength, strength);
+      gl.drawArrays(gl.TRIANGLES, 0, 3);
+      if (!still) return;
+      gl.bindFramebuffer(gl.FRAMEBUFFER, out); stored = true;
+    }
+    gl.useProgram(res.copy.p); gl.bindTexture(gl.TEXTURE_2D, res.result); gl.uniform1i(res.copy.u.u_image, 0);
+    gl.drawArrays(gl.TRIANGLES, 0, 3);
+  }
+
   const layer = customLayer(map, id, {
     active: () => power() > 0,
     reset() { key = ''; stored = false; },
-    build: (gl, pool) => ({ main: pool.program(SCREEN_VS, FS), copy: pool.program(SCREEN_VS, COPY), screen: pool.texture(), result: pool.texture(), fbo: pool.framebuffer(), size: '' }),
+    build: (gl, pool) => ({ pool, main: pool.program(SCREEN_VS, FS), copy: pool.program(SCREEN_VS, COPY), screen: pool.texture(), result: pool.texture(), fbo: pool.framebuffer(), size: '' }),
     draw(gl, res, args) {
-      const { width, height } = map.getCanvas(), l = look(), strength = power(), u = res.main.u;
-      const now = [...args.defaultProjectionData.mainMatrix, width, height, strength, stamp, l.top, l.low, l.glow, l.dir, l.sun, l.water].join();
-      const still = now === key && performance.now() - changed > 400 && map.areTilesLoaded();
-      flatState(gl); gl.bindVertexArray(null); gl.activeTexture(gl.TEXTURE0);
-      if (res.size !== `${width}|${height}`) {
-        for (const t of [res.screen, res.result]) {
-          gl.bindTexture(gl.TEXTURE_2D, t); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA8, width, height, 0, gl.RGBA, gl.UNSIGNED_BYTE, null);
-          for (const k of [gl.TEXTURE_MIN_FILTER, gl.TEXTURE_MAG_FILTER]) gl.texParameteri(gl.TEXTURE_2D, k, gl.NEAREST);
-          for (const k of [gl.TEXTURE_WRAP_S, gl.TEXTURE_WRAP_T]) gl.texParameteri(gl.TEXTURE_2D, k, gl.CLAMP_TO_EDGE);
-        }
-        res.size = `${width}|${height}`; stored = false;
-      }
-      if (!still) { key = now; stored = false; }
-      if (!stored) {
-        const ray = viewRay(map, args), out = still ? gl.getParameter(gl.FRAMEBUFFER_BINDING) : null;
-        if (!ray) return;
-        gl.bindTexture(gl.TEXTURE_2D, res.screen); gl.copyTexSubImage2D(gl.TEXTURE_2D, 0, 0, 0, 0, 0, width, height);
-        if (still) { gl.bindFramebuffer(gl.FRAMEBUFFER, res.fbo); gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0, gl.TEXTURE_2D, res.result, 0); gl.clearColor(0, 0, 0, 0); gl.clear(gl.COLOR_BUFFER_BIT); }
-        gl.useProgram(res.main.p); gl.uniform1i(u.u_screen, 0);
-        const { at, zoom: z } = ray, level = Math.floor(z), cell = (n) => { const k = (26 * 512 * 2 ** n) / 900; return [(at.x * k) % 4096, (at.y * k) % 4096]; };
-        gl.uniform4f(u.u_at, ...cell(level), ...cell(level + 1)); gl.uniform2f(u.u_mix, z - level, 2 ** (level - z));
-        gl.uniformMatrix4fv(u.u_inv, false, ray.inverse);
-        for (const [k, v] of [['u_top', l.top], ['u_low', l.low], ['u_glow', l.glow], ['u_sun', l.dir], ['u_light', l.sun], ['u_water', l.water]]) gl.uniform3fv(u[k], v);
-        gl.uniform1f(u.u_strength, strength);
-        gl.drawArrays(gl.TRIANGLES, 0, 3);
-        if (!still) return;
-        gl.bindFramebuffer(gl.FRAMEBUFFER, out); stored = true;
-      }
-      gl.useProgram(res.copy.p); gl.bindTexture(gl.TEXTURE_2D, res.result); gl.uniform1i(res.copy.u.u_image, 0);
-      gl.drawArrays(gl.TRIANGLES, 0, 3);
+      paint(gl, res, args);
+      const flash = getFlash(map); if (flash?.lamp && flash.intensity > 0) shine(gl, res, args, flash);
     },
   });
   map.addLayer(layer, before);

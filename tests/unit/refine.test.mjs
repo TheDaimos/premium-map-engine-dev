@@ -1,0 +1,165 @@
+// 0.9.1: ruhige Wolken, atmosphärische Blitze, Ereignisblitze.
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { follows, reprojection, settle } from '../../src/fx/steady.js';
+import { ACTIVITY_LEVELS, activityValue, levelOfBody, readActivity } from '../../src/lightning/storm-activity.js';
+import { AIR_PAUSE, airIntensity, airLength, createAtmosphere, meanGap, shares } from '../../src/fx/atmosphere.js';
+import { chooseEffect, planEffect } from '../../src/lightning/strike-effects.js';
+import { createFlashQueue, FLASH_LENGTH } from '../../src/fx/flash-queue.js';
+import { effectsAllowed, effectStrikes, lightningLayer, prepareStrikes, strengthOf } from '../../src/layers/lightning.js';
+import { LayerManager } from '../../src/core/layer-manager.js';
+import { VIEW_PROFILES } from '../../src/views/profiles.js';
+import { EFFECT_DEFAULTS, lightningOptions } from '../../src/ui/effects-panel.js';
+import { fromGewitterRadar, lightningFromRouter, strikesFromHomeAssistant } from '../../src/adapters/index.js';
+import { groupStrikes, readStrikes } from '../../src/lightning/cluster-engine.js';
+import { mercator } from '../../src/fx/gl.js';
+
+const NOW = Date.UTC(2026, 11, 27, 12), MIN = 60000;
+const mul = (a, b) => { const o = new Float64Array(16); for (let c = 0; c < 4; c++) for (let r = 0; r < 4; r++) for (let k = 0; k < 4; k++) o[c * 4 + r] += a[k * 4 + r] * b[c * 4 + k]; return o; };
+const camera = (turn, tilt, away = 500) => { const f = 2, n = 10, F = 5000, c = Math.cos(turn), s = Math.sin(turn), C = Math.cos(-tilt), S = Math.sin(-tilt);
+  return mul([f, 0, 0, 0, 0, f, 0, 0, 0, 0, (F + n) / (n - F), -1, 0, 0, (2 * F * n) / (n - F), 0], mul([1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, 0, 0, -away, 1], mul([1, 0, 0, 0, 0, C, S, 0, 0, -S, C, 0, 0, 0, 0, 1], [c, s, 0, 0, -s, c, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1]))); };
+const clip = (m, p) => [0, 1, 2, 3].map((r) => m[r] * p[0] + m[4 + r] * p[1] + m[8 + r] * p[2] + m[12 + r]);
+
+test('CLD9-01: Bildübernahme trifft den früheren Bildpunkt genau, in jeder Tiefe', () => {
+  const now = camera(0.12, 1.02, 480), old = camera(0.1, 1, 500), rows = reprojection(now, old, 500);
+  for (const p of [[60, -40, 80], [-120, 90, 0], [10, 200, 140]]) {
+    const n = clip(now, p), o = clip(old, p), v = [n[0] / n[3], n[1] / n[3], 1, 500 / n[3]], [x, y, w] = rows.map((r) => r.reduce((q, a, i) => q + a * v[i], 0));
+    assert.ok(Math.abs(x / w - o[0] / o[3]) < 1e-9 && Math.abs(y / w - o[1] / o[3]) < 1e-9);
+  }
+  assert.equal(reprojection(new Float64Array(16), old), null);
+});
+
+test('CLD9-01: kleine Schritte werden fortgeführt, Sprünge beginnen neu, am Ende zählt nur das saubere Bild', () => {
+  assert.equal(follows(camera(0.12, 1), camera(0.1, 1), 500), true);
+  assert.equal(follows(camera(1.4, 1), camera(0.1, 1), 500), false);
+  assert.equal(follows(camera(0.1, 1, 200), camera(0.1, 1, 500), 200), false);
+  assert.deepEqual([settle(1, 8), settle(8, 8), settle(20, 8)], [0, 1, 1]);
+  for (let i = 1; i < 8; i++) assert.ok(settle(i + 1, 8) > settle(i, 8));
+});
+
+test('ATM9-01: Aktivität nur aus gelieferten, gültigen Angaben', () => {
+  assert.deepEqual(Object.values(ACTIVITY_LEVELS).map((l) => l.value), [0, 0.25, 0.5, 0.75, 1]);
+  const at = (a) => readActivity(a, { now: NOW }), time = NOW - MIN;
+  for (const [a, why] of [[undefined, /keine Aktivität/], [{ level: 'high' }, /Zeitpunkt/], [{ time, level: 'viel' }, /ohne Wert/], [{ time: NOW - 20 * MIN, level: 'high' }, /abgelaufen/], [{ time: NOW + 10 * MIN, level: 'high' }, /Zukunft/], [{ time, level: 'none' }, /keine Gewitter/], [{ time, areas: [] }, /keine Gewitter/]]) { const r = at(a); assert.equal(r.level, 0); assert.match(r.reason, why); }
+  assert.equal(at({ time, level: 'high' }).level, 0.75);
+  assert.equal(at({ time: NOW - 20 * MIN, validMinutes: 30, level: 0.4 }).level, 0.4);
+  assert.equal(activityValue({ strikesPerMinute: 0 }), 0);
+  assert.ok(activityValue({ strikesPerMinute: 3 }) < activityValue({ strikesPerMinute: 20 }) && activityValue({ strikesPerMinute: 500 }) === 1);
+  assert.equal(activityValue({ strikesPerMinute: -4 }), null);
+});
+
+// Kugelförmiger Prüfkörper im Format der echten Wolkenkörper
+function body(id, lon, lat, radiusKm, kind = 'storm', extra = {}) {
+  const n = 24, data = new Uint8Array(n * n * n * 4), c = mercator([lon, lat]);
+  for (let z = 0; z < n; z++) for (let y = 0; y < n; y++) for (let x = 0; x < n; x++) { const d = 0.9 - Math.hypot(x / 11.5 - 1, y / 11.5 - 1, z / 11.5 - 1); data[((z * n + y) * n + x) * 4] = Math.round(Math.min(1, Math.max(0, 0.5 + d)) * 255); }
+  return { id, c, radius: radiusKm * 1000 * c.unit, axis: [1, 0], ground: 0, zb: 0.3, lo: [-1, -1, 0.3], hi: [1, 1, 1.2], high: false, style: { body: kind }, volume: { nx: n, ny: n, nz: n, data }, ...extra };
+}
+const cells = [body('a', 7.7, 53.5, 50), body('b', 9.2, 53.5, 44, 'showers')], how = (level, o = {}) => ({ bodies: cells, activity: { level, areas: null }, ...o });
+function run(sky, seconds, make) { const out = []; for (let t = 0; t < seconds;) { const r = sky.at(t, make(t)); if (r.strike) { out.push({ t, ...r.strike }); t += airLength(r.strike.shape) + 1e-3; } else t += Number.isFinite(r.next) ? Math.max(0.02, r.next) : 1; } return out; }
+
+test('ATM9-02: ohne Aktivität oder ohne Wolke entsteht kein einziger Impuls', () => {
+  assert.equal(run(createAtmosphere(), 600, () => how(0)).length, 0);
+  assert.equal(run(createAtmosphere(), 600, () => ({ ...how(1), bodies: [] })).length, 0);
+  assert.equal(run(createAtmosphere(), 600, () => ({ ...how(1), bodies: [body('c', 8, 53, 40, 'cumulus'), body('d', 8, 53, 40, 'storm', { high: true })] })).length, 0, 'Quell- und Schleierwolken blitzen nicht');
+  const some = run(createAtmosphere(), 600, () => ({ bodies: cells, activity: { level: 1, areas: [{ cloudId: 'b', level: 1 }] } }));
+  assert.ok(some.length > 50 && some.every((s) => s.cloudId === 'b'), 'nur die gelieferte Zelle');
+  assert.equal(levelOfBody(cells[0], { level: 1, areas: [{ center: [7.6, 53.5], radiusKm: 10, level: 0.5 }] }), 0.5);
+});
+
+test('ATM9-03: Häufigkeit und Art folgen der Stufe, unregelmäßig und nie als Stroboskop', () => {
+  const rates = [0.25, 0.5, 0.75, 1].map((l) => run(createAtmosphere({ seed: 5 }), 1800, () => how(l)));
+  for (let i = 1; i < 4; i++) assert.ok(rates[i].length > rates[i - 1].length * 1.3, `${rates.map((r) => r.length)}`);
+  assert.ok(rates[0].every((s) => s.type === 'unknown'), 'gering: nur Aufleuchten');
+  assert.ok(rates[3].some((s) => s.type === 'cc') && rates[3].some((s) => s.type === 'ic') && !rates[1].some((s) => s.type === 'cc'));
+  assert.ok(Math.max(...rates[0].map((s) => s.power)) < Math.max(...rates[3].map((s) => s.power)));
+  for (const list of rates) for (let i = 1; i < list.length; i++) assert.ok(list[i].t - list[i - 1].t >= airLength(list[i - 1].shape) + AIR_PAUSE - 0.01);
+  const gaps = rates[3].slice(1).map((s, i) => s.t - rates[3][i].t), mean = gaps.reduce((a, b) => a + b) / gaps.length, dev = Math.sqrt(gaps.reduce((a, g) => a + (g - mean) ** 2, 0) / gaps.length);
+  assert.ok(dev / mean > 0.35, 'keine gleichförmige Schleife');
+  for (let t = 0; t < 1000; t += 0.25) assert.ok([...rates[3]].filter((s) => s.t >= t && s.t < t + 1).length <= 2, 'höchstens zwei Impulse je Sekunde');
+  assert.ok(meanGap(1) < 2 && meanGap(0.25) > 10); assert.ok(shares(0.6).every((v) => v >= 0));
+});
+
+test('ATM9-04: Impulse schwellen an und ab, höchstens mit sanftem Nachleuchten', () => {
+  for (const shape of [{ stretch: 1 }, { stretch: 1.6, echo: 0.6, soft: true }]) {
+    let peaks = 0; for (let s = 0.02, a = 0, b = 0; s < 2; s += 0.01) { const v = airIntensity(s, shape); assert.ok(v >= 0 && v <= 1); if (b > a && b > v && b > 0.05) peaks++; a = b; b = v; }
+    assert.ok(peaks <= 2); assert.equal(airIntensity(airLength(shape) + 0.05, shape), 0);
+  }
+});
+
+test('ATM9-05: Ereignisse haben Vorrang, Stufenwechsel wirken weich, gleiche Folge bei gleichem Zeitpunkt', () => {
+  const sky = createAtmosphere(); let r = { next: 0 }, t = 0; while (!r.strike && t < 30) { t += 0.1; r = sky.at(t, how(1, { free: 0.5 })); }
+  assert.equal(r.strike, null, 'steht ein Ereignis an, wartet die Atmosphäre');
+  const soft = createAtmosphere(); run(soft, 60, () => how(0.25)); soft.at(61, how(1)); assert.ok(soft.level < 0.9 && soft.level > 0.25);
+  const a = createAtmosphere().frozen(17.3, how(1)), b = createAtmosphere().frozen(17.3, how(1)); assert.deepEqual(a, b);
+  assert.equal(run(createAtmosphere({ seed: 9 }), 600, () => how(1, { dynamic: false })).length, run(createAtmosphere({ seed: 9 }), 600, () => how(0.25, { dynamic: false })).length, 'ohne Dynamik gleichbleibend mäßig');
+  assert.ok(run(createAtmosphere({ seed: 9 }), 900, () => how(1, { rate: 0.45 })).length < run(createAtmosphere({ seed: 9 }), 900, () => how(1)).length * 0.75, 'schwache Geräte: seltener');
+});
+
+const strike = (id, o = {}, at = [7.7, 53.4]) => ({ type: 'Feature', geometry: at && { type: 'Point', coordinates: at }, properties: { id, time: NOW - MIN, ...o } });
+const effects = (features, o) => effectStrikes(prepareStrikes({ features }, { now: NOW }), o);
+
+test('EVT9-01: atmosphärische Impulse berühren Zählung, Cluster und Ereignisliste nicht', () => {
+  const features = Array.from({ length: 40 }, (_, i) => strike(`s${i}`, {}, [7.5 + i * 0.01, 53.4])), group = (data) => groupStrikes({ strikes: readStrikes(data).strikes, now: NOW, zoom: 7, radii: {} });
+  const plain = { type: 'FeatureCollection', features }, lively = { ...plain, activity: { time: NOW, level: 'extreme' } };
+  assert.deepEqual(group(lively), group(plain)); assert.deepEqual(effects(lively.features), effects(plain.features));
+  assert.ok(run(createAtmosphere(), 60, () => how(1)).every((s) => s.air === true && s.id.startsWith('luft:')));
+});
+
+test('EVT9-02: ohne Ort kein Effekt, unvollständige Angaben stören nicht', () => {
+  assert.deepEqual(effects([strike('x', {}, null), strike('y', {}, [NaN, 53]), { type: 'Feature', geometry: { type: 'Polygon', coordinates: [] }, properties: { id: 'z', time: NOW } }, strike('ohneZeit', { time: undefined })], { sketch: true }), []);
+  const [e] = effects([strike('ok', {}, [7.71, 53.41])], { sketch: true }); assert.deepEqual(e.lngLat, [7.71, 53.41]);
+});
+
+test('EVT9-03: unbekannter Typ – Erdblitz nur auf Wunsch, als Illustration, am gelieferten Ort', () => {
+  const [plain] = effects([strike('a')]), [sketch] = effects([strike('a')], { sketch: true });
+  assert.equal(chooseEffect(plain, cells).kind, 'diffuse'); assert.equal(chooseEffect(plain, []).kind, 'none');
+  const p = planEffect(sketch, cells); assert.equal(p.kind, 'cg'); assert.equal(p.illustrative, true); assert.equal(sketch.type, 'unknown', 'der Typ bleibt unbekannt');
+  const m = mercator([7.7, 53.4]); assert.ok(Math.hypot(p.foot.x - m.x, p.foot.y - m.y) < 1e-12);
+  const last = p.segments.reduce((q, s) => (s[5] < q[5] ? s : q)); assert.ok(Math.abs(last[5]) < 1e-9 && Math.hypot(last[3], last[4]) < 1e-9, 'Kanal endet genau am Fußpunkt');
+  assert.ok(p.lights.length > 0, 'beteiligte Wolke wird beleuchtet');
+  assert.equal(planEffect({ ...sketch, type: 'cg' }, cells).illustrative, false);
+  for (const type of ['ic', 'cc']) assert.notEqual(chooseEffect(effects([strike('b', { strikeType: type })], { sketch: true })[0], cells).kind, 'cg', 'gelieferter Typ geht vor');
+  assert.equal(chooseEffect(effects([strike('c', { ground: false })], { sketch: true })[0], cells).kind, 'diffuse', '„nicht am Boden“ zeichnet nie einen Erdblitz');
+  assert.equal(planEffect(sketch, [], { topHeight: 1 }).foot !== null, true, 'ohne Wolke nur der Kanal');
+});
+
+test('EVT9-04: dasselbe Ereignis leuchtet nur einmal, auch mit anderer Kennung oder ohne ID', () => {
+  const q = createFlashQueue(), shown = (list) => { q.sync(effects(list)); let n = 0; for (let t = shown.t; t < shown.t + 60; t += 0.2) { const h = q.at(t); if (h.strike && h.age === 0) n += 1 + h.also.length; } shown.t += 60; return n; }; shown.t = 0;
+  assert.equal(shown([strike('a')]), 1); assert.equal(shown([strike('a')]), 0);
+  assert.equal(shown([strike('zweite-quelle')]), 0, 'gleicher Ort, gleiche Zeit');
+  assert.equal(shown([strike('a'), strike('neu', { time: NOW - 2000 })]), 1);
+  assert.equal(shown([strike(undefined, { time: NOW - 5000 }, [8, 53])]), 1); assert.equal(shown([strike(undefined, { time: NOW - 5000 }, [8, 53])]), 0);
+  assert.equal(shown([strike(undefined, { time: NOW - 4000 }, [8, 53])]), 1, 'neuer Zeitpunkt am selben Ort');
+  assert.ok(FLASH_LENGTH < 1);
+});
+
+test('EVT9-05: Historie leuchtet nur in der Wiedergabe', () => {
+  assert.equal(effectsAllowed({ phase: 'live', now: NOW - 3600000 }, NOW), false);
+  assert.equal(effectsAllowed({ phase: 'replay', now: NOW - 3600000 }, NOW), true);
+});
+
+test('SET9-01: alle Schalter überstehen Ansicht, Stilwechsel und neue Daten', () => {
+  let seen; const map = { getLayer: () => null, addLayer() {}, removeLayer() {}, hasImage: () => false, removeImage() {}, style: { imageManager: null } };
+  const m = new LayerManager(map, { lightning: { slot: 'cluster', keep: lightningLayer.keep, mount: ({ options }) => { seen = options; return { layerIds: [], update: (d, o) => { seen = o; }, setVisible() {}, setOpacity() {}, detach() {}, remove() {} }; } } });
+  const mine = lightningOptions({ ...EFFECT_DEFAULTS, atmosphere: false, events: true, groundUnknown: true, atmosphereStrength: 0.55, eventStrength: 1.35, dynamicActivity: false });
+  const deliver = (t) => fromGewitterRadar({ home: [9, 53], radii: {}, now: t, strikes: [], activity: { time: t, level: 'low' } }).layers[0];
+  const keep = () => Object.fromEntries(Object.keys(mine).map((k) => [k, seen[k]]));
+  m.add('l', { ...deliver(1), options: { ...deliver(1).options, ...mine } }); assert.deepEqual(keep(), mine);
+  for (const v of ['storm3d', 'hazard', 'classic']) { m.setViewOptions('l', VIEW_PROFILES[v].options.lightning); assert.deepEqual(keep(), mine, v); }
+  m.update('l', deliver(2)); m.remountAll(); assert.deepEqual(keep(), mine);
+  assert.equal(m.list()[0].activity, true);
+  assert.deepEqual([EFFECT_DEFAULTS.atmosphere, EFFECT_DEFAULTS.events, EFFECT_DEFAULTS.groundUnknown], [true, true, false], 'Erdblitz ohne Typ ist nie Vorgabe');
+  assert.deepEqual([strengthOf(undefined), strengthOf(9), strengthOf(-1), strengthOf(NaN)], [1, 1.4, 0, 1]);
+});
+
+test('ADP9-01: Aktivität wird durchgereicht, Home Assistant und Router ohne erfundene Angaben', () => {
+  assert.equal(fromGewitterRadar({ strikes: [] }).layers[0].data.activity, undefined);
+  const { strikes, rejected } = strikesFromHomeAssistant({
+    'geo_location.lightning_strike_1': { state: '12', last_changed: '2026-12-27T11:59:00Z', attributes: { latitude: 53.4, longitude: 7.7, distance: 12 } },
+    'geo_location.lightning_strike_2': { state: '3', last_changed: '2026-12-27T11:59:00Z', attributes: {} },
+    'sensor.blitz_lightning_distance': { state: '4', attributes: {} } });
+  assert.deepEqual(strikes, [{ id: 'geo_location.lightning_strike_1', lat: 53.4, lon: 7.7, firstSeen: Date.UTC(2026, 11, 27, 11, 59) }]); assert.equal(rejected.length, 1);
+  const event = (lightning_type, id) => ({ id, event_type: 'lightning_strike', lightning_type, latitude: 53.4, longitude: 7.7, observed_at: '2026-12-27T11:59:00Z' });
+  const f = lightningFromRouter({ events: [event('cloud', 'a'), event('ground_or_unspecified', 'b'), event(null, 'c')] }).layers[0].data.features.map((x) => x.properties);
+  assert.deepEqual(f.map((p) => [p.ground, p.strikeType]), [[false, undefined], [undefined, undefined], [undefined, undefined]]);
+});

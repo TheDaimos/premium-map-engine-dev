@@ -9,10 +9,12 @@ export const strikeType = (props) => { const t = String(props?.strikeType ?? '')
 const within = (b, at) => Math.hypot(b.c.x - at.x, b.c.y - at.y) < b.radius * 0.96;
 const above = (bodies, at) => bodies.filter((b) => !b.high && within(b, at)).sort((a, b) => a.radius - b.radius)[0] ?? null;
 
+/** sketch: Die Anwendung wünscht auch ohne gelieferten Typ einen Erdblitz als Illustration. Meldet die Quelle „nicht am Boden“ (ground: false), entfällt er. */
 export function chooseEffect(strike, bodies) {
   const by = (id) => (id === undefined || id === null ? null : bodies.find((b) => b.id === String(id) && !b.high) ?? null);
   const at = mercator(strike.lngLat), home = strike.cloudId !== undefined ? by(strike.cloudId) : by(strike.cloudIds?.[0]) ?? above(bodies, at);
-  if (strike.type === 'cg' && strike.ground !== false) return { kind: 'cg', from: home, to: null, foot: strike.ground ?? strike.lngLat };
+  const sketch = strike.type === 'unknown' && strike.sketch === true;
+  if ((strike.type === 'cg' || sketch) && strike.ground !== false) return { kind: 'cg', from: home, to: null, foot: strike.ground ?? strike.lngLat, ...(sketch ? { sketch } : {}) };
   if (!home) return { kind: 'none', from: null, to: null };
   if (strike.type === 'ic') return { kind: 'ic', from: home, to: null };
   if (strike.type === 'cc') {
@@ -29,6 +31,8 @@ export function depthAt(b, p) {
 }
 const toCloud = (b, at) => { const x = (at.x - b.c.x) / b.radius, y = (at.y - b.c.y) / b.radius; return [x * b.axis[0] + y * b.axis[1], -x * b.axis[1] + y * b.axis[0]]; };
 const toMap = (b, p) => ({ x: b.c.x + (p[0] * b.axis[0] - p[1] * b.axis[1]) * b.radius, y: b.c.y + (p[0] * b.axis[1] + p[1] * b.axis[0]) * b.radius, z: b.ground + p[2] * b.radius });
+
+export const bodyPoint = toMap;
 
 const mix = (a, b, t) => a.map((v, i) => v + (b[i] - v) * t), dist = (a, b) => Math.hypot(a[0] - b[0], a[1] - b[1], a[2] - b[2]);
 function jag(points, rand, amount, levels, flat = 0.6) {
@@ -74,7 +78,7 @@ function crawl(b, start, heading, rand, steps, length) {
 export function planEffect(strike, bodies, { groundAt = () => 0, topHeight = 0 } = {}) {
   const choice = chooseEffect(strike, bodies), rand = rng(strike.seed), { kind, from: b } = choice;
   if (kind === 'none') return null;
-  const base = { kind, soft: kind === 'diffuse', segments: [], lights: [], foot: null, bodies: [b, choice.to].filter(Boolean) };
+  const base = { kind, illustrative: choice.sketch === true, soft: kind === 'diffuse', segments: [], lights: [], foot: null, bodies: [b, choice.to].filter(Boolean) };
   const light = (body, p, power) => ({ ...toMap(body, p), power });
   if (kind === 'cg') {
     const foot = mercator(choice.foot), z0 = groundAt(choice.foot), scale = b ? b.radius : topHeight, H = b ? b.hi[2] - b.lo[2] : 0;

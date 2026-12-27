@@ -22,7 +22,9 @@ Christian Köhler ist Schöpfer und Projektgründer. Sprache der Doku: Deutsch.
 - Wolkenarten sind grafische Profile, nie aus Wetterdaten abgeleitet. Vorhänge nur aus geliefertem Niederschlag.
 - Kein Blitz geht verloren oder zählt doppelt; Gefahrenblitze verschwinden nie in einem Cluster; Rot nur bei aktueller Gefahr nach Vorgabe der Anwendung.
 - Clusterregeln nur mit Paritätstest gegen GewitterRadar ändern.
-- Kein Lichteffekt ohne geliefertes Ereignis; Historie leuchtet nur im gekennzeichneten Wiedergabemodus.
+- Kein Lichteffekt ohne Lieferung: Ereignisblitze nur zu gelieferten Ereignissen mit Ort, atmosphärische Blitze nur bei gelieferter, gültiger Gewitteraktivität und nur in gelieferten Wolken. Historie leuchtet nur im gekennzeichneten Wiedergabemodus.
+- Atmosphärische Blitze sind Illustration: keine Wirkung auf Zählung, Cluster, Gefahr, Warnungen, Historie oder Einschlagorte; sie sind im Bild als Illustration benannt.
+- Der Blitztyp kommt nur aus der Quelle. Ein Erdblitz bei unbekanntem Typ ist abschaltbare Illustration, nie Vorgabe und nie bei „Wolke“ als Quellenangabe.
 - Simulationsdaten sind dauerhaft sichtbar gekennzeichnet.
 
 ## Öffentliches Repository

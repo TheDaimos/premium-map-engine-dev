@@ -118,7 +118,7 @@ export class LayerManager {
   }
 
   list() {
-    return this.#sorted().map(({ id, type, meta, visible, opacity, def }) => ({ id, type, slot: def.slot, meta, visible, opacity }));
+    return this.#sorted().map(({ id, type, meta, visible, opacity, def, data }) => ({ id, type, slot: def.slot, meta, visible, opacity, ...(data?.activity ? { activity: true } : {}) }));
   }
   handle(id) { return this.#layers.get(id)?.handle ?? null; }
   stats() { return Object.fromEntries([...this.#layers.values()].map((r) => [r.id, r.handle?.stats?.() ?? r.handle?.lightning?.stats() ?? null]).filter(([, v]) => v)); }

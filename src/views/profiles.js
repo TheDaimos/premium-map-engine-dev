@@ -25,7 +25,7 @@ export function planView(id, layers, overrides = new Map()) {
 export function capabilities(layers = [], { webgl2 = true, reducedMotion = false, terrain = false } = {}) {
   const has = (t) => layers.some((l) => t.split('|').includes(l.type));
   return {
-    webgl2, reducedMotion, terrain: webgl2 && terrain, motion: webgl2 && has('clouds') && !reducedMotion, clouds: webgl2 && has('clouds'), lightning: has('lightning'), precipitation: has('precipitation|radar-tiles'), synoptic: has('synoptic'), warnings: has('warnings'), water: has('water-sections') || has('gauges'),
+    webgl2, reducedMotion, terrain: webgl2 && terrain, motion: webgl2 && has('clouds') && !reducedMotion, clouds: webgl2 && has('clouds'), lightning: has('lightning'), activity: webgl2 && has('clouds') && layers.some((l) => l.type === 'lightning' && l.activity === true), precipitation: has('precipitation|radar-tiles'), synoptic: has('synoptic'), warnings: has('warnings'), water: has('water-sections') || has('gauges'),
     views: Object.fromEntries(VIEW_IDS.map((v) => [v, VIEW_PROFILES[v].needs.every(has) && (v !== 'storm3d' || webgl2)])),
   };
 }

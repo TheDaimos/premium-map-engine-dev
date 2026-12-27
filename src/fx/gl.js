@@ -140,6 +140,8 @@ export function mercator([lon, lat]) {
   return { x: (lon + 180) / 360, y: (1 - Math.log(Math.tan(Math.PI / 4 + rad / 2)) / Math.PI) / 2, unit: 1 / (40075016.686 * Math.cos(rad)) };
 }
 
+export const lngLatOf = ({ x, y }) => [x * 360 - 180, (Math.atan(Math.sinh(Math.PI * (1 - 2 * y))) * 180) / Math.PI];
+
 export function groundZ(map, lngLat) {
   const t = map.terrain;
   if (!t) return 0;

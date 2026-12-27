@@ -1,11 +1,12 @@
 import * as maplibre from '../vendor/maplibre/maplibre-gl.mjs';
-import { createPremiumMap, createTimeline, buildStyle, PME_VERSION, THEMES, FAMILIES, FUTURE_THEMES, VIEW_MODES, CLOUD_STYLES, PRECIP_SCALE, LEVELS, SEMANTICS, QUALITY, POINT_KINDS, LIGHTNING_COLORS, LIGHTNING_MODES, RESOLUTION_PROFILES, LIGHT_PROFILES, QUALITY_LEVELS, FRESH_MINUTES, SECTION_STATUS, conditionIcon, gaugeIcon, clusterSwatch, createViewBar, createTimeBar, createSnapshots, createFallbackMap, hasWebGL2, formatTime, createEffectsPanel, createSeriesChart, EFFECT_DEFAULTS, STRIKE_TYPES, motionTimeAt, sunAt, VIEW_PROFILES, FRONT_TYPES, TEMPERATURE_SCALE, CELL_STATES } from '../src/index.js';
+import { createPremiumMap, createTimeline, buildStyle, PME_VERSION, THEMES, FAMILIES, FUTURE_THEMES, VIEW_MODES, CLOUD_STYLES, PRECIP_SCALE, LEVELS, SEMANTICS, QUALITY, POINT_KINDS, LIGHTNING_COLORS, LIGHTNING_MODES, lightningOptions, RESOLUTION_PROFILES, LIGHT_PROFILES, QUALITY_LEVELS, FRESH_MINUTES, SECTION_STATUS, conditionIcon, gaugeIcon, clusterSwatch, createViewBar, createTimeBar, createSnapshots, createFallbackMap, hasWebGL2, formatTime, createEffectsPanel, createSeriesChart, EFFECT_DEFAULTS, STRIKE_TYPES, motionTimeAt, sunAt, VIEW_PROFILES, FRONT_TYPES, TEMPERATURE_SCALE, CELL_STATES } from '../src/index.js';
 import { SCENARIOS as BASE_SCENARIOS, REFERENCE, NOW, TIMES } from './scenarios.js';
 import { NEXT_SCENARIOS, synopticMachine } from './scenarios-next.js';
 import { CINEMA_SCENARIOS } from './scenarios-cinema.js';
+import { REFINE_SCENARIOS } from './scenarios-refine.js';
 import { createDiagnosis } from './diagnosis.js';
 import { ROUTER_SCENARIOS, seriesFor } from './scenarios-router.js';
-const SCENARIOS = { ...BASE_SCENARIOS, ...NEXT_SCENARIOS, ...CINEMA_SCENARIOS, ...ROUTER_SCENARIOS };
+const SCENARIOS = { ...BASE_SCENARIOS, ...NEXT_SCENARIOS, ...CINEMA_SCENARIOS, ...ROUTER_SCENARIOS, ...REFINE_SCENARIOS };
 
 const $ = (id) => document.getElementById(id);
 const el = (tag, props = {}, ...kids) => { const n = Object.assign(document.createElement(tag), props); n.append(...kids); return n; };
@@ -59,7 +60,7 @@ function optionsFor(spec, minutes, precipMode) {
   if (spec.type === 'clouds') { own.style = state.cloudStyle ?? own.style; own.quality = state.fx.quality; own.motion = state.fx.motion; own.motionTime = state.motionTime ?? (timeline.state().phase === 'live' ? undefined : motionTimeAt(timeline.state().time)); }
   if (spec.type === 'lightning') {
     // Erfundene Daten dürfen blitzen, weil das Labor dauerhaft als Simulation gekennzeichnet ist; Wiederholung nur hier.
-    Object.assign(own, { mode: state.mode, grouped: state.grouped, profile: state.profile, effects: state.fx.flashes, effectLoop: true, phase: timeline.state().phase === 'live' ? 'simulation' : 'replay' });
+    Object.assign(own, { mode: state.mode, grouped: state.grouped, profile: state.profile, ...lightningOptions(state.fx), effectLoop: !state.stream, phase: timeline.state().phase === 'live' ? 'simulation' : 'replay' });
     if (flashPreview !== null) own.effectPhase = flashPreview;
   }
   if (spec.type === 'synoptic') Object.assign(own, state.step ? { step: state.step } : {}, state.wind ? { wind: state.wind === 'off' ? false : state.wind } : {}, { temperature: state.temperature || !!own.temperature });
@@ -81,12 +82,39 @@ const modeHides = (type) => type === 'clouds' && specs.some((s) => s.type === 'l
 const shown = (s) => (userShown.has(s.id) ? userShown.get(s.id) : !viewHides(s.type) && !(modeHides(s.type) && state.view !== 'storm3d'));
 function clear(target) { for (const l of target.listLayers()) target.removeLayer(l.id); }
 
+/** Vorgaben eines Szenarios gelten nur dort; danach kehren die eigenen Einstellungen zurück. */
+let borrowed = {}, streaming = 0, flying = 0;
+function borrow(sc) {
+  Object.assign(state.fx, borrowed); borrowed = {};
+  for (const [k, v] of Object.entries(sc.fx ?? {})) { borrowed[k] = state.fx[k]; state.fx[k] = v; }
+}
+/** Nach und nach eintreffende, erfundene Ereignisse. */
+function startStream(sc) {
+  clearInterval(streaming); state.stream = null;
+  if (!sc.stream || params.has('still')) return;
+  const spec = specs.find((s) => s.type === 'lightning'), list = [], source = spec.at; let i = 0;
+  state.stream = list;
+  spec.at = (m) => { const own = source(m); return { ...own, features: [...own.features, ...list] }; };
+  streaming = setInterval(() => { if (document.hidden) return; list.push(sc.stream.make(i++)); if (list.length > 60) list.shift(); applyTime(); }, sc.stream.every);
+}
+/** Ruhige Kamerafahrt; jede eigene Bedienung beendet sie. */
+function startFlight(sc) {
+  clearTimeout(flying);
+  if (!sc.flight || params.has('still') || matchMedia('(prefers-reduced-motion:reduce)').matches) return;
+  const gl = map.map, c = gl.getCenter(), from = { center: [c.lng, c.lat], zoom: gl.getZoom(), pitch: gl.getPitch(), bearing: gl.getBearing() };
+  const legs = [{ bearing: from.bearing + 34 }, { center: [c.lng + 0.5, c.lat + 0.1], bearing: from.bearing + 34 }, { zoom: from.zoom + 0.55 }, { pitch: 54, bearing: from.bearing - 16 }, from]; let n = 0;
+  const next = () => { gl.easeTo({ ...legs[n++ % legs.length], duration: 6000, easing: (t) => t * t * (3 - 2 * t), essential: true }); flying = setTimeout(next, 6400); };
+  flying = setTimeout(next, 1500);
+  for (const e of ['pointerdown', 'wheel', 'keydown']) gl.getContainer().addEventListener(e, () => clearTimeout(flying), { once: true, passive: true });
+}
+
 function loadScenario(id) {
   const sc = SCENARIOS[id];
+  borrow(sc);
   state.scenario = id;
   $('scenario').value = id;
   state.cloudStyle = null;
-  state.mode = sc.mode ?? 'combined'; state.grouped = state.mode !== 'single'; state.profile = sc.profile ?? 'classic'; $('profile').value = state.profile;
+  state.mode = sc.mode ?? 'combined'; state.grouped = sc.grouped ?? state.mode !== 'single'; state.profile = sc.profile ?? 'classic'; $('profile').value = state.profile;
   state.radii = { observation: 50, storm: null, danger: null, ...sc.radii };
   userShown.clear();
   state.view = sc.view3d ?? null; state.viewOptions = state.view ? { ...VIEW_PROFILES[state.view].options } : {}; if (sc.mode && state.view !== 'classic' && state.viewOptions.lightning) state.viewOptions.lightning = { ...state.viewOptions.lightning, mode: sc.mode };
@@ -96,7 +124,7 @@ function loadScenario(id) {
   timeline.live();
   if (sc.start !== undefined) timeline.seekTime(NOW + sc.start * 60000);
   shots?.cancel(); clear(map); if (mapB) clear(mapB);
-  specs = sc.layers(geo);
+  specs = sc.layers(geo); startStream(sc);
   fill(map, state.precip); if (mapB) fill(mapB, $('compareMode').value);
   $('scenarioText').textContent = sc.text; showSeries(sc.series ?? null);
   const cloud = specs.find((s) => s.type === 'clouds');
@@ -108,7 +136,7 @@ function loadScenario(id) {
   $('info').hidden = true;
   if (sc.compare !== undefined && sc.compare !== $('compare').checked) { $('compare').checked = sc.compare; $('compare').onchange(); }
   if (sc.timeOpen !== undefined && !small.matches) bar.setOpen(sc.timeOpen); else if (bar.isOpen) bar.setOpen(!!sc.timeOpen);
-  syncViews(); applyTime();
+  syncViews(); applyTime(); startFlight(sc);
 }
 
 /** Licht, Gelände und Wasser. „Automatisch“ rechnet mit dem Sonnenstand zur BETRACHTETEN Zeit, nicht mit der Uhr des Geräts. */
@@ -155,6 +183,8 @@ function renderStatus(inGap) {
   // Bei Modelldaten stehen Produkt, Lauf und Gültigkeit immer sichtbar im Bild.
   const syn = specs.find((s) => s.type === 'synoptic'), frame = syn && shown(syn) ? syn.at(minutesAt(), state.run) : null;
   if (frame) items.unshift(el('li', { textContent: `${frame.kind === 'forecast' ? 'Prognose' : 'Analyse'} · ${frame.runTime ? `Lauf ${formatTime(frame.runTime, { timeZone: zoneName(), date: true })} · ` : ''}gültig ${formatTime(frame.validTime, { timeZone: zoneName(), date: true })} · ${frame.source}` }));
+  const act = map.getDiagnostics().layers?.lightning?.activity?.level; // Kennzeichnung bleibt im Bild, solange Aktivität geliefert wird
+  if (act > 0 && state.fx.flashes && state.fx.atmosphere) items.unshift(el('li', { textContent: 'Atmosphärische Blitze: Illustration, keine Messung' }));
   const missing = new Map(); for (const x of specs.rejected ?? []) missing.set(x.reason, [...(missing.get(x.reason) ?? []), x.what]);
   for (const [reason, what] of missing) { const li = el('li', { textContent: `${what.length > 2 ? `${what.length} Angaben` : what.join(', ')}: ${reason}` }); li.dataset.quality = 'missing'; items.push(li); }
   $('status').replaceChildren(...items);
@@ -378,7 +408,8 @@ $('stage').addEventListener('keydown', (e) => { if (e.key === 'n') stepCluster(1
 for (const [id, p] of Object.entries(RESOLUTION_PROFILES)) $('profile').append(el('option', { value: id, textContent: p.label }));
 $('profile').onchange = () => { state.profile = $('profile').value; applyTime(); };
 // Ein Schalterblock, zweimal gezeigt: in der Steuerung und als Kurzwahl über der Karte
-const onFx = (value) => { state.fx = value; fxPanel.set(value); fxQuick.set(value); applyLook(); applyTime(); };
+const onFx = (value, key) => { state.fx = value; delete borrowed[key]; // eigene Wahl gilt weiter
+  fxPanel.set(value); fxQuick.set(value); applyLook(); applyTime(); };
 const fxPanel = createEffectsPanel({ root: $('fxPanel'), value: state.fx, onChange: onFx }), fxQuick = createEffectsPanel({ root: $('fxQuick'), value: state.fx, onChange: onFx });
 $('fxOpen').onclick = () => { const open = $('fxQuick').hidden; $('fxQuick').hidden = !open; $('fxOpen').setAttribute('aria-expanded', String(open)); if (open) $('fxQuick').querySelector('select:not(:disabled),input:not(:disabled)')?.focus(); };
 $('fxQuick').addEventListener('keydown', (e) => { if (e.key === 'Escape') { $('fxQuick').hidden = true; $('fxOpen').setAttribute('aria-expanded', 'false'); $('fxOpen').focus(); } });

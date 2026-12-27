@@ -17,9 +17,13 @@ export function createFlashQueue({ loop = false, memory = new Set() } = {}) {
     setLoop(v) { loop = v; },
     sync(strikes) {
       list = strikes;
-      const ids = new Set(strikes.map((s) => s.id));
+      const ids = new Set(strikes.flatMap((s) => (s.key ? [s.id, s.key] : [s.id])));
       queue = queue.filter((s) => ids.has(s.id));
-      for (const s of strikes) if (!memory.has(s.id)) { memory.add(s.id); queue.push(s); }
+      for (const s of strikes) {
+        const known = memory.has(s.id) || (s.key !== undefined && memory.has(s.key)); // key = Ort und Zeit: dasselbe Ereignis aus zwei Quellen
+        memory.add(s.id); if (s.key !== undefined) memory.add(s.key);
+        if (!known) queue.push(s);
+      }
       queue = queue.slice(0, LIMIT);
       // Gezeigte IDs behalten: Eine Lieferlücke darf denselben Blitz nicht erneut auslösen.
       for (const id of memory) { if (memory.size <= MEMORY) break; if (!ids.has(id)) memory.delete(id); }
