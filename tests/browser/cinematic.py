@@ -6,7 +6,7 @@ from common import ARGS, check, failures, open_lab, serve, shoot
 
 def rest(page, extra=300):
     page.wait_for_timeout(400)
-    page.wait_for_function("(()=>{const c=pmeLab.map.getDiagnostics().layers.clouds;return pmeLab.map.map.areTilesLoaded()&&(!c||(c.pending===0&&(!c.areas||c.refined>=c.refineTarget)))})()", timeout=90000)
+    page.wait_for_function("(()=>{const c=pmeLab.map.getDiagnostics().layers.clouds;return pmeLab.map.ready&&pmeLab.map.map.areTilesLoaded()&&(!c||(c.pending===0&&(!c.areas||c.refined>=c.refineTarget)))})()", timeout=90000)
     page.wait_for_timeout(extra)
 def picture(page, box=None):
     im = Image.open(io.BytesIO(shoot(page.locator("#map canvas.maplibregl-canvas")))).convert("RGB")
@@ -35,7 +35,7 @@ with sync_playwright() as p:
     js("pmeLab.state.motionTime=10;pmeLab.applyTime()"); rest(page)
     check(js(STATE) == states[1] and difference(shots[1], picture(page)) < 0.05, "MOT8-04: Rücksprung auf 10 s zeigt dasselbe Bild")
     js("pmeLab.setTheme('platin')"); page.wait_for_timeout(1200); js("pmeLab.setTheme('horizont')"); page.wait_for_timeout(1200); rest(page)
-    check(js(STATE) == states[1] and difference(shots[1], picture(page)) < 0.6, "MOT8-04: gleich nach zweimaligem Stilwechsel")
+    d = difference(shots[1], picture(page)); check(js(STATE) == states[1] and d < 0.6, f"MOT8-04: gleich nach zweimaligem Stilwechsel ({d:.2f})")
     js("(()=>{const x=pmeLab.map.map.painter.context.gl.getExtension('WEBGL_lose_context');x.loseContext();setTimeout(()=>x.restoreContext(),400)})()"); page.wait_for_timeout(3500); rest(page)
     check(js(STATE) == states[1] and difference(shots[1], picture(page)) < 0.6, "MOT8-04: gleich nach verlorenem Grafikkontext")
     js("pmeLab.state.motionTime=undefined;pmeLab.applyTime();pmeLab.timeline.seekTime(Date.parse(pmeLab.timeline.state().time)-36e5)"); rest(page); a = js(STATE)
@@ -109,7 +109,7 @@ with sync_playwright() as p:
 
     # ATM8-01: Flacher Blick quer durch das Volumen – große und kleine Karte zeigen bei gleichem Ausschnitt denselben ganzen Körper
     shots = []
-    for size, zoom in (((800, 450), 6.6), ((1600, 900), 7.6)):
+    for size, zoom in (((640, 360), 6.28), ((1280, 720), 7.28)):
         other, e2 = open_lab(browser, url, "still=1&embed=1&quality=medium&scenario=x01&theme=horizont", viewport={"width": size[0], "height": size[1]})
         other.evaluate("document.head.insertAdjacentHTML('beforeend','<style>header,#dock,#tools,#legend,#topleft,#timeline,.maplibregl-control-container,#viewsBottom,.pme-marker{display:none!important}</style>');pmeLab.map.setLayerVisible('lightning',false);pmeLab.map.map.resize();pmeLab.map.map.jumpTo({center:[6.9,54.1],zoom:%s,pitch:73,bearing:-70});0" % zoom)
         rest(other, 1500); w, h = size; shots.append(picture(other, (int(w * 0.06), int(h * 0.36), int(w * 0.62), int(h * 0.66))).resize((16, 8), Image.BOX)); other.close()

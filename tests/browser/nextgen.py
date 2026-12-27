@@ -11,7 +11,7 @@ def picture(page):
 def difference(a, b):
     h = ImageChops.difference(a, b).convert("L").histogram()
     return sum(i * n for i, n in enumerate(h)) / sum(h)
-READY = "() => { const c = pmeLab.map.getDiagnostics().layers.clouds; return !c || (c.pending === 0 && c.refined >= c.refineTarget); }"
+READY = "() => { if (!pmeLab.map.ready) return false; const c = pmeLab.map.getDiagnostics().layers.clouds; return !c || (c.pending === 0 && c.refined >= c.refineTarget); }"
 def rest(page, extra=600):
     page.wait_for_timeout(500); page.wait_for_function(READY, timeout=90000); page.wait_for_timeout(extra)
 
