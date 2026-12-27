@@ -66,6 +66,7 @@ class PmeRuntime:
         self._snapshots: Store = Store(hass, STORAGE_VERSION, STORAGE_SNAPSHOTS, atomic_writes=True)
         self._history: Store = Store(hass, STORAGE_VERSION, STORAGE_HISTORY, atomic_writes=True)
         self._lock = asyncio.Lock()
+        self._pool_lock = asyncio.Lock()  # Einspielen und Bereinigen schließen sich aus: Neues ist erst nach dem Anlegen der Profile referenziert
         self._listeners: set[Callable[[], None]] = set()
         self.registry = ConsumerRegistry({}, time.monotonic, stamp, TIMEOUT)
 
@@ -130,20 +131,21 @@ class PmeRuntime:
         return all(p in self.state["seeds"] for p in self.bundle["profiles"])
 
     async def async_import(self, path: Path, sha: str | None, *, origin: str) -> dict[str, Any]:
-        result = await self.hass.async_add_executor_job(lambda: self.pool.import_bundle(path, sha))
-        drafts = result.pop("profiles")
+        async with self._pool_lock:
+            result = await self.hass.async_add_executor_job(lambda: self.pool.import_bundle(path, sha))
+            drafts = result.pop("profiles")
 
-        def apply(manager: ProfileManager) -> dict[str, Any]:
-            at = stamp()
-            offered = manager.seed(drafts, at)
-            switched = manager.apply_policies(at)
-            if origin == "Integration":
-                manager.state["import"] = {"content": self.bundle["content"], "integration": self.bundle["integration"], "at": at}
-            return {**result, "revisions": offered, "activated": switched}
+            def apply(manager: ProfileManager) -> dict[str, Any]:
+                at = stamp()
+                offered = manager.seed(drafts, at)
+                switched = manager.apply_policies(at)
+                if origin == "Integration":
+                    manager.state["import"] = {"content": self.bundle["content"], "integration": self.bundle["integration"], "at": at}
+                return {**result, "revisions": offered, "activated": switched}
 
-        out = await self.async_change("Bündel übernommen", apply, detail=f"{origin}: {len(result['suites'])} Verbünde, {result['objects']} Inhalte")
-        self.faults.pop("bundle", None)
-        return out
+            out = await self.async_change("Bündel übernommen", apply, detail=f"{origin}: {len(result['suites'])} Verbünde, {result['objects']} Inhalte")
+            self.faults.pop("bundle", None)
+            return out
 
     # ---------- Zustand ----------
 
@@ -291,7 +293,7 @@ class PmeRuntime:
 
     async def async_cleanup(self, *, dry_run: bool, suites: list[str] | None = None) -> dict[str, Any]:
         """Nur Verbünde ohne jede Referenz; ohne Angabe alle solchen."""
-        async with self._lock:
+        async with self._pool_lock, self._lock:
             keep = set(self.keep())
             remove = set(suites) if suites is not None else set(self.pool.suites) - keep
             unknown = remove - set(self.pool.suites)
@@ -330,7 +332,8 @@ class PmeRuntime:
     async def async_repair(self) -> dict[str, Any]:
         """Fehlende und beschädigte Inhalte aus dem mitgelieferten Bündel ersetzen."""
         await self.async_verify()
-        result = await self.hass.async_add_executor_job(lambda: self.pool.import_bundle(HERE / "bundle/pme-bundle.zip", self.bundle["sha256"]))
+        async with self._pool_lock:
+            result = await self.hass.async_add_executor_job(lambda: self.pool.import_bundle(HERE / "bundle/pme-bundle.zip", self.bundle["sha256"]))
         checked = await self.async_verify()
         self.faults.pop("bundle", None)
         self.note("Versionspool repariert", detail=f"{result['objects']} Inhalte ersetzt")

@@ -5,7 +5,7 @@
 | Prüfung 0.10 | Umfang | Ergebnis |
 |---|---|---|
 | `node --test tests/platform/*.test.mjs` | Verträge gleich in Python und JavaScript, Client, Rückfallvorlage | 22/22 |
-| `cd tests/ha && pytest` | Home-Assistant-Kern 2026.10.4: Einrichtung, Neuladen, Neustart, Entfernen, Pool, Abbruch, Reparatur, Profile, Rechte, Export | 43/43 |
+| `cd tests/ha && pytest` | Home-Assistant-Kern 2026.10.4: Einrichtung, Neuladen, Neustart, Entfernen, Pool, Abbruch, Reparatur, Profile, Rechte, Export | 44/44 |
 | `tests/ha/live.py` | eigener Home-Assistant-Prozess mit Browser: Paket, Verwaltung, Testkarte, zwei nachgestellte Anwendungen, Neustart, Entfernen | 0 Fehler |
 | `tests/browser/plattform.py` | Labor ohne Home Assistant: acht Störungen, Rückfall, Rückkehr, Vorschau | 0 Fehler |
 | `hassfest` | amtliche Prüfung der Integrationsdateien | bestanden |

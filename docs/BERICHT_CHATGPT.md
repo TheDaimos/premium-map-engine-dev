@@ -40,7 +40,7 @@ Zuerst war `main` (4.13.7) gelesen worden. Christian wies auf den Entwicklungsst
 | Reihe | Ergebnis |
 |---|---|
 | Verträge und Client (Python und JavaScript gleich) | 22/22 |
-| Home-Assistant-Kern: Lebenszyklus, Abbruch an fünf Stellen, Reparatur, Profile, Rechte, Export | 43/43 |
+| Home-Assistant-Kern: Lebenszyklus, Abbruch an fünf Stellen, Reparatur, Profile, Rechte, Export | 44/44 |
 | Echter Home-Assistant-Prozess mit Browser, installiert aus dem Paket | 0 Fehler |
 | Labor ohne Home Assistant, acht Störungen, Rückkehr | 0 Fehler |
 | Amtliche Prüfung `hassfest` | bestanden |

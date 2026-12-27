@@ -73,8 +73,8 @@ for suite in suites["suites"]:
         manifests[key] = {"schema": "pme.module.v1", "id": m["id"], "title": m["title"], "kind": m["kind"], "version": version, "digest": content, "requires": m["requires"], "provides": m["provides"], **({"note": m["note"]} if "note" in m else {}), "files": dict(sorted(listing.items()))}
         pins.append({"id": m["id"], "version": version, "digest": content})
     tree = contract.tree_digest(pins)
-    if published["suites"].get(suite["id"], tree) != tree and suite["commit"] is not None:
-        errors.append(f"Verbund {suite['id']} ist eingefroren und hat sich geändert")
+    if published["suites"].get(suite["id"], tree) != tree:
+        errors.append(f"Verbund {suite['id']} ist bereits veröffentlicht und hat sich geändert: neuen Verbund in contracts/suites.json anlegen")
     published["suites"][suite["id"]] = tree
     built[suite["id"]] = {
         "schema": "pme.suite.v1", "id": suite["id"], "title": suite["title"], "tree": tree, "commit": suite["commit"], "created": suite["created"], "evidence": suite["evidence"],

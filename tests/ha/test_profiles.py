@@ -160,3 +160,13 @@ async def test_damaged_profile_reported(runtime, ask):
     answer = await ask("consumer/handshake", request=request(profile="GR-DEV"))
     assert answer["status"] == "fallback" and answer["fallback"]["reason"] == "profile.damaged"
     assert (await ask("consumer/handshake", request=request(session="ok")))["status"] == "ready", "GR-STABLE nicht betroffen"
+
+
+async def test_import_and_cleanup_at_the_same_time(hass, runtime, tmp_path):
+    """Gerade eingespielte Verbünde sind noch nicht referenziert; eine gleichzeitige Bereinigung darf sie nicht treffen."""
+    import asyncio
+
+    path = _next_suite(tmp_path)
+    result, _ = await asyncio.gather(runtime.async_import(path, None, origin="Prüfung"), runtime.async_cleanup(dry_run=False))
+    assert "0.11.0-dev" in runtime.pool.suites and len(result["revisions"]) == 6
+    assert not (await runtime.async_verify())["missing"]
