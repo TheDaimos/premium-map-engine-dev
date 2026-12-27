@@ -230,3 +230,13 @@ test('SKY9-12: Sternschnuppen: Ströme an echten Tagen, sonst selten, jede endet
   for (let t = 0; t < 600; t += 0.05) { const s = m.step(t, { rate: 80, radiant: [5, 40], bearing: 45 }); if (s) { seen++; run += 0.05; assert.ok([...s.head, ...s.tail, s.power].every(Number.isFinite) && s.power >= 0); } else { longest = Math.max(longest, run); run = 0; } }
   assert.ok(m.shown > 40 && m.shown < 140 && longest < 1.7 && seen > 0, `${m.shown} in 10 min, längste ${longest}`);
 });
+
+test('SKY9-16: Mondfinsternisse: Größe, Zeitpunkt und Lage, sonst keine', () => {
+  for (const [t, size] of [['2026-03-03T11:34:00Z', 1.151], ['2025-09-07T18:12:00Z', 1.362], ['2026-08-28T04:13:00Z', 0.93], ['2028-12-31T16:52:00Z', 1.246]]) {
+    let best = 0, at = 0; for (let k = -60; k <= 60; k++) { const m = moonAt(Date.parse(t) + k * 6e4, [8.2, 53.45]).eclipse?.magnitude ?? 0; if (m > best) { best = m; at = k; } }
+    assert.ok(Math.abs(best - size) < 0.03 && Math.abs(at) <= 4, `${t}: ${best.toFixed(3)} statt ${size}, ${at} min versetzt`);
+  }
+  assert.equal(moonAt('2026-02-01T22:09:00Z', [8.2, 53.45]).eclipse, null, 'gewöhnlicher Vollmond bleibt silbern');
+  assert.ok(moonAt('2028-12-31T16:52:00Z', [8.2, 53.45]).tilt > 0.4, 'im Osten liegt die Nordseite des Mondes links');
+  assert.throws(() => moonAt('x', [0, 0]), TypeError);
+});

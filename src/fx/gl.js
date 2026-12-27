@@ -42,7 +42,9 @@ export function createPool(gl) {
   const list = [];
   const kinds = { Program: 0, Texture: 0, Buffer: 0, Framebuffer: 0, VertexArray: 0 };
   const add = (kind, object) => { if (!object) throw new Error(`WebGL: ${kind} nicht verfügbar`); list.push([kind, object]); kinds[kind]++; return object; };
+  let disposed = false;
   return {
+    get disposed() { return disposed; },
     program(vs, fs) { kinds.Program++; return shared(gl, vs + fs, () => compile(gl, vs, fs), (c) => gl.isProgram(c.p)); },
     texture: () => add('Texture', gl.createTexture()),
     buffer: () => add('Buffer', gl.createBuffer()),
@@ -50,7 +52,7 @@ export function createPool(gl) {
     vertexArray: () => add('VertexArray', gl.createVertexArray()),
     get count() { return list.length + kinds.Program; },
     kinds,
-    dispose() { for (const [kind, object] of list.splice(0).reverse()) gl[`delete${kind}`](object); for (const k of Object.keys(kinds)) kinds[k] = 0; },
+    dispose() { disposed = true; for (const [kind, object] of list.splice(0).reverse()) gl[`delete${kind}`](object); for (const k of Object.keys(kinds)) kinds[k] = 0; },
   };
 }
 

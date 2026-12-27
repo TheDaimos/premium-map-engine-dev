@@ -6,7 +6,7 @@ import { QUALITY_LEVELS } from '../layers/cloud-model.js';
 /** Blitzschalter als Optionen der Ebene `lightning`; `flashes` schaltet beide Mechanismen gemeinsam. */
 export const lightningOptions = (v) => ({ effects: v.flashes, atmosphere: v.atmosphere, atmosphereStrength: v.atmosphereStrength, dynamicActivity: v.dynamicActivity, events: v.events, eventStrength: v.eventStrength, groundUnknown: v.groundUnknown });
 
-export const EFFECT_DEFAULTS = Object.freeze({ motion: 'calm', flashes: true, atmosphere: true, atmosphereStrength: 1, dynamicActivity: true, events: true, eventStrength: 1, groundUnknown: true, curtains: true, terrain: false, exaggeration: 1, water: true, stars: 'figures', lighting: 'day', quality: 'auto' });
+export const EFFECT_DEFAULTS = Object.freeze({ motion: 'calm', flashes: true, atmosphere: true, atmosphereStrength: 1, dynamicActivity: true, events: true, eventStrength: 1, groundUnknown: true, curtains: true, terrain: false, exaggeration: 1, water: true, stars: 'figures', moon: 'real', lighting: 'day', quality: 'auto' });
 const labels = (o) => Object.entries(o).map(([k, v]) => [k, v.label ?? v]);
 const STRENGTH = [[0.55, 'dezent'], [1, 'normal'], [1.35, 'kräftig']], NUMBERS = new Set(['exaggeration', 'atmosphereStrength', 'eventStrength']);
 const CONTROLS = [
@@ -21,6 +21,7 @@ const CONTROLS = [
   ['curtains', 'Regenvorhänge', null, 'precipitation', 'kein Niederschlagsraster geliefert'],
   ['lighting', 'Beleuchtung', [['auto', 'Automatisch (Sonnenstand)'], ...labels(LIGHT_PROFILES)]],
   ['stars', 'Sternenhimmel', [['off', 'aus'], ['stars', 'Sterne'], ['figures', 'Sterne und Sternbilder']]],
+  ['moon', 'Mond', [['real', 'wie am Himmel'], ['blood', 'Blutmond (Gestaltung)']]],
   ['terrain', 'Gelände in 3D', null, 'terrain', 'keine Höhenquelle geliefert'],
   ['exaggeration', 'Überhöhung', [[1, 'keine (echte Höhen)'], [2, '2-fach'], [4, '4-fach']], 'terrain', 'keine Höhenquelle geliefert'],
   ['water', 'Wasserglanz', null],

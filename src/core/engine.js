@@ -33,11 +33,11 @@ export function ensureStyles(node, urls) {
   return Promise.all(urls.map((href) => [...home.querySelectorAll('link')].some((l) => l.href === new URL(href, document.baseURI).href) || new Promise((ok, no) => { const l = document.createElement('link'); l.rel = 'stylesheet'; l.href = href; l.onload = ok; l.onerror = () => no(new Error(`Stylesheet nicht geladen: ${href}`)); home.append(l); })));
 }
 
-export function createPremiumMap({ maplibre, container, themeId = 'mitternacht', base = 'offline', geoBase, center = [8.48, 53.33], zoom = 7, radiusKm = 50, interactive = true, lighting = 'day', dem = null, scene = {}, antialias = 'auto', pixelRatio }) {
+export function createPremiumMap({ maplibre, container, moonImages = null, themeId = 'mitternacht', base = 'offline', geoBase, center = [8.48, 53.33], zoom = 7, radiusKm = 50, interactive = true, lighting = 'day', dem = null, scene = {}, antialias = 'auto', pixelRatio }) {
   if (!maplibre?.Map) throw new Error('MapLibre GL fehlt');
   assertLngLat(center, 'center');
   validateDem(dem);
-  const state = { dem, scene: { terrain: false, exaggeration: 1, shading: true, water: 0.85, stars: 'figures', twinkle: true, ...scene }, radii: { storm: null, danger: null }, aura: null, lighting, sun: null, moon: null, place: null, themeId, base, geoBase, reference: [...center], radiusKm, ready: false, destroyed: false };
+  const state = { dem, scene: { terrain: false, exaggeration: 1, shading: true, water: 0.85, stars: 'figures', twinkle: true, moon: 'real', ...scene }, radii: { storm: null, danger: null }, aura: null, lighting, sun: null, moon: null, place: null, themeId, base, geoBase, reference: [...center], radiusKm, ready: false, destroyed: false };
   const listeners = new Map();
   const emit = (name, detail) => { for (const fn of listeners.get(name) ?? []) fn(detail); };
   const styleOf = () => buildStyle(state.themeId, { base: state.base, ...(state.geoBase ? { geoBase: state.geoBase } : {}), dem: state.dem });
@@ -59,7 +59,7 @@ export function createPremiumMap({ maplibre, container, themeId = 'mitternacht',
   let layers = null, observation = null, places = null, horizon = null, water = null;
   const light = () => resolveLight(state.lighting, state.sun, state.moon);
   const starsNow = () => (state.scene.stars === 'off' || !state.place ? null : { ...state.place, figures: state.scene.stars === 'figures', twinkle: state.scene.twinkle, limit: limitingMagnitude(state.lighting, state.sun, skyBodies(state.lighting, state.sun, state.moon).moon) });
-  const look = () => { const l = light(), t = theme(state.themeId); return { ...skyColors(t, l), dir: l.dir, sun: l.sun, veil: l.veil, bodies: skyBodies(state.lighting, state.sun, state.moon), stars: starsNow(), strength: (state.view === 'hazard' ? 0.45 : 1) * Number(state.scene.water), water: rgbOf(t.water) }; };
+  const look = () => { const l = light(), t = theme(state.themeId); return { ...skyColors(t, l), dir: l.dir, sun: l.sun, veil: l.veil, bodies: skyBodies(state.lighting, state.sun, state.moon), stars: starsNow(), moonImages, moonStyle: state.scene.moon, strength: (state.view === 'hazard' ? 0.45 : 1) * Number(state.scene.water), water: rgbOf(t.water) }; };
   const addWater = () => {
     // Bei Gelände kostet jede eigene Ebene einen Texturensatz: daher direkt über den Gewässern.
     const order = map.getStyle().layers.map((l) => l.id);
@@ -192,12 +192,12 @@ export function createPremiumMap({ maplibre, container, themeId = 'mitternacht',
     get lighting() { return state.lighting; },
     getLight() { const { label, source, altitude, azimuth, dir, exposure } = light(); return { profile: state.lighting, label, source, altitudeDeg: altitude, azimuthDeg: azimuth, dir: [...dir], exposure }; },
     /** Sonne und Mond, soweit sie gerade über dem Horizont stehen; source 'style' = gestalteter Stand ohne gelieferte Zeit. */
-    getSky() { const pick = (b) => b && { altitudeDeg: b.altitudeDeg, azimuthDeg: b.azimuthDeg, source: b.source, ...('illuminated' in b ? { illuminated: b.illuminated } : {}) }, { sun, moon } = skyBodies(state.lighting, state.sun, state.moon); const s = starsNow(), sky = s && s.limit !== null && s.limit > -1 ? starField(s.time, s.lngLat) : null, names = s && s.limit !== null && s.limit > -1 ? sky.names.filter((n) => !n.planet).map(({ id, name, azimuthDeg, altitudeDeg }) => ({ id, name, azimuthDeg, altitudeDeg })) : [];
+    getSky() { const pick = (b) => b && { altitudeDeg: b.altitudeDeg, azimuthDeg: b.azimuthDeg, source: b.source, ...('illuminated' in b ? { illuminated: b.illuminated, eclipse: b.eclipse ? { magnitude: b.eclipse.magnitude, total: b.eclipse.magnitude >= 1 } : null } : {}) }, { sun, moon } = skyBodies(state.lighting, state.sun, state.moon); const s = starsNow(), sky = s && s.limit !== null && s.limit > -1 ? starField(s.time, s.lngLat) : null, names = s && s.limit !== null && s.limit > -1 ? sky.names.filter((n) => !n.planet).map(({ id, name, azimuthDeg, altitudeDeg }) => ({ id, name, azimuthDeg, altitudeDeg })) : [];
       return { sun: pick(sun), moon: pick(moon), stars: s && s.limit !== null && s.limit > -1 ? { limitingMagnitude: s.limit, figures: names, planets: sky.planets.map(({ name, altitudeDeg, azimuthDeg, mag }) => ({ name, altitudeDeg, azimuthDeg, magnitude: mag })), shower: sky.shower?.name ?? null, meteors: horizon?.meteors ?? 0 } : null }; },
     setScene(patch = {}) {
       const next = { ...state.scene, ...patch };
       if (!(next.exaggeration >= 1 && next.exaggeration <= 6)) throw new RangeError('Überhöhung nur von 1 bis 6');
-      next.water = Math.min(1, Math.max(0, Number(next.water))); next.terrain = !!next.terrain; next.shading = !!next.shading; next.twinkle = !!next.twinkle; if (!['off', 'stars', 'figures'].includes(next.stars)) throw new RangeError('stars: off, stars oder figures');
+      next.water = Math.min(1, Math.max(0, Number(next.water))); next.terrain = !!next.terrain; next.shading = !!next.shading; next.twinkle = !!next.twinkle; if (!['off', 'stars', 'figures'].includes(next.stars)) throw new RangeError('stars: off, stars oder figures'); if (!['real', 'blood'].includes(next.moon)) throw new RangeError('moon: real oder blood');
       state.scene = next;
       whenReady(applyScene);
     },

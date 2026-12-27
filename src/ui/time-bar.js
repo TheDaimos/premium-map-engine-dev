@@ -24,7 +24,7 @@ export function createTimeBar({ root, timeline, times, now, timeZone = 'UTC', ga
 
   const step = [0.5, 1, 2, 3, 6, 12, 24, 48].find((s) => hours / s <= 8) ?? 96;
   for (let k = Math.ceil((first - nowMs) / 36e5 / step); nowMs + k * step * 36e5 <= last; k++) {
-    const h = k * step, s = el('span'); s.style.left = `${share(nowMs + h * 36e5)}%`; s.textContent = h === 0 ? 'Jetzt' : `${h > 0 ? '+' : '−'}${String(Math.abs(h)).replace('.', ',')} h`; if (!h) s.className = 'now'; ticks.append(s);
+    const h = k * step, s = el('span'); s.style.left = `${share(nowMs + h * 36e5)}%`; s.textContent = h === 0 ? 'Jetzt' : Math.abs(h) > 240 ? new Date(nowMs + h * 36e5).toLocaleTimeString('de-DE', { hour: '2-digit', minute: '2-digit', timeZone }) : `${h > 0 ? '+' : '−'}${String(Math.abs(h)).replace('.', ',')} h`; if (!h) s.className = 'now'; ticks.append(s);
   }
   scale.append(holes, mark, input, ticks); row.append(start, back, play, forward, end, scale, label, speed, live, open); bar.append(thumbs, row); root.append(bar);
 

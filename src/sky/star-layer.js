@@ -31,8 +31,8 @@ void main(){ vec4 A=u_m*vec4(a_a,0.0), B=u_m*vec4(a_b,0.0); if(A.w<=0.0||B.w<=0.
 const LINE_FS = `#version 300 es
 precision highp float; uniform float u_i; uniform vec4 u_moon; in float v_s; in vec3 v_h; out vec4 o; void main(){ float k=exp(-v_s*v_s*3.2)*u_i*smoothstep(0.004,0.045,v_h.z); if(u_moon.w>0.0) k*=smoothstep(0.022,0.045,distance(normalize(v_h),u_moon.xyz)); o=vec4(vec3(0.46,0.62,0.95)*k,0.0); }`;
 const NAME_VS = `#version 300 es
-precision highp float; uniform mat4 u_m; uniform vec2 u_view; in vec3 a_at; in vec4 a_box; in vec2 a_c; out vec2 v_uv;
-void main(){ vec4 p=u_m*vec4(a_at,0.0); v_uv=a_box.xy+a_c*a_box.zw; vec2 size=a_box.zw*vec2(1024.0); gl_Position=p.w>0.0?vec4((floor(p.xy/p.w*u_view*0.5)+(a_c*vec2(1.0,-1.0)-vec2(0.5,0.0))*size)/(u_view*0.5),0.0,1.0):vec4(2.0,2.0,2.0,1.0); }`;
+precision highp float; uniform mat4 u_m; uniform vec4 u_moon; uniform vec2 u_view; in vec3 a_at; in vec4 a_box; in vec2 a_c; out vec2 v_uv;
+void main(){ vec4 p=u_m*vec4(a_at,0.0); v_uv=a_box.xy+a_c*a_box.zw; vec2 size=a_box.zw*vec2(1024.0); gl_Position=p.w>0.0&&(u_moon.w==0.0||distance(a_at,u_moon.xyz)>0.045)?vec4((floor(p.xy/p.w*u_view*0.5)+(a_c*vec2(1.0,-1.0)-vec2(0.5,0.0))*size)/(u_view*0.5),0.0,1.0):vec4(2.0,2.0,2.0,1.0); }`;
 const NAME_FS = `#version 300 es
 precision mediump float; uniform sampler2D u_text; uniform float u_i; in vec2 v_uv; out vec4 o; void main(){ float a=texture(u_text,v_uv).a*u_i; o=vec4(vec3(0.66,0.77,0.98)*a,0.0); }`;
 
@@ -93,7 +93,7 @@ export function drawStars(gl, res, { matrix, at, size, field, figures, limit, ti
     const i = Math.min(1, Math.max(0, (limit - 1) / 2.5));
     gl.useProgram(res.line.p); gl.bindVertexArray(res.L.vao); gl.uniformMatrix4fv(res.line.u.u_m, false, m); gl.uniform2fv(res.line.u.u_view, view); gl.uniform1f(res.line.u.u_dpr, dpr); gl.uniform1f(res.line.u.u_i, i * 0.42); gl.uniform4fv(res.line.u.u_moon, moon ? [...moon.dir, 1] : [0, 0, 1, 0]);
     gl.drawArrays(gl.TRIANGLES, 0, res.L.count);
-    gl.useProgram(res.name.p); gl.bindVertexArray(res.N.vao); gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, res.text); gl.uniform1i(res.name.u.u_text, 0); gl.uniformMatrix4fv(res.name.u.u_m, false, m); gl.uniform2fv(res.name.u.u_view, view); gl.uniform1f(res.name.u.u_i, i * 0.62);
+    gl.useProgram(res.name.p); gl.bindVertexArray(res.N.vao); gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, res.text); gl.uniform1i(res.name.u.u_text, 0); gl.uniformMatrix4fv(res.name.u.u_m, false, m); gl.uniform2fv(res.name.u.u_view, view); gl.uniform1f(res.name.u.u_i, i * 0.62); gl.uniform4fv(res.name.u.u_moon, moon ? [...moon.dir, 1] : [0, 0, 1, 0]); // kein Name auf der Mondscheibe
     gl.drawArrays(gl.TRIANGLES, 0, res.N.count);
   }
   const u = res.star.u; gl.useProgram(res.star.p); gl.bindVertexArray(res.S.vao);

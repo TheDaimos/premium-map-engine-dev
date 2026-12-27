@@ -38,14 +38,29 @@ const sunLongitude = (d) => { const g = (357.529 + 0.98560028 * d) * RAD; return
 /** Sonnenstand (Näherung, rund 0,1°). */
 export function sunAt(time, at) { const d = days(time); return horizontal(d, sunLongitude(d), 0, at); }
 
-/** Mondstand am Ort (Näherung, rund 0,3°) und beleuchteter Anteil 0…1. */
+// Mond nach Meeus, Kapitel 47, die größten Glieder: [D, M, M', F, Millionstel Grad]; Fehler rund 0,02°.
+const MOON_LON = [[0, 0, 1, 0, 6288774], [2, 0, -1, 0, 1274027], [2, 0, 0, 0, 658314], [0, 0, 2, 0, 213618], [0, 1, 0, 0, -185116], [0, 0, 0, 2, -114332], [2, 0, -2, 0, 58793], [2, -1, -1, 0, 57066], [2, 0, 1, 0, 53322], [2, -1, 0, 0, 45758], [0, 1, -1, 0, -40923], [1, 0, 0, 0, -34720], [0, 1, 1, 0, -30383], [2, 0, 0, -2, 15327], [0, 0, 1, 2, -12528], [0, 0, 1, -2, 10980], [4, 0, -1, 0, 10675], [0, 0, 3, 0, 10034], [4, 0, -2, 0, 8548], [2, 1, -1, 0, -7888], [2, 1, 0, 0, -6766], [1, 0, -1, 0, -5163], [1, 1, 0, 0, 4987], [2, -1, 1, 0, 4036]];
+const MOON_LAT = [[0, 0, 0, 1, 5128122], [0, 0, 1, 1, 280602], [0, 0, 1, -1, 277693], [2, 0, 0, -1, 173237], [2, 0, -1, 1, 55413], [2, 0, -1, -1, 46271], [2, 0, 0, 1, 32573], [0, 0, 2, 1, 17198], [2, 0, 1, -1, 9266], [0, 0, 2, -1, 8822], [2, -1, 0, -1, 8216], [2, 0, -2, -1, 4324], [2, 0, 1, 1, 4200], [2, 1, 0, -1, -3359]];
+const MOON_FAR = [[0, 0, 1, 0, -20905.355], [2, 0, -1, 0, -3699.111], [2, 0, 0, 0, -2955.968], [0, 0, 2, 0, -569.925]];
+function moonOrbit(d) {
+  const T = (d + 0.0008) / 36525, D = 297.8501921 + 445267.1114034 * T, M = 357.5291092 + 35999.0502909 * T, A = 134.9633964 + 477198.8675055 * T, F = 93.272095 + 483202.0175233 * T; // Erdzeit läuft rund 70 s vor
+  const sum = (list, f) => list.reduce((q, [a, b, c, e, k]) => q + k * f((a * D + b * M + c * A + e * F) * RAD), 0);
+  return { L: (218.3164477 + 481267.88123421 * T + sum(MOON_LON, Math.sin) / 1e6) * RAD, B: (sum(MOON_LAT, Math.sin) / 1e6) * RAD, km: 385000.56 + sum(MOON_FAR, Math.cos) };
+}
+
+/** Mondstand am Ort und beleuchteter Anteil 0…1. eclipse: Lage des Erdschattens in Mondhalbmessern oder null; magnitude ab 1 = total (Blutmond). */
 export function moonAt(time, at) {
-  const d = days(time), T = d / 36525, s = (a, b) => Math.sin((a + b * T) * RAD);
-  const L = (218.32 + 481267.881 * T + 6.29 * s(135.0, 477198.87) - 1.27 * s(259.3, -413335.36) + 0.66 * s(235.7, 890534.22) + 0.21 * s(269.9, 954397.74) - 0.19 * s(357.5, 35999.05) - 0.11 * s(186.5, 966404.03)) * RAD;
-  const B = (5.13 * s(93.3, 483202.02) + 0.28 * s(228.2, 960400.89) - 0.28 * s(318.3, 6003.15) - 0.17 * s(217.6, -407332.21)) * RAD;
-  const p = horizontal(d, L, B, at);
-  p.altitudeDeg -= 0.95 * Math.cos(p.altitudeDeg * RAD); // der Mond ist nah: vom Erdboden aus steht er etwas tiefer
-  return { ...p, illuminated: (1 - Math.cos(B) * Math.cos(L - sunLongitude(d))) / 2 };
+  const d = days(time), { L, B, km } = moonOrbit(d), S = sunLongitude(d), p = horizontal(d, L, B, at), par = Math.asin(6378.14 / km) / RAD, size = 0.2725 * par;
+  const gap = Math.acos(Math.min(1, -Math.cos(B) * Math.cos(L - S))) / RAD, umbra = 1.02 * (par + 0.0024 - 0.2666), magnitude = (umbra + size - gap) / (2 * size);
+  let eclipse = null;
+  if (magnitude > 0) { // Schattenmitte im Himmelsbild des Orts: rechts und oben vom Mond aus
+    const anti = horizontal(d, S + Math.PI, 0, at), x = ((anti.azimuthDeg - p.azimuthDeg + 540) % 360) - 180;
+    eclipse = { magnitude, radius: umbra / size, x: (x * Math.cos(p.altitudeDeg * RAD)) / size, y: (anti.altitudeDeg - p.altitudeDeg) / size };
+  }
+  // Neigung der Mondscheibe gegen die Senkrechte
+  const e = (23.439 - 3.6e-7 * d) * RAD, dec = Math.asin(Math.sin(B) * Math.cos(e) + Math.cos(B) * Math.sin(e) * Math.sin(L)), f = at[1] * RAD, z = p.azimuthDeg * RAD, turn = Math.atan2(Math.sin(z) * Math.cos(f), (Math.sin(f) - Math.sin(p.altitudeDeg * RAD) * Math.sin(dec)) / Math.max(1e-6, Math.cos(p.altitudeDeg * RAD)));
+  p.altitudeDeg -= par * Math.cos(p.altitudeDeg * RAD); // der Mond ist nah: vom Erdboden aus steht er etwas tiefer
+  return { ...p, illuminated: (1 - Math.cos(B) * Math.cos(L - S)) / 2, tilt: turn, eclipse };
 }
 
 /**
@@ -63,7 +78,7 @@ export function skyBodies(profile, sun = null, moon = null) {
     const m = vector(M.altitudeDeg, M.azimuthDeg), n = Math.hypot(m[0], m[1]) || 1, right = [-m[1] / n, m[0] / n, 0], up = [-m[2] * m[0] / n, -m[2] * m[1] / n, n], dot = (a, b) => a.reduce((q, v, i) => q + v * b[i], 0);
     const s = ok(sun) ? vector(sun.altitudeDeg, sun.azimuthDeg) : null; lit = s ? [dot(s, right), dot(s, up), -dot(s, m)] : [0.72, 0.18, 0.67];
   }
-  return { sun: S && S.altitudeDeg > -1.2 ? place(S) : null, moon: M && M.altitudeDeg > -0.8 ? { ...place(M), illuminated: M.illuminated ?? null, lit } : null };
+  return { sun: S && S.altitudeDeg > -1.2 ? place(S) : null, moon: M && M.altitudeDeg > -0.8 ? { ...place(M), illuminated: M.illuminated ?? null, lit, tilt: M.tilt ?? 0, eclipse: M.eclipse ?? null } : null };
 }
 
 export const rgbOf = (hex) => [1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16) / 255);

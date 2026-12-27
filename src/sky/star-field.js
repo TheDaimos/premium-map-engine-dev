@@ -25,7 +25,7 @@ export function limitingMagnitude(profile, sun = null, moon = null) {
   if (h === undefined || h > -2) return null;
   const steps = [[-18, 6.2], [-12, 5.2], [-6, 2.6], [-2, -0.6]]; let i = 0; while (i < 2 && h > steps[i + 1][0]) i++;
   const [a, m] = steps[i], [b, n] = steps[i + 1], dark = h <= -18 ? 6.2 : m + ((h - a) / (b - a)) * (n - m);
-  return dark - (moon?.altitudeDeg > 0 ? 1.5 * (moon.illuminated ?? 0.75) * Math.min(1, moon.altitudeDeg / 25) : 0);
+  return dark - (moon?.altitudeDeg > 0 ? 1.5 * (moon.illuminated ?? 0.75) * (1 - 0.85 * Math.min(1, moon.eclipse?.magnitude ?? 0)) * Math.min(1, moon.altitudeDeg / 25) : 0);
 }
 
 /** → { stars: Float32Array [Richtung 3, Größe, Farbe 3, Höhe im Bild; negativ = Planet, funkelt nicht], count, lines: Float32Array, names: [{ id, name, azimuthDeg, altitudeDeg, dir }] } */
