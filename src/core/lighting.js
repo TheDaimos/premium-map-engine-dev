@@ -21,8 +21,11 @@ export function resolveLight(profile = 'day', sun = null, moonBody = null) {
   let i = 0; while (i < STOPS.length - 2 && h > STOPS[i + 1][0]) i++;
   const [h0, a] = STOPS[i], [h1, b] = STOPS[i + 1], t = Math.min(1, Math.max(0, (h - h0) / (h1 - h0))), p = {};
   for (const k of Object.keys(own)) p[k] = blend(LIGHT_PROFILES[a][k], LIGHT_PROFILES[b][k], t);
-  const moon = Math.min(1, Math.max(0, (-h - 3) / 6)), day = vector(Math.max(12, h), sun.azimuthDeg), lamp = moonBody?.altitudeDeg > 5 ? { altitude: Math.min(50, Math.max(20, moonBody.altitudeDeg)), azimuth: moonBody.azimuthDeg } : LIGHT_PROFILES.night, night = vector(lamp.altitude, lamp.azimuth), d = blend(day, night, moon), n = Math.hypot(...d) || 1;
-  return { ...p, exposure: 1, source: 'caller', altitude: h, azimuth: sun.azimuthDeg, dir: d.map((v) => v / n) };
+  // Nach Sonnenuntergang verlischt erst das Sonnenlicht, dann kommt das Mondlicht. Beides zugleich ergäbe aus zwei Gegenrichtungen eine Lampe von oben.
+  const ramp = (from, to) => { const x = Math.min(1, Math.max(0, (-h - from) / (to - from))); return x * x * (3 - 2 * x); }, direct = 1 - ramp(-3, 5), moonlit = ramp(5, 9), night = h < -5;
+  if (h < 3) p.sun = night ? LIGHT_PROFILES.night.sun.map((v) => v * moonlit) : (h < 0 ? LIGHT_PROFILES.dusk.sun : p.sun).map((v) => v * direct);
+  const lamp = moonBody?.altitudeDeg > 5 ? { altitude: Math.min(50, Math.max(20, moonBody.altitudeDeg)), azimuth: moonBody.azimuthDeg } : LIGHT_PROFILES.night;
+  return { ...p, exposure: 1, source: 'caller', altitude: h, azimuth: sun.azimuthDeg, west: vector(Math.max(0, h), sun.azimuthDeg), dir: night ? vector(lamp.altitude, lamp.azimuth) : vector(Math.max(12, h), sun.azimuthDeg) };
 }
 
 const days = (time) => { const d = new Date(time).getTime() / 864e5 - 10957.5; if (!Number.isFinite(d)) throw new TypeError('Zeit ungültig'); return d; };

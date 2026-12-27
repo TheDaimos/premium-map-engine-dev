@@ -119,7 +119,7 @@ test('LIT8-01: ein Licht für alles, Herkunft benannt, stetiger Tagesgang', () =
   assert.equal(resolveLight('day', { altitudeDeg: NaN, azimuthDeg: 1 }).source, 'style');
   let last = null;
   for (let h = 60; h > -30; h -= 0.25) {
-    const l = resolveLight('auto', { altitudeDeg: h, azimuthDeg: 200 + (60 - h) }), v = [...l.sun, ...l.sky, ...l.dir, l.veil];
+    const l = resolveLight('auto', { altitudeDeg: h, azimuthDeg: 200 + (60 - h) }), v = [...l.sun, ...l.sky, ...l.dir.map((x) => x * Math.min(1, Math.max(...l.sun))), l.veil]; // Richtung zählt nur, soweit Licht da ist
     assert.ok(Math.abs(Math.hypot(...l.dir) - 1) < 1e-9 && l.dir[2] > 0.15, 'Richtung gültig, nie endlose Schatten');
     if (last) assert.ok(Math.max(...v.map((x, i) => Math.abs(x - last[i]))) < 0.14, `Sprung bei ${h}°`);
     last = v;

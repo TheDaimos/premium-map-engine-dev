@@ -59,7 +59,7 @@ export function createPremiumMap({ maplibre, container, moonImages = null, theme
   let layers = null, observation = null, places = null, horizon = null, water = null;
   const light = () => resolveLight(state.lighting, state.sun, state.moon);
   const starsNow = () => (state.scene.stars === 'off' || !state.place ? null : { ...state.place, figures: state.scene.stars === 'figures', twinkle: state.scene.twinkle, limit: limitingMagnitude(state.lighting, state.sun, skyBodies(state.lighting, state.sun, state.moon).moon) });
-  const look = () => { const l = light(), t = theme(state.themeId); return { ...skyColors(t, l), dir: l.dir, sun: l.sun, veil: l.veil, bodies: skyBodies(state.lighting, state.sun, state.moon), stars: starsNow(), moonImages, moonStyle: state.scene.moon, strength: (state.view === 'hazard' ? 0.45 : 1) * Number(state.scene.water), water: rgbOf(t.water) }; };
+  const look = () => { const l = light(), t = theme(state.themeId); return { ...skyColors(t, l), dir: l.dir, west: l.west ?? l.dir, sun: l.sun, veil: l.veil, bodies: skyBodies(state.lighting, state.sun, state.moon), stars: starsNow(), moonImages, moonStyle: state.scene.moon, strength: (state.view === 'hazard' ? 0.45 : 1) * Number(state.scene.water), water: rgbOf(t.water) }; };
   const addWater = () => {
     // Bei Gelände kostet jede eigene Ebene einen Texturensatz: daher direkt über den Gewässern.
     const order = map.getStyle().layers.map((l) => l.id);

@@ -4,7 +4,7 @@ import { customLayer, flatState, SCREEN_VS, viewRay } from '../fx/gl.js';
 import { getFlash } from '../fx/storm-bus.js';
 
 const FS = `#version 300 es
-precision highp float; uniform mat4 u_inv; uniform vec3 u_top, u_low, u_glow, u_sun, u_light, u_water; uniform vec4 u_at; uniform vec2 u_mix; uniform float u_strength; uniform sampler2D u_screen; in vec2 v; out vec4 o;
+precision highp float; uniform mat4 u_inv; uniform vec3 u_top, u_low, u_glow, u_west, u_sun, u_light, u_water; uniform vec4 u_at; uniform vec2 u_mix; uniform float u_strength; uniform sampler2D u_screen; in vec2 v; out vec4 o;
 float h(vec2 p){ p=fract(p*vec2(0.1031,0.1030)+vec2(0.11,0.37)); p+=dot(p,p.yx+33.33); return fract((p.x+p.y)*p.x*7.13); }
 float n(vec2 p){ vec2 i=floor(p), f=fract(p); f=f*f*(3.0-2.0*f); vec2 w=vec2(4096.0); return mix(mix(h(mod(i,w)),h(mod(i+vec2(1,0),w)),f.x),mix(h(mod(i+vec2(0,1),w)),h(mod(i+vec2(1,1),w)),f.x),f.y); }
 vec2 slope(vec2 p){ float e=0.35; vec2 a=vec2(n(p+vec2(e,0.0))-n(p-vec2(e,0.0)),n(p+vec2(0.0,e))-n(p-vec2(0.0,e))); vec2 q=p*2.3+17.0; return a+0.7*vec2(n(q+vec2(e,0.0))-n(q-vec2(e,0.0)),n(q+vec2(0.0,e))-n(q-vec2(0.0,e))); }
@@ -16,7 +16,7 @@ void main(){
   vec2 s=mix(slope(u_at.xy+g*u_mix.y*26.0),slope(u_at.zw+g*u_mix.y*52.0),u_mix.x)*0.085/(1.0+far*0.55);
   vec3 m=normalize(vec3(s,1.0)), r=reflect(d,m); float c=clamp(-d.z,0.0,1.0), f=(0.02+0.98*pow(1.0-c,5.0))*0.62;
   vec3 sky=mix(u_low,u_top,1.0-exp(-max(0.0,r.z)*5.5));
-  float az=max(0.0,dot(normalize(d.xy+1e-6),normalize(u_sun.xy+1e-6))); sky+=u_glow*pow(az,3.0)*0.7;
+  float az=max(0.0,dot(normalize(d.xy+1e-6),normalize(u_west.xy+1e-6))); sky+=u_glow*pow(az,3.0)*0.7;
   vec3 sun=normalize(vec3(u_sun.xy,max(0.05,u_sun.z))), half_=normalize(sun-d); float t=max(0.0,1.0-dot(half_,m)*dot(half_,m))/max(1e-3,dot(half_,m)*dot(half_,m));
   float spec=exp(-t/0.045)*0.20+exp(-t/0.010)*0.42; spec*=0.25+0.75*pow(1.0-c,2.0);
   float k=u_strength*mask; o=vec4((sky*f+u_light*spec)*k,f*k);
@@ -58,7 +58,7 @@ export function createWater(map, look, { before }) {
 
   function paint(gl, res, args) {
     const { width, height } = map.getCanvas(), l = look(), strength = power(), u = res.main.u;
-    const now = [...args.defaultProjectionData.mainMatrix, width, height, strength, stamp, l.top, l.low, l.glow, l.dir, l.sun, l.water].join();
+    const now = [...args.defaultProjectionData.mainMatrix, width, height, strength, stamp, l.top, l.low, l.glow, l.west, l.dir, l.sun, l.water].join();
     const still = now === key && performance.now() - changed > 400 && map.areTilesLoaded();
     flatState(gl); gl.bindVertexArray(null); gl.activeTexture(gl.TEXTURE0);
     if (res.size !== `${width}|${height}`) {
@@ -79,7 +79,7 @@ export function createWater(map, look, { before }) {
       const [cells, mix] = waves(ray.zoom, ray.at);
       gl.uniform4fv(u.u_at, cells); gl.uniform2fv(u.u_mix, mix);
       gl.uniformMatrix4fv(u.u_inv, false, ray.inverse);
-      for (const [k, v] of [['u_top', l.top], ['u_low', l.low], ['u_glow', l.glow], ['u_sun', l.dir], ['u_light', l.sun], ['u_water', l.water]]) gl.uniform3fv(u[k], v);
+      for (const [k, v] of [['u_top', l.top], ['u_low', l.low], ['u_glow', l.glow], ['u_west', l.west], ['u_sun', l.dir], ['u_light', l.sun], ['u_water', l.water]]) gl.uniform3fv(u[k], v);
       gl.uniform1f(u.u_strength, strength);
       gl.drawArrays(gl.TRIANGLES, 0, 3);
       if (!still) return;

@@ -16,7 +16,7 @@ import { mercator } from '../../src/fx/gl.js';
 import { FIGURE_SCALE, limitingMagnitude, starField } from '../../src/sky/star-field.js';
 import { planetsAt } from '../../src/sky/planets.js';
 import { createMeteors, meteorGap, showerAt } from '../../src/sky/meteors.js';
-import { moonAt, shownAltitude, skyBodies, sunAt } from '../../src/core/lighting.js';
+import { moonAt, resolveLight, shownAltitude, skyBodies, sunAt } from '../../src/core/lighting.js';
 
 const NOW = Date.UTC(2026, 11, 27, 12), MIN = 60000;
 const mul = (a, b) => { const o = new Float64Array(16); for (let c = 0; c < 4; c++) for (let r = 0; r < 4; r++) for (let k = 0; k < 4; k++) o[c * 4 + r] += a[k * 4 + r] * b[c * 4 + k]; return o; };
@@ -246,4 +246,11 @@ test('SKY9-16: Mondfinsternisse: Größe, Zeitpunkt und Lage, sonst keine', () =
   assert.equal(moonAt('2026-02-01T22:09:00Z', [8.2, 53.45]).eclipse, null, 'gewöhnlicher Vollmond bleibt silbern');
   assert.ok(moonAt('2028-12-31T16:52:00Z', [8.2, 53.45]).tilt > 0.4, 'im Osten liegt die Nordseite des Mondes links');
   assert.throws(() => moonAt('x', [0, 0]), TypeError);
+});
+
+test('SKY9-20: Dämmerung: Sonnenlicht verlischt, bevor Mondlicht aus anderer Richtung kommt', () => {
+  const moon = { altitudeDeg: 12, azimuthDeg: 60, illuminated: 1 }, light = (h) => resolveLight('auto', { altitudeDeg: h, azimuthDeg: 235 }, moon), power = (l) => Math.max(...l.sun);
+  let old = light(3); const peak = power(old);
+  for (let h = 2.9; h > -14; h -= 0.1) { const l = light(h), turn = l.dir.reduce((q, v, i) => q + v * old.dir[i], 0); assert.ok(Math.abs(power(l) - power(old)) < 0.13, `Helligkeitssprung bei ${h.toFixed(1)}`); if (turn < 0.99) assert.ok(power(l) < 0.01 && power(old) < 0.01, `Richtungswechsel mit Licht bei ${h.toFixed(1)}`); old = l; }
+  assert.ok(power(light(-4)) < peak * 0.1 && Math.abs(power(light(-12)) - 0.33) < 0.01);
 });

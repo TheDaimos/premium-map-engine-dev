@@ -111,11 +111,11 @@ export function createHorizon(map, look) {
     active: () => strength() > 0,
     build: (gl, pool) => ({ ...pool.program(SCREEN_VS, FS), stars: null, pool }),
     draw(gl, res, args) {
-      const { p, u } = res, ray = viewRay(map, args), l = look(), { top, low, glow, dir, bodies, veil } = l;
+      const { p, u } = res, ray = viewRay(map, args), l = look(), { top, low, glow, west, bodies, veil } = l;
       if (!ray) return;
       flatState(gl); gl.useProgram(p); gl.bindVertexArray(null);
       gl.uniformMatrix4fv(u.u_inv, false, ray.inverse);
-      for (const [k, value] of [['u_top', top], ['u_low', low], ['u_glow', glow], ['u_sun', dir]]) gl.uniform3fv(u[k], value);
+      for (const [k, value] of [['u_top', top], ['u_low', low], ['u_glow', glow], ['u_sun', west]]) gl.uniform3fv(u[k], value);
       gl.uniform1f(u.u_strength, strength());
       const { sun, moon } = bodies, low_ = sun ? Math.min(1, Math.max(0, sun.altitudeDeg / 22)) : 0, rise = (b, from, to) => Math.min(1, Math.max(0, (b.altitudeDeg - from) / (to - from)));
       gl.uniform4fv(u.u_sunAt, sun ? [...sun.dir, rise(sun, -1.2, 0.2)] : [0, 0, 1, 0]); gl.uniform3f(u.u_tint, 1, 0.52 + 0.42 * low_, 0.20 + 0.62 * low_);
