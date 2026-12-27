@@ -92,11 +92,15 @@ with sync_playwright() as p:
     page, errors = open_lab(b, url, "still=1&embed=1&quality=low&scenario=z12", viewport={"width": 412, "height": 760}); js = page.evaluate; page.wait_for_timeout(800)
     sky = js("pmeLab.map.getSky()"); check(sky["sun"] is None and sky["moon"]["source"] == "caller" and 0.7 < sky["moon"]["illuminated"] < 0.85, f"SKY9-03: Abend des 28.01.: Mond mit berechneter Phase, keine Sonne ({sky['moon']})")
     top = lambda: grab(page).crop((60, 0, 350, 230)); bright = lambda im: sum(1 for v in im.convert("L").tobytes() if v > 170)
-    moon = bright(top()); js("()=>{pmeLab.timeline.seekTime(Date.parse('2026-01-28T11:30:00Z'))}"); page.wait_for_timeout(900); js("document.querySelector('#skyLook').click()"); page.wait_for_timeout(3500)
+    moon = bright(top()); js("()=>{pmeLab.timeline.seekTime(Date.parse('2026-01-28T11:30:00Z'))}"); page.wait_for_timeout(900); js("document.querySelector('#skyLook').click()"); page.wait_for_function("()=>pmeLab.map.getCamera().pitch===83", timeout=60000); page.wait_for_timeout(1500)
     cam, sky = js("pmeLab.map.getCamera()"), js("pmeLab.map.getSky()"); check(abs(cam["bearing"] - sky["sun"]["azimuthDeg"]) < 0.5 and cam["pitch"] == 83, "SKY9-04: Knopf dreht die Karte zur Sonne")
     check(moon > 300 and bright(top()) > 1500, f"SKY9-05: Mond und Sonne sind im Bild ({moon}, {bright(top())} helle Bildpunkte)")
-    js("document.querySelector('#skyLook').click()"); page.wait_for_timeout(3000); check(abs(js("pmeLab.map.getCamera().bearing") - 160) < 0.5, "SKY9-06: zweites Tippen kehrt zurück")
-    js("pmeLab.loadScenario('storm');0"); page.wait_for_timeout(700); check(js("pmeLab.map.getSky()") == {"sun": None, "moon": None} and js("document.querySelector('#skyLook').disabled"), "SKY9-07: geschlossene Gewitterdecke zeigt weder Sonne noch Mond")
+    js("document.querySelector('#skyLook').click()"); page.wait_for_function("()=>Math.abs(pmeLab.map.getCamera().bearing-160)<0.01", timeout=60000); check(abs(js("pmeLab.map.getCamera().bearing") - 160) < 0.5, "SKY9-06: zweites Tippen kehrt zurück")
+    js("pmeLab.loadScenario('storm');0"); page.wait_for_timeout(700); check(js("pmeLab.map.getSky()") == {"sun": None, "moon": None, "stars": None} and js("document.querySelector('#skyLook').disabled"), "SKY9-07: geschlossene Gewitterdecke zeigt weder Sonne noch Mond noch Sterne")
+    js("pmeLab.loadScenario('z12');0"); page.wait_for_timeout(500); js("()=>{pmeLab.map.setCamera({bearing:60,pitch:84},{animate:false})}"); page.wait_for_timeout(1500)
+    dots = lambda: sum(1 for v in fine(top()).convert('L').tobytes() if v > 24)
+    full = dots(); panel(page, 'stars', 'stars'); page.wait_for_timeout(700); only = dots(); panel(page, 'stars', 'off'); page.wait_for_timeout(700); none = dots()
+    check(full > only > none, f"SKY9-08: Sterne und Sternbilder einzeln abschaltbar ({full} > {only} > {none})")
     check(errors == [], f"SKY9: keine Fehler {errors[:2]}"); page.close()
 
     # Verankerung: Der Kanal trifft den gelieferten Ort am Boden, bei jeder Kamera

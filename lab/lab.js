@@ -176,17 +176,18 @@ function loadScenario(id) {
 
 /** Licht, Gelände und Wasser. „Automatisch“ rechnet mit dem Sonnenstand zur BETRACHTETEN Zeit, nicht mit der Uhr des Geräts. */
 function applyLook() {
-  const { lighting, terrain, exaggeration, water } = state.fx, at = [timeline.state().time, map.getCamera().center], sun = lighting === 'auto' ? sunAt(...at) : null, moon = sun && moonAt(...at);
-  for (const t of [map, mapB]) { t?.setLighting(lighting, sun, moon); t?.setScene?.({ terrain, exaggeration, water: water ? 0.85 : 0 }); }
+  const { lighting, terrain, exaggeration, water, stars } = state.fx, at = [timeline.state().time, map.getCamera().center], sun = lighting === 'auto' ? sunAt(...at) : null, moon = sun && moonAt(...at),
+    place = { time: sun ? at[0] : `${new Date(at[0]).toISOString().slice(0, 10)}T21:00:00Z`, lngLat: at[1] }; // fester Lichtstil: Sternenhimmel des Abends
+  for (const t of [map, mapB]) { t?.setLighting(lighting, sun, moon, place); t?.setScene?.({ terrain, exaggeration, water: water ? 0.85 : 0, stars, twinkle: !params.has('still') }); }
   syncSky();
   $('exaggerated').hidden = !(terrain && exaggeration > 1); $('exaggerated').textContent = `Gelände ${exaggeration}-fach überhöht (Darstellung)`;
 }
 
 /** Sonne und Mond stehen selten in Blickrichtung: Ein Knopf dreht die Karte hin und wieder zurück. */
 let skyFrom = null;
-const skyTarget = () => { const { sun, moon } = map.getSky(); return moon && (!sun || sun.altitudeDeg < 0) ? { ...moon, name: 'Mond', sign: '☾' } : sun ? { ...sun, name: 'Sonne', sign: '☀' } : null; };
+const skyTarget = () => { const { sun, moon, stars } = map.getSky(), figure = stars && ['Ori', 'UMa', 'Cyg', 'Leo'].map((id) => stars.figures.find((f) => f.id === id && f.altitudeDeg > 12)).find(Boolean); return moon && (!sun || sun.altitudeDeg < 0) ? { ...moon, name: 'Mond', sign: '☾' } : sun ? { ...sun, name: 'Sonne', sign: '☀' } : figure ? { ...figure, sign: '✧' } : null; };
 function syncSky() {
-  const t = skyTarget(), b = $('skyLook'), text = !t ? 'Weder Sonne noch Mond am Himmel' : skyFrom ? 'Zurück zur vorigen Ansicht' : `${t.name === 'Mond' ? 'Zum Mond' : 'Zur Sonne'} blicken`;
+  const t = skyTarget(), b = $('skyLook'), text = !t ? 'Der Himmel ist bedeckt' : skyFrom ? 'Zurück zur vorigen Ansicht' : `${{ Mond: 'Zum Mond', Sonne: 'Zur Sonne' }[t.name] ?? `Zum Sternbild ${t.name}`} blicken`;
   b.disabled = !t && !skyFrom; b.textContent = t?.sign ?? '☀'; b.title = text; b.setAttribute('aria-label', text); b.setAttribute('aria-pressed', String(!!skyFrom));
 }
 $('skyLook').onclick = () => {
