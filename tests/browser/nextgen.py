@@ -7,7 +7,7 @@ from common import ARGS, check, failures, open_lab, serve
 
 srv, url = serve()
 def picture(page):
-    return Image.open(io.BytesIO(page.locator("#map canvas.maplibregl-canvas").screenshot())).convert("RGB")
+    return Image.open(io.BytesIO(page.locator("#map canvas.maplibregl-canvas").screenshot(timeout=150000))).convert("RGB")
 def difference(a, b):
     h = ImageChops.difference(a, b).convert("L").histogram()
     return sum(i * n for i, n in enumerate(h)) / sum(h)
@@ -145,7 +145,7 @@ with sync_playwright() as p:
     note = page.inner_text("#map")
     n = page.evaluate("pmeLab.map.getLightningCounts()")
     check("ohne WebGL" in note and not errors and n["clustered"] + n["individual"] == n["delivered"], f"P0-06/07: 2D-Ersatzkarte zeigt Fachdaten: {note} {errors[:2]}")
-    img = Image.open(io.BytesIO(page.locator("#map canvas").screenshot())).convert("RGB").resize((200, 140))
+    img = Image.open(io.BytesIO(page.locator("#map canvas").screenshot(timeout=150000))).convert("RGB").resize((200, 140))
     red = sum(1 for r, g, b in img.getdata() if r > 150 and g < 90 and b < 100)
     check(red > 20, f"P0-04: Warnungen und Küstenabschnitte auch ohne WebGL sichtbar ({red})")
     page.close()

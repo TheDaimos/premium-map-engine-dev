@@ -296,7 +296,7 @@ function mount({ map, id, before, data, options, context }) {
     setVisible(v) { if (v !== visible) { visible = v; notifyBodies(map); } v ? run() : stop(); order(); map.triggerRepaint(); },
     setOpacity(k) { opacity = k; k > 0 ? run() : stop(); map.triggerRepaint(); },
     context(next) { if (next.dark !== ctx.dark || next.lighting !== ctx.lighting || next.sun !== ctx.sun) { version++; ctx = next; order(); map.triggerRepaint(); } ctx = next; },
-    update(next, o) { areas = validateCloudAreas(next); rain = curtainImage(next?.precipitation); rainDirty = true; opts = { style: 'cumulus', quality: 'auto', ...o }; version++; order(); notifyBodies(map); stop(); run(); map.triggerRepaint(); },
+    update(next, o) { areas = validateCloudAreas(next); rain = curtainImage(next?.precipitation); rainDirty = true; if (o?.quality !== opts.quality) info.ms = null; opts = { style: 'cumulus', quality: 'auto', ...o }; version++; order(); notifyBodies(map); stop(); run(); map.triggerRepaint(); },
     detach() { release(); timer?.close(); },
     remove() { release(); if (map.getLayer(id)) map.removeLayer(id); },
   };

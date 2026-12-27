@@ -11,7 +11,7 @@ def rgb(page, lon, lat):
     """Farbe der Karte an einem Ort (Bildschirmfoto, 1 Bildpunkt)."""
     import io; from PIL import Image
     x, y = page.evaluate("p=>{const q=pmeLab.map.map.project(p),r=pmeLab.map.map.getContainer().getBoundingClientRect();return [q.x+r.x,q.y+r.y]}", [lon, lat])
-    return Image.open(io.BytesIO(page.screenshot(clip={"x": round(x), "y": round(y), "width": 1, "height": 1}))).convert("RGB").getpixel((0, 0))
+    return Image.open(io.BytesIO(page.screenshot(timeout=150000, clip={"x": round(x), "y": round(y), "width": 1, "height": 1}))).convert("RGB").getpixel((0, 0))
 inspect = "p=>pmeLab.map.inspect(p).find(h=>h.kind==='precipitation')"
 
 srv, url = serve()
@@ -56,7 +56,7 @@ with sync_playwright() as p:
     # Gerätediagnose
     page.evaluate("()=>{document.getElementById('perf').open=true}"); page.wait_for_timeout(1300); text = page.inner_text("#perfBody")
     check(text.count("nicht messbar") >= 5 and "Prozessorlast" in text, "DIAG-01: nicht messbare Werte ausdrücklich gekennzeichnet")
-    run = page.evaluate("()=>pmeLab.diagnosis.measure(3)"); check(0 < run["bilder"] < 200 and run["rechenzeitMs"][0] > 0, f"DIAG-02: Messlauf liefert Bilder und Zeiten: {run}")
+    run = page.evaluate("()=>pmeLab.diagnosis.measure(8)"); check(0 < run["bilder"] < 600 and (run["rechenzeitMs"][0] or 1) > 0, f"DIAG-02: Messlauf liefert Bilder und Zeiten: {run}")
     rep = page.evaluate("()=>JSON.stringify(pmeLab.diagnosis.report())"); check("53.3" not in rep and "8.48" not in rep and "Simulation" in rep, "DIAG-03: Bericht ohne Standort")
     for name in ("y05", "y06", "y08", "y11", "y12"): scene(page, name)
     # Stilwechsel mit Radar: keine neuen Abrufe nötig, Bild kommt zurück

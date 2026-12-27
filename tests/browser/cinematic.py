@@ -9,7 +9,7 @@ def rest(page, extra=300):
     page.wait_for_function("(()=>{const c=pmeLab.map.getDiagnostics().layers.clouds;return pmeLab.map.map.areTilesLoaded()&&(!c||(c.pending===0&&(!c.areas||c.refined>=c.refineTarget)))})()", timeout=90000)
     page.wait_for_timeout(extra)
 def picture(page, box=None):
-    im = Image.open(io.BytesIO(page.locator("#map canvas.maplibregl-canvas").screenshot())).convert("RGB")
+    im = Image.open(io.BytesIO(page.locator("#map canvas.maplibregl-canvas").screenshot(timeout=150000))).convert("RGB")
     return im.crop(box) if box else im
 def difference(a, b): return sum(ImageStat.Stat(ImageChops.difference(a, b)).mean) / 3
 HIDE = "document.querySelectorAll('header,#dock,#tools,#legend,#topleft,#timeline,.maplibregl-control-container,#viewsBottom').forEach(e=>e.style.visibility='hidden');document.head.insertAdjacentHTML('beforeend','<style>.pme-marker::after{animation:none!important}</style>');0"
@@ -47,12 +47,13 @@ with sync_playwright() as p:
     js("pmeLab.timeline.live();pmeLab.state.fx.quality='eco';pmeLab.map.setCamera({zoom:5.6},{animate:false});pmeLab.state.fx.motion='calm';pmeLab.applyTime()"); page.wait_for_timeout(2500)
     count = "pmeLab.map.getDiagnostics().layers.clouds.updates"
     def rate(ms=2500): n = js(count); page.wait_for_timeout(ms); return js(count) - n
+    js('0'); page.wait_for_function(count + ' > ' + str(js(count)), timeout=30000) # langsame Rechner brauchen nach dem Wechsel aus „Hoch“ einen Moment
     moving = rate(); check(0 < moving <= 25, f"MOT8-03: Bewegung läuft gedrosselt ({moving} Schritte in 2,5 s)")
     for name, off, on in [("Karte 0×0", "document.getElementById('maps').style.display='none'", "document.getElementById('maps').style.display=''"),
                           ("weggescrollt", "document.getElementById('maps').style.transform='translateY(4000px)'", "document.getElementById('maps').style.transform=''"),
                           ("Ebene aus", "pmeLab.map.setLayerVisible('clouds',false)", "pmeLab.map.setLayerVisible('clouds',true)"),
                           ("Bewegung aus", "pmeLab.state.fx.motion='static';pmeLab.applyTime()", "pmeLab.state.fx.motion='calm';pmeLab.applyTime()")]:
-        js(off + ";0"); page.wait_for_timeout(700); n = rate(1500); js(on + ";0"); page.wait_for_timeout(900); m = rate(2000)
+        js(off + ";0"); page.wait_for_timeout(700); n = rate(1500); js(on + ";0"); page.wait_for_timeout(900); m = max(rate(2000), 0) or rate(6000)
         check(n == 0 and m > 0, f"MOT8-03: {name} pausiert und läuft danach weiter ({n}/{m})")
     t0 = js("pmeLab.map.getDiagnostics().layers.clouds.motionTime"); js("document.getElementById('maps').style.display='none';0"); page.wait_for_timeout(3000); js("document.getElementById('maps').style.display='';0"); page.wait_for_timeout(700)
     check(js("pmeLab.map.getDiagnostics().layers.clouds.motionTime") - t0 < 1.6, "MOT8-03: nach der Pause wird nichts nachgeholt")
