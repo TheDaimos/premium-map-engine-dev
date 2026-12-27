@@ -103,6 +103,14 @@ with sync_playwright() as p:
     check(full > only > none, f"SKY9-08: Sterne und Sternbilder einzeln abschaltbar ({full} > {only} > {none})")
     check(errors == [], f"SKY9: keine Fehler {errors[:2]}"); page.close()
 
+    # Sternschnuppen laufen nur bei erlaubter Bewegung
+    n = "pmeLab.map.getSky().stars.meteors"
+    page, errors = open_lab(b, url, "embed=1&quality=low&scenario=z13", viewport={"width": 412, "height": 640}); js = page.evaluate; page.wait_for_function(n + ">=2", timeout=90000); s = js("pmeLab.map.getSky().stars")
+    check(s["shower"] == "Perseiden" and [p["name"] for p in s["planets"]] == ["Saturn"], f"SKY9-13: Perseidennacht mit Sternschnuppen, Saturn am Himmel ({s['meteors']})")
+    page.emulate_media(reduced_motion="reduce"); page.wait_for_timeout(1500); a = js(n); page.wait_for_timeout(12000); check(js(n) == a, "SKY9-14: „Bewegung reduzieren“: keine Sternschnuppen"); page.emulate_media(reduced_motion="no-preference")
+    js("pmeLab.map.setCamera({pitch:50},{animate:false})"); page.wait_for_timeout(1500); a = js(n); page.wait_for_timeout(12000); check(js(n) == a, "SKY9-15: ohne Himmel im Bild ebenfalls keine")
+    check(errors == [], f"SKY9: keine Fehler {errors[:2]}"); page.close()
+
     # Verankerung: Der Kanal trifft den gelieferten Ort am Boden, bei jeder Kamera
     page, errors = open_lab(b, url, "still=1&embed=1&quality=low&scenario=z01&flash=0.09", viewport={"width": 900, "height": 560}); js = page.evaluate; rest(page, 800)
     at = [7.95, 53.12]; data = {"type": "FeatureCollection", "features": [{"type": "Feature", "geometry": {"type": "Point", "coordinates": at}, "properties": {"id": "anker", "time": js("pmeLab.specs().find(s=>s.type==='lightning').at(0).features[0].properties.time")}}]}
