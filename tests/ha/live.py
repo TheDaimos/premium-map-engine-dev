@@ -46,7 +46,7 @@ def text(page, part, ms=30000):
     try: page.locator(PANEL).get_by_text(part).first.wait_for(timeout=ms)
     except Exception:
         if shots: shots.mkdir(parents=True, exist_ok=True); page.screenshot(path=str(shots / "fehler.png"))
-        print("\n".join(frames[:60])); print("Seite:", page.url, page.evaluate("document.body.innerText.slice(0,400)")); raise
+        print("\n".join(l[:200] for l in (config / "lauf.log").read_text().splitlines() if "Error:" in l or " ERROR " in l)); print("Seite:", page.url, page.evaluate("document.body.innerText.slice(0,400)")); raise
 def go(page, name): page.locator(PANEL).locator("nav").get_by_role("button", name=name).click(); page.wait_for_timeout(500)
 def snap(page, name, full=False):
     if shots: shots.mkdir(parents=True, exist_ok=True); page.wait_for_timeout(300); page.screenshot(path=str(shots / f"{name}.png"), full_page=full)

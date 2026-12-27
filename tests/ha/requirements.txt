@@ -30,3 +30,5 @@ pymicro-vad==1.0.1
 pyspeex-noise==1.0.2
 radios==1.0.0
 serialx==1.11.0
+hass-nabucasa==2.7.0
+openai==3.10.0
