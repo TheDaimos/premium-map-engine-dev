@@ -68,9 +68,11 @@ with sync_playwright() as p:
     js("""() => { window.live = {}; for (const k of ['Program','Framebuffer','VertexArray']) { live[k] = 0; const c = WebGL2RenderingContext.prototype['create'+k], x = WebGL2RenderingContext.prototype['delete'+k];
       WebGL2RenderingContext.prototype['create'+k] = function () { live[k]++; return c.call(this); }; WebGL2RenderingContext.prototype['delete'+k] = function (o) { if (o) live[k]--; return x.call(this, o); }; } }""")
     cycle = lambda: (js("pmeLab.setTheme('platin')"), settle(900), js("pmeLab.setTheme('mitternacht')"), settle(900), js("pmeLab.loadScenario('storm')"), settle(500))
-    cycle(); page.wait_for_timeout(4000); one = js("({...live})")  # erst zählen, wenn die Wolken wieder gezeichnet sind
+    # Auf den Zustand warten, nicht auf die Uhr: Ein langsamer Rechner zeichnet nach vier Sekunden mitunter noch nicht alles.
+    done = lambda: (page.wait_for_function("()=>{const s=pmeLab.map.getDiagnostics().layers.clouds;return pmeLab.map.ready&&pmeLab.map.map.loaded()&&s&&s.pending===0&&s.marches>2}", timeout=90000), page.wait_for_timeout(4000))
+    cycle(); done(); one = js("({...live})")  # erst zählen, wenn die Wolken wieder gezeichnet sind
     for _ in range(5): cycle()
-    page.wait_for_timeout(4000); six = js("({...live})")
+    done(); six = js("({...live})")
     # Meldungen zu Bildern des alten Stils (laufende Kachelanfragen beim Wechsel) sind folgenlos; die neuen müssen da sein.
     errors[:] = [e for e in errors if "could not be loaded" not in e]
     check(js("pmeLab.map.map.hasImage('pme-hit') && pmeLab.map.map.listImages().some(i => i.startsWith('pme-chip|'))"), "Kartensymbole nach Stilwechsel vorhanden")

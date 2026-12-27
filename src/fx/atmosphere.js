@@ -42,7 +42,8 @@ export function createAtmosphere({ seed = 1 } = {}) {
     // Den Ort wählt die Gestaltung: meist auf der zugewandten Seite und nah unter der Oberfläche, sonst schluckte die Wolke das Licht.
     let p = [0, 0, b.lo[2] + (b.hi[2] - b.lo[2]) * 0.34];
     const side = Math.atan2(-facing[0] * b.axis[1] + facing[1] * b.axis[0], facing[0] * b.axis[0] + facing[1] * b.axis[1]) + (rand() - 0.5) * 2.6;
-    for (let d = 0.95; d > 0; d -= 0.04) { const q = [Math.cos(side) * d, Math.sin(side) * d, p[2]]; if (depthAt(b, q) > 0.05 + 0.05 * rand()) { p = q; break; } }
+    const deep = 0.05 + 0.05 * rand(); // genau eine Ziehung: Sonst hinge die ganze weitere Folge von der Blickrichtung ab
+    for (let d = 0.95; d > 0; d -= 0.04) { const q = [Math.cos(side) * d, Math.sin(side) * d, p[2]]; if (depthAt(b, q) > deep) { p = q; break; } }
     const shape = { soft: type === 'unknown', stretch: 0.85 + 0.75 * rand(), echo: rand() < 0.3 ? 0.35 + 0.3 * rand() : 0 };
     return { id: `luft:${seed}:${count}`, air: true, type, lngLat: lngLatOf(bodyPoint(b, p)), ...(type === 'cc' ? { cloudIds: [b.id, near[Math.floor(rand() * near.length)].b.id] } : { cloudId: b.id }), color: TINT.map((v, i) => Math.min(1, v + (i < 2 ? 0.12 : 0) * (rand() - 0.5))), seed: Math.floor(rand() * 2 ** 31), shape, power: power * (0.48 + 0.42 * here + 0.2 * rand()) * (type === 'cc' ? 1.25 : 1) };
   }

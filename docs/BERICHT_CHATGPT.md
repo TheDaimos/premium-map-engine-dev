@@ -82,4 +82,51 @@ Bis Stufe „Mittel“ kostet ein Bild in Bewegung 0 bis 4 % mehr, in „Hoch“
 5. **Z01:** Wirken die bisherigen Wolkenblitze unverändert?
 
 ## 8. Bilder und Filme
-BILDER
+Alle Aufnahmen: [Galerie 0.9.1-dev](bilder/0.9.1-dev/GALERIE.md). Alles simuliert.
+
+**Filme**
+- [Kamerafahrt, links 0.9.0, rechts 0.9.1](bilder/0.9.1-dev/filme/01-kamerafahrt-vorher-nachher.mp4) · <https://raw.githubusercontent.com/TheDaimos/premium-map-engine-dev/main/docs/bilder/0.9.1-dev/filme/01-kamerafahrt-vorher-nachher.mp4>
+- [Hohe Aktivität bei bewegter Kamera](bilder/0.9.1-dev/filme/02-atmosphaere-hoch.mp4) · <https://raw.githubusercontent.com/TheDaimos/premium-map-engine-dev/main/docs/bilder/0.9.1-dev/filme/02-atmosphaere-hoch.mp4>
+- [Fünf Aktivitätsstufen](bilder/0.9.1-dev/filme/03-aktivitaetsstufen.mp4) · <https://raw.githubusercontent.com/TheDaimos/premium-map-engine-dev/main/docs/bilder/0.9.1-dev/filme/03-aktivitaetsstufen.mp4>
+- [Ereignisse ohne Typ mit Erdblitz](bilder/0.9.1-dev/filme/04-erdblitze-unbekannter-typ.mp4) · <https://raw.githubusercontent.com/TheDaimos/premium-map-engine-dev/main/docs/bilder/0.9.1-dev/filme/04-erdblitze-unbekannter-typ.mp4>
+- [Alles zusammen](bilder/0.9.1-dev/filme/05-alles-zusammen.mp4) · <https://raw.githubusercontent.com/TheDaimos/premium-map-engine-dev/main/docs/bilder/0.9.1-dev/filme/05-alles-zusammen.mp4>
+
+**1 · Wolke während einer Drehung: 0.9.0, 0.9.1, ruhendes Bild**  
+![1 · Wolke während einer Drehung: 0.9.0, 0.9.1, ruhendes Bild](bilder/0.9.1-dev/vergleich/02-bewegung-regenzelle.jpg)  
+<https://raw.githubusercontent.com/TheDaimos/premium-map-engine-dev/main/docs/bilder/0.9.1-dev/vergleich/02-bewegung-regenzelle.jpg>
+
+**2 · Dasselbe am Gewitterturm**  
+![2 · Dasselbe am Gewitterturm](bilder/0.9.1-dev/vergleich/02-bewegung-gewitterturm.jpg)  
+<https://raw.githubusercontent.com/TheDaimos/premium-map-engine-dev/main/docs/bilder/0.9.1-dev/vergleich/02-bewegung-gewitterturm.jpg>
+
+**3 · Referenz Z01: bisheriger Blitz in der Wolke**  
+![3 · Referenz Z01: bisheriger Blitz in der Wolke](bilder/0.9.1-dev/blitze/01-referenz-in-der-wolke.jpg)  
+<https://raw.githubusercontent.com/TheDaimos/premium-map-engine-dev/main/docs/bilder/0.9.1-dev/blitze/01-referenz-in-der-wolke.jpg>
+
+**4 · Atmosphärisch in der Wolke**  
+![4 · Atmosphärisch in der Wolke](bilder/0.9.1-dev/blitze/04-atmosphaerisch-in-der-wolke.jpg)  
+<https://raw.githubusercontent.com/TheDaimos/premium-map-engine-dev/main/docs/bilder/0.9.1-dev/blitze/04-atmosphaerisch-in-der-wolke.jpg>
+
+**5 · Atmosphärisch, Wolke zu Wolke**  
+![5 · Atmosphärisch, Wolke zu Wolke](bilder/0.9.1-dev/blitze/06-atmosphaerisch-wolke-zu-wolke.jpg)  
+<https://raw.githubusercontent.com/TheDaimos/premium-map-engine-dev/main/docs/bilder/0.9.1-dev/blitze/06-atmosphaerisch-wolke-zu-wolke.jpg>
+
+**6 · Fünf Aktivitätsstufen**  
+![6 · Fünf Aktivitätsstufen](bilder/0.9.1-dev/blitze/07-aktivitaet-stufen.jpg)  
+<https://raw.githubusercontent.com/TheDaimos/premium-map-engine-dev/main/docs/bilder/0.9.1-dev/blitze/07-aktivitaet-stufen.jpg>
+
+**7 · Erdblitz zu einem Ereignis ohne Typ, als Illustration**  
+![7 · Erdblitz zu einem Ereignis ohne Typ, als Illustration](bilder/0.9.1-dev/blitze/09-erdblitz-unbekannter-typ.jpg)  
+<https://raw.githubusercontent.com/TheDaimos/premium-map-engine-dev/main/docs/bilder/0.9.1-dev/blitze/09-erdblitz-unbekannter-typ.jpg>
+
+**8 · Alles zusammen**  
+![8 · Alles zusammen](bilder/0.9.1-dev/blitze/10-alles-zusammen.jpg)  
+<https://raw.githubusercontent.com/TheDaimos/premium-map-engine-dev/main/docs/bilder/0.9.1-dev/blitze/10-alles-zusammen.jpg>
+
+**9 · Tag, Abendlicht, Nacht**  
+![9 · Tag, Abendlicht, Nacht](bilder/0.9.1-dev/vergleich/01-tag-abend-nacht.jpg)  
+<https://raw.githubusercontent.com/TheDaimos/premium-map-engine-dev/main/docs/bilder/0.9.1-dev/vergleich/01-tag-abend-nacht.jpg>
+
+**10 · Neue Schalter am Handy**  
+![10 · Neue Schalter am Handy](bilder/0.9.1-dev/geraete/02-handy-schalter.jpg)  
+<https://raw.githubusercontent.com/TheDaimos/premium-map-engine-dev/main/docs/bilder/0.9.1-dev/geraete/02-handy-schalter.jpg>

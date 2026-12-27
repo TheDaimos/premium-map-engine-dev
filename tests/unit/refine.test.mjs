@@ -91,6 +91,7 @@ test('ATM9-05: Ereignisse haben Vorrang, Stufenwechsel wirken weich, gleiche Fol
   assert.equal(r.strike, null, 'steht ein Ereignis an, wartet die Atmosphäre');
   const soft = createAtmosphere(); run(soft, 60, () => how(0.25)); soft.at(61, how(1)); assert.ok(soft.level < 0.9 && soft.level > 0.25);
   const a = createAtmosphere().frozen(17.3, how(1)), b = createAtmosphere().frozen(17.3, how(1)); assert.deepEqual(a, b);
+  const times = (facing) => run(createAtmosphere(), 200, () => how(1, { facing })).map((s) => [s.t, s.type]); assert.deepEqual(times([0, 1]), times([1, 0]), 'Drehen der Karte ändert die Folge nicht');
   assert.equal(run(createAtmosphere({ seed: 9 }), 600, () => how(1, { dynamic: false })).length, run(createAtmosphere({ seed: 9 }), 600, () => how(0.25, { dynamic: false })).length, 'ohne Dynamik gleichbleibend mäßig');
   assert.ok(run(createAtmosphere({ seed: 9 }), 900, () => how(1, { rate: 0.45 })).length < run(createAtmosphere({ seed: 9 }), 900, () => how(1)).length * 0.75, 'schwache Geräte: seltener');
 });
