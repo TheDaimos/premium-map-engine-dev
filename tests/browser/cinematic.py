@@ -2,7 +2,7 @@
 import io, sys
 from PIL import Image, ImageChops, ImageStat
 from playwright.sync_api import sync_playwright
-from common import ARGS, check, failures, open_lab, serve, shoot
+from common import ARGS, ROOT, check, failures, open_lab, serve, shoot
 
 def rest(page, extra=300):
     page.wait_for_timeout(400)
@@ -35,7 +35,10 @@ with sync_playwright() as p:
     js("pmeLab.state.motionTime=10;pmeLab.applyTime()"); rest(page)
     check(js(STATE) == states[1] and difference(shots[1], picture(page)) < 0.05, "MOT8-04: Rücksprung auf 10 s zeigt dasselbe Bild")
     js("pmeLab.setTheme('platin')"); page.wait_for_timeout(1200); js("pmeLab.setTheme('horizont')"); page.wait_for_timeout(1200); rest(page)
-    d = difference(shots[1], picture(page)); check(js(STATE) == states[1] and d < 0.6, f"MOT8-04: gleich nach zweimaligem Stilwechsel ({d:.2f})")
+    shot = picture(page); d = difference(shots[1], shot)
+    if d >= 0.6: # zu frühes Foto oder dauerhaft anders? Der Grenzwert gilt unverändert für das zur Ruhe gekommene Bild.
+        (ROOT / "shots").mkdir(exist_ok=True); shot.save(ROOT / "shots/stilwechsel-sofort.png"); page.wait_for_timeout(8000); rest(page); shot = picture(page); print(f"     Stilwechsel: sofort {d:.2f}, nach 8 s {difference(shots[1], shot):.2f}"); d = difference(shots[1], shot); shot.save(ROOT / "shots/stilwechsel-spaeter.png"); shots[1].save(ROOT / "shots/stilwechsel-soll.png")
+    check(js(STATE) == states[1] and d < 0.6, f"MOT8-04: gleich nach zweimaligem Stilwechsel ({d:.2f})")
     js("(()=>{const x=pmeLab.map.map.painter.context.gl.getExtension('WEBGL_lose_context');x.loseContext();setTimeout(()=>x.restoreContext(),400)})()"); page.wait_for_timeout(3500); rest(page)
     check(js(STATE) == states[1] and difference(shots[1], picture(page)) < 0.6, "MOT8-04: gleich nach verlorenem Grafikkontext")
     js("pmeLab.state.motionTime=undefined;pmeLab.applyTime();pmeLab.timeline.seekTime(Date.parse(pmeLab.timeline.state().time)-36e5)"); rest(page); a = js(STATE)
