@@ -43,6 +43,8 @@ Live gilt die gedämpfte Identität des Originals. In der Wiedergabe folgt die I
 Verglichen wurden Rauschfeld (0.6), sortierte 2D-Scheiben, glattes Volumen und Volumen mit Feinstruktur (`docs/bilder/0.7.0-dev/vergleich/20-technikvarianten.jpg`). Das Volumen hat als einziges eine lesbare Silhouette aus jeder Richtung und kostet je Bildpunkt weniger als das Rauschfeld, weil das Sonnenlicht nur einmal gerechnet wird. Die Scheiben bleiben für die Ersatzkarte.
 
 ## D-19 · Paketgrenze 400 kB (25.12.2026)
+*Überholt durch D-36.*
+
 Die selbst gesetzte Grenze für eigenen Code stieg von 300 auf 400 kB (Ist: rund 340 kB unkomprimiert). Synoptik, Zeitmodell, Bedienleisten und Ersatzkarte sind dazugekommen.
 
 ## D-20 · Grenzen unter den Wolken (25.12.2026)
@@ -67,6 +69,8 @@ PME verlangt Kacheln, Kodierung und Quellenangabe von der Anwendung. Das Labor n
 Der Glanz erkennt Wasser an der unmittelbar davor gezeichneten Wasserfarbe. So stimmt die Uferlinie bei jeder Grundkarte auf den Bildpunkt, ohne eigene Wasserflächen.
 
 ## D-27 · Paketgrenze bleibt 400 kB (25.12.2026)
+*Überholt durch D-36.*
+
 Der eigene Code liegt bei rund 396 kB unkomprimiert mit Kommentaren. Die Grenze wurde nicht angehoben; für 0.9 ist kaum Spielraum.
 
 ## D-28 · Shader und Wolkenkörper gehören dem Grafikkontext (27.12.2026)
@@ -85,6 +89,8 @@ Der Router liefert gefärbte Kacheln und eine Legende, keine Zahlenwerte. PME or
 `applyAdapted` ließ bis 0.8 das letzte Radarbild stehen, wenn der Router ausfiel. Ein altes Bild ohne Quelle sieht aktuell aus. Jetzt wird die Ebene entfernt und der Grund genannt.
 
 ## D-33 · Budget durch Aufräumen gehalten (27.12.2026)
+*Überholt durch D-36.*
+
 Grenze weiter 400 kB. Platz für Radarkacheln, Adapter, Ganglinie und Datenstand kam aus gemeinsamem Rahmen für eigene Zeichenebenen, entfallenen Doppelungen und Adaptern sowie gestrafften Kommentaren. Für 0.10 gilt: erst Umfang oder Budget gemeinsam festlegen.
 
 ## D-34 · Feinere Höhen: DGM200 zuerst (27.12.2026)
@@ -92,3 +98,6 @@ Empfehlung mit Begründung in `docs/HOEHENQUELLEN.md`. Werkzeug und Vertrag sind
 
 ## D-35 · Geländenetz folgt der Auflösung der Höhen (27.12.2026)
 MapLibre teilt jede Geländekachel 128-mal. Für Höhen mit 900 m Raster reichen 64 Teilungen ohne sichtbaren Unterschied. Ab Kachelstufe 8 gilt wieder das volle Netz.
+
+## D-36 · Keine Größengrenze für eigenen Code (27.12.2026)
+Entscheidung von Christian. Die 300 und später 400 kB hatte Claude selbst gesetzt; sie waren nie eine Vorgabe von Christian. Der Paketbau nennt die Größe und weist auf Sprünge über 25 % hin, bricht aber nicht ab. Lesbarer Code mit Kommentaren und gewünschte Funktionen gehen vor. Doppelter und toter Code wird weiter entfernt.

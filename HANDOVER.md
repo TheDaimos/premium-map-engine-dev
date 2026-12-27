@@ -10,7 +10,7 @@
 ## Nächste Schritte
 1. Christians Sicht- und Geräteprüfung, danach gemeinsame DEV-Abnahme von 0.8 und 0.9.
 2. Erst nach eigener Freigabe: erste Einbindung hinter einer Einstellung, am einfachsten Warnungen und Radar in Weather Station.
-3. Budget: eigener Code knapp unter 400 kB. Vor weiteren Funktionen Umfang oder Grenze gemeinsam festlegen.
+3. Keine Größengrenze für eigenen Code (D-36). Der Paketbau zeigt die Größe nur an.
 
 ## Offen für Christian
 Lizenz D-06 (davon hängt D-12 ab), Freigabe der Original-Premiumgrafiken für das öffentliche Repository, Wahl der Höhenquelle ([Vorschlag](docs/HOEHENQUELLEN.md)).

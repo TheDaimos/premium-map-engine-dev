@@ -12,7 +12,7 @@ Prüfungen: U `tests/unit/`, K `tests/contract/`, P `tests/parity/`, R `tests/br
 | 1.4 | Keine Änderung an Anwendungen, Home Assistant, VM101, VM109, DRA | belegt | geschrieben wurde nur in dieses Repository; WeatherRouter, GewitterRadar und Weather Station nur gelesen | |
 | 2.1 | Leistung, Speicher, Stilwechsel | belegt | B `ressourcen.py`, `vergleich.py`; [Zahlen](PERFORMANCE.md) | echte Grafikhardware |
 | 2.2 | Automatische Qualität, Kontextverlust | belegt | U Regler, C und R nach Kontextverlust gleiches Bild | Verhalten auf Handy und Tablet |
-| 2.3 | Budget 400 kB, erst aufräumen | belegt | `scripts/build.py` bricht darüber ab | Reserve unter 1 kB |
+| 2.3 | Erst aufräumen, Codebudget | belegt | 0.9 blieb mit 399.911 Byte unter der damaligen Grenze von 400 kB | Grenze danach auf Christians Entscheidung entfallen (D-36) |
 | 2.4 | Gerätediagnose | belegt | R „DIAG“ | Werte von Christians Geräten |
 | 3.1 | DWD- und OPERA-Radar | belegt | U, R „REAL“; K Vorrangregel: 1.572.864 Bildpunkte, 0 Abweichungen zu GewitterRadar | echte Kacheln |
 | 3.2 | Amtliche Warnflächen | belegt | U dieselbe Geometrie, R „WARN“ | echte Meldungen |

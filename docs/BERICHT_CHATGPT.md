@@ -4,7 +4,7 @@ Christian Köhler ist Schöpfer und Projektgründer. Verfasst von Claude für Ch
 
 ## 0. So liest du diesen Bericht
 1. Abschnitt 1 bis 3, dann die Bilder in Abschnitt 8.
-2. Nachweis je Punkt: [ABNAHME_0.9.md](ABNAHME_0.9.md) · [Entscheidungen](../DECISIONS.md) D-28 bis D-35 · [Änderungen](../CHANGELOG.md)
+2. Nachweis je Punkt: [ABNAHME_0.9.md](ABNAHME_0.9.md) · [Entscheidungen](../DECISIONS.md) D-28 bis D-36 · [Änderungen](../CHANGELOG.md)
 3. Technik: [API](API.md) · [Adapter](ADAPTER.md) · [Einbindung](INTEGRATION.md) · [Architektur](ARCHITEKTUR.md) · [Leistung](PERFORMANCE.md) · [Höhenquellen](HOEHENQUELLEN.md)
 4. Labor: <https://thedaimos.github.io/premium-map-engine-dev/lab/?scenario=y01&theme=horizont> (y01 bis y12) · [Einbettungsprobe](https://thedaimos.github.io/premium-map-engine-dev/lab/einbettung.html)
 5. Bericht zu 0.8.0-dev: [BERICHT_0.8.md](BERICHT_0.8.md)
@@ -81,7 +81,7 @@ Die Zeiten gelten nur im Vergleich untereinander. Ob ein Handy 30 Bilder je Seku
 3. Der Router nennt nur beim DWD eine amtliche Stufe. Andere Warnungen erscheinen als Hinweis, nicht als Fläche.
 4. Gründe des Routers erscheinen im Original (`provider_disabled`); die Übersetzung gehört in die Anwendung.
 5. Verbotene Worker meldet MapLibre nicht. Die Anwendung braucht eine Frist; die Probekarte zeigt wie.
-6. Der eigene Code liegt knapp unter 400 kB. Weitere Funktionen brauchen zuerst eine Entscheidung über Umfang oder Grenze.
+6. Der eigene Code umfasst rund 400 kB unkomprimiert. Die frühere Grenze hatte Claude selbst gesetzt; Christian hat sie gestrichen (D-36).
 7. Die Ersatzkarte ohne WebGL zeichnet keine Radarkacheln und sagt das.
 8. In einem Prüflauf brach Chromium einmal wegen Speichermangels ab. Nicht wiederholbar, Ursache offen ([Status](../DEVELOPMENT_STATUS.md)).
 9. Ältere interne Bezeichner in der öffentlichen Versionsgeschichte bleiben unverändert.

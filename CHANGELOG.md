@@ -31,6 +31,8 @@ Auftrag „Real Weather, Performance & Integration Readiness“. Rückfallstand:
 - Gerätediagnose mit Bildrate, Bildzeiten, Stufe, Speicher und Bericht zum Kopieren; nicht messbare Werte stehen als solche da
 - Einbettungsprobe: Shadow DOM, strenge Inhaltsrichtlinie, mehrere Karten (`lab/einbettung.html`)
 
+**Paketbau:** keine Größengrenze mehr, nur noch ein Hinweis bei großen Sprüngen (D-36).
+
 **Verhalten geändert:** entfallene Adapter und Umstieg siehe [ADAPTER.md](docs/ADAPTER.md#umstieg-von-08).
 
 ## 0.8.0-dev – 2026-12-25
