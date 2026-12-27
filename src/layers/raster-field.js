@@ -20,7 +20,7 @@ export function validateGrid(g) {
   return g;
 }
 
-/** Zustände einer Zelle. „Nicht gemessen“ und „kein Echo“ sind keine Aussage „trocken“. */
+/** „Nicht gemessen“ und „kein Echo“ heißen nicht „trocken“. */
 export const CELL_STATES = Object.freeze({
   outside: 'außerhalb des Rasters', uncovered: 'keine Messung', 'no-echo': 'kein Echo', zero: '0 mm/h', 'below-threshold': 'unter der Darstellungsschwelle', precipitation: 'Niederschlag',
   class: 'Niederschlagsklasse laut Anbieter', unclassified: 'Farbe nicht in der Legende', transparent: 'kein Echo oder keine Messung (nicht unterscheidbar)', loading: 'Kachel noch nicht geladen',

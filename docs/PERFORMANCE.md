@@ -1,4 +1,4 @@
-# Leistung und Rechenbudgets · 0.8.0-dev
+# Leistung und Rechenbudgets · 0.9.0-dev
 
 **Messumgebung:** Cloud-Rechner, 2 Kerne, **keine Grafikkarte** (Software-WebGL, llvmpipe), Chromium per Playwright, 1100×750. Die Zeichenzeiten taugen nur zum Vergleich untereinander. Auf echten Geräten ist nichts gemessen.
 
@@ -15,25 +15,58 @@
 
 Vollständigkeit: In jeder Stufe ist die Summe aus Clustermitgliedern und Einzelblitzen gleich der Zahl der Blitze im Zeitfenster.
 
-## Wolken: 0.7 gegen 0.8
-`python3 tests/bench/vergleich.py <0.7-Arbeitskopie>`, gleiche Szene, Kamera und Auflösung, ruhende Wolke, Median aus 14 Bildern. Rohwerte mit p95: [`tests/bench/vergleich.json`](../tests/bench/vergleich.json).
+## 0.8 gegen 0.9: was sich zählen lässt
+`python3 tests/bench/ressourcen.py 0.8.0=<Arbeitskopie> 0.9.0=.` zählt, was die Karte bei der Grafikschnittstelle bestellt. Diese Zahlen hängen nicht von der Grafikkarte ab. Rohwerte: [`ressourcen.json`](../tests/bench/ressourcen.json).
 
-| Stufe | Wolken | Bildpuffer | Grundschritte 0.7 / 0.8 | 0.7.0 | 171 ms |
-| 0.8.0 ohne Wasserglanz | 210 ms |
-| 0.8.0 mit Wasserglanz | 247 ms |
-| 0.8.0 zusätzlich Gelände in 3D | 583 ms |
+| Szene „Gewitter“, 640×480, Eco | 0.8.0 | 0.9.0 |
+|---|---|---|
+| Übersetzte Shader bei 12 Stilwechseln | 192 | **0** |
+| Hochgeladene Daten bei 12 Stilwechseln | 64,3 MB | **29,5 MB** |
+| Bildschirmkopien für 10 Bilder bei stehender Kamera | 10 | **1** |
+| Zurückgebliebene Kartenbilder nach 200 neuen Messwerten | 600 | **0** |
+| Bestellter Grafikspeicher (berechnet) | 84,8 MB | 85,9 MB |
+| Zusätzliche Objekte nach 12 Stilwechseln | 36 Texturen, 48 Puffer | gleich |
 
-**Bewegung** (480×360, Eco): 5,8 Schritte je Sekunde bei 17 ms je Wolkenbild; angehalten 0 Bilder in 3 Sekunden. „Automatisch“ wählt hier ebenfalls Eco.
+Die übrigen Objekte je Stilwechsel stammen von MapLibre: Eine Karte ohne PME zeigt denselben Zuwachs. Erst `destroy()` gibt sie frei.
 
-**Grafikspeicher** (Speicherzuwachs des Browsers, geschätzt): rund 520 MB mit Gelände, 0.7 rund 450 MB. Vor dem Bündeln der eigenen Ebenen waren es rund 1,1 GB.
+**Radarbild aufbereiten** (980×980 Bildpunkte, Node 22): Präzise 41 → 18 ms, Weich 189 → 43 ms, Interpoliert rund 301 → 128 ms. Der Kern ist Bildpunkt für Bildpunkt gleich, der Saum weicht höchstens um 6 von 255 Deckkraftstufen ab.
 
-**Ehrliche Einordnung:** Ein Wolkenbild kostet 1,6- bis 2,1-mal so viel wie in 0.7, ein Kartenbild mit 3D-Gelände gut das Dreifache. Die Ziele (Handy 30, Desktop 60 Bilder/s) sind **nicht nachgewiesen**; dafür braucht es echte Grafikhardware. Reicht die Zeit nicht für zwei Bewegungsschritte je Sekunde, ruht die Wolke, statt zu ruckeln.
+**Kantenglättung:** Ab doppelter Pixeldichte ist sie aus. Bei 390×700 Punkten und 3-facher Dichte spart das rechnerisch rund 59 MB (vier statt einer Probe zu je 8 Byte für Farbe und Tiefe). Berechnet, nicht gemessen.
 
+## 0.8 gegen 0.9: Zeichenzeiten
+`python3 tests/bench/vergleich.py <0.8-Arbeitskopie>`, Software-WebGL, Median aus 14 Wolken- oder 11 Kartenbildern. Rohwerte: [`vergleich.json`](../tests/bench/vergleich.json); 0.7 gegen 0.8: [`vergleich-0.8.json`](../tests/bench/vergleich-0.8.json).
+
+| | 0.8.0 | 0.9.0 |
+|---|---|---|
+| Wolkenbild Eco, 1 / 4 / 12 Wolken | 38 / 49 / 93 ms | 38 / 49 / 93 ms |
+| Wolkenbild Mittel, 1 / 4 / 12 Wolken | 223 / 290 / 602 ms | 222 / 282 / 603 ms |
+| Wolkenbild Hoch, 1 Wolke | 444 ms | 444 ms |
+| Leere Karte ohne Wasserglanz | 222 ms | 217 ms |
+| Leere Karte mit Wasserglanz | 265 ms | 230 ms |
+| Dazu Gelände in 3D | 592 ms | 563 ms |
+
+**Ehrliche Einordnung:** Ein einzelnes Wolkenbild kostet unverändert viel. Der Wolkenshader blieb absichtlich gleich, damit die Wolken gleich aussehen. Ein Versuch, den Nahschatten seltener zu rechnen, brachte 0 bis 2 % und wurde verworfen. Gespart wird dort, wo Arbeit doppelt anfiel: Wasser, Stilwechsel, Beschriftungen, Radarbilder, Blitzlicht auf unbeteiligten Wolken. Die Ziele (Handy 30, Desktop 60 Bilder/s) sind weiter **nicht nachgewiesen**.
+
+**Bewegung** (480×360, Eco): 5,9 Schritte je Sekunde bei 17 ms je Wolkenbild; angehalten 0 Bilder in 3 Sekunden.
+
+## Messen auf dem eigenen Gerät
+Labor → Steuerung → **Gerätediagnose** → „Messlauf starten“, danach „Bericht kopieren“. Der Bericht nennt Bildrate, Bildabstand, Rechenzeit, Stufe, bestellten Grafikspeicher, Grafikeinheit und Browser, aber keinen Standort.
+
+| Wert | Herkunft |
+|---|---|
+| Bildrate, Bildabstand, Rechenzeit je Karten- und Wolkenbild | gemessen |
+| Bestellter Grafikspeicher, Texturen, Shader | berechnet aus den Aufrufen der Karte |
+| Prozessorkerne, Gerätespeicher, JavaScript-Speicher, Grafikeinheit | Angabe des Browsers, je nach Browser gerundet oder nicht vorhanden |
+| Prozessorlast, Auslastung der Grafikeinheit, belegter Grafikspeicher, Temperatur, Stromverbrauch | **nicht messbar**, steht so in der Anzeige |
+
+## Regeln
 - **Automatisch** beginnt bei „Mittel“ und regelt nach der gemessenen GPU-Zeit (Zeitabfrage; sonst Zeit bis zum Fence). Ziel ≤ 10 ms, rasch herunter, langsam hinauf. Kernzahl und Gerätename spielen keine Rolle.
+- Die gefundene Stufe gilt je Karte und übersteht Stilwechsel und Kontextverlust.
+- Radarkacheln: höchstens 96 Originalkacheln je Ebene im Vorrat; beim Wechsel der Zeit werden laufende Abrufe abgebrochen.
 - Während der Kamerabewegung eine Stufe sparsamer, ohne Verfeinerung. Ruhende Wolken ohne Animation: nach der Verfeinerung kein Rechnen mehr (geprüft).
 - Wolkenkörper: einmal je Kennung, Profil und Licht im Worker, hier 30–460 ms und 0,7–4,8 MB je Volumen; Vorrat höchstens 24.
 - Mehrere große Gebiete teilen sich ein Schrittbudget; die kleinsten Gebiete über der Obergrenze entfallen.
-- Wolkenbewegung höchstens 15 Schritte/s und höchstens ein Viertel der Zeit. Verborgener Tab, geschlossene oder weggescrollte Karte, ausgeschaltete Ebene: keine Bilder (geprüft).
+- Wolkenbewegung höchstens 15 Schritte/s und höchstens ein Viertel der Zeit; teure Kartenbilder verlangsamen sie bis auf knapp zwei Schritte/s. Verborgener Tab, geschlossene oder weggescrollte Karte, ausgeschaltete Ebene: keine Bilder (geprüft).
 - Vorschaubilder der Zeitleiste: eine Hilfskarte, höchstens sechs Bilder, danach abgebaut.
 - Blitzlicht wird je Ereignis höchstens dreimal in halber Auflösung gerechnet und danach nur gedimmt.
 - Fachinformationen hängen von keiner Qualitätsstufe ab.

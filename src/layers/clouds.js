@@ -28,9 +28,14 @@ function mount({ map, id, before, data, options, context }) {
   const fixed = () => Number.isFinite(opts.motionTime);
   const now = () => (fixed() ? opts.motionTime : clock);
   const reach = () => (fixed() ? profile().amount || 1 : amount);
-  // Höchstens ein Viertel der Zeit für Wolkenbilder, sonst ruht die Wolke. Teure Kartenbilder verlangsamen sie nur.
-  const own = () => Math.max(1000 / (profile().rate || 1), (info.ms ?? 0) * 4), resting = () => own() > 560;
-  const interval = () => Math.max(own(), Math.min(560, (meter.cost ?? 0) * 2));
+  // Höchstens ein Viertel der Zeit für Wolkenbilder. Zweimal zu langsam: Die Wolke ruht und versucht es später erneut.
+  let slow = 0, again = 0, wait = 2000;
+  const resting = () => slow > 1, interval = () => Math.max(1000 / (profile().rate || 1), Math.min(560, Math.max((info.ms ?? 0) * 4, (meter.cost ?? 0) * 2)));
+  const judge = (ms) => {
+    info.ms = ms; slow = ms > 140 ? slow + 1 : 0; clearTimeout(again);
+    if (resting()) { wait = Math.min(60000, wait * 2); again = setTimeout(() => { slow = 1; run(); }, wait); } else if (!slow) wait = 2000;
+    run();
+  };
   const animating = () => visible && opacity > 0 && !fixed() && profile().rate > 0 && areas.length > 0 && !resting() && activity.active();
   const tick = (t) => {
     raf = 0;
@@ -262,7 +267,7 @@ function mount({ map, id, before, data, options, context }) {
         const job = march(args.defaultProjectionData.mainMatrix);
         if (job) timer.measure(job, (ms) => {
           if (gone) return;
-          info.ms = ms; run(); // eine ruhende Wolke darf nach einer schnelleren Messung wieder anlaufen
+          judge(ms);
           if (opts.quality === 'auto' && governor.sample(ms, performance.now())) { order(); map.triggerRepaint(); }
         });
       });
@@ -289,14 +294,14 @@ function mount({ map, id, before, data, options, context }) {
   };
   map.addLayer(custom, before);
   order(); run();
-  const release = () => { gone = true; stop(); unsubscribe(); };
+  const release = () => { gone = true; clearTimeout(again); stop(); unsubscribe(); };
   return {
     layerIds: [id], selectable: [],
     stats: () => ({ ...info, quality: opts.quality, level: level(), changes: governor.changes, measuredBy: timer?.source ?? null, animating: raf !== 0, motion: profile().label, resting: profile().rate > 0 && resting(), motionTime: now(), motionHash: [...moves].map(([k, m]) => `${k}:${motionHash(m.field)}`).join(), objects: (pool?.count ?? 0) + [...volumes.values()].filter((v) => v.texture).length, pending, refined: !visible || painted === version ? frames : 0, refineTarget: tier().refine }),
     setVisible(v) { if (v !== visible) { visible = v; notifyBodies(map); } v ? run() : stop(); order(); map.triggerRepaint(); },
     setOpacity(k) { opacity = k; k > 0 ? run() : stop(); map.triggerRepaint(); },
     context(next) { if (next.dark !== ctx.dark || next.lighting !== ctx.lighting || next.sun !== ctx.sun) { version++; ctx = next; order(); map.triggerRepaint(); } ctx = next; },
-    update(next, o) { areas = validateCloudAreas(next); rain = curtainImage(next?.precipitation); rainDirty = true; if (o?.quality !== opts.quality) info.ms = null; opts = { style: 'cumulus', quality: 'auto', ...o }; version++; order(); notifyBodies(map); stop(); run(); map.triggerRepaint(); },
+    update(next, o) { areas = validateCloudAreas(next); rain = curtainImage(next?.precipitation); rainDirty = true; if (o?.quality !== opts.quality) { info.ms = null; slow = 0; } opts = { style: 'cumulus', quality: 'auto', ...o }; version++; order(); notifyBodies(map); stop(); run(); map.triggerRepaint(); },
     detach() { release(); timer?.close(); },
     remove() { release(); if (map.getLayer(id)) map.removeLayer(id); },
   };

@@ -29,7 +29,7 @@ export function createGovernor({ start = 'medium', budgetMs = 10, levels = AUTO_
 }
 
 const meters = new WeakMap();
-/** Kosten eines ganzen Kartenbilds und Abstand der Bilder über 60 Bilder. Fordert selbst keine Bilder an. */
+/** Kosten und Abstand der letzten 60 Kartenbilder. Fordert selbst keine an. */
 export function frameMeter(map) {
   if (meters.has(map)) return meters.get(map);
   const cost = [], gaps = [], put = (list, v) => { list.push(v); if (list.length > 60) list.shift(); };

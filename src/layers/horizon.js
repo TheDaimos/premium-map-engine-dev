@@ -1,4 +1,4 @@
-// Himmel und Dunst bei geneigter Karte. Liegt unter allen Wetterdaten; keine Aussage über die Sichtweite.
+// Himmel und Dunst bei geneigter Karte. Liegt unter allen Wetterdaten.
 import { customLayer, flatState, SCREEN_VS, viewRay } from '../fx/gl.js';
 
 const FS = `#version 300 es

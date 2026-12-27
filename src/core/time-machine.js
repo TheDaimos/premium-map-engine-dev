@@ -83,7 +83,7 @@ export function createFrameLoader(load, { limit = 24 } = {}) {
   };
 }
 
-/** Anzeige in der Zeitzone des Nutzers; die Kurzbezeichnung macht die doppelte Stunde der Zeitumstellung eindeutig. */
+/** Die Kurzbezeichnung der Zeitzone macht die doppelte Stunde der Umstellung eindeutig. */
 export function formatTime(time, { timeZone = 'UTC', locale = 'de-DE', date = false, zone = true } = {}) {
   return new Intl.DateTimeFormat(locale, { timeZone, hour: '2-digit', minute: '2-digit', hourCycle: 'h23', ...(date ? { weekday: 'short', day: '2-digit', month: '2-digit' } : {}), ...(zone ? { timeZoneName: 'short' } : {}) }).format(new Date(time));
 }

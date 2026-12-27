@@ -6,7 +6,7 @@ Gemeinsame Karten- und Wettervisualisierung für Weather Station Premium und Gew
 
 ```bash
 python3 -m http.server 8080      # im Repository-Stamm
-# Labor: http://localhost:8080/lab/
+# Labor: http://localhost:8080/lab/ · Einbettungsprobe: /lab/einbettung.html
 node --test tests/unit/*.test.mjs tests/parity/golden.test.mjs
 ```
 
@@ -14,8 +14,8 @@ Mit Netzzugang im Labor „Grundkarte: OpenFreeMap“ wählen (Straßen, Landkre
 
 **GitHub Pages:** Settings → Pages → Source „GitHub Actions“, dann unter Actions „Laboratory (GitHub Pages)“ starten.
 
-Doku: [API](docs/API.md) · [Architektur](docs/ARCHITEKTUR.md) · [Adapter](docs/ADAPTER.md) · [Integration](docs/INTEGRATION.md) · [Grafiken](docs/GRAFIKINVENTAR.md) · [Cluster-Parität](docs/CLUSTER_PARITAET.md) · [Leistung](docs/PERFORMANCE.md) · [Bildgalerie](docs/bilder/0.8.0-dev/GALERIE.md)
+Doku: [API](docs/API.md) · [Architektur](docs/ARCHITEKTUR.md) · [Adapter](docs/ADAPTER.md) · [Integration](docs/INTEGRATION.md) · [Grafiken](docs/GRAFIKINVENTAR.md) · [Cluster-Parität](docs/CLUSTER_PARITAET.md) · [Leistung](docs/PERFORMANCE.md) · [Höhenquellen](docs/HOEHENQUELLEN.md) · [Bildgalerie](docs/bilder/0.9.0-dev/GALERIE.md)
 
-Für die Zweitbewertung durch ChatGPT: [Abschlussbericht 0.8.0-dev mit Bildern](docs/BERICHT_CHATGPT.md) · [Abnahmematrix](docs/ABNAHME_0.8.md)
+Für die Zweitbewertung durch ChatGPT: [Abschlussbericht 0.9.0-dev mit Bildern](docs/BERICHT_CHATGPT.md) · [Abnahmematrix](docs/ABNAHME_0.9.md)
 
 Einstieg: [AGENTS.md](AGENTS.md) · [HANDOVER.md](HANDOVER.md) · [DEVELOPMENT_STATUS.md](DEVELOPMENT_STATUS.md) · [docs/](docs/)

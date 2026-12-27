@@ -1,4 +1,3 @@
-// Synoptische Karte aus einem gelieferten Analyse- oder Prognosefeld.
 import { featureCollection, feature } from '../core/geo.js';
 import { bind, geojson, setData } from './base.js';
 import { canvas, ensureImage, textImage, barbIcon, pressureIcon } from './icons.js';
