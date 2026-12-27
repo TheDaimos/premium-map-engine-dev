@@ -134,3 +134,6 @@ Das restliche Flimmern entstand nicht durch die Kamera, sondern durch die langsa
 
 ## D-47 · Sonne und Mond am Himmel (27.12.2026)
 Wunsch von Christian. Mit gelieferter Zeit stehen beide in der echten Himmelsrichtung, der Mond mit berechneter Phase; unter dem Horizont fehlen sie. Gestaltung sind die gestauchte Höhe (höchstens 10 Grad im Bild, sonst stünden sie über dem Bildrand) und die vergrößerten Scheiben. Ein fester Lichtstil ohne Zeit zeigt einen gestalteten Stand (`source: 'style'`). Bei „Gewitter“ und „Bedeckt“ bleibt der Himmel zu. Die größte Neigung steigt dafür von 78 auf 85 Grad.
+
+## D-48 · Echte Sterne mit Sternbildern (27.12.2026)
+Wunsch von Christian. 5.044 Sterne bis zur 6. Größe und 89 Linienzüge aus d3-celestial (BSD-3-Clause), ausgerichtet nach Zeit und Ort der Anwendung. Gestaltung: Höhen gestaucht wie in D-47, Sternbilder auf 30 % verkleinert, damit ihre Form erhalten bleibt und sie ins Bild passen; ein fester Nachtstil zeigt im Labor den Himmel um 21 Uhr UTC. Funkeln, Dunst und die Abschwächung am Horizont sind Darstellung, keine Messung der Luft. Dämmerung und Mondlicht lassen schwache Sterne verschwinden. Verworfen: jeden Stern einzeln stauchen, denn das verzerrt die Sternbilder bis zur Unkenntlichkeit. Funkeln zeichnet nur nach, wenn Himmel im Bild ist, höchstens neunmal je Sekunde, und ruht bei „Bewegung reduzieren“.

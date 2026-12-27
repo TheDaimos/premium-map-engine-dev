@@ -24,7 +24,8 @@ Auftrag „Atmospheric & Lightning Refinement“. Rückfallstand: 0.9.0-dev, Com
 - Behoben: Ereignis ohne Ort konnte den Effekt abbrechen
 - Meldet der WeatherRouter „cloud“, entsteht kein Erdblitz
 
-**Sonne und Mond** (neu, D-47)
+**Sonne, Mond und Sterne** (neu, D-47, D-48)
+- Echter Sternenhimmel mit Sternbildern und deutschen Namen, funkelnd, nahe dem Horizont stärker; Schalter „Sternenhimmel“ (aus, Sterne, Sterne und Sternbilder)
 - Echte Himmelsrichtung und Mondphase zur betrachteten Zeit, Wolken und Gelände verdecken sie; `moonAt`, `getSky()`, dritter Wert in `setLighting`
 - Labor: Knopf ☀/☾ dreht die Karte hin und zurück, Szenario Z12; Neigung bis 85 Grad
 - Labor: lädt eine neue Version beim Öffnen selbst und zeigt ihren Zeitpunkt oben

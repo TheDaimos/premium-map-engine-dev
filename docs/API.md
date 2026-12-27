@@ -124,7 +124,7 @@ Brauchen `curtains: true` und dasselbe Raster (mm/h) in `data.precipitation`. Oh
 **Wolken-Kennung:** `id` je Gebiet bestimmt die Form. Dieselbe `id` über alle Zeitschritte verwenden, sonst wechselt die Gestalt. Ohne `id` zählt die Position in der Liste.
 
 ## Licht
-Himmel, Dunst, Wolken, Regen, Gelände und Wasser lesen denselben Zustand. `setLighting('auto', sunAt(zeit, [lon, lat]), moonAt(zeit, [lon, lat]))` folgt Sonne und Mond; `getSky()` nennt, was über dem Horizont steht. Sichtbar ab etwa 72 Grad Neigung (D-47); für Rückblick und Prognose die **betrachtete** Zeit übergeben. Ohne Sonnenstand gilt eine gestaltete Stimmung. `getLight().source` sagt, was gilt (`caller` oder `style`).
+Himmel, Dunst, Wolken, Regen, Gelände und Wasser lesen denselben Zustand. `setLighting('auto', sunAt(zeit, [lon, lat]), moonAt(zeit, [lon, lat]), { time, lngLat })` folgt Sonne, Mond und Sternen; `setScene({ stars: 'off'|'stars'|'figures', twinkle })` steuert den Sternenhimmel (D-48); `getSky()` nennt, was über dem Horizont steht. Sichtbar ab etwa 72 Grad Neigung (D-47); für Rückblick und Prognose die **betrachtete** Zeit übergeben. Ohne Sonnenstand gilt eine gestaltete Stimmung. `getLight().source` sagt, was gilt (`caller` oder `style`).
 
 ## Gelände und Wasser
 ```js
