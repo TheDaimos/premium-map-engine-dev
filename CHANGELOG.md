@@ -24,7 +24,8 @@ Auftrag „Atmospheric & Lightning Refinement“. Rückfallstand: 0.9.0-dev, Com
 - Behoben: Ereignis ohne Ort konnte den Effekt abbrechen
 - Meldet der WeatherRouter „cloud“, entsteht kein Erdblitz
 
-**Sonne, Mond und Sterne** (neu, D-47, D-48)
+**Sonne, Mond und Sterne** (neu, D-47, D-48, D-49)
+- Sternschnuppen mit den echten Tagen großer Ströme, Milchstraße, helle Planeten; Szenario Z13
 - Echter Sternenhimmel mit Sternbildern und deutschen Namen, funkelnd, nahe dem Horizont stärker; Schalter „Sternenhimmel“ (aus, Sterne, Sterne und Sternbilder)
 - Echte Himmelsrichtung und Mondphase zur betrachteten Zeit, Wolken und Gelände verdecken sie; `moonAt`, `getSky()`, dritter Wert in `setLighting`
 - Labor: Knopf ☀/☾ dreht die Karte hin und zurück, Szenario Z12; Neigung bis 85 Grad
@@ -33,7 +34,7 @@ Auftrag „Atmospheric & Lightning Refinement“. Rückfallstand: 0.9.0-dev, Com
 **Bedienung und Adapter**
 - Sechs neue Schalter, unabhängig voneinander; sie überstehen Ansicht, Stil und neue Daten
 - `strikesFromHomeAssistant`, `activity` in `fromGewitterRadar`, `lightningOptions`, `readActivity`
-- Labor: Szenarien Z01–Z12; Regler „Gewitterstärke“ und „Gemeldete Blitze“ unter ✦ und in der Steuerung
+- Labor: Szenarien Z01–Z13; Regler „Gewitterstärke“ und „Gemeldete Blitze“ unter ✦ und in der Steuerung
 
 **Weitere Korrekturen**
 - Behoben: Stilwechsel mit 3D-Gelände konnte einen MapLibre-Fehler auslösen, wenn gerade ein Blitz leuchtete
