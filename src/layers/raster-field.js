@@ -67,7 +67,7 @@ function rowsOf(grid, h) {
   return Float64Array.from({ length: h }, (_, y) => ((grid.north - latFromMercY(y0 + ((y1 - y0) * (y + 0.5)) / h)) / (grid.north - grid.south)) * grid.height);
 }
 
-/** Bilinear zwischen Zellmitten, nur innerhalb der Abdeckung; ohne neue Extremwerte (gewichtetes Mittel vorhandener Werte). */
+/** Bilinear zwischen Zellmitten innerhalb der Abdeckung; ohne neue Extremwerte. */
 export function toMercatorValues(grid, scale = 8) {
   const base = toMercator(grid, scale), { width: w, height: h, values, mask } = base, rows = rowsOf(grid, h), W = grid.width, H = grid.height;
   const P = W + 2, raw = new Float32Array(P * (H + 2)), known = new Float32Array(P * (H + 2));

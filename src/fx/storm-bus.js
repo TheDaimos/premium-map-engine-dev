@@ -7,7 +7,7 @@ export const notifyBodies = (map) => { for (const fn of watchers.get(map) ?? [])
 export function onBodies(map, fn) { if (!watchers.has(map)) watchers.set(map, new Set()); watchers.get(map).add(fn); return () => watchers.get(map)?.delete(fn); }
 export const getBodies = (map) => bodies.get(map)?.() ?? [];
 
-// Bereits gezeigte Blitze je Ebene. Überdauert Stilwechsel und Neuaufbau, damit kein Ereignis ein zweites Mal leuchtet.
+// Bereits gezeigte Blitze je Ebene, auch über Stilwechsel: kein Ereignis leuchtet zweimal.
 const memories = new WeakMap();
 export function flashMemory(map, id) {
   if (!memories.has(map)) memories.set(map, new Map());

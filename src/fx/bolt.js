@@ -70,7 +70,7 @@ export function createBoltLayer(map, id, strikes, { phase, loop = false, soft = 
     setFlash(map, { key: `${hit.strike.id}|${others.length}`, intensity: glow * opacity, color: hit.strike.color, lights: [...plan.lights.slice(0, 4 - Math.min(2, others.length)), ...others].slice(0, 4) });
   }
 
-  // Genau zwei Zustände: warten (Zeitgeber, keine Bildschleife) oder leuchten (Bildschleife bis zum Ende des Impulses).
+  // Zwei Zustände: warten (Zeitgeber) oder leuchten (Bildschleife bis zum Ende des Impulses).
   const stop = () => { cancelAnimationFrame(raf); clearTimeout(timer); raf = timer = 0; };
   const step = () => {
     raf = timer = 0;

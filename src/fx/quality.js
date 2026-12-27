@@ -1,5 +1,5 @@
 import { whenDone } from './gl.js';
-// Automatische Qualität nach gemessener Renderzeit – nicht nach Kernzahl, Bildschirmgröße oder Gerätename.
+// Automatische Qualität nach gemessener Renderzeit, nicht nach Gerätedaten.
 export const AUTO_LEVELS = Object.freeze(['eco', 'low', 'medium', 'high']);
 
 /** Schnell herunter, langsam hinauf; zu langsame Stufen bleiben für wachsende Zeit gesperrt. */

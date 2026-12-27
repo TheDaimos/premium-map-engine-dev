@@ -1,4 +1,4 @@
-// Pegel-Ganglinie oder Niederschlagsverlauf. Lücken bleiben Lücken, Prognosen brauchen ihre Ausgabezeit, Richtwerte Namen und Quelle.
+// Verlaufsbild. Lücken bleiben Lücken; Prognosen brauchen Ausgabezeit, Richtwerte Namen und Quelle.
 import { formatTime } from '../core/time-machine.js';
 
 const KIND = { observation: ['Messung', ''], forecast: ['Prognose', '6 4'], tide: ['Gezeitenvorausberechnung', '1.5 4'] }, NS = 'http://www.w3.org/2000/svg';

@@ -35,7 +35,7 @@ with sync_playwright() as p:
     settle = lambda ms=1500: page.wait_for_timeout(ms)
     ids = lambda: page.evaluate("pmeLab.map.listLayers().map(l=>l.id).sort()")
     scenarios = page.evaluate("[...document.querySelectorAll('#scenario option')].map(o=>o.value)")
-    check(len(scenarios) == 62, f"{len(scenarios)} Szenarien A–V, W01–W20 und X01–X20")
+    check(len(scenarios) == 74, f"{len(scenarios)} Szenarien A–V, W01–W20, X01–X20 und Y01–Y12")
     page.set_viewport_size({"width": 1000, "height": 640}); settle()
     for sc in scenarios:
         page.select_option("#scenario", sc)

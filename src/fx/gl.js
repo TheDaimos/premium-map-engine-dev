@@ -23,7 +23,7 @@ export function compile(gl, vs, fs) {
   }
 }
 
-// Bestand je Grafikkontext: Shader und Wolkenkörper überdauern Stilwechsel, statt neu übersetzt und hochgeladen zu werden.
+// Bestand je Grafikkontext: Shader und Wolkenkörper überdauern Stilwechsel.
 const stores = new WeakMap(), storeOf = (gl) => { if (!stores.has(gl)) stores.set(gl, new Map()); return stores.get(gl); };
 export function shared(gl, key, make, alive = (v) => gl.isTexture(v)) {
   const store = storeOf(gl); let e = store.get(key);
@@ -31,13 +31,13 @@ export function shared(gl, key, make, alive = (v) => gl.isTexture(v)) {
   clearTimeout(e.timer); e.refs++;
   return e.value;
 }
-/** Zurückgeben; ohne weiteren Nutzer wird nach 8 Sekunden gelöscht (ein Stilwechsel ist bis dahin fertig). */
+/** Ohne weiteren Nutzer nach 8 Sekunden gelöscht (Stilwechsel ist dann fertig). */
 export function unshare(gl, key) {
   const store = storeOf(gl), e = store.get(key);
   if (e && --e.refs <= 0) { clearTimeout(e.timer); e.timer = setTimeout(() => { if (store.get(key) === e) { store.delete(key); if (!gl.isContextLost()) gl.deleteTexture(e.value); } }, 8000); }
 }
 
-/** Sammelt GL-Objekte, damit Abbau und fehlgeschlagener Aufbau denselben Weg nehmen. Programme gehören dem Kontext und bleiben. */
+/** Sammelt GL-Objekte für Abbau und fehlgeschlagenen Aufbau. Programme bleiben beim Kontext. */
 export function createPool(gl) {
   const list = [];
   const kinds = { Program: 0, Texture: 0, Buffer: 0, Framebuffer: 0, VertexArray: 0 };

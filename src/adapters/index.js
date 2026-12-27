@@ -70,7 +70,7 @@ export function gaugesToLayer(list, { now = Date.now(), simulated = false, stale
 }
 
 const applied = new WeakMap();
-/** Was eine frühere Übergabe derselben Gruppe gezeigt hat und jetzt fehlt, verschwindet: kein altes Bild ohne Quelle. */
+/** Was in derselben Gruppe jetzt fehlt, verschwindet: kein altes Bild ohne Quelle. */
 export function applyAdapted(map, { reference, radii, layers }, group = '') {
   const groups = applied.get(map) ?? {}, ids = layers.map((l) => l.id);
   for (const id of groups[group] ?? []) if (!ids.includes(id)) map.removeLayer(id);

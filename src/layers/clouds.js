@@ -1,4 +1,4 @@
-// Volumenwolken: gerechnet in ein eigenes, begrenztes Bild; ruhende Ansichten verfeinern sich und stehen dann still.
+// Volumenwolken in einem eigenen, begrenzten Bild; ruhende Ansichten verfeinern sich und stehen dann still.
 // GRAFIK, KEINE MESSUNG: Form, Höhe, Dicke und Bewegung sind Gestaltung.
 import { validateCloudAreas, cloudViewFactor, cloudZoomFactor, lowerTier, bufferSize, stepBudget, resolveLight, curtainImage, heightScale, CLOUD_STYLES, CLOUD_TIERS } from './cloud-model.js';
 import { createPool, flatState, groundZ, guard, isWebGL2, reducedMotion, mercator, localMatrix, invert, shared, unshare } from '../fx/gl.js';

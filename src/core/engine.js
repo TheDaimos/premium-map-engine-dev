@@ -46,7 +46,7 @@ export function createPremiumMap({ maplibre, container, themeId = 'mitternacht',
   const map = new maplibre.Map({
     container, style: styleOf(), center, zoom, pitch: 0, bearing: 0,
     maxPitch: MAX_PITCH, interactive, trackResize: false, attributionControl: { compact: true },
-    // Kantenglättung vervierfacht den Bildspeicher. Ab doppelter Pixeldichte sind die Stufen ohnehin kleiner als ein CSS-Pixel.
+    // Kantenglättung vervierfacht den Bildspeicher; ab doppelter Pixeldichte unnötig.
     canvasContextAttributes: { antialias: antialias === 'auto' ? !((pixelRatio ?? globalThis.devicePixelRatio) >= 2) : !!antialias }, ...(pixelRatio ? { pixelRatio } : {}),
   });
   // Eigene Größenbeobachtung: Bei 0×0 darf MapLibre nicht umrechnen, sonst zeichnet es endlos weiter.
@@ -59,7 +59,7 @@ export function createPremiumMap({ maplibre, container, themeId = 'mitternacht',
   const light = () => resolveLight(state.lighting, state.sun);
   const look = () => { const l = light(), t = theme(state.themeId); return { ...skyColors(t, l), dir: l.dir, sun: l.sun, strength: (state.view === 'hazard' ? 0.45 : 1) * Number(state.scene.water), water: rgbOf(t.water) }; };
   const addWater = () => {
-    // Bei Gelände kostet jede eigene Ebene zwischen Kartenebenen einen Texturensatz: daher direkt über den Gewässern.
+    // Bei Gelände kostet jede eigene Ebene einen Texturensatz: daher direkt über den Gewässern.
     const order = map.getStyle().layers.map((l) => l.id);
     water = createWater(map, look, { before: order[order.indexOf('water') + 1] });
   };
@@ -209,7 +209,7 @@ export function createPremiumMap({ maplibre, container, themeId = 'mitternacht',
     /** Prozessor-, Akku- und tatsächlichen Grafikspeicherbedarf verrät kein Browser. */
     getDiagnostics() {
       const c = map.getCanvas(), gl = map.painter?.context?.gl, info = gl?.getExtension?.('WEBGL_debug_renderer_info');
-      return { canvas: [c.width, c.height], pixelRatio: map.getPixelRatio?.() ?? null, antialias: gl?.getContextAttributes?.()?.antialias ?? null, renderer: info ? gl.getParameter(info.UNMASKED_RENDERER_WEBGL) : null, frame: frameMeter(map).stats(), scene: api.getScene(), images: map.listImages?.().length ?? null, layers: layers?.stats() ?? {} };
+      return { canvas: [c.width, c.height], pixelRatio: map.getPixelRatio?.() ?? null, antialias: gl?.getContextAttributes?.()?.antialias ?? null, renderer: info ? gl.getParameter(info.UNMASKED_RENDERER_WEBGL) : null, frame: frameMeter(map).stats(), scene: api.getScene(), images: state.ready ? map.listImages().length : null, layers: layers?.stats() ?? {} };
     },
     resetDiagnostics() { frameMeter(map).reset(); },
 
