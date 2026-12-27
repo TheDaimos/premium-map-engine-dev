@@ -28,9 +28,9 @@ export function createDiagnosis({ root, map, scenario }) {
   const show = () => body.replaceChildren(...readDiagnosis(map).flatMap(([title, rows]) => [el('h4', { textContent: title }), el('dl', {}, ...rows.flatMap(([k, v]) => { const dd = el('dd', { textContent: v === null || v === undefined ? NONE : String(v) }); if (v === null || v === undefined) dd.className = 'none'; return [el('dt', { textContent: k }), dd]; }))]));
   /** Dauerzeichnen: zeigt, was das Gerät bei Bewegung schafft. Ohne Eingriff in Stufe oder Daten. */
   async function measure(seconds = 10) {
-    run.disabled = true; map.resetDiagnostics(); const end = performance.now() + seconds * 1000, before = readDiagnosis(map), center = map.getCamera();
+    run.disabled = true; map.resetDiagnostics(); const end = performance.now() + seconds * 1000, before = readDiagnosis(map), first = map.getDiagnostics().frame.frames, center = map.getCamera();
     await new Promise((done) => { const step = () => { if (performance.now() >= end || document.hidden) return done(); map.map?.triggerRepaint(); requestAnimationFrame(step); }; step(); });
-    const f = map.getDiagnostics().frame; last = { sekunden: seconds, bilder: f.frames, bilderJeSekunde: f.fps, bildabstandMs: [f.intervalMs, f.intervalMsP95], rechenzeitMs: [f.frameMs, f.frameMsP95], stufeVorher: before.find(([t]) => t === 'Gewählt')[1].find(([k]) => k === 'Wolkenstufe')?.[1] ?? null, neigung: Math.round(center.pitch) };
+    const f = map.getDiagnostics().frame; last = { sekunden: seconds, bilder: f.frames - first, bilderJeSekunde: f.fps, bildabstandMs: [f.intervalMs, f.intervalMsP95], rechenzeitMs: [f.frameMs, f.frameMsP95], stufeVorher: before.find(([t]) => t === 'Gewählt')[1].find(([k]) => k === 'Wolkenstufe')?.[1] ?? null, neigung: Math.round(center.pitch) };
     out.textContent = f.fps ? `Messlauf: ${dec(f.fps)} Bilder/s, Bildabstand ${dec(f.intervalMs)} ms, langsamste 5 % ${dec(f.intervalMsP95)} ms.` : 'Messlauf: weniger als vier Bilder je Sekunde.'; run.disabled = false; show(); return last;
   }
   /** Ohne Standort, Kennungen oder Wetterdaten; Kartenmitte ist nicht enthalten. */
