@@ -115,9 +115,10 @@ export function createPremiumMap({ maplibre, container, themeId = 'mitternacht',
     const now = map.getTerrain?.() ?? null;
     if (on ? now?.exaggeration !== s.exaggeration : now) {
       map.setTerrain(on ? { source: 'pme-dem', exaggeration: s.exaggeration } : null);
-      // Bodentexturen passend zur Anzeige statt immer 1024²: spart Grafikspeicher.
+      // Bodentexturen passend zur Anzeige statt immer 1024²
       const r = on ? map.painter?.renderToTexture : null, dpr = map.getPixelRatio?.() ?? 1;
       if (r?.rttSize) r.rttSize = Math.min(r.rttSize, dpr >= 1.5 ? 1024 : 768);
+      if (map.terrain?.meshSize && state.dem.maxzoom < 8) map.terrain.meshSize = 64; // grobe Höhen: ein Viertel der Dreiecke, gleiches Bild
     }
     map.triggerRepaint();
   }

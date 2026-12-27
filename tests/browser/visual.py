@@ -21,6 +21,7 @@ now, shots, facts = {}, {}, {}
 with sync_playwright() as p:
     browser = p.chromium.launch(args=ARGS)
     for name, query in VIEWS.items():
+        if "--only" in sys.argv and not any(o in name for o in sys.argv[sys.argv.index("--only") + 1].split(",")): continue
         page, errors = open_lab(browser, url, f"still=1&embed=1&quality=low&{query}", viewport={"width": 720, "height": 520})
         page.add_style_tag(content="#topleft,#tools,#dock,#legend,.maplibregl-control-container,.pme-marker{visibility:hidden!important}")
         page.wait_for_timeout(1200)
