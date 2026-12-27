@@ -1,0 +1,13 @@
+{
+  "schema": "deploy-relay.deployment.v1",
+  "project": { "id": "premium_map_engine", "name": "Premium Map Engine" },
+  "source": { "repository": "TheDaimos/premium-map-engine-dev", "mode": "repository_contents" },
+  "deployment": {
+    "root": "/config",
+    "groups": [
+      { "id": "integration", "source": "custom_components/premium_map_engine", "target": "custom_components/premium_map_engine", "mode": "replace_directory" }
+    ]
+  },
+  "lifecycle": { "after_install": "home_assistant_restart" },
+  "policy": { "allow_symlinks": false, "max_files": 5000, "max_uncompressed_bytes": 157286400 }
+}

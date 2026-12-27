@@ -1,0 +1,5 @@
+{
+  "schema": "deploy-relay.channel.v1",
+  "project_id": "premium_map_engine",
+  "recommended": { "channel": "dev", "kind": "branch", "ref": "main" }
+}

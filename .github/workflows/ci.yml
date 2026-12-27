@@ -1,7 +1,7 @@
 name: CI
 on:
   push:
-    paths: ['src/**', 'lab/**', 'tests/**', 'scripts/**', 'fixtures/**', 'vendor/**', '.github/workflows/ci.yml']
+    paths: ['src/**', 'lab/**', 'tests/**', 'scripts/**', 'fixtures/**', 'vendor/**', 'platform/**', 'contracts/**', 'custom_components/**', '.github/workflows/ci.yml']
   pull_request:
   workflow_dispatch:
 permissions:
@@ -19,9 +19,11 @@ jobs:
       - uses: actions/setup-python@v5
         with: { python-version: '3.12' }
       - name: Syntax
-        run: for f in $(git ls-files 'src/*.js' 'lab/*.js'); do node --check "$f"; done
+        run: for f in $(git ls-files 'src/*.js' 'lab/*.js' 'platform/*.js' 'custom_components/*.js'); do node --check "$f"; done
       - name: Unit-Tests
         run: node --test tests/unit/*.test.mjs
+      - name: Plattform-Verträge (Browser und Integration gleich)
+        run: python scripts/platform_vectors.py --check && node --test tests/platform/*.test.mjs
       - name: Cluster-Parität (aufgezeichnete Referenz)
         run: node --test tests/parity/golden.test.mjs
       - name: Rechenzeiten (nur Protokoll)
@@ -36,7 +38,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        suite: [smoke, engine, visual, nextgen, cinematic, refine, celestial, real, embed, images]
+        suite: [smoke, engine, visual, nextgen, cinematic, refine, celestial, real, embed, images, platform]
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
@@ -53,6 +55,34 @@ jobs:
       - if: matrix.suite == 'smoke' && always()
         uses: actions/upload-artifact@v4
         with: { name: pme-previews, path: shots/ }
+  # Integration im echten Home Assistant: Paket, Kernprüfungen, danach ein eigener Prozess mit Browser.
+  integration:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+        with: { fetch-depth: 0 }
+      - uses: actions/setup-python@v5
+        with: { python-version: '3.14' }
+      - run: |
+          pip install uv && uv pip install --system -r tests/ha/requirements.txt
+          playwright install --with-deps chromium
+      - name: Paket passt zum Quellstand
+        run: python scripts/build_platform.py --check && python scripts/build_platform.py
+      - name: Prüfungen im Home-Assistant-Kern
+        run: cd tests/ha && python -m pytest .
+      - name: Installation, Verwaltung, Karte, Neustart, Entfernen
+        run: python tests/ha/live.py --shots shots
+      - if: always()
+        uses: actions/upload-artifact@v4
+        with: { name: pme-homeassistant, path: shots/ }
+      - uses: actions/upload-artifact@v4
+        with: { name: pme-installationspaket, path: dist/premium_map_engine-* }
+  hassfest:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - uses: home-assistant/actions/hassfest@master
   # Weitere Browser-Kerne unter Linux ohne Grafikkarte. Meldet nur; Geräteabnahme bleibt offen.
   engines:
     runs-on: ubuntu-24.04
