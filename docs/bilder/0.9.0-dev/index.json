@@ -1,0 +1,812 @@
+{
+ "ansichten/01-classic": {
+  "text": "Ansichtsfamilie: Classic, ohne neue Effekte",
+  "version": "0.9.0-dev",
+  "scenario": "W18 · Ansichtsfamilie",
+  "theme": "horizont",
+  "quality": null,
+  "mode": "Cluster",
+  "size": "1440×860",
+  "dpr": 1
+ },
+ "ansichten/02-storm3d": {
+  "text": "Ansichtsfamilie: Storm 3D",
+  "version": "0.9.0-dev",
+  "scenario": "W18 · Ansichtsfamilie",
+  "theme": "horizont",
+  "quality": "Hoch",
+  "mode": "Kombiniert",
+  "size": "1440×860",
+  "dpr": 1
+ },
+ "ansichten/03-radar": {
+  "text": "Ansichtsfamilie: Radar",
+  "version": "0.9.0-dev",
+  "scenario": "W18 · Ansichtsfamilie",
+  "theme": "horizont",
+  "quality": null,
+  "mode": "Kombiniert",
+  "size": "1440×860",
+  "dpr": 1
+ },
+ "ansichten/04-synoptik": {
+  "text": "Ansichtsfamilie: Synoptik",
+  "version": "0.9.0-dev",
+  "scenario": "W18 · Ansichtsfamilie",
+  "theme": "horizont",
+  "quality": null,
+  "mode": "Kombiniert",
+  "size": "1440×860",
+  "dpr": 1
+ },
+ "ansichten/05-gefahrenlage": {
+  "text": "Ansichtsfamilie: Gefahrenlage",
+  "version": "0.9.0-dev",
+  "scenario": "W18 · Ansichtsfamilie",
+  "theme": "horizont",
+  "quality": "Hoch",
+  "mode": "Kombiniert",
+  "size": "1440×860",
+  "dpr": 1
+ },
+ "ansichten/06-schalter": {
+  "text": "Schalterblock für Bewegung, Blitze, Gelände, Licht und Qualität (Aufnahme im Standbildmodus, daher Bewegung aus)",
+  "version": "0.9.0-dev",
+  "scenario": "X01 · Hauptszene im Abendlicht",
+  "theme": "horizont",
+  "quality": "Hoch",
+  "mode": "Kombiniert",
+  "size": "1440×860",
+  "dpr": 1
+ },
+ "atmosphaere/01-hauptszene": {
+  "text": "Hauptszene im Abendlicht: Cumulonimbus vor der Küste, Regen, angehobene Cluster",
+  "version": "0.9.0-dev",
+  "scenario": "X01 · Hauptszene im Abendlicht",
+  "theme": "horizont",
+  "quality": "Hoch",
+  "mode": "Kombiniert",
+  "size": "1920×1080",
+  "dpr": 1
+ },
+ "atmosphaere/02-hauptszene-ohne-leisten": {
+  "text": "Hauptszene gegen die Abendsonne, Karte ohne Bedienleisten",
+  "version": "0.9.0-dev",
+  "scenario": "X02 · Lebendige Wolke, 30 Sekunden",
+  "theme": "horizont",
+  "quality": "Hoch",
+  "mode": null,
+  "size": "1920×1080",
+  "dpr": 1
+ },
+ "atmosphaere/03-nah": {
+  "text": "Türme, Quellungen und Selbstschatten aus der Nähe",
+  "version": "0.9.0-dev",
+  "scenario": "X01 · Hauptszene im Abendlicht",
+  "theme": "horizont",
+  "quality": "Hoch",
+  "mode": "Kombiniert",
+  "size": "1920×1080",
+  "dpr": 1
+ },
+ "atmosphaere/04-mehrzellig": {
+  "text": "Mehrzelliger Komplex in Gewitterlicht",
+  "version": "0.9.0-dev",
+  "scenario": "W05 · Mehrzelliger Komplex",
+  "theme": "horizont",
+  "quality": "Hoch",
+  "mode": "Kombiniert",
+  "size": "1920×1080",
+  "dpr": 1
+ },
+ "atmosphaere/05-platin": {
+  "text": "Hauptszene auf Platin bei Tag",
+  "version": "0.9.0-dev",
+  "scenario": "W03 · Lichtstimmungen",
+  "theme": "platin",
+  "quality": "Hoch",
+  "mode": null,
+  "size": "1920×1080",
+  "dpr": 1
+ },
+ "atmosphaere/06-front": {
+  "text": "Gewitterfront (Szenario P)",
+  "version": "0.9.0-dev",
+  "scenario": "P · Gewitterfront",
+  "theme": "horizont",
+  "quality": "Hoch",
+  "mode": "Kombiniert",
+  "size": "1440×860",
+  "dpr": 1
+ },
+ "atmosphaere/07-alle-profile": {
+  "text": "Alle zehn Wolkenprofile über Europa",
+  "version": "0.9.0-dev",
+  "scenario": "X03 · Alle Profile in Bewegung",
+  "theme": "horizont",
+  "quality": "Hoch",
+  "mode": null,
+  "size": "1920×1080",
+  "dpr": 1
+ },
+ "atmosphaere/08-daemmerung": {
+  "text": "Mehrere Zellen in der Dämmerung",
+  "version": "0.9.0-dev",
+  "scenario": "W05 · Mehrzelliger Komplex",
+  "theme": "horizont",
+  "quality": "Hoch",
+  "mode": "Kombiniert",
+  "size": "1920×1080",
+  "dpr": 1
+ },
+ "atmosphaere/09-bildausschnitt-zielbild": {
+  "text": "Hauptszene im Ausschnitt der Zielbilder 01 und 05, ohne Cluster",
+  "version": "0.9.0-dev",
+  "scenario": "X01 · Hauptszene im Abendlicht",
+  "theme": "horizont",
+  "quality": "Hoch",
+  "mode": "Kombiniert",
+  "size": "1920×1080",
+  "dpr": 1
+ },
+ "blitze/01-in-der-wolke": {
+  "text": "Typ „in der Wolke“: verzweigter Kanal im Volumen, teils verdeckt, örtliches Leuchten",
+  "version": "0.9.0-dev",
+  "scenario": "X04 · Blitz in der Wolke",
+  "theme": "horizont",
+  "quality": "Hoch",
+  "mode": "Atmosphäre",
+  "size": "1920×1080",
+  "dpr": 1
+ },
+ "blitze/02-wolke-zu-wolke": {
+  "text": "Typ „Wolke zu Wolke“ mit gelieferter Zuordnung beider Wolken",
+  "version": "0.9.0-dev",
+  "scenario": "X05 · Blitz von Wolke zu Wolke",
+  "theme": "horizont",
+  "quality": "Hoch",
+  "mode": "Atmosphäre",
+  "size": "1920×1080",
+  "dpr": 1
+ },
+ "blitze/03-wolke-zum-boden": {
+  "text": "Typ „Wolke zum Boden“: Fußpunkt am gelieferten Ort",
+  "version": "0.9.0-dev",
+  "scenario": "X06 · Bodenblitz",
+  "theme": "horizont",
+  "quality": "Hoch",
+  "mode": "Atmosphäre",
+  "size": "1920×1080",
+  "dpr": 1
+ },
+ "blitze/04-typ-unbekannt": {
+  "text": "Ohne gelieferten Typ: nur diffuses Wetterleuchten",
+  "version": "0.9.0-dev",
+  "scenario": "X07 · Typ unbekannt",
+  "theme": "horizont",
+  "quality": "Hoch",
+  "mode": "Atmosphäre",
+  "size": "1920×1080",
+  "dpr": 1
+ },
+ "blitze/05-ohne-ereignis": {
+  "text": "Dieselbe Wolke ohne Ereignis bleibt dunkel",
+  "version": "0.9.0-dev",
+  "scenario": "X08 · Dunkles Gewitter ohne Ereignis",
+  "theme": "horizont",
+  "quality": "Hoch",
+  "mode": "Kombiniert",
+  "size": "1440×860",
+  "dpr": 1
+ },
+ "blitze/06-hohe-dichte": {
+  "text": "24.000 Ereignisse: ein Lichtimpuls, alle Blitze gezählt",
+  "version": "0.9.0-dev",
+  "scenario": "X09 · Sehr viele Blitze",
+  "theme": "horizont",
+  "quality": "Hoch",
+  "mode": "Kombiniert",
+  "size": "1440×860",
+  "dpr": 1
+ },
+ "blitze/07-gefahrenlage-gedaempft": {
+  "text": "Gefahrenlage: Warnungen führen, Blitzlicht gedämpft",
+  "version": "0.9.0-dev",
+  "scenario": "X15 · Alles zugleich",
+  "theme": "horizont",
+  "quality": "Hoch",
+  "mode": "Kombiniert",
+  "size": "1440×860",
+  "dpr": 1
+ },
+ "blitze/08-am-tag": {
+  "text": "Blitz in der Wolke bei Tageslicht",
+  "version": "0.9.0-dev",
+  "scenario": "X04 · Blitz in der Wolke",
+  "theme": "horizont",
+  "quality": "Hoch",
+  "mode": "Atmosphäre",
+  "size": "1440×860",
+  "dpr": 1
+ },
+ "echtdaten/01-radar-dwd-opera": {
+  "text": "Radar aus zwei Quellen: DWD hat Vorrang, OPERA ergänzt nur, wo der DWD nicht misst",
+  "version": "0.9.0-dev",
+  "scenario": "Y01 · Radar: DWD vor OPERA",
+  "theme": "horizont",
+  "quality": null,
+  "mode": null,
+  "size": "1920×1080",
+  "dpr": 1
+ },
+ "echtdaten/02-radar-praezise": {
+  "text": "Dieselbe Lage präzise: Originalfarben der Anbieter, keine Glättung",
+  "version": "0.9.0-dev",
+  "scenario": "Y01 · Radar: DWD vor OPERA",
+  "theme": "platin",
+  "quality": null,
+  "mode": null,
+  "size": "1440×860",
+  "dpr": 1
+ },
+ "echtdaten/03-radarverlauf-luecke": {
+  "text": "Radarverlauf: In der Lücke bleibt die Karte leer",
+  "version": "0.9.0-dev",
+  "scenario": "Y02 · Radarverlauf mit Lücke",
+  "theme": "horizont",
+  "quality": null,
+  "mode": null,
+  "size": "1440×860",
+  "dpr": 1
+ },
+ "echtdaten/04-warnungen": {
+  "text": "Amtliche Warnungen: zwei von vier Meldungen gezeichnet, fehlende Fläche und Stufe genannt",
+  "version": "0.9.0-dev",
+  "scenario": "Y03 · Amtliche Warnungen",
+  "theme": "horizont",
+  "quality": null,
+  "mode": null,
+  "size": "1440×860",
+  "dpr": 1
+ },
+ "echtdaten/05-blitze-ohne-typ": {
+  "text": "Blitze aus der Ereignisliste: Quelle nennt keinen Typ, daher nur diffuses Leuchten",
+  "version": "0.9.0-dev",
+  "scenario": "Y04 · Blitze aus der Ereignisliste",
+  "theme": "horizont",
+  "quality": "Hoch",
+  "mode": "Kombiniert",
+  "size": "1440×860",
+  "dpr": 1
+ },
+ "echtdaten/06-wind-temperatur": {
+  "text": "Modellfelder für Wind und Temperatur, fehlender Knoten bleibt leer",
+  "version": "0.9.0-dev",
+  "scenario": "Y05 · Wind- und Temperaturfeld",
+  "theme": "horizont",
+  "quality": null,
+  "mode": null,
+  "size": "1440×860",
+  "dpr": 1
+ },
+ "echtdaten/07-synoptik-drei-antworten": {
+  "text": "Isobaren, Druckzentren und Fronten aus drei getrennten Antworten",
+  "version": "0.9.0-dev",
+  "scenario": "Y06 · Synoptik in drei Antworten",
+  "theme": "platin",
+  "quality": null,
+  "mode": null,
+  "size": "1440×860",
+  "dpr": 1
+ },
+ "echtdaten/08-pegel-ganglinie": {
+  "text": "Pegel mit Ganglinie: Messung, Gezeiten und Prognose getrennt, Messlücke bleibt",
+  "version": "0.9.0-dev",
+  "scenario": "Y07 · Pegel mit Ganglinie",
+  "theme": "horizont",
+  "quality": null,
+  "mode": null,
+  "size": "1440×860",
+  "dpr": 1
+ },
+ "echtdaten/09-pegel-ohne-prognose": {
+  "text": "Elbe ohne gelieferte Prognose: Das steht da, nichts wird ergänzt",
+  "version": "0.9.0-dev",
+  "scenario": "Y07 · Pegel mit Ganglinie",
+  "theme": "platin",
+  "quality": null,
+  "mode": null,
+  "size": "1440×860",
+  "dpr": 1
+ },
+ "echtdaten/10-wetterembleme": {
+  "text": "Wetterembleme: Blitzeis, Glätte, gefrierender Regen, Schnee, Frost, Nebel",
+  "version": "0.9.0-dev",
+  "scenario": "Y08 · Wetterembleme",
+  "theme": "horizont",
+  "quality": null,
+  "mode": null,
+  "size": "1440×860",
+  "dpr": 1
+ },
+ "echtdaten/11-wetterembleme-4x": {
+  "text": "Embleme bei 4-facher Pixeldichte",
+  "version": "0.9.0-dev",
+  "scenario": "Y08 · Wetterembleme",
+  "theme": "horizont",
+  "quality": null,
+  "mode": null,
+  "size": "420×330",
+  "dpr": 4
+ },
+ "echtdaten/12-teilweise-verfuegbar": {
+  "text": "Teilweise verfügbar: fehlende Kacheln schraffiert, veraltet und abgeschaltet benannt",
+  "version": "0.9.0-dev",
+  "scenario": "Y09 · Teilweise verfügbare Daten",
+  "theme": "horizont",
+  "quality": null,
+  "mode": null,
+  "size": "1440×860",
+  "dpr": 1
+ },
+ "echtdaten/13-wetterstation": {
+  "text": "Wetterstation: sechs Ebenen aus einem Aufruf",
+  "version": "0.9.0-dev",
+  "scenario": "Y10 · Wetterstation: alles in einem Aufruf",
+  "theme": "horizont",
+  "quality": null,
+  "mode": "Kombiniert",
+  "size": "1920×1080",
+  "dpr": 1
+ },
+ "echtdaten/14-niederschlagsverlauf": {
+  "text": "Zugrichtung und Fünf-Minuten-Verlauf am Ort",
+  "version": "0.9.0-dev",
+  "scenario": "Y11 · Niederschlagsverlauf am Ort",
+  "theme": "horizont",
+  "quality": null,
+  "mode": null,
+  "size": "1440×860",
+  "dpr": 1
+ },
+ "echtdaten/15-warnungsrueckblick": {
+  "text": "Abgelaufene Warnung nur auf ausdrücklichen Wunsch",
+  "version": "0.9.0-dev",
+  "scenario": "Y12 · Warnungsrückblick",
+  "theme": "horizont",
+  "quality": null,
+  "mode": null,
+  "size": "1440×860",
+  "dpr": 1
+ },
+ "echtdaten/16-handy-radar": {
+  "text": "Handy: Radar aus zwei Quellen",
+  "version": "0.9.0-dev",
+  "scenario": "Y02 · Radarverlauf mit Lücke",
+  "theme": "horizont",
+  "quality": null,
+  "mode": null,
+  "size": "390×844",
+  "dpr": 2
+ },
+ "echtdaten/17-handy-ganglinie": {
+  "text": "Handy: Pegel mit Ganglinie",
+  "version": "0.9.0-dev",
+  "scenario": "Y07 · Pegel mit Ganglinie",
+  "theme": "horizont",
+  "quality": null,
+  "mode": null,
+  "size": "390×844",
+  "dpr": 2
+ },
+ "einbettung/01-shadow-dom-csp": {
+  "text": "Drei Karten in verschachteltem Shadow DOM mit strenger Inhaltsrichtlinie",
+  "version": "0.9.0-dev",
+  "scenario": "lab/einbettung.html",
+  "theme": null,
+  "quality": null,
+  "mode": null,
+  "size": "1500×1000",
+  "dpr": 1
+ },
+ "einbettung/02-handy": {
+  "text": "Dieselbe Probe in Handygröße, 3-fache Dichte",
+  "version": "0.9.0-dev",
+  "scenario": "lab/einbettung.html",
+  "theme": null,
+  "quality": null,
+  "mode": null,
+  "size": "390×844",
+  "dpr": 3
+ },
+ "einbettung/03-geraetediagnose": {
+  "text": "Gerätediagnose: gemessen, berechnet, vom Browser genannt und ausdrücklich nicht messbar (Werte eines Rechners ohne Grafikkarte)",
+  "version": "0.9.0-dev",
+  "scenario": "x01",
+  "theme": null,
+  "quality": null,
+  "mode": null,
+  "size": "1360×1180",
+  "dpr": 1
+ },
+ "filme/11-radarverlauf": {
+  "text": "Film: Radarverlauf aus zwei Quellen mit Zeitlücke, danach Zukunft ohne Prognose",
+  "version": "0.9.0-dev",
+  "scenario": "scenario=y02&theme=horizont",
+  "theme": null,
+  "quality": null,
+  "mode": null,
+  "size": "1100×720",
+  "dpr": 1
+ },
+ "gefahren/01-kueste-nacht": {
+  "text": "Küste und Sturmflut bei Nacht, Abschnitte mit amtlicher Grundlage",
+  "version": "0.9.0-dev",
+  "scenario": "W14 · Küste und Sturmflut",
+  "theme": "horizont",
+  "quality": "Hoch",
+  "mode": "Kombiniert",
+  "size": "1920×1080",
+  "dpr": 1
+ },
+ "gefahren/02-alles": {
+  "text": "Alle Ebenen zugleich, mit Gelände und Wasser",
+  "version": "0.9.0-dev",
+  "scenario": "X15 · Alles zugleich",
+  "theme": "horizont",
+  "quality": "Hoch",
+  "mode": "Kombiniert",
+  "size": "1920×1080",
+  "dpr": 1
+ },
+ "gelaende/01-kueste-abend": {
+  "text": "Küste im Abendlicht: Wasserglanz, flaches Gelände, Gewitter",
+  "version": "0.9.0-dev",
+  "scenario": "X01 · Hauptszene im Abendlicht",
+  "theme": "horizont",
+  "quality": "Hoch",
+  "mode": "Atmosphäre",
+  "size": "1920×1080",
+  "dpr": 1
+ },
+ "gelaende/02-alpen": {
+  "text": "Alpen aus echten Höhen (NASA SRTM30), nicht überhöht",
+  "version": "0.9.0-dev",
+  "scenario": "X12 · Gelände: Alpen",
+  "theme": "horizont",
+  "quality": "Hoch",
+  "mode": null,
+  "size": "1920×1080",
+  "dpr": 1
+ },
+ "gelaende/03-mittelgebirge": {
+  "text": "Harz und Thüringer Wald, nicht überhöht",
+  "version": "0.9.0-dev",
+  "scenario": "X12 · Gelände: Alpen",
+  "theme": "horizont",
+  "quality": "Hoch",
+  "mode": null,
+  "size": "1440×860",
+  "dpr": 1
+ },
+ "geraete/01-handy-storm3d": {
+  "text": "Handy hoch: Storm 3D",
+  "version": "0.9.0-dev",
+  "scenario": "X16 · Handy und Tablet",
+  "theme": "horizont",
+  "quality": "Hoch",
+  "mode": "Kombiniert",
+  "size": "390×844",
+  "dpr": 2
+ },
+ "geraete/02-handy-synoptik": {
+  "text": "Handy hoch: Synoptik",
+  "version": "0.9.0-dev",
+  "scenario": "W08 · Synoptik: Tiefdrucksystem",
+  "theme": "horizont",
+  "quality": null,
+  "mode": null,
+  "size": "390×844",
+  "dpr": 2
+ },
+ "geraete/03-handy-radar": {
+  "text": "Handy hoch: Radar",
+  "version": "0.9.0-dev",
+  "scenario": "W07 · Niederschlag dreifach",
+  "theme": "horizont",
+  "quality": null,
+  "mode": null,
+  "size": "390×844",
+  "dpr": 2
+ },
+ "geraete/04-handy-gefahren": {
+  "text": "Handy hoch: Gefahrenlage",
+  "version": "0.9.0-dev",
+  "scenario": "W14 · Küste und Sturmflut",
+  "theme": "horizont",
+  "quality": "Hoch",
+  "mode": "Kombiniert",
+  "size": "390×844",
+  "dpr": 2
+ },
+ "geraete/05-handy-classic": {
+  "text": "Handy hoch: Classic",
+  "version": "0.9.0-dev",
+  "scenario": "W18 · Ansichtsfamilie",
+  "theme": "horizont",
+  "quality": null,
+  "mode": "Cluster",
+  "size": "390×844",
+  "dpr": 2
+ },
+ "geraete/06-handy-zeit": {
+  "text": "Handy hoch: Zeitleiste aufgeklappt",
+  "version": "0.9.0-dev",
+  "scenario": "X14 · Gewitter-Zeitreise",
+  "theme": "horizont",
+  "quality": "Eco",
+  "mode": "Kombiniert",
+  "size": "390×844",
+  "dpr": 2
+ },
+ "konzeptvergleich/01-atmospheric-engine": {
+  "text": "Zielbild 01 und Umsetzung",
+  "version": "0.9.0-dev",
+  "scenario": "atmosphaere/09-bildausschnitt-zielbild",
+  "theme": null,
+  "quality": null,
+  "mode": null,
+  "size": "2480×800",
+  "dpr": 1
+ },
+ "konzeptvergleich/02-synoptic-engine": {
+  "text": "Zielbild 02 und Umsetzung",
+  "version": "0.9.0-dev",
+  "scenario": "synoptik/02-tief-platin",
+  "theme": null,
+  "quality": null,
+  "mode": null,
+  "size": "2480×800",
+  "dpr": 1
+ },
+ "konzeptvergleich/03-weather-time-machine": {
+  "text": "Zielbild 03 und Umsetzung",
+  "version": "0.9.0-dev",
+  "scenario": "zeitreise/01-zeitleiste",
+  "theme": null,
+  "quality": null,
+  "mode": null,
+  "size": "2480×800",
+  "dpr": 1
+ },
+ "konzeptvergleich/04-precipitation-engine": {
+  "text": "Zielbild 04 und Umsetzung",
+  "version": "0.9.0-dev",
+  "scenario": "vergleich/05-niederschlag",
+  "theme": null,
+  "quality": null,
+  "mode": null,
+  "size": "2480×800",
+  "dpr": 1
+ },
+ "konzeptvergleich/05-atmospheric-profile-study": {
+  "text": "Zielbild 05 und Umsetzung",
+  "version": "0.9.0-dev",
+  "scenario": "vergleich/01-profile",
+  "theme": null,
+  "quality": null,
+  "mode": null,
+  "size": "2480×800",
+  "dpr": 1
+ },
+ "konzeptvergleich/06-gewitterradar-view-family": {
+  "text": "Zielbild 06 und Umsetzung",
+  "version": "0.9.0-dev",
+  "scenario": "Handyansichten",
+  "theme": null,
+  "quality": null,
+  "mode": null,
+  "size": "2480×800",
+  "dpr": 1
+ },
+ "konzeptvergleich/07-night-and-coastal-hazards": {
+  "text": "Zielbild 07 und Umsetzung",
+  "version": "0.9.0-dev",
+  "scenario": "gefahren/01-kueste-nacht",
+  "theme": null,
+  "quality": null,
+  "mode": null,
+  "size": "2480×800",
+  "dpr": 1
+ },
+ "konzeptvergleich/08-lightning-inside-clouds": {
+  "text": "Zielbild 08 und Umsetzung",
+  "version": "0.9.0-dev",
+  "scenario": "vergleich/09-blitzarten",
+  "theme": null,
+  "quality": null,
+  "mode": null,
+  "size": "2480×800",
+  "dpr": 1
+ },
+ "konzeptvergleich/09-cinematic-terrain-and-light": {
+  "text": "Zielbild 09 und Umsetzung",
+  "version": "0.9.0-dev",
+  "scenario": "gelaende/01-kueste-abend",
+  "theme": null,
+  "quality": null,
+  "mode": null,
+  "size": "2480×800",
+  "dpr": 1
+ },
+ "konzeptvergleich/10-organic-cloud-motion": {
+  "text": "Zielbild 10 und Umsetzung",
+  "version": "0.9.0-dev",
+  "scenario": "vergleich/08-bewegung-0-30s",
+  "theme": null,
+  "quality": null,
+  "mode": null,
+  "size": "2480×800",
+  "dpr": 1
+ },
+ "synoptik/02-tief-platin": {
+  "text": "Dieselbe Lage auf Platin",
+  "version": "0.9.0-dev",
+  "scenario": "W08 · Synoptik: Tiefdrucksystem",
+  "theme": "platin",
+  "quality": null,
+  "mode": null,
+  "size": "1920×1080",
+  "dpr": 1
+ },
+ "vergleich/01-profile": {
+  "text": "Zehn Wolkenprofile, gleiche Kennung, Kamera und Licht",
+  "version": "0.9.0-dev",
+  "scenario": "W03 · Lichtstimmungen",
+  "theme": "horizont",
+  "quality": "Hoch",
+  "mode": null,
+  "size": "640×440",
+  "dpr": 1
+ },
+ "vergleich/05-niederschlag": {
+  "text": "Präzise, Weich, Interpoliert: ein Raster, ein Ausschnitt",
+  "version": "0.9.0-dev",
+  "scenario": "W07 · Niederschlag dreifach",
+  "theme": "platin",
+  "quality": null,
+  "mode": null,
+  "size": "640×440",
+  "dpr": 1
+ },
+ "vergleich/08-bewegung-0-30s": {
+  "text": "Dieselbe Wolke nach 0, 10, 20 und 30 Sekunden: gleiche Kamera, gleiche Daten",
+  "version": "0.9.0-dev",
+  "scenario": "X02 · Lebendige Wolke, 30 Sekunden",
+  "theme": "horizont",
+  "quality": "Hoch",
+  "mode": null,
+  "size": "640×440",
+  "dpr": 1
+ },
+ "vergleich/09-blitzarten": {
+  "text": "In der Wolke, Wolke zu Wolke, Wolke zum Boden, Typ unbekannt",
+  "version": "0.9.0-dev",
+  "scenario": "X07 · Typ unbekannt",
+  "theme": "horizont",
+  "quality": "Hoch",
+  "mode": "Atmosphäre",
+  "size": "640×440",
+  "dpr": 1
+ },
+ "vergleich/10-vorher-nachher-hauptszene": {
+  "text": "0.8.0-dev und 0.9.0-dev, gleiches Szenario und gleiche Kamera: hauptszene",
+  "version": "0.9.0-dev",
+  "scenario": "w01",
+  "theme": "horizont",
+  "quality": null,
+  "mode": null,
+  "size": "1240×760",
+  "dpr": 1
+ },
+ "vergleich/11-vorher-nachher-gewitter": {
+  "text": "0.8.0-dev und 0.9.0-dev, gleiches Szenario und gleiche Kamera: gewitter",
+  "version": "0.9.0-dev",
+  "scenario": "storm",
+  "theme": "mitternacht",
+  "quality": null,
+  "mode": null,
+  "size": "1240×760",
+  "dpr": 1
+ },
+ "vergleich/12-vorher-nachher-front": {
+  "text": "0.8.0-dev und 0.9.0-dev, gleiches Szenario und gleiche Kamera: front",
+  "version": "0.9.0-dev",
+  "scenario": "front",
+  "theme": "mitternacht",
+  "quality": null,
+  "mode": null,
+  "size": "1240×760",
+  "dpr": 1
+ },
+ "vergleich/13-vorher-nachher-nachtblitz": {
+  "text": "0.8.0-dev und 0.9.0-dev, gleiches Szenario und gleiche Kamera: nachtblitz",
+  "version": "0.9.0-dev",
+  "scenario": "w04",
+  "theme": "horizont",
+  "quality": null,
+  "mode": null,
+  "size": "1240×760",
+  "dpr": 1
+ },
+ "vergleich/14-vorher-nachher-mehrere-zellen": {
+  "text": "0.8.0-dev und 0.9.0-dev, gleiches Szenario und gleiche Kamera: mehrere-zellen",
+  "version": "0.9.0-dev",
+  "scenario": "w05",
+  "theme": "horizont",
+  "quality": null,
+  "mode": null,
+  "size": "1240×760",
+  "dpr": 1
+ },
+ "vergleich/15-vorher-nachher-profile": {
+  "text": "0.8.0-dev und 0.9.0-dev, gleiches Szenario und gleiche Kamera: profile",
+  "version": "0.9.0-dev",
+  "scenario": "w02",
+  "theme": "horizont",
+  "quality": null,
+  "mode": null,
+  "size": "1240×760",
+  "dpr": 1
+ },
+ "vergleich/16-vorher-nachher-draufsicht": {
+  "text": "0.8.0-dev und 0.9.0-dev, gleiches Szenario und gleiche Kamera: draufsicht",
+  "version": "0.9.0-dev",
+  "scenario": "storm",
+  "theme": "mitternacht",
+  "quality": null,
+  "mode": null,
+  "size": "1240×760",
+  "dpr": 1
+ },
+ "vergleich/17-vorher-nachher-alpen": {
+  "text": "0.8.0-dev und 0.9.0-dev, gleiches Szenario und gleiche Kamera: alpen",
+  "version": "0.9.0-dev",
+  "scenario": "calm",
+  "theme": "horizont",
+  "quality": null,
+  "mode": null,
+  "size": "1240×760",
+  "dpr": 1
+ },
+ "vergleich/18-vorher-nachher-classic-cluster": {
+  "text": "0.8.0-dev und 0.9.0-dev, gleiches Szenario und gleiche Kamera: classic-cluster",
+  "version": "0.9.0-dev",
+  "scenario": "europe",
+  "theme": "mitternacht",
+  "quality": null,
+  "mode": null,
+  "size": "1240×760",
+  "dpr": 1
+ },
+ "wasser/02-sturmflut": {
+  "text": "Sturmflut: rote Abschnitte nur mit amtlicher Grundlage (simuliert), Glanz zurückgenommen",
+  "version": "0.9.0-dev",
+  "scenario": "X13 · Wasserlicht und Sturmflut",
+  "theme": "horizont",
+  "quality": null,
+  "mode": null,
+  "size": "1920×1080",
+  "dpr": 1
+ },
+ "zeitreise/01-zeitleiste": {
+  "text": "Zeitreise mit Vorschaubildern, Zugbahn und Datenlücke",
+  "version": "0.9.0-dev",
+  "scenario": "X14 · Gewitter-Zeitreise",
+  "theme": "horizont",
+  "quality": "Hoch",
+  "mode": "Kombiniert",
+  "size": "1920×1080",
+  "dpr": 1
+ }
+}

@@ -122,7 +122,7 @@ function applyLook() {
 function applyTime() {
   const st = timeline.state(), m = minutesAt();
   const gap = SCENARIOS[state.scenario].gap;
-  const inGap = !!gap && m >= gap[0] && m <= gap[1];
+  const inGap = !!gap && !SCENARIOS[state.scenario].note && m >= gap[0] && m <= gap[1];
   const noFrame = SCENARIOS[state.scenario].runs && specs.some((s) => s.type === 'synoptic' && shown(s) && !s.at(m, state.run));
   for (const [target, mode] of [[map, state.precip], [mapB, $('compareMode').value]]) {
     if (!target?.ready) continue;

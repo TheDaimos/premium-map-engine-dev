@@ -39,11 +39,11 @@ Die übrigen Objekte je Stilwechsel stammen von MapLibre: Eine Karte ohne PME ze
 | | 0.8.0 | 0.9.0 |
 |---|---|---|
 | Wolkenbild Eco, 1 / 4 / 12 Wolken | 38 / 49 / 93 ms | 38 / 49 / 93 ms |
-| Wolkenbild Mittel, 1 / 4 / 12 Wolken | 223 / 290 / 602 ms | 222 / 282 / 603 ms |
-| Wolkenbild Hoch, 1 Wolke | 444 ms | 444 ms |
-| Leere Karte ohne Wasserglanz | 222 ms | 217 ms |
-| Leere Karte mit Wasserglanz | 265 ms | 230 ms |
-| Dazu Gelände in 3D | 592 ms | GELAENDE |
+| Wolkenbild Mittel, 1 / 4 / 12 Wolken | 223 / 290 / 599 ms | 222 / 280 / 598 ms |
+| Wolkenbild Hoch, 1 Wolke | 444 ms | 443 ms |
+| Leere Karte ohne Wasserglanz | 194 ms | 204 ms |
+| Leere Karte mit Wasserglanz | 232 ms | 211 ms |
+| Dazu Gelände in 3D | 580 ms | **324 ms** |
 | Hauptszene X01 mit Gelände, 1600×900, Eco: stehend / bewegt | 1.776 / 1.964 ms | **1.002 / 1.182 ms** |
 
 **Gelände:** Ein Kartenbild der Hauptszene zeichnete 1,62 Mio. Dreiecke, viermal so fein wie nötig. Bei Höhen bis Stufe 7 nutzt die Karte jetzt ein Netz mit 64 statt 128 Teilungen: 0,42 Mio. Dreiecke. Bildvergleich im Hochgebirge: mittlerer Unterschied unter 2,2 von 255, im Harz 0,1, an der Küste 0. Feinere Höhen ab Stufe 8 behalten das volle Netz.

@@ -96,7 +96,7 @@ with sync_playwright() as p:
     page.wait_for_timeout(3500)
     check(page.frame_locator("#phoneFrame iframe").locator("#sim").is_visible(), "Handyvorschau läuft und ist als Simulation gekennzeichnet")
     page.click("#phoneClose")
-    page.click("#panel summary:has-text('Leistung')")
+    page.click("#panel summary:has-text('Gerätediagnose')")
     page.evaluate("pmeLab.loadScenario('storm')")
     settle(3500)
     check("Wolkenstufe" in page.inner_text("#perfBody"), "Leistungsanzeige liefert Werte")

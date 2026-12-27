@@ -13,6 +13,7 @@ Status je Arbeitspaket: [ROADMAP.md](ROADMAP.md) · Nachweis je Punkt: [docs/ABN
 | `tests/browser/engine.py`, `nextgen.py`, `cinematic.py` | alle Prüfungen aus 0.6 bis 0.8 | 0 Fehler |
 | `tests/browser/real.py` | Radar, Verlauf, Warnungen, Ganglinie, Datenqualität, Gerätediagnose | 0 Fehler |
 | `tests/browser/embed.py` | Shadow DOM, strenge CSP, drei Karten, Umhängen, Abbau, ohne Worker, Handygröße | 0 Fehler |
+| `tests/browser/images.py` | kein Symbol und keine Zahl ohne Bild nach Zoom-, Zeit- und Stilwechseln | 0 Fehler |
 | `tests/browser/visual.py` | 35 Ansichten gegen die **unveränderte** Bildreferenz von 0.8 | 0 Fehler |
 | `scripts/dem-geotiff.py --pruefen` | Höhenumwandlung | größte Abweichung 0,23 m |
 | CI | alles oben, dazu Firefox und WebKit unter Linux und OpenFreeMap mit Netz | siehe Actions |

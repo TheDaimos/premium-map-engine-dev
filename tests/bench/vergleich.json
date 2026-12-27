@@ -7,7 +7,7 @@
    "puffer": "440×261",
    "schritte": 26,
    "median": 38,
-   "p95": 39
+   "p95": 45
   },
   {
    "version": "0.8.0-dev",
@@ -15,8 +15,8 @@
    "wolken": 4,
    "puffer": "440×261",
    "schritte": 26,
-   "median": 49,
-   "p95": 51
+   "median": 48,
+   "p95": 50
   },
   {
    "version": "0.8.0-dev",
@@ -24,7 +24,7 @@
    "wolken": 12,
    "puffer": "440×261",
    "schritte": 26,
-   "median": 93,
+   "median": 92,
    "p95": 94
   },
   {
@@ -33,7 +33,7 @@
    "wolken": 1,
    "puffer": "880×522",
    "schritte": 50,
-   "median": 223,
+   "median": 221,
    "p95": 224
   },
   {
@@ -42,8 +42,8 @@
    "wolken": 4,
    "puffer": "880×522",
    "schritte": 50,
-   "median": 290,
-   "p95": 293
+   "median": 282,
+   "p95": 296
   },
   {
    "version": "0.8.0-dev",
@@ -51,8 +51,8 @@
    "wolken": 12,
    "puffer": "880×522",
    "schritte": 50,
-   "median": 602,
-   "p95": 606
+   "median": 600,
+   "p95": 637
   },
   {
    "version": "0.8.0-dev",
@@ -60,8 +60,8 @@
    "wolken": 1,
    "puffer": "1100×652",
    "schritte": 70,
-   "median": 444,
-   "p95": 450
+   "median": 442,
+   "p95": 445
   },
   {
    "version": "0.9.0-dev",
@@ -70,7 +70,7 @@
    "puffer": "440×261",
    "schritte": 26,
    "median": 38,
-   "p95": 44
+   "p95": 56
   },
   {
    "version": "0.9.0-dev",
@@ -79,7 +79,7 @@
    "puffer": "440×261",
    "schritte": 26,
    "median": 49,
-   "p95": 50
+   "p95": 53
   },
   {
    "version": "0.9.0-dev",
@@ -88,7 +88,7 @@
    "puffer": "440×261",
    "schritte": 26,
    "median": 93,
-   "p95": 101
+   "p95": 97
   },
   {
    "version": "0.9.0-dev",
@@ -97,7 +97,7 @@
    "puffer": "880×522",
    "schritte": 50,
    "median": 222,
-   "p95": 229
+   "p95": 225
   },
   {
    "version": "0.9.0-dev",
@@ -105,8 +105,8 @@
    "wolken": 4,
    "puffer": "880×522",
    "schritte": 50,
-   "median": 282,
-   "p95": 286
+   "median": 280,
+   "p95": 282
   },
   {
    "version": "0.9.0-dev",
@@ -114,8 +114,8 @@
    "wolken": 12,
    "puffer": "880×522",
    "schritte": 50,
-   "median": 603,
-   "p95": 636
+   "median": 598,
+   "p95": 610
   },
   {
    "version": "0.9.0-dev",
@@ -123,34 +123,34 @@
    "wolken": 1,
    "puffer": "1100×652",
    "schritte": 70,
-   "median": 444,
-   "p95": 448
+   "median": 443,
+   "p95": 445
   }
  ],
  "kartenbild_ms": {
   "0.8.0-dev · leere Karte, ohne Wasserglanz": {
-   "median": 222,
-   "p95": 238
+   "median": 194,
+   "p95": 199
   },
   "0.8.0-dev · leere Karte mit Wasserglanz": {
-   "median": 265,
-   "p95": 269
+   "median": 232,
+   "p95": 250
   },
   "0.8.0-dev · zusätzlich Gelände in 3D": {
-   "median": 592,
-   "p95": 594
+   "median": 580,
+   "p95": 587
   },
   "0.9.0-dev · leere Karte, ohne Wasserglanz": {
-   "median": 217,
-   "p95": 225
+   "median": 204,
+   "p95": 213
   },
   "0.9.0-dev · leere Karte mit Wasserglanz": {
-   "median": 230,
-   "p95": 235
+   "median": 211,
+   "p95": 223
   },
   "0.9.0-dev · zusätzlich Gelände in 3D": {
-   "median": 563,
-   "p95": 593
+   "median": 324,
+   "p95": 357
   }
  },
  "bewegung": [
@@ -166,8 +166,8 @@
    "vorgabe": "auto",
    "karte": "480×360",
    "stufe": "eco",
-   "ms_je_wolkenbild": 20,
-   "schritte_je_s": 5.7,
+   "ms_je_wolkenbild": 17,
+   "schritte_je_s": 6.2,
    "bilder_angehalten_3s": 0
   }
  ]

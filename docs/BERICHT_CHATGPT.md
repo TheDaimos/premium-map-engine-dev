@@ -23,7 +23,7 @@ Christian Köhler ist Schöpfer und Projektgründer. Verfasst von Claude für Ch
 ## 1. Das Wichtigste
 - **PME versteht die Antworten des WeatherRouter 1.0.7**: Radar, Warnungen, Blitze, Wind, Temperatur, Synoptik, Pegel, Messstellen, Zugrichtung und Zeitreihen. Vorher gab es nur eine erfundene Zwischenform.
 - **Radar aus zwei Quellen** folgt derselben Regel wie GewitterRadar: 1.572.864 Bildpunkte verglichen, 0 Abweichungen.
-- **Aussehen unverändert**: 35 feste Ansichten gegen die alte Bildreferenz, 0 Fehler. Cluster: 19 Fälle, 120 Schritte, 0 Abweichungen.
+- **Aussehen erhalten**: 22 Aufnahmen in voller Auflösung neben 0.8 gelegt. Wolken, Blitze, Licht und Wasser weichen im Mittel um höchstens 0,1 von 255 ab, eine Gefahrenlage mit neuen Emblemen um 0,3, die Alpen durch das gröbere Netz um 1,9. Cluster: 19 Fälle, 120 Schritte, 0 Abweichungen.
 - **Weniger Arbeit für die Grafik**: Hauptszene mit 3D-Gelände rund 40 % schneller, Stilwechsel ohne neue Shader. Ein einzelnes Wolkenbild kostet unverändert viel.
 - **Einbettung erprobt**: Shadow DOM, strenge Inhaltsrichtlinie, drei Karten zugleich, Umhängen und Abbau. In keine Anwendung eingebaut.
 - **Offen bleibt das Entscheidende:** echte Daten in einer laufenden Anwendung und die Bildrate auf echten Geräten.
@@ -72,6 +72,7 @@ Die Zeiten gelten nur im Vergleich untereinander. Ob ein Handy 30 Bilder je Seku
 | Radarvorrang rechnete mit Zellrändern statt Bildpunktmitten | Entwicklung 0.9 | Abweichung von GewitterRadar am Rand der Messmaske | Regel angeglichen, 0 Abweichungen |
 | Fehlende DWD-Kachel sperrte auch OPERA | Entwicklung 0.9 | unnötige Lücke | OPERA ergänzt |
 | Werte unter Messstellen überdeckten ihr eigenes Symbol | Entwicklung 0.9 | Beschriftung fiel weg | Abstand vergrößert |
+| Isobarenzahlen verschwanden bei sofortigem Zoom nach dem Laden | Entwicklung 0.9 | zwei Zahlen fehlten; erst beim Ansehen der Galerie aufgefallen | behoben, neue Prüfung `images.py` in der CI |
 | Quellenangaben der Prüfdaten nannten echte Dienste | Entwicklung 0.9 | erfundene Werte konnten echt wirken | „ERFUNDEN (Form: …)“ |
 
 ## 6. Grenzen und Schwächen

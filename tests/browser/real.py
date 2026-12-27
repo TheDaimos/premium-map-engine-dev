@@ -34,6 +34,7 @@ with sync_playwright() as p:
     step = lambda m: (page.evaluate("m=>pmeLab.timeline.seekTime(1768478400000+m*60000)", m), page.wait_for_timeout(1200), page.evaluate("()=>({note:document.getElementById('note').hidden?null:document.getElementById('note').textContent,sources:pmeLab.specs()[0].at((new Date(pmeLab.timeline.state().time)-1768478400000)/60000).sources.length})"))[2]
     check(step(-90) == {"note": None, "sources": 2}, "TIME-01: Rückblick zeigt das Radarbild dieser Zeit")
     gap = step(-50); check(gap["sources"] == 0 and "Zeitlücke" in gap["note"], f"TIME-02: Lücke bleibt leer: {gap}")
+    edges = [(step(m), m) for m in (-70, -60, -40, 0)]; check(all(e["sources"] == 2 and e["note"] is None for e, _ in edges), f"TIME-02: Hinweis und Bild widersprechen sich an den Rändern der Lücke nicht: {edges}")
     future = step(30); check(future["sources"] == 0 and "prognose" in future["note"].lower(), f"TIME-03: Zukunft ohne Radarprognose bleibt leer: {future}")
     # Warnungen
     scene(page, "y03"); status = page.inner_text("#status")

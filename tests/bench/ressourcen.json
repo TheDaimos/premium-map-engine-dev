@@ -20,7 +20,7 @@
   "zwoelf_stilwechsel": {
    "shader_uebersetzt": 192,
    "MB_hochgeladen": 64.3,
-   "ms_median": 2274,
+   "ms_median": 2194,
    "objekte_zuwachs": {
     "Texture": 36,
     "Buffer": 48,
@@ -57,7 +57,7 @@
   "zwoelf_stilwechsel": {
    "shader_uebersetzt": 0,
    "MB_hochgeladen": 29.5,
-   "ms_median": 2043,
+   "ms_median": 2090,
    "objekte_zuwachs": {
     "Texture": 36,
     "Buffer": 48,
