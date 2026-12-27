@@ -161,6 +161,15 @@ with sync_playwright() as p:
         if not wanted(name): continue
         img, info = grab(b, url, query, js, size)
         save(img, name); note(name, text, info, size)
+    # Einbettungsprobe (eigene Seite) und Gerätediagnose
+    for name, text, query, size in [("einbettung/01-shadow-dom-csp", "Drei Karten in verschachteltem Shadow DOM mit strenger Inhaltsrichtlinie", "?karten=3", (1500, 1000, 1)), ("einbettung/02-handy", "Dieselbe Probe in Handygröße, 3-fache Dichte", "?karten=1", (390, 844, 3))]:
+        if not wanted(name): continue
+        page = b.new_page(viewport={"width": size[0], "height": size[1]}, device_scale_factor=size[2]); page.goto(url + "einbettung.html" + query)
+        page.wait_for_function("() => window.pmeEmbed && pmeEmbed.cards().length && pmeEmbed.cards().every(c => c.hasAttribute('ready'))", timeout=90000); page.wait_for_timeout(5000)
+        save(Image.open(io.BytesIO(page.screenshot())), name); note(name, text, {"scenario": "lab/einbettung.html"}, size); page.close()
+    if wanted("einbettung/03-geraetediagnose"):
+        page, _ = open_lab(b, url, "still=1&scenario=x01&theme=horizont", viewport={"width": 1360, "height": 1180}); page.evaluate("()=>{document.querySelectorAll('#panel details').forEach(d=>{d.open=d.id==='perf'})}"); page.wait_for_timeout(9000); page.evaluate("()=>pmeLab.diagnosis.measure(6)")
+        save(Image.open(io.BytesIO(page.screenshot(timeout=120000))), "einbettung/03-geraetediagnose"); note("einbettung/03-geraetediagnose", "Gerätediagnose: gemessen, berechnet, vom Browser genannt und ausdrücklich nicht messbar (Werte eines Rechners ohne Grafikkarte)", {"scenario": "x01"}, (1360, 1180, 1)); page.close()
     small = (640, 440, 1)
     hide = "document.head.insertAdjacentHTML('beforeend','<style>header,#timeline,#dock,#tools,#legend{display:none!important}</style>');"
     clean = "document.head.insertAdjacentHTML('beforeend','<style>.pme-marker,.maplibregl-control-container{display:none!important}</style>');pmeLab.map.setLayerVisible('precip',false);"

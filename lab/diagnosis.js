@@ -8,7 +8,7 @@ export function readDiagnosis(map) {
   const d = map.getDiagnostics(), f = d.frame ?? {}, c = d.layers.clouds, l = d.layers.lightning, r = d.layers.radar, gl = map.map?.painter?.context?.gl, g = gl && globalThis.PME_GL?.read(gl), n = map.getLightningCounts(), scene = map.getScene?.(), heap = performance.memory;
   return [
     ['Gemessen', [
-      ['Bilder je Sekunde (in Bewegung)', f.fps ? dec(f.fps) : 'ruht, keine Bilder nötig'], ['Bildabstand: Mitte / langsamste 5 %', f.intervalMs ? `${dec(f.intervalMs)} / ${dec(f.intervalMsP95)} ms` : '–'],
+      ['Bilder je Sekunde (in Bewegung)', f.fps ? dec(f.fps) : f.frameMs > 250 ? 'unter 4, Bilder dauern zu lange' : 'ruht, keine Bilder nötig'], ['Bildabstand: Mitte / langsamste 5 %', f.intervalMs ? `${dec(f.intervalMs)} / ${dec(f.intervalMsP95)} ms` : '–'],
       ['Rechenzeit je Kartenbild: Mitte / 95 %', f.frameMs ? `${dec(f.frameMs)} / ${dec(f.frameMsP95)} ms` : '–'], ...(c ? [['Wolkenbild', c.ms === null ? '–' : `${dec(c.ms)} ms (${c.measuredBy ?? '–'})`], ['Blitzlicht gerechnet', c.glows]] : [])]],
     ['Gewählt', [
       ...(c ? [['Wolkenstufe', `${QUALITY_LEVELS[c.level]}${c.quality === 'auto' ? ' (automatisch)' : ' (fest)'}`], ['Wolkenbild', c.width ? `${c.width} × ${c.height}` : '–'], ['Schritte / Gebiete', `${c.steps ?? '–'} / ${c.areas ?? '–'}`], ['Wolkenbewegung', c.animating ? `${c.motion}, ${c.updates} Schritte` : c.resting ? `${c.motion}, ruht (Gerät zu langsam)` : 'ruht']] : []),
@@ -30,8 +30,8 @@ export function createDiagnosis({ root, map, scenario }) {
   async function measure(seconds = 10) {
     run.disabled = true; map.resetDiagnostics(); const end = performance.now() + seconds * 1000, before = readDiagnosis(map), first = map.getDiagnostics().frame.frames, center = map.getCamera();
     await new Promise((done) => { const step = () => { if (performance.now() >= end || document.hidden) return done(); map.map?.triggerRepaint(); requestAnimationFrame(step); }; step(); });
-    const f = map.getDiagnostics().frame; last = { sekunden: seconds, bilder: f.frames - first, bilderJeSekunde: f.fps, bildabstandMs: [f.intervalMs, f.intervalMsP95], rechenzeitMs: [f.frameMs, f.frameMsP95], stufeVorher: before.find(([t]) => t === 'Gewählt')[1].find(([k]) => k === 'Wolkenstufe')?.[1] ?? null, neigung: Math.round(center.pitch) };
-    out.textContent = f.fps ? `Messlauf: ${dec(f.fps)} Bilder/s, Bildabstand ${dec(f.intervalMs)} ms, langsamste 5 % ${dec(f.intervalMsP95)} ms.` : 'Messlauf: weniger als vier Bilder je Sekunde.'; run.disabled = false; show(); return last;
+    const f = map.getDiagnostics().frame, fps = f.fps ?? (f.frames - first) / seconds; last = { sekunden: seconds, bilder: f.frames - first, bilderJeSekunde: Math.round(fps * 10) / 10, bildabstandMs: [f.intervalMs, f.intervalMsP95], rechenzeitMs: [f.frameMs, f.frameMsP95], stufeVorher: before.find(([t]) => t === 'Gewählt')[1].find(([k]) => k === 'Wolkenstufe')?.[1] ?? null, neigung: Math.round(center.pitch) };
+    out.textContent = `Messlauf: ${dec(fps)} Bilder/s${f.fps ? `, Bildabstand ${dec(f.intervalMs)} ms, langsamste 5 % ${dec(f.intervalMsP95)} ms` : ''}.`; run.disabled = false; show(); return last;
   }
   /** Ohne Standort, Kennungen oder Wetterdaten; Kartenmitte ist nicht enthalten. */
   const report = () => ({ pme: PME_VERSION, szenario: scenario(), browser: nav.userAgent, fenster: [innerWidth, innerHeight, devicePixelRatio], werte: Object.fromEntries(readDiagnosis(map).map(([t, rows]) => [t, Object.fromEntries(rows.map(([k, v]) => [k, v ?? NONE]))])), messlauf: last ?? 'nicht durchgeführt', hinweis: 'Simulation im Labor, keine Geräteabnahme' });

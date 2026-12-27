@@ -68,9 +68,9 @@ with sync_playwright() as p:
     js("""() => { window.live = {}; for (const k of ['Program','Framebuffer','VertexArray']) { live[k] = 0; const c = WebGL2RenderingContext.prototype['create'+k], x = WebGL2RenderingContext.prototype['delete'+k];
       WebGL2RenderingContext.prototype['create'+k] = function () { live[k]++; return c.call(this); }; WebGL2RenderingContext.prototype['delete'+k] = function (o) { if (o) live[k]--; return x.call(this, o); }; } }""")
     cycle = lambda: (js("pmeLab.setTheme('platin')"), settle(900), js("pmeLab.setTheme('mitternacht')"), settle(900), js("pmeLab.loadScenario('storm')"), settle(500))
-    cycle(); one = js("({...live})")
+    cycle(); page.wait_for_timeout(4000); one = js("({...live})")  # erst zählen, wenn die Wolken wieder gezeichnet sind
     for _ in range(5): cycle()
-    six = js("({...live})")
+    page.wait_for_timeout(4000); six = js("({...live})")
     # Meldungen zu Bildern des alten Stils (laufende Kachelanfragen beim Wechsel) sind folgenlos; die neuen müssen da sein.
     errors[:] = [e for e in errors if "could not be loaded" not in e]
     check(js("pmeLab.map.map.hasImage('pme-hit') && pmeLab.map.map.listImages().some(i => i.startsWith('pme-chip|'))"), "Kartensymbole nach Stilwechsel vorhanden")

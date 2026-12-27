@@ -26,6 +26,14 @@ def watch(page):
     page.on("console", lambda m: errors.append(m.text) if m.type in ("error", "warning") and "GPU stall" not in m.text and "cannot be restored" not in m.text else None)
     return errors
 
+def shoot(target, tries=4):
+    """Bildschirmfoto; Playwright bricht nach 30 s ab, auch wenn ein Kartenbild ohne Grafikkarte nur lange dauert."""
+    for i in range(tries):
+        try: return target.screenshot(timeout=150000)
+        except Exception as e:
+            if i == tries - 1 or "Timeout" not in str(e): raise
+            print("     Foto dauert, neuer Versuch", flush=True)
+
 def open_lab(browser, url, query="still=1", **ctx):
     page = browser.new_page(**ctx)
     errors = watch(page)

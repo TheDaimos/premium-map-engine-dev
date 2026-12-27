@@ -3,11 +3,11 @@
 import io, sys
 from PIL import Image, ImageChops
 from playwright.sync_api import sync_playwright
-from common import ARGS, check, failures, open_lab, serve
+from common import ARGS, check, failures, open_lab, serve, shoot
 
 srv, url = serve()
 def picture(page):
-    return Image.open(io.BytesIO(page.locator("#map canvas.maplibregl-canvas").screenshot(timeout=150000))).convert("RGB")
+    return Image.open(io.BytesIO(shoot(page.locator("#map canvas.maplibregl-canvas")))).convert("RGB")
 def difference(a, b):
     h = ImageChops.difference(a, b).convert("L").histogram()
     return sum(i * n for i, n in enumerate(h)) / sum(h)
@@ -24,7 +24,7 @@ with sync_playwright() as p:
     rest(page)
     # ATM: Reproduzierbarkeit, Ruhe, Rückkehr nach Zeit- und Kamerasprung
     # Live-Cluster werden wie im Original gedämpft nachgeführt; ihre Wiederholbarkeit gilt für die Wiedergabe (engine.py).
-    js("pmeLab.map.setLayerVisible('lightning',false)"); js("document.head.insertAdjacentHTML('beforeend','<style>.pme-marker::after{animation:none!important}</style>')"); hide = lambda: js("pmeLab.map.setLayerVisible('lightning',false)")
+    js("pmeLab.map.setLayerVisible('lightning',false)"); js("document.head.insertAdjacentHTML('beforeend','<style>.pme-marker::after{animation:none!important}#dock{visibility:hidden!important}</style>')"); hide = lambda: js("pmeLab.map.setLayerVisible('lightning',false)")
     page.wait_for_timeout(1500); first = picture(page)
     js("pmeLab.map.setCamera({pitch:20,bearing:90},{animate:false})"); rest(page)
     js("pmeLab.timeline.step(-3)"); page.wait_for_timeout(300)

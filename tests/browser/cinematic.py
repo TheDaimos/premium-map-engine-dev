@@ -2,14 +2,14 @@
 import io, sys
 from PIL import Image, ImageChops, ImageStat
 from playwright.sync_api import sync_playwright
-from common import ARGS, check, failures, open_lab, serve
+from common import ARGS, check, failures, open_lab, serve, shoot
 
 def rest(page, extra=300):
     page.wait_for_timeout(400)
     page.wait_for_function("(()=>{const c=pmeLab.map.getDiagnostics().layers.clouds;return pmeLab.map.map.areTilesLoaded()&&(!c||(c.pending===0&&(!c.areas||c.refined>=c.refineTarget)))})()", timeout=90000)
     page.wait_for_timeout(extra)
 def picture(page, box=None):
-    im = Image.open(io.BytesIO(page.locator("#map canvas.maplibregl-canvas").screenshot(timeout=150000))).convert("RGB")
+    im = Image.open(io.BytesIO(shoot(page.locator("#map canvas.maplibregl-canvas")))).convert("RGB")
     return im.crop(box) if box else im
 def difference(a, b): return sum(ImageStat.Stat(ImageChops.difference(a, b)).mean) / 3
 HIDE = "document.querySelectorAll('header,#dock,#tools,#legend,#topleft,#timeline,.maplibregl-control-container,#viewsBottom').forEach(e=>e.style.visibility='hidden');document.head.insertAdjacentHTML('beforeend','<style>.pme-marker::after{animation:none!important}</style>');0"
