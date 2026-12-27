@@ -96,7 +96,7 @@ Neu im Nachgang: Am Wolkenrand endete der Kanal unterhalb der Wolke in der Luft.
 - **Kamerabewegung:** bis Stufe „Mittel“ 0 bis 4 % mehr je Bild, „Hoch“ rund 10 %.
 - **Stehende Karte mit lebender Wolke:** 9 bis 11 % mehr Rechenzeit je Wolkenbild, höchstens achtmal je Sekunde.
 - **Himmel:** Funkeln zeichnet höchstens neunmal je Sekunde nach, nur wenn Himmel im Bild ist. Während einer Sternschnuppe läuft die Karte kurz mit voller Bildrate. Mehrkosten auf einem Handy sind **nicht gemessen**.
-- **Automatisch geprüft:** 119 Unit-Tests, 19 Referenzfälle der GewitterRadar-Cluster, Prüfreihen für Bedienung, Bildreferenz, Wolken, Blitze, Himmel, Adapter, Einbettung, dazu Firefox und WebKit. Auf GitHub ist Commit `ef4887f` vollständig grün. Für den letzten Codestand `8702c99` (Dämmerung, D-51) waren bei Redaktionsschluss 12 von 13 Reihen grün, die lange Bedienprüfung lief noch.
+- **Automatisch geprüft:** 119 Unit-Tests, 19 Referenzfälle der GewitterRadar-Cluster, Prüfreihen für Bedienung, Bildreferenz, Wolken, Blitze, Himmel, Adapter, Einbettung, dazu Firefox und WebKit. Auf GitHub sind alle 13 Reihen für den letzten Codestand `8702c99` grün; danach kamen nur Bericht, Bilder und Filme hinzu.
 - „Bewegung reduzieren“ schaltet Funkeln, Sternschnuppen und Blitzimpulse ab.
 
 [Zahlen](PERFORMANCE.md)
