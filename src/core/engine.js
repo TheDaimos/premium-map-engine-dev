@@ -208,8 +208,8 @@ export function createPremiumMap({ maplibre, container, themeId = 'mitternacht',
     getLightningCounts(id = 'lightning') { return layers?.handle(id)?.lightning?.counts() ?? null; },
     /** Prozessor-, Akku- und tatsächlichen Grafikspeicherbedarf verrät kein Browser. */
     getDiagnostics() {
-      const c = map.getCanvas(), gl = map.painter?.context?.gl, info = gl?.getExtension?.('WEBGL_debug_renderer_info');
-      return { canvas: [c.width, c.height], pixelRatio: map.getPixelRatio?.() ?? null, antialias: gl?.getContextAttributes?.()?.antialias ?? null, renderer: info ? gl.getParameter(info.UNMASKED_RENDERER_WEBGL) : null, frame: frameMeter(map).stats(), scene: api.getScene(), images: state.ready ? map.listImages().length : null, layers: layers?.stats() ?? {} };
+      const c = map.getCanvas(), gl = map.painter?.context?.gl, name = gl?.getParameter(gl.RENDERER), info = /^WebKit/.test(name) ? gl.getExtension('WEBGL_debug_renderer_info') : null; // Firefox nennt den Namen gleich
+      return { canvas: [c.width, c.height], pixelRatio: map.getPixelRatio?.() ?? null, antialias: gl?.getContextAttributes?.()?.antialias ?? null, renderer: info ? gl.getParameter(info.UNMASKED_RENDERER_WEBGL) : name ?? null, frame: frameMeter(map).stats(), scene: api.getScene(), images: state.ready ? map.listImages().length : null, layers: layers?.stats() ?? {} };
     },
     resetDiagnostics() { frameMeter(map).reset(); },
 

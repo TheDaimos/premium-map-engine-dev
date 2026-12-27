@@ -8,7 +8,11 @@ Das Paket enthält **keine Rastergrafiken**; alles wird zur Laufzeit gezeichnet 
 | Ziffern der Cluster | `cluster-renderer.js` | 72 px → höchstens 13,6 CSS-px | 5,3× | Systemschrift, zur Laufzeit |
 | Einzelblitze (X, +, Stern) | `lightning/strike-renderer.js` | je Bildschirmpixel gerechnet | jede Dichte | nach GewitterRadar |
 | Gefahrenzeichen, Plaketten | `layers/icons.js` | Canvas ×4 | 4× | eigen |
-| Pegel, Messpunkte | `layers/icons.js` | 96 px → 24 CSS-px | 4× | eigen |
+| Pegel | `layers/icons.js` | 96 px → 24 CSS-px | 4× | eigen |
+| Wetterembleme (Blitzeis, Glätte, gefrierender Regen, Schnee, Frost, Nebel, unauffällig, unbekannt) | `layers/icons.js` (`conditionIcon`) | 112 px → 28 CSS-px | 4× | eigen, Zeichen wie auf den Warnplaketten |
+| Messwerte unter Messstellen | `layers/icons.js` (`chipImage`) | Canvas ×4 | 4× | eigen |
+| Radarkacheln | `layers/radar-tiles.js` | Auflösung des Anbieters | Messbild, **nicht** hochgerechnet | Anbieter laut Quellenangabe |
+| Verlaufsbild | `ui/series-chart.js` | SVG | jede Dichte | eigen |
 | Wind | `layers/icons.js` | 144 px → 24 CSS-px, bei Sturm bis 31 | 6×, bei Sturm 4,6× | eigen |
 | Warnschraffuren | `layers/warnings.js` | 128 px → 32 CSS-px | 4× | eigen, Code |
 | Radien und Aura | `layers/observation.js`, `radius-aura.js` | Geometrie | jede Dichte | Kennlinie nach GewitterRadar |

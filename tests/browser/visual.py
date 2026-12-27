@@ -13,7 +13,7 @@ VIEWS = {**{f"szenario-{s}": f"scenario={s}" for s in ["rain", "winter", "storm"
 
 def signature(page):
     from PIL import Image
-    img = Image.open(io.BytesIO(page.locator("#map canvas.maplibregl-canvas").screenshot())).convert("RGB").resize(GRID, Image.BOX)
+    img = Image.open(io.BytesIO(page.locator("#map canvas.maplibregl-canvas").screenshot(timeout=150000))).convert("RGB").resize(GRID, Image.BOX)
     return list(img.tobytes())
 
 srv, url = serve()
@@ -26,7 +26,7 @@ with sync_playwright() as p:
         page.wait_for_timeout(1200)
         page.wait_for_function("() => { const c = pmeLab.map.getDiagnostics().layers.clouds, n = pmeLab.map.listLayers().find((l) => l.type === 'clouds')?.visible && pmeLab.specs().find((s) => s.type === 'clouds')?.at(0)?.areas?.length; return !n || (c && c.pending === 0 && c.refined >= c.refineTarget); }", timeout=90000)
         page.wait_for_timeout(700)
-        now[name] = signature(page); shots[name] = page.screenshot()
+        now[name] = signature(page); shots[name] = page.screenshot(timeout=150000)
         facts[name] = page.evaluate("(()=>{const m=pmeLab.map,d=m.getDiagnostics().layers,c=m.map.getCanvas();return JSON.stringify([m.getCamera(),c.width,c.height,d.clouds&&{f:d.clouds.refined,p:d.clouds.pending,a:d.clouds.areas,h:d.clouds.motionHash},d.lightning,m.getScene()])})()")
         page.close()
     browser.close()

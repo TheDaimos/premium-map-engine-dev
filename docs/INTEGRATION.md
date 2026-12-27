@@ -1,19 +1,50 @@
 # Spätere Einbindung (eigener, freizugebender Auftrag)
 
-## Gemeinsam
-Festes Paket (`scripts/build.py`) mit Version + SHA-256 in die Anwendung kopieren. Keine automatische Aktualisierung, kein CDN. MapLibre 6.6.0 ist dieselbe Version wie in WSP.
+In 0.9 wurde nichts in GewitterRadar, Weather Station oder WeatherRouter eingebaut. Vorbild für den Einbau ist die Probekarte [`lab/einbettung.js`](../lab/einbettung.js).
 
-**Neu in 0.8, alles abschaltbar:** `createEffectsPanel` (Bewegung, Blitzeffekte, Vorhänge, Licht, Gelände, Wasser, Qualität), Höhenquelle über `dem` (ohne Quelle bleibt die Karte flach). Produktiv braucht die Anwendung eigene Höhenkacheln mit geklärter Lizenz; die mitgelieferten sind auf Europa und rund 900 m begrenzt.
+## Paket
+`python3 scripts/build.py` erzeugt das Paket mit Prüfsumme. Fest in die Anwendung kopieren; keine automatische Aktualisierung, kein CDN. MapLibre 6.6.0 liegt bei und ist dieselbe Version wie in Weather Station Premium. Alle Dateien vom selben Server ausliefern.
 
-## Weather Station Premium
-1. PME-Karte nur im PRO-Modus hinter einer Einstellung; `dwd-map.js` bleibt Vorgabe und Rückfall.
-2. Zuerst Grundkarte, Ringe, Standortmarker; dann Warnflächen (Anbindung ans Warnungscenter über `select`); danach Radar.
-3. Vorher nötig: Kacheltyp für DWD/OPERA-WMS (siehe ADAPTER.md), Shadow-DOM-Prüfung (CSS in den Shadow Root), Premium-Marker-Grafik.
-4. Fachansicht „Gewässer & Küsten“: `water-sections` + `gauges`.
+## Ablauf
+1. `ensureStyles(shadowRoot, [maplibre-gl.css, pme.css])` abwarten. Stile der Seite wirken im Shadow DOM nicht.
+2. `hasWebGL2()` prüfen; ohne WebGL2 `createFallbackMap`.
+3. `createPremiumMap({ maplibre, container, … })`, auf `ready` warten.
+4. Router-Antworten durch `adapters.fromWeatherStation(…)`, dann `applyAdapted` und `createStatusList`.
+5. Bei neuen Daten Schritt 4 wiederholen, nicht die Karte neu bauen.
+6. Beim Entfernen `destroy()`.
+
+## Geprüft mit der Probekarte (`tests/browser/embed.py`, Chromium)
+| Thema | Ergebnis |
+|---|---|
+| Shadow DOM | zwei Ebenen verschachtelt; Stile, Bedienung und Antippen funktionieren, Auswahl kommt als Ereignis heraus |
+| Inhaltsrichtlinie | `default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self' data: blob:; connect-src 'self'; worker-src 'self'` ohne Verstoß |
+| Worker | drei Dateien (MapLibre, Rauschen, Wolkenkörper), kein Blob. Sind Worker verboten, wird MapLibre nie fertig **und meldet nichts**: Frist setzen (Probe: 15 s), dann `createFallbackMap` |
+| Anmeldung | Radarkacheln über `load` mit Kopfzeile `Authorization`; kein Schlüssel in der Adresse |
+| Mehrere Karten | drei zugleich, unabhängig voneinander. Browser begrenzen Grafikkontexte (häufig 16, mobil weniger): Karten außerhalb des Bilds abbauen |
+| Lebenszyklus | Umhängen im Dashboard erhält die Karte (Abbau erst nach 400 ms), Verstecken hält das Zeichnen an, Entfernen gibt den Grafikkontext frei, auch mitten im Aufbau |
+| Handy | 390×844 bei 3-facher Dichte ohne Überlauf. **Kein echtes Gerät** |
+
+## Einstellungen je Anwendung (Vorschlag)
+| | GewitterRadar | WSP kompakt | WSP aufgeklappt | WSP PRO |
+|---|---|---|---|---|
+| Startansicht | `classic` | `radar` | `hazard` | `storm3d` |
+| Ansichten | alle sechs | keine Leiste | Radar, Gefahr, Synoptik, Zeit | ohne Classic |
+| Bedienbar | ja | nein (`interactive: false`) | ja | ja |
+| Wolken | `auto`, `calm` | `eco`, `static` | `auto`, `calm` | `auto`, `calm` |
+| Gelände / Wasser | aus / 0,85 | aus / 0 | aus / 0,85 | an / 0,85 |
+
+Sehr hohe Pixeldichte: `pixelRatio: 2` begrenzt die Zeichenfläche. `antialias: 'auto'` schaltet die Kantenglättung ab doppelter Dichte ab.
 
 ## GewitterRadar
-1. Nie automatisch umstellen; PME als wählbarer Renderer neben Leaflet.
-2. Vorhanden: Cluster mit nachgewiesener Parität ([CLUSTER_PARITAET.md](CLUSTER_PARITAET.md)), vier Auflösungsprofile, drei Radien mit Innenaura, Einzelblitz-Ansicht, Wiedergabe, Cluster-Navigation über die API.
-3. Bleibt in GewitterRadar: Blitzortung-Anbindung, Historie, Gefahrenbewertung, Einstellungen, Cluster-Browser samt Infinity-Modus, Eye Control, Kompass, Trend-Medaillon.
-4. Ablauf: `fromGewitterRadar(...)` → `applyAdapted(map, …)`; bei jeder neuen Datenlage erneut. Cluster-Browser an `getClusters`, `stepCluster`, `focusCluster` und das Ereignis `cluster-select` anschließen.
-5. Vor der Einbindung prüfen: Shadow DOM, echte Geräte, CSP (Worker für das Wolkenrauschen; ohne Worker rechnet der Hauptthread).
+1. Nie automatisch umstellen; PME als wählbarer Renderer neben dem bisherigen.
+2. Vorhanden: Cluster mit nachgewiesener Parität ([CLUSTER_PARITAET.md](CLUSTER_PARITAET.md)), DWD/OPERA-Vorrang wie im Original, vier Auflösungsprofile, drei Radien mit Innenaura, Einzelblitze, Wiedergabe.
+3. Bleibt in GewitterRadar: Blitzortung, Historie, Gefahrenbewertung, Einstellungen, Cluster-Browser, Eye Control, Kompass, Trend-Medaillon.
+4. Cluster-Browser an `getClusters`, `stepCluster`, `focusCluster` und `cluster-select` anschließen.
+
+## Weather Station
+1. PME hinter einer Einstellung; die bisherige Karte bleibt Vorgabe und Rückfall.
+2. Reihenfolge: Grundkarte und Ringe, Warnflächen (Anbindung über `select`), Radar, danach Pegel und Felder.
+3. Höhen für 3D-Gelände: [HOEHENQUELLEN.md](HOEHENQUELLEN.md).
+
+## Vorher auf echten Geräten klären
+Bildrate, Wärme und Akku; iPhone und iPad (Safari, Companion-App); Kontextverlust nach langem Hintergrund; Wischen auf der Karte innerhalb einer scrollenden Seite. Die Gerätediagnose im Labor erzeugt dafür einen Bericht ohne Standort.

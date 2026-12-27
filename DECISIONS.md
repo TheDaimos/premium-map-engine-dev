@@ -68,3 +68,24 @@ Der Glanz erkennt Wasser an der unmittelbar davor gezeichneten Wasserfarbe. So s
 
 ## D-27 · Paketgrenze bleibt 400 kB (25.12.2026)
 Der eigene Code liegt bei rund 396 kB unkomprimiert mit Kommentaren. Die Grenze wurde nicht angehoben; für 0.9 ist kaum Spielraum.
+
+## D-28 · Shader und Wolkenkörper gehören dem Grafikkontext (27.12.2026)
+Bis 0.8 baute jeder Stilwechsel alles neu. Jetzt bleiben Programme bis zum Ende des Kontexts, Texturen acht Sekunden über den letzten Nutzer hinaus. Ergebnis: 0 statt 192 Übersetzungen bei zwölf Stilwechseln.
+
+## D-29 · Kantenglättung nach Pixeldichte (27.12.2026)
+MSAA vervierfacht den Bildspeicher. Ab doppelter Pixeldichte sind die Stufen kleiner als ein CSS-Pixel; dort ist sie aus. `antialias: true` erzwingt sie.
+
+## D-30 · Adapter folgen den echten Antworten (27.12.2026)
+Die in 0.6 erfundene neutrale Router-Form hätte jede Anwendung zu einer eigenen Übersetzung gezwungen. Der WeatherRouter 1.0.7 ist veröffentlicht; die Adapter nehmen jetzt seine Antworten. Direkte Anbieterformate (PEGELONLINE) sind entfallen.
+
+## D-31 · Radar bleibt in Anbieterfarben (27.12.2026)
+Der Router liefert gefärbte Kacheln und eine Legende, keine Zahlenwerte. PME ordnet Farben der Legende zu, rechnet aber nie auf genauere Werte zurück und bietet „Interpoliert“ dafür nicht an.
+
+## D-32 · Fehlt eine Ebene in der nächsten Übergabe, verschwindet sie (27.12.2026)
+`applyAdapted` ließ bis 0.8 das letzte Radarbild stehen, wenn der Router ausfiel. Ein altes Bild ohne Quelle sieht aktuell aus. Jetzt wird die Ebene entfernt und der Grund genannt.
+
+## D-33 · Budget durch Aufräumen gehalten (27.12.2026)
+Grenze weiter 400 kB. Platz für Radarkacheln, Adapter, Ganglinie und Datenstand kam aus gemeinsamem Rahmen für eigene Zeichenebenen, entfallenen Doppelungen und Adaptern sowie gestrafften Kommentaren. Für 0.10 gilt: erst Umfang oder Budget gemeinsam festlegen.
+
+## D-34 · Feinere Höhen: DGM200 zuerst (27.12.2026)
+Empfehlung mit Begründung in `docs/HOEHENQUELLEN.md`. Werkzeug und Vertrag sind fertig, Daten sind nicht eingebunden.

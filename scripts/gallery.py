@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """Erzeugt docs/bilder/<Version>/ aus dem aktuellen Labor. Nur selbst gerenderte, simulierte Ansichten.
-Aufruf: python3 scripts/gallery.py [--before ORDNER_MIT_0.7.0] [--only TEXT] [--videos]"""
+Aufruf: python3 scripts/gallery.py [--before ORDNER_MIT_0.8.0] [--only TEXT] [--videos]"""
 import argparse, base64, functools, http.server, io, json, pathlib, re, subprocess, sys, tempfile, threading
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parents[1] / "tests/browser"))
 from PIL import Image, ImageDraw, ImageFont
@@ -8,7 +8,7 @@ from playwright.sync_api import sync_playwright
 from common import ARGS, Quiet, ROOT, open_lab, serve
 
 ap = argparse.ArgumentParser()
-ap.add_argument("--before", help="Arbeitskopie der Version 0.7.0-dev"); ap.add_argument("--only"); ap.add_argument("--videos", action="store_true")
+ap.add_argument("--before", help="Arbeitskopie der Version 0.8.0-dev"); ap.add_argument("--only"); ap.add_argument("--videos", action="store_true")
 args = ap.parse_args()
 VERSION = re.search(r"'([^']+)'", (ROOT / "src/version.js").read_text()).group(1)
 OUT = ROOT / "docs/bilder" / VERSION  # je Version ein Ordner, ältere bleiben liegen
@@ -85,6 +85,23 @@ SHOTS = [
     ("geraete/10-tablet-quer", "Tablet quer: Alpen", "scenario=x12" + H, "", (1180, 820, 1.5)),
     ("geraete/11-symbole-4x", "Wind bei Sturm, Pegel, Messstellen und Warnzeichen bei 4-facher Pixeldichte", "scenario=x19&theme=horizont", "document.head.insertAdjacentHTML('beforeend','<style>header,#timeline,#dock,#tools,#legend{display:none!important}</style>');" + cam(center=[8.55, 53.42], zoom=9.2), (420, 330, 4)),
     ("geraete/12-ersatzkarte", "Ersatzkarte ohne WebGL: Fachdaten bleiben sichtbar", "scenario=w14&nogl=1&theme=horizont", "", W),
+    ("echtdaten/01-radar-dwd-opera", "Radar aus zwei Quellen: DWD hat Vorrang, OPERA ergänzt nur, wo der DWD nicht misst", "scenario=y01&theme=horizont", full, D),
+    ("echtdaten/02-radar-praezise", "Dieselbe Lage präzise: Originalfarben der Anbieter, keine Glättung", "scenario=y01&theme=platin", full + "pmeLab.state.precip='precise';pmeLab.applyTime();", W),
+    ("echtdaten/03-radarverlauf-luecke", "Radarverlauf: In der Lücke bleibt die Karte leer", "scenario=y02&theme=horizont", "pmeLab.timeline.seekTime(Date.parse('2026-01-15T11:10:00Z'));", W),
+    ("echtdaten/04-warnungen", "Amtliche Warnungen: zwei von vier Meldungen gezeichnet, fehlende Fläche und Stufe genannt", "scenario=y03&theme=horizont", "", W),
+    ("echtdaten/05-blitze-ohne-typ", "Blitze aus der Ereignisliste: Quelle nennt keinen Typ, daher nur diffuses Leuchten", "scenario=y04&flash=0.16" + H, "", W),
+    ("echtdaten/06-wind-temperatur", "Modellfelder für Wind und Temperatur, fehlender Knoten bleibt leer", "scenario=y05&theme=horizont", "", W),
+    ("echtdaten/07-synoptik-drei-antworten", "Isobaren, Druckzentren und Fronten aus drei getrennten Antworten", "scenario=y06&theme=platin", "", W),
+    ("echtdaten/08-pegel-ganglinie", "Pegel mit Ganglinie: Messung, Gezeiten und Prognose getrennt, Messlücke bleibt", "scenario=y07&theme=horizont", "", W),
+    ("echtdaten/09-pegel-ohne-prognose", "Elbe ohne gelieferte Prognose: Das steht da, nichts wird ergänzt", "scenario=y07&theme=platin", "" + cam(center=[9.3, 53.1], zoom=8.0) + "pmeLab.showSeries('ELBE');", W),
+    ("echtdaten/10-wetterembleme", "Wetterembleme: Blitzeis, Glätte, gefrierender Regen, Schnee, Frost, Nebel", "scenario=y08&theme=horizont", "", W),
+    ("echtdaten/11-wetterembleme-4x", "Embleme bei 4-facher Pixeldichte", "scenario=y08&theme=horizont", "document.head.insertAdjacentHTML('beforeend','<style>header,#timeline,#dock,#tools,#legend{display:none!important}</style>');" + cam(center=[8.5, 53.4], zoom=8.0), (420, 330, 4)),
+    ("echtdaten/12-teilweise-verfuegbar", "Teilweise verfügbar: fehlende Kacheln schraffiert, veraltet und abgeschaltet benannt", "scenario=y09&theme=horizont", "", W),
+    ("echtdaten/13-wetterstation", "Wetterstation: sechs Ebenen aus einem Aufruf", "scenario=y10&theme=horizont", "", D),
+    ("echtdaten/14-niederschlagsverlauf", "Zugrichtung und Fünf-Minuten-Verlauf am Ort", "scenario=y11&theme=horizont", "", W),
+    ("echtdaten/15-warnungsrueckblick", "Abgelaufene Warnung nur auf ausdrücklichen Wunsch", "scenario=y12&theme=horizont", "", W),
+    ("echtdaten/16-handy-radar", "Handy: Radar aus zwei Quellen", "scenario=y02&theme=horizont", "", P),
+    ("echtdaten/17-handy-ganglinie", "Handy: Pegel mit Ganglinie", "scenario=y07&theme=horizont", "", P),
     *[(f"stile/{i + 1:02d}-{t}", f"Kartenstil {n}", f"scenario=x01&theme={t}&quality=medium", NOLIGHTNING, (1000, 640, 1)) for i, (t, n) in enumerate([("platin", "Platin"), ("bronze", "Bronze"), ("graphit", "Graphit"), ("mitternacht", "Mitternachtsblau"), ("meteo-light", "Meteo Light"), ("meteo-dark", "Meteo Dark"), ("aurora-dark", "Aurora Dark"), ("aurora-light", "Aurora Light"), ("aurora-color", "Aurora Color"), ("horizont", "Horizont")])],
 ]
 CLOUDS = [("cumulus", "Cumulus"), ("broken", "Aufgelockert"), ("storm", "Cumulonimbus"), ("showers", "Schauerkomplex"), ("front", "Front"), ("nimbostratus", "Nimbostratus"), ("stratus", "Stratus"), ("stratocumulus", "Stratocumulus"), ("altocumulus", "Altocumulus"), ("veil", "Cirrus")]
@@ -178,14 +195,14 @@ with sync_playwright() as p:
             full = f"vergleich/{i + 10}-vorher-nachher-{name}"
             if not wanted(full): continue
             cells = []
-            for label, base in (("0.7.0-dev (vorher)", f"http://127.0.0.1:{old.server_port}/lab/"), (f"{VERSION} (nachher)", url)):
+            for label, base in (("0.8.0-dev (vorher)", f"http://127.0.0.1:{old.server_port}/lab/"), (f"{VERSION} (nachher)", url)):
                 page = b.new_page(viewport={"width": 1240, "height": 760})
                 page.goto(f"{base}?scenario={sc}{extra}&still=1&quality=high&embed=1"); page.wait_for_selector("body[data-ready]", timeout=90000)
                 if view: page.evaluate(f"pmeLab.map.setCamera({json.dumps(view)},{{animate:false}})")
                 page.wait_for_timeout(9000)
                 if "nachher" in label: page.wait_for_function(SETTLED, timeout=120000)
                 cells.append((label, Image.open(io.BytesIO(page.screenshot(timeout=120000))))); page.close()
-            save(montage(cells, 2), full, 2480); note(full, f"0.7.0-dev und {VERSION}, gleiches Szenario und gleiche Kamera: {name}", {"scenario": sc, "theme": "horizont" if "theme=horizont" in extra else "mitternacht"}, (1240, 760, 1))
+            save(montage(cells, 2), full, 2480); note(full, f"0.8.0-dev und {VERSION}, gleiches Szenario und gleiche Kamera: {name}", {"scenario": sc, "theme": "horizont" if "theme=horizont" in extra else "mitternacht"}, (1240, 760, 1))
         old.shutdown()
     if args.videos:
         LABEL = "window.say=(t)=>{let e=document.querySelector('#say');if(!e){e=document.createElement('div');e.id='say';e.style.cssText='position:fixed;left:50%;bottom:22px;transform:translateX(-50%);z-index:9;padding:8px 18px;border-radius:10px;border:1px solid #d9b76a88;background:#07121fdd;color:#f0d08c;font:600 17px system-ui;white-space:nowrap';document.body.append(e)}e.textContent=t;e.hidden=!t};"
@@ -211,6 +228,7 @@ with sync_playwright() as p:
             enc.stdin.close(); enc.wait(); page.close()
             if errs: print("  Meldungen:", errs[:2])
             note(name, text, {"scenario": query}, (*size, 1))
+        film("filme/11-radarverlauf", "Film: Radarverlauf aus zwei Quellen mit Zeitlücke, danach Zukunft ohne Prognose", "scenario=y02&theme=horizont", (1100, 720), 19 * 5, lambda i: f"pmeLab.timeline.seek({i // 5})" if i % 5 == 0 else "0", 8, "document.head.insertAdjacentHTML('beforeend','<style>#timeline{display:block!important}</style>');", 1)
         F, M = (960, 600), "&theme=horizont&quality=medium"
         motion = lambda t: f"pmeLab.map.updateLayer('clouds',{{options:{{motionTime:{t:.3f}}}}})"
         nochrome = "document.head.insertAdjacentHTML('beforeend','<style>.pme-marker,.maplibregl-control-container{display:none!important}</style>');"

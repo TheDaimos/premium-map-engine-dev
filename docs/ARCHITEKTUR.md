@@ -4,16 +4,16 @@
 Anwendung (WSP, GewitterRadar, Labor)
   │  Daten holen (WeatherRouter) und bewerten
   ▼
-src/adapters      Formumwandlung, keine Abrufe, keine Bewertung
+src/adapters      router.js: Antworten des WeatherRouter; index.js: GewitterRadar, Weather Station. Keine Abrufe, keine Bewertung
   ▼
 src/core          contract · engine · layer-manager · lighting · timeline · time-machine · geo · details
-src/views         Ansichtsprofile, Fähigkeiten, Einbettungsprofile (nur Sichtbarkeit und Optionen)
+src/views         Ansichtsprofile, Fähigkeiten (nur Sichtbarkeit und Optionen)
   ▼
 src/lightning     Cluster-Engine: Profile, Gruppierung, Identität (reine Rechnung) + Zeichner
 src/layers        ein Modul je Darstellungsart
 src/synoptic      Vertrag, Isolinien, Frontsymbole, Windfiedern (reine Rechnung)
 src/fallback      Ersatzkarte ohne WebGL
-src/ui            Ansichtsleiste, Zeitleiste, Vorschaubilder, Schalterblock (DOM-Bausteine, freiwillig)
+src/ui            Ansichtsleiste, Zeitleiste, Vorschaubilder, Schalterblock, Verlaufsbild, Datenstand (DOM-Bausteine, freiwillig)
 src/fx            WebGL-Helfer, Wolkenkörper, Wolkenbewegung, Blitzkanal, Blitzfolge, Rauschen, Qualität, Aktivität
 src/styles        Themen + Stilerzeugung
   ▼
@@ -34,7 +34,7 @@ MapLibre GL JS    wird von außen übergeben
 | Slot | Inhalt | Art |
 |---|---|---|
 | – | Grundkarte, Wasserglanz, Schummerung, Nachtschleier, Aura der Radien, Himmel und Dunst | Orientierung |
-| `field` | Niederschlag | Information |
+| `field` | Niederschlag als Raster oder Radarkacheln | Information |
 | `tint` | Füllung und Muster der Warnflächen | Information |
 | – | Gewässer, Küstenlinie, Verwaltungsgrenzen | Orientierung |
 | `boundary` | Ringzahlen, dann Ortsnamen | Orientierung |
@@ -57,6 +57,8 @@ Bei Platzmangel gewinnt die höher liegende Ebene: Ortsnamen weichen Fachsymbole
 ## WebGL-Vertrag
 Geprüft gegen MapLibre GL JS 6.6.0: Nach eigenen Ebenen markiert MapLibre seinen Zustand als ungültig (`context.setDirty`), verfolgt aber Scissor, 3D-Texturen und die Pufferbindung nicht. Deshalb laufen alle eigenen Aufrufe in `guard()` (`fx/gl.js`), das den vollständigen Zustand sichert und zurückgibt. `createPool()` gibt Objekte auch nach einem Shaderfehler frei.
 
+- **Gemeinsamer Bestand:** `shared()` hält Programme, Rauschen und Wolkenkörper je Grafikkontext. Ein Stilwechsel übersetzt und lädt nichts neu; ungenutzte Texturen verschwinden nach acht Sekunden.
+- **Rahmen eigener Ebenen:** `customLayer()` übernimmt Aufbau beim ersten Zeichnen, geschützten Zustand und Abbau für Wolken, Wasser, Himmel, Aura, Blitze und Cluster.
 - **Kontextverlust:** MapLibre kann eigene Ebenen nicht wiederherstellen; die Engine baut Stil und Ebenen aus dem Speicher neu auf (Ereignis `context`: `lost`, `restored`).
 - **Stilwechsel:** MapLibre ruft `onRemove` eigener Ebenen dabei nicht auf. Die Engine entfernt sie vorher selbst; bis 0.5.0-dev blieben bei jedem Wechsel GPU-Objekte liegen.
 
@@ -72,8 +74,11 @@ Beim Lichtwechsel bleibt der alte Körper stehen, bis der neue fertig ist.
 ## Licht, Gelände, Wasser
 - `core/lighting.js` liefert **einen** Zustand (Richtung, Farben, Himmel, Dunst, Schleier) mit Herkunft `caller` oder `style`. Zwischen den Stimmungen wird nach Sonnenhöhe stetig überblendet.
 - `layers/horizon.js` zeichnet Himmel und Dunst aus derselben Formel, unter allen Wetterdaten.
-- `layers/water.js` liest die eben gezeichnete Grundkarte und legt Spiegelung nur auf deren Wasserfarbe.
+- `layers/water.js` liest die eben gezeichnete Grundkarte und legt Spiegelung nur auf deren Wasserfarbe. Bei stehender Kamera wird das Ergebnis einmal gerechnet und danach kopiert.
 - **Gelände:** MapLibre `raster-dem` mit `setTerrain`. Flächen, Linien und Raster legt MapLibre selbst auf das Gelände. Eigene Ebenen fragen die Höhe ab (`groundZ`): Cluster, Blitze, Bodenpunkte, Wolkengebiet. Die Aura nimmt die Höhe des Standorts. Jede eigene Ebene zwischen Kartenebenen kostet bei Gelände einen weiteren Texturensatz; deshalb liegen sie gebündelt.
+
+## Radarkacheln
+`layers/radar-tiles.js` meldet bei MapLibre das Protokoll `pme-radar://` an. MapLibre fragt eine Kachel an, PME holt die Originalkacheln über die Ladefunktion der Anwendung und setzt sie zusammen: vorderste Quelle zuerst, Ausschlüsse und Messmaske je Bildpunkt, Saum über den Kachelrand hinweg. Das Bild bleibt stehen, bis das neue fertig ist. Vorrat: 96 Originalkacheln je Ebene.
 
 ## Zeit
 `core/time-machine.js` entscheidet, welches Bild zu einem Zeitpunkt gilt; `core/timeline.js` spielt ab. Ein Bild gilt höchstens `maxAgeMs` lang weiter, danach ist Lücke. `asOf` verbirgt alles, was später empfangen oder gerechnet wurde. Die Kamera gehört nie zum Zeitzustand.
@@ -87,6 +92,6 @@ Beim Lichtwechsel bleibt der alte Körper stehen, bis der neue fertig ist.
 
 ## Noch offen
 - Ohne Höhenquelle gilt die Schummerung aus Natural Earth, nur für Europa und nur für den Überblick; ab Zoom 7 blendet sie aus.
-- Die Höhen im Labor sind grob (rund 900 m) und reichen von 3° bis 17° Ost, 44° bis 57° Nord.
-- Shadow DOM ungeprüft; Globusansicht wird von den eigenen WebGL-Ebenen nicht unterstützt.
+- Die Höhen im Labor sind grob (rund 900 m, feinere Quellen: [HOEHENQUELLEN.md](HOEHENQUELLEN.md)) und reichen von 3° bis 17° Ost, 44° bis 57° Nord.
+- Globusansicht wird von den eigenen WebGL-Ebenen nicht unterstützt.
 - Earth 3D: FUTURE. Der Vertrag enthält keine MapLibre-Typen, damit ein Globus-Renderer dahinter passt.

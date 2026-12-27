@@ -54,7 +54,7 @@ with sync_playwright() as p:
     for i in range(6):
         page.evaluate("()=>{const c=pmeEmbed.add('mitternacht','Wechsel');window.now=c}"); page.wait_for_function("()=>now.hasAttribute('ready')", timeout=60000)
         page.evaluate("()=>{now.getRootNode().host.remove()}"); page.wait_for_timeout(600)
-    left = page.evaluate("()=>PME_GL.read()"); check(left == [], "Sechsmal geöffnet und entfernt: nichts bleibt zurück")
+    page.wait_for_function("()=>PME_GL.read().length===0", timeout=20000); left = page.evaluate("()=>PME_GL.read()"); check(left == [], "Sechsmal geöffnet und entfernt: nichts bleibt zurück")
     page.evaluate("()=>{const c=pmeEmbed.add('platin','Kurz');c.getRootNode().host.remove()}"); page.wait_for_timeout(1500)
     check(not errors, f"Abbau während des Aufbaus ohne Fehler: {errors[:3]}")
     page.context.close()

@@ -10,20 +10,32 @@
 | PME-005 | Radius/Kamera | REVIEW | |
 | PME-006 | Perspektive | REVIEW | Neigungen am Gerät wählen |
 | PME-007 | Wolken, Licht, Vorhänge | REVIEW | Bildrate auf echten Geräten |
-| PME-008 | Niederschlag präzise/weich/interpoliert | REVIEW | echte DWD-/OPERA-Kacheln |
-| PME-009 | Glätte, Schnee, Nebel | IN_PROGRESS | Flächen/Punkte da; Embleme fehlen |
-| PME-010 | Warnflächen | REVIEW | echte DWD/LHP/NINA-Daten |
+| PME-008 | Niederschlag präzise/weich/interpoliert, Radarkacheln DWD/OPERA | REVIEW | Sicht auf echte Kacheln in einer Anwendung |
+| PME-009 | Glätte, Schnee, Nebel | REVIEW | Sichtabnahme der Embleme |
+| PME-010 | Warnflächen | REVIEW | echte Meldungen; der Router nennt nur beim DWD eine Stufe, andere Meldungen ergeben keine Fläche |
 | PME-011 | Hochwasser/Sturmflut | REVIEW | amtliche Abschnittsquelle; Hunte fehlt in Natural Earth |
-| PME-012 | Pegel | IN_PROGRESS | Detaildaten da; Ganglinie und Prognosekurve fehlen |
+| PME-012 | Pegel, Ganglinie, Prognosekurve | REVIEW | Abruf der Reihen im WeatherRouter |
 | PME-013 | Cluster, Radien, Aura | REVIEW | Premium-Standortmarker, Eye-Hub, Kompass bleiben in GewitterRadar |
-| PME-014 | Zeitmaschine | REVIEW | echte gespeicherte Bilder |
-| PME-015 | Adapter | IMPLEMENTED | echte Antworten |
-| PME-016 | Integrationsvorbereitung | IN_PROGRESS | Shadow DOM, Grafikpaket |
-| PME-017 | Wind, Temperatur | REVIEW | echte Felder |
+| PME-014 | Zeitmaschine, Radarverlauf | REVIEW | Rückblick über den Router (`at_time`) erproben |
+| PME-015 | Adapter für WeatherRouter 1.0.7 | REVIEW | laufende Installation |
+| PME-016 | Integrationsvorbereitung | REVIEW | Safari, echte Geräte; Grafikpaket der Anwendung |
+| PME-017 | Wind, Temperatur | REVIEW | Sicht auf echte Felder |
 | PME-018 | Synoptik, Fronten | REVIEW | Datenquelle, fachliche Sichtprüfung |
-| PME-019 | Qualität, Performance | IMPLEMENTED | Messung auf echten Geräten |
-| PME-020 | Gelände in 3D | REVIEW | Höhenquelle für den Betrieb, feinere Auflösung |
+| PME-019 | Qualität, Performance, Gerätediagnose | IMPLEMENTED | Messung auf echten Geräten |
+| PME-020 | Gelände in 3D | REVIEW | feinere Höhen: Weg vorbereitet ([HOEHENQUELLEN.md](docs/HOEHENQUELLEN.md)), Daten nicht eingebunden |
+| PME-021 | Gewässer-Anwendung Weser, Hunte, Elbe | TODO | eigener Auftrag; amtliche Zuordnung Warngebiet → Uferlinie |
 | PME-FUTURE-001 | Earth 3D | FUTURE | |
+
+## Auftrag „Real Weather, Performance & Integration Readiness“ 0.9 (27.12.2026)
+| Paket | Status | Offen |
+|---|---|---|
+| 1 Bestandsschutz | REVIEW | |
+| 2 Leistung und Speicher | IMPLEMENTED | Messung auf Grafikhardware |
+| 3 Reale Wetterdaten | REVIEW | laufende Installation; keine echte Antwort gesehen |
+| 4 Verbleibende Funktionen | REVIEW | feinere Höhen einbinden, Sichtabnahme |
+| 5 Integrationsvorbereitung | REVIEW | Safari, iPhone, Companion-App |
+| 6 Visueller Bestandsschutz | REVIEW | Christians Urteil |
+| 7 Abschluss | REVIEW | gemeinsame DEV-Abnahme |
 
 ## Auftrag „Cinematic Weather & Terrain“ 0.8 (25.12.2026)
 | Paket | Status | Offen |

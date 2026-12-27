@@ -28,9 +28,9 @@ function mount({ map, id, before, data, options, context }) {
   const fixed = () => Number.isFinite(opts.motionTime);
   const now = () => (fixed() ? opts.motionTime : clock);
   const reach = () => (fixed() ? profile().amount || 1 : amount);
-  // Höchstens ein Viertel der Zeit für Wolkenbilder und die Hälfte für ganze Kartenbilder; sonst ruht die Wolke.
-  const interval = () => Math.max(1000 / (profile().rate || 1), (info.ms ?? 0) * 4, (meter.cost ?? 0) * 2);
-  const resting = () => interval() > 560;
+  // Höchstens ein Viertel der Zeit für Wolkenbilder, sonst ruht die Wolke. Teure Kartenbilder verlangsamen sie nur.
+  const own = () => Math.max(1000 / (profile().rate || 1), (info.ms ?? 0) * 4), resting = () => own() > 560;
+  const interval = () => Math.max(own(), Math.min(560, (meter.cost ?? 0) * 2));
   const animating = () => visible && opacity > 0 && !fixed() && profile().rate > 0 && areas.length > 0 && !resting() && activity.active();
   const tick = (t) => {
     raf = 0;

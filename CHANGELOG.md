@@ -1,5 +1,36 @@
 # Änderungen
 
+## 0.9.0-dev – 2026-12-27
+
+Auftrag „Real Weather, Performance & Integration Readiness“. Rückfallstand: 0.8.0-dev, Commit `4ee8028`. Optik, Cluster und Qualitätsstufen aus 0.8 sind unverändert.
+
+**Echte Datenformen**
+- Adapter für zehn Antworten des veröffentlichten WeatherRouter 1.0.7: Radarmosaik, Warnungen, Blitze, Wind, Temperatur, Synoptik, Pegel, Messstellen, Zugrichtung, Zeitreihen
+- Neue Ebene `radar-tiles`: mehrere Radarquellen, nie vermischt; DWD-Vorrang, Ausschlüsse und Messmaske bildpunktgleich zu GewitterRadar; Kacheln holt die Anwendung
+- Gelieferte Isobaren werden gezeichnet statt neu berechnet; Modellzentren gelten als abgeleitet
+- Fällt eine Quelle weg, verschwindet ihre Ebene und der Grund wird genannt; bisher blieb das alte Bild stehen
+- Veraltete Rasterfelder treten sichtbar zurück
+
+**Neue Bausteine**
+- Verlaufsbild für Pegel und Niederschlag mit Messung, Gezeiten und Prognose, Lücken, Tastaturbedienung und Tabelle
+- Liste zum Datenstand: veraltet, teilweise, fehlend, mit Grund
+- Wetterembleme in 4× für Blitzeis, Glätte, gefrierenden Regen, Schnee, Frost und Nebel; Messwerte unter Messstellen
+- Werkzeug für feinere Höhenkacheln aus GeoTIFF, Übersicht geeigneter Quellen
+
+**Leistung**
+- Stilwechsel übersetzt keine Shader mehr (12 Wechsel: 192 → 0) und lädt weniger als halb so viele Daten hoch
+- Wasserglanz ruht bei stehender Kamera; ungenutzte Beschriftungsbilder werden freigegeben
+- Radarbilder werden zwei- bis viermal so schnell aufbereitet, bei gleichem Kern
+- Kantenglättung ab doppelter Pixeldichte aus; `pixelRatio` begrenzbar
+- „Automatisch“ behält die gefundene Qualitätsstufe über Stilwechsel
+
+**Labor**
+- Szenarien Y01–Y12 mit Antworten im Format des WeatherRouter (alle Werte erfunden)
+- Gerätediagnose mit Bildrate, Bildzeiten, Stufe, Speicher und Bericht zum Kopieren; nicht messbare Werte stehen als solche da
+- Einbettungsprobe: Shadow DOM, strenge Inhaltsrichtlinie, mehrere Karten (`lab/einbettung.html`)
+
+**Verhalten geändert:** entfallene Adapter und Umstieg siehe [ADAPTER.md](docs/ADAPTER.md#umstieg-von-08).
+
 ## 0.8.0-dev – 2026-12-25
 
 Auftrag „Cinematic Weather & Terrain“ (`docs/design-master/PME-0.8/`). Rückfallstand: 0.7.0-dev, Commit `cdde5e2`.

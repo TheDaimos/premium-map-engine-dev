@@ -15,10 +15,12 @@ map.addLayer('warnungen', { type: 'warnings', data: featureCollection,
 map.updateLayer('warnungen', { data: neu });
 map.destroy();
 ```
-Zusätzlich nötig: `vendor/maplibre/maplibre-gl.css` und `src/pme.css`.
+Zusätzlich nötig: `vendor/maplibre/maplibre-gl.css` und `src/pme.css`; im Shadow DOM über `ensureStyles(shadowRoot, [adressen])`.
+
+Weitere Optionen: `pixelRatio` (begrenzt die Zeichenfläche, z. B. 2), `antialias: 'auto' | true | false` (Vorgabe `auto`: ab doppelter Pixeldichte aus), `interactive`, `lighting`, `dem`, `scene`.
 
 ## Methoden
-`setCamera` `getCamera` `getBounds` `fitBounds` `fitRadius` `recenter` `setViewMode(flat|tilt|perspective|atmosphere|horizon)` · `setReference` `setObservationRadius` `setRadii({observation, storm, danger, aura})` · `setLighting(auto|day|golden|dusk|night|storm|overcast, {altitudeDeg, azimuthDeg}?)` `getLight()` · `setScene({terrain, exaggeration, shading, water})` `getScene()` · `addLayer` `updateLayer` `setLayerVisible` `setLayerOpacity` `moveLayer` `removeLayer` `hasLayer` `listLayers` · `setTheme(id, base?)` · `applyView(id, {camera, overrides})` `getCapabilities()` `inspect(lngLat)` `snapshot({width, height})` · `getDiagnostics` `resize` `destroy`
+`setCamera` `getCamera` `getBounds` `fitBounds` `fitRadius` `recenter` `setViewMode(flat|tilt|perspective|atmosphere|horizon)` · `setReference` `setObservationRadius` `setRadii({observation, storm, danger, aura})` · `setLighting(auto|day|golden|dusk|night|storm|overcast, {altitudeDeg, azimuthDeg}?)` `getLight()` · `setScene({terrain, exaggeration, shading, water})` `getScene()` · `addLayer` `updateLayer` `setLayerVisible` `setLayerOpacity` `moveLayer` `removeLayer` `hasLayer` `listLayers` · `setTheme(id, base?)` · `applyView(id, {camera, overrides})` `getCapabilities()` `inspect(lngLat)` `sampleRadar(bounds, {id, width, height})` `snapshot({width, height})` · `getDiagnostics` `resetDiagnostics` `resize` `destroy`
 
 `aura`: `{width: 15–60, intensity: 0–70}` oder `false`.
 
@@ -42,11 +44,12 @@ Zusätzlich nötig: `vendor/maplibre/maplibre-gl.css` und `src/pme.css`.
 | Typ | Daten | Optionen |
 |---|---|---|
 | `precipitation` | `{west,south,east,north,width,height,values,unit:'mm/h'}`; `null` = keine Abdeckung; optional `noEcho` (vereinbarter Wert) oder `{tiles:[Raster,…]}` | `mode: soft\|precise\|smooth` (`smooth` = interpolierte Darstellung), `radius`, `scale` |
+| `radar-tiles` | Kacheln einer oder mehrerer Quellen, siehe [Radarkacheln](#radarkacheln) | `load` (Pflicht), `mode: soft\|precise` |
 | `warnings` | GeoJSON-Flächen: `level 1–4`, `phenomenon`, `onset`, `expires`, `headline`, `description`, `instruction` | `now`, `showExpired` (Historie), `patterns: selected\|always` |
 | `water-sections` | GeoJSON-Linien: `basis: official_warning\|official_section`, `status: confirmed\|forecast`, `water: river\|coast` | |
 | `gauges` | GeoJSON-Punkte: `level`, `unit`, `datum`, `trend`, `time`, `forecast`, `forecastAt`, `classification`, `sourceHealth` | `stale` |
 | `lightning` | GeoJSON-Punkte: `id`, `time` (ISO oder ms), `distance` (km), `danger` (von der Anwendung); optional `strikeType: ic\|cc\|cg` und Zuordnung, siehe [Blitzarten](#blitzarten) | `now`, `mode: cluster\|single\|combined\|atmosphere`, `profile: classic\|early\|balanced\|late`, `radii`, `phase: live\|replay\|simulation`, `effects`, `damped` (nur gedämpftes Wolkenlicht), `effectLoop`, `pins` (angehobene Cluster in 3D) |
-| `points` | GeoJSON-Punkte: `condition`, `semantics` | |
+| `points` | GeoJSON-Punkte: `condition` (`black_ice`, `ice`, `freezing_rain`, `snow`, `frost`, `fog`, `dry`), `semantics`, `text` (Messwerte unter dem Emblem, ab Zoom 6,8) | |
 | `motion` | `[{from,bearingDeg,speedKmh,minutes,spreadDeg}]` | |
 | `wind-arrows` | GeoJSON-Punkte: `fromDeg`, `speedKmh` | |
 | `wind-flow` | `{west,south,east,north,width,height,u,v}` m/s | `count`, `color` |
@@ -94,6 +97,24 @@ Die Bibliothek enthält keine Höhendaten und ruft keine ab. Ohne `dem` bleibt d
 ## Schalterblock
 `createEffectsPanel({ root, value, onChange, only? })` liefert Schalter für Bewegung, Blitze, Vorhänge, Licht, Gelände, Wasser und Qualität. Den Zustand speichert die Anwendung. `setCapabilities(map.getCapabilities())` sperrt Nichtverfügbares mit Grund.
 
+## Radarkacheln
+```js
+map.addLayer('radar', { type: 'radar-tiles', meta, options: { load, mode: 'soft' }, data: { sources: [       // hinten liegende Quelle zuerst
+  { id, template: '/radar/{z}/{x}/{y}.png',                    // oder WMS mit {bbox-epsg-3857}
+    bounds: { west, south, east, north }, maxzoom, opacity, attribution, legend: { unit, entries: [{ value, label, color }] },
+    noData: { width, height, bounds: [w, s, e, n], bits },     // belegt: hier wurde nicht gemessen (Base64, 1 Bit je Zelle, ab Nordwest)
+    exclude: [{ west, south, east, north, unlessNoDataOf: 'andereQuelle' }], plan: { zoom, tiles: [[x, y]] } } ] } });
+```
+`load(url, { source, z, x, y, signal })` liefert `Blob` oder `ImageBitmap`; PME ruft nichts selbst ab. Fehlgeschlagene Kacheln melden das Ereignis `tiles` und erscheinen schraffiert, sofern keine andere Quelle das Gebiet abdeckt. Quellen werden nie vermischt, Farben nie umgerechnet; „Weich“ setzt nur einen Saum außen an. `sampleRadar(bounds)` liefert aus geladenen Kacheln ein Raster für Regenvorhänge und nimmt dabei die **untere** Klassengrenze.
+
+## Verlaufsbild und Datenstand
+`createSeriesChart({ root, title, series: { unit, datum, source, points: [{ time, value, kind: 'observation' | 'forecast' | 'tide', issuedAt }] }, marks: [{ value, label, source }], now, timeZone })` zeichnet Pegel oder Niederschlag. Lücken unterbrechen die Linie, Prognosen ohne Ausgabezeit und Werte ohne Einheit werden nicht gezeichnet, Richtwerte brauchen Namen und Quelle. Werte sind per Zeiger, Pfeiltasten und Tabelle lesbar.
+
+`createStatusList({ root, timeZone, all })` zeigt veraltete, teilweise und fehlende Daten: `set(layers, rejected)`.
+
+## Diagnose
+`getDiagnostics()` → `canvas`, `pixelRatio`, `antialias`, `renderer`, `images`, `scene`, `layers` und `frame` (`frames, fps, intervalMs, intervalMsP95, frameMs, frameMsP95`). `fps` gilt nur für aufeinanderfolgende Bilder; eine ruhende Karte zeichnet nicht. Prozessorlast, Auslastung der Grafikeinheit, belegter Grafikspeicher und Temperatur verrät kein Browser.
+
 ## Synoptischer Frame
 ```js
 { product: 'Bodenanalyse', source: 'Quelle', kind: 'analysis' /* oder 'forecast' */, validTime, runTime /* Pflicht bei forecast */, receivedAt,
@@ -101,7 +122,8 @@ Die Bibliothek enthält keine Höhendaten und ruft keine ab. Ohne `dem` bleibt d
   pressure:    { west, south, east, north, width, height, values, unit: 'hPa', level: 'msl' },   // nur auf Meereshöhe reduzierte Felder
   temperature: { …Gitter, unit: '°C' },
   wind:        { …Gitter, u, v, unit: 'm/s' },
-  centers: [{ id, type: 'H' | 'L', lngLat, hPa }],                       // ohne Angabe: aus dem Feld abgeleitet und so gekennzeichnet
+  isobars: [{ level, geometry: LineString | MultiLineString }],           // gelieferte Linien haben Vorrang vor eigenen aus dem Druckfeld
+  centers: [{ id, type: 'H' | 'L', lngLat, hPa, derived? }],              // ohne Angabe: aus dem Feld abgeleitet und so gekennzeichnet
   fronts:  [{ id, type: 'cold' | 'warm' | 'occluded' | 'stationary', side: 'left' | 'right', coordinates, name }] }
 ```
 `side` ist die Seite in Zeichenrichtung, zu der die Front zieht (stationär: Seite der Dreiecke). Fehlt sie, erscheint eine neutrale gestrichelte Linie. Raster: Zeile 0 = Norden, Werte gelten in der Zellmitte, `null` = keine Daten; `east` darf über 180 hinausgehen.
@@ -118,10 +140,12 @@ const loader = createFrameLoader((key, signal) => holeAusRouter(key, signal)); /
 `createTimeBar({ root, timeline, times, now, timeZone, gaps })`, `createViewBar({ root, onSelect })` und `createSnapshots(…)` sind freiwillige DOM-Bausteine. Sie gehören neben die Karte, nicht darüber.
 
 ## Ansichten
-`map.applyView('storm3d')` ändert Sichtbarkeit, Neigung und Darstellungsoptionen der vorhandenen Ebenen und liefert `missing` für fehlende Daten. Mittelpunkt, Zoom, Auswahl, Radien und Clusterprofil bleiben. `overrides` (Map Ebene → sichtbar) hat Vorrang. `CONSUMER_PROFILES` enthält Vorschläge für GewitterRadar und WSP (kompakt, aufgeklappt, PRO).
+`map.applyView('storm3d')` ändert Sichtbarkeit, Neigung und Darstellungsoptionen der vorhandenen Ebenen und liefert `missing` für fehlende Daten. Mittelpunkt, Zoom, Auswahl, Radien und Clusterprofil bleiben. `overrides` (Map Ebene → sichtbar) hat Vorrang. Vorschläge je Anwendung: [INTEGRATION.md](INTEGRATION.md).
 
 ## Rasterwerte abfragen
 `map.inspect([lon, lat])` → `[{ layer, state, value, unit, col, row }]`, unabhängig von der Darstellung. Zustände: `uncovered` (keine Messung), `no-echo`, `zero`, `below-threshold`, `precipitation`, `outside`. Keiner davon bedeutet „trocken“.
+
+Bei Radarkacheln: `class` (mit `class: {from, to, label, unit}` aus der gelieferten Legende), `unclassified` (Farbe steht nicht in der Legende), `transparent` (kein Echo **oder** keine Messung), `uncovered`, `loading`, `outside`; dazu `source`.
 
 ## Ohne WebGL
 `hasWebGL2() ? createPremiumMap(o) : createFallbackMap(o)`. Die Ersatzkarte versteht dieselben Aufrufe, zeigt Niederschlag, Warnungen, Gewässerabschnitte, Cluster, Punkte und Pegel und nennt, was sie nicht darstellt.
