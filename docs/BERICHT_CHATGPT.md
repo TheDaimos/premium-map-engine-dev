@@ -1,27 +1,32 @@
-# Abschlussbericht PME 0.9.1-dev „Atmospheric & Lightning Refinement“ · 27.12.2026
+# Gesamtbericht PME 0.9.1-dev · Wolken, Blitze, Himmel · 27.12.2026
 
 Christian Köhler ist Schöpfer und Projektgründer. Verfasst von Claude für Christian und die Zweitbewertung durch ChatGPT. **Nichts ist abgenommen**; ACCEPTED vergibt nur Christian. Kein FINAL.
 
 ## 0. So liest du diesen Bericht
-1. Abschnitt 1, dann die Bilder und Filme in Abschnitt 8.
-2. Nachweis je Punkt: [ABNAHME_0.9.1.md](ABNAHME_0.9.1.md) · [Entscheidungen](../DECISIONS.md) D-41 bis D-44 · [Änderungen](../CHANGELOG.md)
-3. Technik: [API](API.md#atmosphärische-blitze) · [Adapter](ADAPTER.md#gewitteraktivität) · [Leistung](PERFORMANCE.md) · [Architektur](ARCHITEKTUR.md#wolken)
-4. Labor: <https://thedaimos.github.io/premium-map-engine-dev/lab/?scenario=z07&theme=horizont> (z01 bis z10)
-5. Vorgänger: [Bericht 0.9.0](BERICHT_0.9.md). Rückfallstand: `aacf17887504b100752effc5fb3c9ac2d3db44df`.
+1. Abschnitt 1, dann die Bilder und Filme in Abschnitt 9.
+2. Umfang: Auftrag „Atmospheric & Lightning Refinement“ und alles, was Christian danach am 27.12. gewünscht hat.
+3. Nachweis: [Abnahmematrix](ABNAHME_0.9.1.md) · [Entscheidungen](../DECISIONS.md) D-41 bis D-50 · [Änderungen](../CHANGELOG.md) · [Status](../DEVELOPMENT_STATUS.md)
+4. Technik: [API](API.md) · [Adapter](ADAPTER.md) · [Leistung](PERFORMANCE.md) · [Architektur](ARCHITEKTUR.md)
+5. Labor: <https://thedaimos.github.io/premium-map-engine-dev/lab/?scenario=z11>, Szenarien z01 bis z14
+6. Vorgänger: [Bericht 0.9.0](BERICHT_0.9.md). Rückfallstand: `aacf17887504b100752effc5fb3c9ac2d3db44df`
 
 | Teil | Herkunft |
 |---|---|
-| Christians Eindruck vom Smartphone (0.9.0-dev) | echte Geräteprüfung, Sicht ohne Messwerte |
 | Wetter, Aktivitätsstufen, Blitze | **erfunden**, im Bild als Simulation gekennzeichnet |
+| Stand von Sonne, Mond, Planeten, Sternen, Mondfinsternissen | **berechnet** für Zeit und Ort |
+| Sternkatalog und Sternbildlinien | d3-celestial, BSD-3-Clause, rund 5.000 echte Sterne |
+| Mondbilder im Labor | Hi-Res-Grafiken von Christian Köhler aus GewitterRadar und Weather Station |
+| Zeitpunkt und Bahn einer Sternschnuppe, Funkeln, Dunst | **Gestaltung** |
 | Bilder, Filme und Zeiten | dieser Stand, Software-WebGL **ohne Grafikkarte** |
-| 0.9.1 auf echten Geräten | **noch nicht geprüft** |
+| Eindruck vom Smartphone | Christians Sichtprüfung, ohne Messwerte |
 
 ## 1. Das Wichtigste
-- **Die Ursache der krisseligen Wolken ist gefunden und behoben.** Jeder Kameraschritt warf die Bildverfeinerung weg und zeigte ein einzelnes Rohbild in geringerer Auflösung. Jetzt wandert das vorige Bild lagerichtig mit.
-- **Atmosphärische Blitze** beleben eine gelieferte Gewitterlage in fünf Stufen. Ohne Lieferung bleibt es dunkel, und gezählt wird nie etwas.
-- **Ereignisblitze** reichen auf Wunsch auch ohne gelieferten Typ bis zum gemeldeten Ort, geführt als Illustration.
-- **Die bisherigen Wolkenblitze sind unverändert.** Fünf Aufnahmen neben 0.9.0: mittlere Abweichung höchstens 0,5 von 255, keine dunkler.
-- **Offen bleibt das Entscheidende:** Christians Blick auf 0.9.1 am Smartphone.
+- **Die krisseligen Wolken sind behoben**, bei bewegter und bei stehender Karte. Christian am Smartphone: „fast verschwunden“, nach dem ersten von zwei Schritten.
+- **Atmosphärische Blitze** beleben eine gelieferte Gewitterlage in fünf Stufen. Ohne Lieferung bleibt es dunkel, gezählt wird nie etwas.
+- **Erdblitze reichen bis zum gemeldeten Ort**, auf Christians Entscheidung jetzt als Vorgabe, geführt als Illustration.
+- **Der Himmel ist neu:** Sonne, Mond mit Phase, echte Mondfinsternisse, Sterne mit Sternbildern, Planeten, Milchstraße und Sternschnuppen.
+- **Das Labor** hat Regler für Gewitterstärke und gemeldete Blitze und lädt neue Versionen selbst.
+- **Christians Urteil zum Gesamtstand (27.12., 18:37):** „Sehr sehr gut, ich denke das können wir so lassen.“ Das ist ein Eindruck vom Handy und noch keine formelle Abnahme.
 
 ## 2. Krisselige Wolken
 | Vermutung aus dem Auftrag | Befund |
@@ -60,10 +65,43 @@ Restunschärfe von etwa einem halben bis einem Bildpunkt bleibt in Bewegung. Bei
 
 Beide teilen sich ein Licht. Es leuchtet immer nur eine Quelle, Ereignisse gehen vor. Höchstens zwei Impulse je Sekunde.
 
-## 4. Leistung
-Bis Stufe „Mittel“ kostet ein Bild in Bewegung 0 bis 4 % mehr, in „Hoch“ rund 10 %. „Automatisch“ wählt „Hoch“ nur mit deutlicher Reserve und geht sonst zurück. Atmosphärische Blitze kosten ohne Aktivität nichts und auf schwachen Geräten durch größere Abstände weniger. [Zahlen](PERFORMANCE.md).
+Neu im Nachgang: Am Wolkenrand endete der Kanal unterhalb der Wolke in der Luft. Er reicht jetzt immer bis in die Wolke; verschoben wird nur sein oberes Ende, nie der gemeldete Fußpunkt.
 
-## 5. Gefundene und behobene Fehler
+## 4. Himmel
+| Teil | Echt | Gestaltung |
+|---|---|---|
+| Sonne, Mond | Himmelsrichtung, Mondphase, Neigung der Mondscheibe; unter dem Horizont fehlen sie | Höhe gestaucht auf höchstens 10,5 Grad im Bild, Scheiben vergrößert |
+| Mondfinsternis | Zeitpunkt, Größe und Lage des Erdschattens; gegen vier bekannte auf 0,03 Größe und 4 Minuten genau | Farbe aus Christians Blutmondbild |
+| Sterne, Sternbilder | Katalog, Richtung zu Zeit und Ort, Helligkeit, Farbe | Sternbilder auf 30 % verkleinert, damit ihre Form erhalten bleibt |
+| Planeten | Stellung von Merkur bis Saturn, gegen vier bekannte Tage geprüft | |
+| Milchstraße | Lage am Himmel | bewusst zart; ein kräftigerer Entwurf sah wie Bewölkung aus |
+| Sternschnuppen | Tage, Ausstrahlungspunkte und Geschwindigkeiten von acht Strömen | Zeitpunkt, Bahn, Häufigkeit: im Bild viel häufiger als in der Natur |
+
+- **Vier Stärken** auf Christians Hinweis: schwach und schnell (50 %), normal (31 %), hell mit nachleuchtender Spur (15 %), Feuerkugel (4 %).
+- **Sichtbarkeit:** Dämmerung und Mondlicht nehmen schwache Sterne weg. Wolken und Gelände verdecken alles. Bei den Lichtstilen „Gewitter“ und „Bedeckt“ bleibt der Himmel leer.
+- **Schnittstelle:** `setLighting(profil, sonne, mond, { time, lngLat })`, `getSky()`, `setScene({ stars, moon, twinkle })`, `moonImages`. Die Bibliothek enthält keine Mondbilder; ohne sie zeichnet sie den Mond selbst.
+- **Blutmond** erscheint nur bei echten Finsternissen. Er lässt sich zusätzlich als Gestaltung wählen und heißt dann im Schalter auch so.
+- **Neigung** jetzt bis 85 statt 78 Grad, sonst wäre kein Himmel im Bild.
+
+## 5. Labor
+| Neu | Wo |
+|---|---|
+| Gewitterstärke (fünf Stufen), gemeldete Blitze (0 bis 60 je Minute) | ✦ oben, auch unter „Steuerung“; wirkt sofort |
+| Karte zu Sonne, Mond oder Sternbild drehen und zurück | Knopf ☀ / ☾ / ✧ |
+| Sternenhimmel, Mond | Schalter unter ✦ |
+| Z11 freies Gewitter, Z12 Sonne/Mond/Sterne, Z13 Perseidennacht, Z14 Mondfinsternis 31.12.2028 | Szenarioliste |
+| Neue Version lädt sich beim Öffnen selbst, Stand mit Uhrzeit neben der Versionsnummer | Kopfzeile |
+
+## 6. Leistung und Prüfung
+- **Kamerabewegung:** bis Stufe „Mittel“ 0 bis 4 % mehr je Bild, „Hoch“ rund 10 %.
+- **Stehende Karte mit lebender Wolke:** 9 bis 11 % mehr Rechenzeit je Wolkenbild, höchstens achtmal je Sekunde.
+- **Himmel:** Funkeln zeichnet höchstens neunmal je Sekunde nach, nur wenn Himmel im Bild ist. Während einer Sternschnuppe läuft die Karte kurz mit voller Bildrate. Mehrkosten auf einem Handy sind **nicht gemessen**.
+- **Automatisch geprüft:** 119 Unit-Tests, 19 Referenzfälle der GewitterRadar-Cluster, Prüfreihen für Bedienung, Bildreferenz, Wolken, Blitze, Himmel, Adapter, Einbettung, dazu Firefox und WebKit. Auf GitHub ist Commit `ef4887f` vollständig grün. Für den letzten Codestand `8702c99` (Dämmerung, D-51) waren bei Redaktionsschluss 12 von 13 Reihen grün, die lange Bedienprüfung lief noch.
+- „Bewegung reduzieren“ schaltet Funkeln, Sternschnuppen und Blitzimpulse ab.
+
+[Zahlen](PERFORMANCE.md)
+
+## 7. Gefundene und behobene Fehler
 | Befund | Betraf | Behebung |
 |---|---|---|
 | Körnung und Webmuster bei Kamerabewegung | bis 0.9.0 | Bildübernahme (D-41) |
@@ -72,25 +110,30 @@ Bis Stufe „Mittel“ kostet ein Bild in Bewegung 0 bis 4 % mehr, in „Hoch“
 | Ereignis ohne Ort konnte den Effekt abbrechen | bis 0.9.0 | wird übergangen |
 | Gleiches Ereignis aus zwei Quellen leuchtete zweimal | bis 0.9.0 | gleicher Ort und gleiche Zeit zählen als eines |
 | Atmosphärische Blitze lagen oft auf der abgewandten Wolkenseite | Entwicklung | meist auf der sichtbaren Seite |
+| Flimmern bei stehender Karte durch die Eigenbewegung der Wolke | bis 27.12. mittags | Bild folgt der Wolke (D-46) |
+| Erdblitz endete am Wolkenrand in der Luft | 0.9.1 | Kanal reicht bis in die Wolke |
+| Wolke leuchtete kurz nach Sonnenuntergang auf, weil Abend- und Mondlicht aus Gegenrichtungen gemischt wurden | seit 0.8, durch den Finsternisfilm aufgefallen | Sonnenlicht verlischt erst, dann kommt das Mondlicht (D-51) |
+| Labor startete ohne WebGL nicht | Entwicklung, rund 20 Minuten online | Ersatzkarte ergänzt |
+| Browser zeigten bis zu zehn Minuten die alte Laborfassung | immer | Versionsprüfung beim Öffnen |
 
-## 6. Grenzen und Schwächen
-1. Niemand hat 0.9.1 auf einem echten Gerät gesehen. Die Messungen zeigen die Richtung, nicht den Eindruck.
-2. „Volle Stufe in Bewegung“ braucht eine Grafikkarte mit Reserve. Dieser Zweig ist hier nur im Code geprüft.
-3. Die Umrechnung von Blitzraten in Stufen ist Gestaltung, keine Meteorologie. Die Anwendung sollte die Stufe selbst liefern.
-4. Der Schein am Boden ist eine Fläche auf Höhe des Fußpunkts. An steilen Hängen folgt er dem Gelände nicht.
-5. Anwendungen müssen „Illustration“ selbst anzeigen; PME kann das nicht erzwingen.
-6. Die Ersatzkarte ohne WebGL zeigt keine Blitzeffekte und immer Cluster.
-7. Weiter offen aus 0.9.0: echte Wetterdaten im Betrieb, Safari und iPhone, Synoptik fachlich, amtliche Uferabschnitte, einmaliger Speicherabbruch des Prüfrechners.
+## 8. Grenzen und offene Punkte
+1. Alle Geräteeindrücke stammen von **einem** Smartphone und ohne Messwerte. Bildrate, Wärme und Akku mit Sternenhimmel sind offen.
+2. Safari auf iPhone, iPad und Mac sowie Edge sind nicht auf echten Geräten geprüft.
+3. **Keine echte Wettermessung war beteiligt.** Eine Anwendung ist nicht angebunden.
+4. Weil Höhen gestaucht sind, überlappen sich Sternbilder, die in der Natur übereinander stehen, etwa Adler und Schütze.
+5. Ein fester Lichtstil „Nacht“ zeigt einen gestalteten Mond und im Labor den Sternenhimmel um 21 Uhr UTC, nicht den der gewählten Uhrzeit.
+6. Die Umrechnung von Blitzraten in Stufen ist Gestaltung. Die Anwendung sollte die Stufe selbst liefern und „Illustration“ selbst anzeigen.
+7. Der Schein am Boden folgt steilen Hängen nicht. Die Ersatzkarte ohne WebGL zeigt weder Blitzeffekte noch Himmel.
+8. Weiter offen aus 0.9.0: Synoptik fachlich, amtliche Uferabschnitte, einmaliger Speicherabbruch des Prüfrechners.
 
-## 7. Bitte besonders prüfen
-1. **Smartphone, Z09:** Bleibt die Wolke beim Drehen, Schieben und Zoomen ruhig und scharf?
-2. **Z07 und Z10:** Bleibt die Bedienung so flüssig wie in 0.9.0?
-3. **Z02:** Sind die fünf Stufen unterscheidbar? Ist „Sehr hoch“ zu viel oder zu wenig?
-4. **Z11:** Gewitterstärke und gemeldete Blitze frei einstellen (✦ oben). Bleibt die Wolke bei stehender Karte ruhig?
-5. **Z01:** Wirken die bisherigen Wolkenblitze unverändert?
+**Fragen an ChatGPT**
+1. Lenkt der Himmel von Warnungen und Gefahrenlage ab? Vorschlag von Claude: in der Ansicht „Gefahrenlage“ ausschalten.
+2. Ist die Trennung zwischen Berechnung und Gestaltung für Nutzer klar genug?
+3. Soll der Himmel eine eigene Version 0.9.2 bekommen, statt unter 0.9.1 zu laufen?
+4. Was fehlt noch vor einer ersten Einbindung in Weather Station oder GewitterRadar?
 
-## 8. Bilder und Filme
-Alle Aufnahmen: [Galerie 0.9.1-dev](bilder/0.9.1-dev/GALERIE.md). Alles simuliert.
+## 9. Bilder und Filme
+Alle Aufnahmen: [Galerie 0.9.1-dev](bilder/0.9.1-dev/GALERIE.md). Das Wetter ist überall simuliert.
 
 **Filme**
 - [Kamerafahrt, links 0.9.0, rechts 0.9.1](bilder/0.9.1-dev/filme/01-kamerafahrt-vorher-nachher.mp4) · <https://raw.githubusercontent.com/TheDaimos/premium-map-engine-dev/main/docs/bilder/0.9.1-dev/filme/01-kamerafahrt-vorher-nachher.mp4>
@@ -98,43 +141,77 @@ Alle Aufnahmen: [Galerie 0.9.1-dev](bilder/0.9.1-dev/GALERIE.md). Alles simulier
 - [Fünf Aktivitätsstufen](bilder/0.9.1-dev/filme/03-aktivitaetsstufen.mp4) · <https://raw.githubusercontent.com/TheDaimos/premium-map-engine-dev/main/docs/bilder/0.9.1-dev/filme/03-aktivitaetsstufen.mp4>
 - [Ereignisse ohne Typ mit Erdblitz](bilder/0.9.1-dev/filme/04-erdblitze-unbekannter-typ.mp4) · <https://raw.githubusercontent.com/TheDaimos/premium-map-engine-dev/main/docs/bilder/0.9.1-dev/filme/04-erdblitze-unbekannter-typ.mp4>
 - [Alles zusammen](bilder/0.9.1-dev/filme/05-alles-zusammen.mp4) · <https://raw.githubusercontent.com/TheDaimos/premium-map-engine-dev/main/docs/bilder/0.9.1-dev/filme/05-alles-zusammen.mp4>
+- [Totale Mondfinsternis im Zeitraffer](bilder/0.9.1-dev/filme/06-mondfinsternis.mp4) · <https://raw.githubusercontent.com/TheDaimos/premium-map-engine-dev/main/docs/bilder/0.9.1-dev/filme/06-mondfinsternis.mp4>
+- [Perseidennacht in Echtzeit](bilder/0.9.1-dev/filme/07-sternschnuppennacht.mp4) · <https://raw.githubusercontent.com/TheDaimos/premium-map-engine-dev/main/docs/bilder/0.9.1-dev/filme/07-sternschnuppennacht.mp4>
 
-**1 · Wolke während einer Drehung: 0.9.0, 0.9.1, ruhendes Bild**  
-![1 · Wolke während einer Drehung: 0.9.0, 0.9.1, ruhendes Bild](bilder/0.9.1-dev/vergleich/02-bewegung-regenzelle.jpg)  
+**1 · Sonne am Wintermittag**  
+![1 · Sonne am Wintermittag](bilder/0.9.1-dev/himmel/01-sonne-mittag.jpg)  
+<https://raw.githubusercontent.com/TheDaimos/premium-map-engine-dev/main/docs/bilder/0.9.1-dev/himmel/01-sonne-mittag.jpg>
+
+**2 · Sonnenuntergang hinter einer Gewitterwolke**  
+![2 · Sonnenuntergang hinter einer Gewitterwolke](bilder/0.9.1-dev/himmel/02-sonnenuntergang.jpg)  
+<https://raw.githubusercontent.com/TheDaimos/premium-map-engine-dev/main/docs/bilder/0.9.1-dev/himmel/02-sonnenuntergang.jpg>
+
+**3 · Silbermond mit Orion**  
+![3 · Silbermond mit Orion](bilder/0.9.1-dev/himmel/03-silbermond.jpg)  
+<https://raw.githubusercontent.com/TheDaimos/premium-map-engine-dev/main/docs/bilder/0.9.1-dev/himmel/03-silbermond.jpg>
+
+**4 · Großer Bär mit dem Großen Wagen**  
+![4 · Großer Bär mit dem Großen Wagen](bilder/0.9.1-dev/himmel/04-grosser-baer.jpg)  
+<https://raw.githubusercontent.com/TheDaimos/premium-map-engine-dev/main/docs/bilder/0.9.1-dev/himmel/04-grosser-baer.jpg>
+
+**5 · Jupiter in den Zwillingen**  
+![5 · Jupiter in den Zwillingen](bilder/0.9.1-dev/himmel/05-jupiter.jpg)  
+<https://raw.githubusercontent.com/TheDaimos/premium-map-engine-dev/main/docs/bilder/0.9.1-dev/himmel/05-jupiter.jpg>
+
+**6 · Milchstraße in einer mondlosen Augustnacht**  
+![6 · Milchstraße in einer mondlosen Augustnacht](bilder/0.9.1-dev/himmel/06-milchstrasse.jpg)  
+<https://raw.githubusercontent.com/TheDaimos/premium-map-engine-dev/main/docs/bilder/0.9.1-dev/himmel/06-milchstrasse.jpg>
+
+**7 · Mondfinsternis in sechs Schritten**  
+![7 · Mondfinsternis in sechs Schritten](bilder/0.9.1-dev/himmel/07-mondfinsternis.jpg)  
+<https://raw.githubusercontent.com/TheDaimos/premium-map-engine-dev/main/docs/bilder/0.9.1-dev/himmel/07-mondfinsternis.jpg>
+
+**8 · Sternschnuppen in vier Stärken und nachleuchtende Spur**  
+![8 · Sternschnuppen in vier Stärken und nachleuchtende Spur](bilder/0.9.1-dev/himmel/08-sternschnuppen.jpg)  
+<https://raw.githubusercontent.com/TheDaimos/premium-map-engine-dev/main/docs/bilder/0.9.1-dev/himmel/08-sternschnuppen.jpg>
+
+**9 · Handy: Gewitterregler**  
+![9 · Handy: Gewitterregler](bilder/0.9.1-dev/geraete/03-handy-gewitterregler.jpg)  
+<https://raw.githubusercontent.com/TheDaimos/premium-map-engine-dev/main/docs/bilder/0.9.1-dev/geraete/03-handy-gewitterregler.jpg>
+
+**10 · Handy: Blick zum Mond**  
+![10 · Handy: Blick zum Mond](bilder/0.9.1-dev/geraete/04-handy-mond.jpg)  
+<https://raw.githubusercontent.com/TheDaimos/premium-map-engine-dev/main/docs/bilder/0.9.1-dev/geraete/04-handy-mond.jpg>
+
+**11 · Wolke während einer Drehung: 0.9.0, 0.9.1, ruhendes Bild**  
+![11 · Wolke während einer Drehung: 0.9.0, 0.9.1, ruhendes Bild](bilder/0.9.1-dev/vergleich/02-bewegung-regenzelle.jpg)  
 <https://raw.githubusercontent.com/TheDaimos/premium-map-engine-dev/main/docs/bilder/0.9.1-dev/vergleich/02-bewegung-regenzelle.jpg>
 
-**2 · Dasselbe am Gewitterturm**  
-![2 · Dasselbe am Gewitterturm](bilder/0.9.1-dev/vergleich/02-bewegung-gewitterturm.jpg)  
+**12 · Dasselbe am Gewitterturm**  
+![12 · Dasselbe am Gewitterturm](bilder/0.9.1-dev/vergleich/02-bewegung-gewitterturm.jpg)  
 <https://raw.githubusercontent.com/TheDaimos/premium-map-engine-dev/main/docs/bilder/0.9.1-dev/vergleich/02-bewegung-gewitterturm.jpg>
 
-**3 · Referenz Z01: bisheriger Blitz in der Wolke**  
-![3 · Referenz Z01: bisheriger Blitz in der Wolke](bilder/0.9.1-dev/blitze/01-referenz-in-der-wolke.jpg)  
-<https://raw.githubusercontent.com/TheDaimos/premium-map-engine-dev/main/docs/bilder/0.9.1-dev/blitze/01-referenz-in-der-wolke.jpg>
-
-**4 · Atmosphärisch in der Wolke**  
-![4 · Atmosphärisch in der Wolke](bilder/0.9.1-dev/blitze/04-atmosphaerisch-in-der-wolke.jpg)  
+**13 · Atmosphärisch in der Wolke**  
+![13 · Atmosphärisch in der Wolke](bilder/0.9.1-dev/blitze/04-atmosphaerisch-in-der-wolke.jpg)  
 <https://raw.githubusercontent.com/TheDaimos/premium-map-engine-dev/main/docs/bilder/0.9.1-dev/blitze/04-atmosphaerisch-in-der-wolke.jpg>
 
-**5 · Atmosphärisch, Wolke zu Wolke**  
-![5 · Atmosphärisch, Wolke zu Wolke](bilder/0.9.1-dev/blitze/06-atmosphaerisch-wolke-zu-wolke.jpg)  
+**14 · Atmosphärisch, Wolke zu Wolke**  
+![14 · Atmosphärisch, Wolke zu Wolke](bilder/0.9.1-dev/blitze/06-atmosphaerisch-wolke-zu-wolke.jpg)  
 <https://raw.githubusercontent.com/TheDaimos/premium-map-engine-dev/main/docs/bilder/0.9.1-dev/blitze/06-atmosphaerisch-wolke-zu-wolke.jpg>
 
-**6 · Fünf Aktivitätsstufen**  
-![6 · Fünf Aktivitätsstufen](bilder/0.9.1-dev/blitze/07-aktivitaet-stufen.jpg)  
+**15 · Fünf Aktivitätsstufen**  
+![15 · Fünf Aktivitätsstufen](bilder/0.9.1-dev/blitze/07-aktivitaet-stufen.jpg)  
 <https://raw.githubusercontent.com/TheDaimos/premium-map-engine-dev/main/docs/bilder/0.9.1-dev/blitze/07-aktivitaet-stufen.jpg>
 
-**7 · Erdblitz zu einem Ereignis ohne Typ, als Illustration**  
-![7 · Erdblitz zu einem Ereignis ohne Typ, als Illustration](bilder/0.9.1-dev/blitze/09-erdblitz-unbekannter-typ.jpg)  
+**16 · Erdblitz zu einem Ereignis ohne Typ, als Illustration**  
+![16 · Erdblitz zu einem Ereignis ohne Typ, als Illustration](bilder/0.9.1-dev/blitze/09-erdblitz-unbekannter-typ.jpg)  
 <https://raw.githubusercontent.com/TheDaimos/premium-map-engine-dev/main/docs/bilder/0.9.1-dev/blitze/09-erdblitz-unbekannter-typ.jpg>
 
-**8 · Alles zusammen**  
-![8 · Alles zusammen](bilder/0.9.1-dev/blitze/10-alles-zusammen.jpg)  
+**17 · Alles zusammen**  
+![17 · Alles zusammen](bilder/0.9.1-dev/blitze/10-alles-zusammen.jpg)  
 <https://raw.githubusercontent.com/TheDaimos/premium-map-engine-dev/main/docs/bilder/0.9.1-dev/blitze/10-alles-zusammen.jpg>
 
-**9 · Tag, Abendlicht, Nacht**  
-![9 · Tag, Abendlicht, Nacht](bilder/0.9.1-dev/vergleich/01-tag-abend-nacht.jpg)  
+**18 · Tag, Abendlicht, Nacht**  
+![18 · Tag, Abendlicht, Nacht](bilder/0.9.1-dev/vergleich/01-tag-abend-nacht.jpg)  
 <https://raw.githubusercontent.com/TheDaimos/premium-map-engine-dev/main/docs/bilder/0.9.1-dev/vergleich/01-tag-abend-nacht.jpg>
-
-**10 · Neue Schalter am Handy**  
-![10 · Neue Schalter am Handy](bilder/0.9.1-dev/geraete/02-handy-schalter.jpg)  
-<https://raw.githubusercontent.com/TheDaimos/premium-map-engine-dev/main/docs/bilder/0.9.1-dev/geraete/02-handy-schalter.jpg>

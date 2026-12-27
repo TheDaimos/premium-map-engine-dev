@@ -7,13 +7,14 @@ Status je Arbeitspaket: [ROADMAP.md](ROADMAP.md) · Nachweis je Punkt: [docs/ABN
 |---|---|---|---|---|
 | Christian Köhler, 27.12.2026, Videoaufnahme gemeinsam mit ChatGPT ausgewertet | 0.9.0-dev | sein Android-Smartphone | vollständig flüssig, keine Einschränkung; positiv: Wolkenkörper, Kamera, Beleuchtung, Wolkenblitze, DGM200, Lichtstimmungen. **Befund:** Wolken bei Kamerabewegung teilweise krisselig | Modell, Browser, Qualitätsstufe, Bildrate, Wärme, Akku |
 | Christian Köhler, 27.12.2026, 15:46 | 0.9.1-dev | sein Smartphone | Krisseln und Flimmern „fast verschwunden“, deutlich besser. Restliches Flimmern: Ursache gefunden, siehe D-46 | Messwerte, Szenario, Browser |
+| Christian Köhler, 27.12.2026, 16:38 bis 18:37 | 0.9.1-dev mit Himmel, bis Commit `ef4887f` | sein Smartphone | „Läuft alles sehr gut“; Gesamtstand: „Sehr sehr gut, ich denke das können wir so lassen.“ Keine formelle Abnahme | Messwerte, Browserversion |
 
-Das ist eine Sichtprüfung, keine Messung und keine Abnahme. Claude kennt das Video nicht, nur die Beschreibung im Auftrag. Auch die zweite Rückmeldung ist ein Eindruck ohne Messwerte.
+Das ist eine Sichtprüfung, keine Messung und keine Abnahme. Claude kennt das Video nicht, nur die Beschreibung im Auftrag. Auch die weiteren Rückmeldungen sind Eindrücke ohne Messwerte.
 
 ## Geprüft (Cloud-Umgebung, Software-WebGL, Offline-Grundkarte, erfundene Wetterdaten)
 | Prüfung | Umfang | Ergebnis |
 |---|---|---|
-| `node --test tests/unit/*.test.mjs` | Fachsperren, Cluster, Wolken, Licht, Synoptik, Zeit, Adapter gegen Antworten des WeatherRouter 1.0.7, Bildübernahme, Aktivität, Ereignisse, Schalter | 118/118 |
+| `node --test tests/unit/*.test.mjs` | Fachsperren, Cluster, Wolken, Licht, Synoptik, Zeit, Adapter gegen Antworten des WeatherRouter 1.0.7, Bildübernahme, Aktivität, Ereignisse, Schalter | 119/119 |
 | `node tests/parity/run.mjs --ref …` | direkter Vergleich mit dem GewitterRadar-Original | 19 Fälle, 120 Schritte, 0 Abweichungen |
 | `node --test tests/parity/golden.test.mjs` | aufgezeichnete Referenz, unverändert | 19/19 |
 | `node tests/contract/ausschluss.mjs …` | DWD/OPERA-Vorrang gegen GewitterRadar | 1.572.864 Bildpunkte, 0 Abweichungen |
@@ -31,7 +32,7 @@ Das ist eine Sichtprüfung, keine Messung und keine Abnahme. Claude kennt das Vi
 
 ## Ungeprüft – bitte auf echten Geräten oder in einer Anwendung
 1. **Keine echte Wettermessung war beteiligt.** Die Antwortformen stammen aus dem Quelltext des WeatherRouter 1.0.7, die Werte sind erfunden.
-2. Das Update vom Nachmittag (D-45, D-46) auf Christians Smartphone: Ist auch das restliche Flimmern weg? Szenario Z11 mit stehender Karte, danach Z09.
+2. Das Update vom Nachmittag (D-45, D-46) auf Christians Smartphone: Flimmern bei stehender Karte noch einmal gezielt ansehen. Szenario Z11 mit stehender Karte, danach Z09.
 3. Android mit Messwerten, iPhone, iPad, Companion-App: Bildrate, Wärme, Akku, gewählte Stufe. Dafür „Gerätediagnose“ im Labor öffnen, Messlauf starten, Bericht kopieren.
 4. Safari auf iPhone, iPad, Mac sowie Edge.
 5. Kontextverlust auf dem Handy (App lange im Hintergrund), Vollbild auf dem iPhone, Wischen über eine Karte in einer scrollenden Seite.
