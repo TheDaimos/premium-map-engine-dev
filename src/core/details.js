@@ -1,4 +1,4 @@
-import { LEVELS, PHENOMENA } from '../layers/warnings.js';
+import { LEVELS, PHENOMENA, UNRATED } from '../layers/warnings.js';
 import { SECTION_BASES, SECTION_STATUS } from '../layers/hydrology.js';
 
 const text = (v) => (v === undefined || v === null || v === '' ? null : String(v));
@@ -6,7 +6,7 @@ const number = (v) => (Number.isFinite(v) ? v : null);
 const common = (p) => ({ id: text(p.id), title: text(p.headline ?? p.name), source: text(p.source), url: text(p.url) });
 
 const DESCRIBE = {
-  warning: (p) => ({ ...common(p), phenomenon: p.phenomenon, phenomenonLabel: PHENOMENA[p.phenomenon] ?? null, level: number(p.level), levelLabel: LEVELS[p.level]?.label ?? null, status: p.status, onset: text(p.onset), expires: text(p.expires), issued: text(p.issued), area: text(p.area), description: text(p.description), instruction: text(p.instruction) }),
+  warning: (p) => ({ ...common(p), phenomenon: p.phenomenon, phenomenonLabel: PHENOMENA[p.phenomenon] ?? null, level: number(p.level) || null, levelLabel: LEVELS[p.level]?.label ?? (p.level === 0 ? UNRATED.label : null), status: p.status, onset: text(p.onset), expires: text(p.expires), issued: text(p.issued), area: text(p.area), description: text(p.description), instruction: text(p.instruction) }),
   section: (p) => ({ ...common(p), water: p.water ?? null, status: p.status, statusLabel: SECTION_STATUS[p.status]?.label ?? null, basis: p.basis, basisLabel: SECTION_BASES[p.basis] ?? null, onset: text(p.onset), expires: text(p.expires) }),
   gauge: (p) => ({
     ...common(p), water: text(p.water), level: p.known ? number(p.level) : null, unit: text(p.unit), datum: text(p.datum), measuredAt: text(p.time),

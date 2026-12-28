@@ -1,6 +1,6 @@
 # Installation der Integration (DEV)
 
-Stand 0.10.0-dev, für einen Versuch auf der **DEV-Instanz**. Nicht für Produktivsysteme. Voraussetzung: Home Assistant 2026.9.0 oder neuer; geprüft mit 2026.10.4. Keine Zugangsdaten, keine Zusatzpakete.
+Stand 0.10.1-dev, für einen Versuch auf der **DEV-Instanz**. Nicht für Produktivsysteme. Voraussetzung: Home Assistant 2026.9.0 oder neuer; geprüft mit 2026.10.4. Keine Zugangsdaten, keine Zusatzpakete.
 
 **Vorher ein Backup anlegen.**
 
@@ -20,9 +20,9 @@ Der Zweig bekommt nur Stände, die sich in der CI in einem echten Home Assistant
 1. Einstellungen → Geräte & Dienste → Integration hinzufügen → „Premium Map Engine“.
 2. In der Seitenleiste erscheint **Premium Map Engine**, nur für Administratoren.
 3. Übersicht öffnen. Erwartet: „Alles in Ordnung“.
-4. Bereich **Laboratory** → „Testkarte starten“. Zu sehen sind 42 erfundene Blitze.
+4. Bereich **Laboratory** → „Testkarte starten“. Karte echt, Wetter erfunden.
 
-GewitterRadar und Weather Station Premium benutzen die Engine **noch nicht**. Sie erscheinen als installiert, aber inaktiv.
+**Weather Station Premium** benutzt die Engine ab 3.9.0, wenn du es dort unter Einstellungen → Kartenengine einschaltest ([Sichtprüfung](ABNAHMEANLEITUNG_VM109.md)). GewitterRadar benutzt sie noch nicht.
 
 Optionen: Seitenleiste zeigen, Prüfsummen beim Start und nachts prüfen, ungenutzte Versionen nachts entfernen, Dauer des Verlaufs.
 

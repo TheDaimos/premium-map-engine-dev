@@ -2,7 +2,8 @@
 // Keine dauerhaft laufende 3D-Karte: Nur der Bereich „Laboratory“ startet auf Knopfdruck eine.
 import { CSS } from './style.js';
 import { translator } from './i18n.js';
-import { SECTIONS, render } from './views.js';
+import { SECTIONS, THEMES, render } from './views.js';
+import { Laboratory } from './laboratory.js';
 
 const h = (tag, props = {}, ...kids) => {
   const n = document.createElement(tag);
@@ -14,7 +15,7 @@ export class PmeAdminPanel extends HTMLElement {
   #hass = null; #off = null; #timer = 0; #busy = false; #started = false;
   constructor() {
     super(); this.attachShadow({ mode: 'open' });
-    this.state = { section: 'overview', data: null, storage: null, detail: null, openGroups: new Set(), issuesOnly: false, error: null, lab: null, labProfile: 'LAB-DEV' };
+    this.state = { section: 'overview', data: null, storage: null, detail: null, openGroups: new Set(), issuesOnly: false, error: null, lab: null };
   }
   set hass(hass) { this.#hass = hass; if (this.isConnected) this.#begin(); }
   get hass() { return this.#hass; }
@@ -63,32 +64,19 @@ export class PmeAdminPanel extends HTMLElement {
   }
   download(name, text, type) { const a = h('a', { href: URL.createObjectURL(new Blob([text], { type })), download: name }); this.shadowRoot.append(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 4000); }
 
-  /** Testkarte: meldet sich wie jede Anwendung an und lebt nur in diesem Bereich. */
-  async startLab() {
-    const { connectPme, hassHost } = await import(new URL('../client/pme-client.js', import.meta.url)), { state } = this; if (state.lab) return;
-    const lab = (state.lab = { status: 'starting', link: null, card: null }); this.#draw();
-    const link = (lab.link = await connectPme(this.host ?? hassHost(this.#hass), { consumer: { id: 'pme_laboratory', version: '0.10.0-dev' }, instance: { id: 'verwaltung', kind: 'panel' }, profile: state.labProfile, required: ['core.map'], optional: ['lightning.clusters', 'atmosphere.clouds'] }));
-    const stage = this.root.querySelector('.stage'); if (state.lab !== lab || !stage) { link.dispose(); return; }
-    try {
-      if (link.status === 'fallback') throw Object.assign(new Error(link.fallback.detail), { code: link.fallback.reason });
-      stage.replaceChildren(); lab.stage = stage; const card = await link.mount(stage, { center: [8.5, 53.33], zoom: 7.4, view: 'classic' }); if (state.lab !== lab) { card.destroy(); return; }
-      lab.card = card; lab.status = 'running'; const now = Date.now(); let seed = 7; const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
-      card.map.addLayer('lightning', { type: 'lightning', data: { type: 'FeatureCollection', features: Array.from({ length: 42 }, (_, i) => ({ type: 'Feature', id: `t${i}`, geometry: { type: 'Point', coordinates: [8.2 + (i % 3) * 0.32 + rnd() * 0.16, 53.2 + (i % 2) * 0.26 + rnd() * 0.12] }, properties: { time: new Date(now - rnd() * 3e6).toISOString(), simulated: true } })) }, meta: { semantics: 'simulation', simulated: true, source: 'Simulation', observedAt: new Date(now).toISOString() }, options: { now } });
-      link.setWeatherState('weather.source_disabled', '');
-    } catch (e) { lab.status = 'failed'; lab.code = e.code ?? 'core.init_failed'; link.reportFallback(lab.code); }
-    this.#draw();
-  }
-  stopLab() { const { lab } = this.state; if (!lab) return; this.state.lab = null; lab.card?.destroy(); lab.link?.dispose(); if (this.isConnected) this.#draw(); }
+  /** Laboratory: lebt nur in diesem Bereich; beim Verlassen enden Karten und Anmeldungen. */
+  lab() { return (this.state.lab ??= new Laboratory(this, h, THEMES)); }
+  stopLab() { const { lab } = this.state; this.state.lab = null; lab?.stop(false); }
 
   draw() { this.#draw(); }
   #draw() {
-    if (!this.root) return; const { state, t } = this, at = this.shadowRoot.activeElement?.dataset?.key, stage = state.section === 'laboratory' ? state.lab?.stage : null;
+    if (!this.root) return; const { state, t } = this, at = this.shadowRoot.activeElement?.dataset?.key;
     const issues = state.data?.diagnosis.groups.filter((g) => ['fail', 'warn'].includes(g.status)).length ?? 0, updates = state.data?.profiles.filter((p) => p.updateAvailable && p.policy !== 'manual').length ?? 0;
     const nav = h('nav', { ariaLabel: t('Menü') }, h('div', { className: 'brand' }, h('b', { textContent: 'Premium Map Engine' }), h('small', { textContent: `by Christian Köhler · ${state.data?.diagnosis.integration ?? this.config?.version ?? ''}` })), h('button', { type: 'button', className: 'host', onclick: () => { this.root.classList.remove('open'); this.root.querySelector('.veil')?.remove(); this.dispatchEvent(new CustomEvent('hass-toggle-menu', { bubbles: true, composed: true })); } }, h('span', { textContent: t('Home-Assistant-Menü') })), SECTIONS.map((s) => { const b = h('button', { type: 'button', onclick: () => this.go(s.id) }, h('span', { textContent: t(s.title) }), s.id === 'diagnosis' && issues ? h('span', { className: 'badge alert', textContent: issues }) : null, s.id === 'updates' && updates ? h('span', { className: 'badge gold', textContent: updates }) : null); b.dataset.key = `nav-${s.id}`; if (s.id === state.section) b.setAttribute('aria-current', 'page'); return b; }));
     const title = h('h1', { tabIndex: -1, textContent: t(SECTIONS.find((s) => s.id === state.section).title) }), body = state.error && !state.data ? h('div', { className: 'card' }, h('p', { textContent: state.error.message ?? String(state.error.code) }), h('button', { onclick: () => this.refresh(), textContent: t('Aktualisieren') })) : state.data ? render(this, h) : h('p', { className: 'mute', textContent: t('Wird geladen …') });
-    // Die laufende Testkarte bleibt beim Neuzeichnen dieselbe.
-    const main = h('main', {}, h('div', { className: 'head' }, h('button', { id: 'menu', type: 'button', textContent: t('Menü'), onclick: () => { this.root.classList.add('open'); this.root.prepend(h('div', { className: 'veil', onclick: (e) => { e.target.remove(); this.root.classList.remove('open'); } })); } }), title), body), old = this.root.querySelector('main');
-    if (stage && old?.contains(stage)) { const fresh = main.querySelector('.stage'), keep = old.querySelector('.beside'); keep?.replaceWith(main.querySelector('.beside')); if (fresh) { this.root.querySelector('nav').replaceWith(nav); return; } }
+    // Laboratory bleibt beim Neuzeichnen stehen: laufende Karten, Regler und Tastaturposition.
+    if (state.section === 'laboratory' && state.lab?.node.isConnected && state.data) { this.root.querySelector('nav').replaceWith(nav); state.lab.update(); return; }
+    const main = h('main', {}, h('div', { className: 'head' }, h('button', { id: 'menu', type: 'button', textContent: t('Menü'), onclick: () => { this.root.classList.add('open'); this.root.prepend(h('div', { className: 'veil', onclick: (e) => { e.target.remove(); this.root.classList.remove('open'); } })); } }), title), body);
     this.root.replaceChildren(nav, main); if (at) this.shadowRoot.querySelector(`[data-key="${CSS_escape(at)}"]`)?.focus({ preventScroll: true });
   }
 }

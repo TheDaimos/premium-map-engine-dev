@@ -9,6 +9,8 @@ export const LEVELS = Object.freeze({
   3: { color: '#e53935', label: 'Unwetterwarnung (Stufe 3)' },
   4: { color: '#880e4f', label: 'Extreme Unwetterwarnung (Stufe 4)' },
 });
+/** Amtliche Warnung, deren Quelle keine Stufe nennt. Nur mit options.unrated; die Stufe wird nie geschätzt. */
+export const UNRATED = Object.freeze({ color: '#8c9aaa', label: 'Warnung ohne Stufenangabe' });
 export const PHENOMENA = Object.freeze({
   wind: 'Sturm', thunderstorm: 'Gewitter', rain: 'Starkregen', snow: 'Schneefall', frost: 'Frost', fog: 'Nebel',
   ice: 'Glätte', black_ice: 'Glatteis / Blitzeis', freezing_rain: 'Gefrierender Regen', heat: 'Hitze',
@@ -25,23 +27,24 @@ function warningStatus(props, now) {
 }
 
 /** Nimmt nur Warnungen mit amtlicher Stufe und Flächengeometrie an. Nichts wird abgeleitet. */
-export function prepareWarnings(fc, { now = Date.now(), showExpired = false } = {}) {
+export function prepareWarnings(fc, { now = Date.now(), showExpired = false, unrated = false } = {}) {
   const out = [];
   for (const f of fc?.features ?? []) {
     const p = f.properties ?? {};
-    if (!LEVELS[p.level] || !['Polygon', 'MultiPolygon'].includes(f.geometry?.type) || geometryProblem(f.geometry)) continue;
+    const rated = !!LEVELS[p.level], look = LEVELS[p.level] ?? UNRATED;
+    if ((!rated && !(unrated && (p.level === null || p.level === undefined))) || !['Polygon', 'MultiPolygon'].includes(f.geometry?.type) || geometryProblem(f.geometry)) continue;
     const status = warningStatus(p, now);
     if (status === 'expired' && !showExpired) continue;
     const phenomenon = PHENOMENA[p.phenomenon] ? p.phenomenon : 'other';
-    out.push({ type: 'Feature', geometry: f.geometry, properties: { ...p, phenomenon, status, kind: 'warning', color: LEVELS[p.level].color, label: PHENOMENA[phenomenon], levelLabel: LEVELS[p.level].label } });
+    out.push({ type: 'Feature', geometry: f.geometry, properties: { ...p, level: rated ? p.level : 0, phenomenon, status, kind: 'warning', color: look.color, label: PHENOMENA[phenomenon], levelLabel: look.label } });
   }
   out.sort((a, b) => a.properties.level - b.properties.level);
   return featureCollection(out);
 }
 
-export function rejectedWarnings(fc) {
+export function rejectedWarnings(fc, { unrated = false } = {}) {
   return (fc?.features ?? []).flatMap((f) => {
-    const p = f.properties ?? {}, reason = !LEVELS[p.level] ? `Stufe ${p.level ?? 'fehlt'} unbekannt` : geometryProblem(f.geometry) ?? (['Polygon', 'MultiPolygon'].includes(f.geometry.type) ? null : 'keine Fläche');
+    const p = f.properties ?? {}, reason = !LEVELS[p.level] && !(unrated && (p.level === null || p.level === undefined)) ? `Stufe ${p.level ?? 'fehlt'} unbekannt` : geometryProblem(f.geometry) ?? (['Polygon', 'MultiPolygon'].includes(f.geometry.type) ? null : 'keine Fläche');
     return reason ? [{ id: p.id ?? null, headline: p.headline ?? null, reason }] : [];
   });
 }
@@ -77,8 +80,8 @@ function warningAnchors(fc) {
 export const warningsLayer = {
   slot: 'area',
   mount({ map, id, before, data, options, context, emit }) {
-    const report = (d) => { const list = rejectedWarnings(d); if (list.length) emit?.('rejected', list); };
-    report(data);
+    const report = (d, o) => { const list = rejectedWarnings(d, o); if (list.length) emit?.('rejected', list); };
+    report(data, options);
     for (const kind of Object.keys(PHENOMENA)) if (!map.hasImage(`pme-pattern-${kind}`)) map.addImage(`pme-pattern-${kind}`, patternPixels(kind, 128, context?.dark ? [235, 240, 248, 130] : [20, 24, 34, 120]), { pixelRatio: 4 });
     const layout = { 'line-join': 'miter' };
     const announced = ['==', ['get', 'status'], 'announced'], expired = ['==', ['get', 'status'], 'expired'], active = ['==', ['get', 'status'], 'active'];
@@ -88,7 +91,7 @@ export const warningsLayer = {
       const out = warningAnchors(fc);
       for (const f of out.features) {
         const p = f.properties;
-        p.chip = chipImage(m, [p.label, `Stufe ${p.level}${p.status === 'announced' ? ' · angekündigt' : p.status === 'expired' ? ' · abgelaufen' : ''}`], p.status === 'expired' ? '#8d98a5' : p.color, p.phenomenon);
+        p.chip = chipImage(m, [p.label, `${p.level ? `Stufe ${p.level}` : 'ohne Stufenangabe'}${p.status === 'announced' ? ' · angekündigt' : p.status === 'expired' ? ' · abgelaufen' : ''}`], p.status === 'expired' ? '#8d98a5' : p.color, p.phenomenon);
       }
       return out;
     };
@@ -109,7 +112,7 @@ export const warningsLayer = {
         { id: `${id}-selected-line`, slot: 'selected', type: 'line', source: id, layout, filter: ['in', ['get', 'id'], ['literal', []]], paint: { 'line-color': ['get', 'color'], 'line-width': 3.2 } },
         { id: `${id}-label`, slot: 'label', type: 'symbol', source: `${id}-anchors`, layout: { 'icon-image': ['get', 'chip'], 'icon-anchor': 'top', 'icon-offset': [0, 5], 'symbol-sort-key': ['-', 5, ['get', 'level']] } },
       ],
-      apply: (m, d, o) => { report(d); const next = prepareWarnings(d, o); setData(m, id, next); setData(m, `${id}-anchors`, labels(m, next)); },
+      apply: (m, d, o) => { report(d, o); const next = prepareWarnings(d, o); setData(m, id, next); setData(m, `${id}-anchors`, labels(m, next)); },
     });
     handle.highlight = (ids) => {
       const chosen = ['in', ['get', 'id'], ['literal', ids]];

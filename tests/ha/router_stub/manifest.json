@@ -1,0 +1,1 @@
+{"domain": "weather_router", "name": "WeatherRouter (nachgestellt, nur Prüfung)", "codeowners": [], "documentation": "https://github.com/TheDaimos/weather-router-pub", "iot_class": "calculated", "requirements": [], "dependencies": ["http", "websocket_api"], "version": "0.0.0"}

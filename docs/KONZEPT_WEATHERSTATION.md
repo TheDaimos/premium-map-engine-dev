@@ -1,5 +1,7 @@
 # Integrationskonzept Weather Station Premium
 
+**Umgesetzt mit PME-01 (28.12.2026) in 3.9.0 DEV, Pilot DWD-Karte.** Maßgeblich ist jetzt der Bericht im Repository der Wetterstation, `docs/WSP-V3.9.0-KARTENENGINE.md`. Der Text darunter ist das Konzept davor.
+
 **Grundlage:** 3.8.65 DEV, Linie WSP-3.8.xx, Commit `182ba4a`, nur gelesen. Ebenfalls in Entwicklung; vor Beginn neu lesen. Regel der Anwendung: Sie muss ohne jeden Zusatz vollständig funktionieren. In Weather Station Premium wurde nichts verändert.
 
 ## Was heute da ist

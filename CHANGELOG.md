@@ -1,5 +1,17 @@
 # Änderungen
 
+## 0.10.1-dev – 2026-12-28
+
+Auftrag PME-01 „Visuelle Realerprobung und erste optionale Client-Anbindung“. Vorgänger: 0.10.0-dev, Commit `a34342e`, Zweig `frozen/v0.10.0-dev`. Partner: Weather Station Premium 3.9.0 DEV (`WSP-3.9.xx`).
+
+- **Laboratory in der Verwaltung:** echte Karte mit Ortswahl (Kaltenkirchen, Norddeutschland, Elbe, Weser, Hunte), hellen und dunklen Stilen, Profilen, Ebenen mit Deckkraft, Grenzen, Ortsnamen und Markierungen
+- **Vergleich A/B:** interne Karte der Wetterstation neben der PME, gleiche Angaben, gleicher Ausschnitt, gekoppelt oder frei, mit erfundenen oder echten Daten der Wetterstation
+- **Laufende Karten:** Anwendung mit Version, Karteninstanz, Profil, Engine, Zustand, Kartenebenen, Kartenfehler, fehlende Kacheln, letzte Meldung
+- Client meldet `connection`, wenn die Integration verschwindet oder zurückkommt; laufende Karten bleiben stehen
+- Engine: `setBaseMap()` für Grenzen und Ortsnamen, Warnflächen ohne Stufenangabe (`unrated`, Vorgabe aus), Zeichen für Messstelle, Niederschlag, Blitz und Markierung
+- Behoben: Warnung in der Konsole beim schnellen doppelten Stilwechsel; Prüfung MOT8-03 wartet auf langsamen Rechnern
+- Prüfstand `tests/ha/wsp.py`: beide Projekte zusammen in echtem Home Assistant, auch die Aktualisierung von 0.10.0
+
 ## 0.10.0-dev – 2026-12-27
 
 Auftrag „Central Integration, Profile Management & Consumer Diagnostics“ vom 27.12.2026. Vorgänger: 0.9.2-dev, Commit `9495a7e`, Zweig `frozen/v0.9.2-dev`. **Die Engine zeichnet unverändert;** in `src/` änderte sich nur die Versionsnummer.

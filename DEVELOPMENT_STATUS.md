@@ -1,4 +1,12 @@
-# Entwicklungsstand · 0.10.0-dev · 27.12.2026
+# Entwicklungsstand · 0.10.1-dev · 28.12.2026
+
+**Neu: Laboratory mit A/B-Vergleich und erste echte Anwendung (PME-01).** Nachweis je Punkt: [docs/ABNAHME_PME-01.md](docs/ABNAHME_PME-01.md) · Sichtprüfung: [docs/ABNAHMEANLEITUNG_VM109.md](docs/ABNAHMEANLEITUNG_VM109.md) · Rückfallreferenz `frozen/v0.10.0-dev`, Commit `a34342e`.
+
+0.10.0-dev ist seit 28.12.2026 auf VM109 installiert (Christians Meldung: 93/93 Prüfungen bestanden). 0.10.1-dev und Weather Station Premium 3.9.0 sind dort **noch nicht** geprüft. Der Befund „Ortsschild beim doppelten Stilwechsel“ ist im Code behoben: Die Ortsnamen werden vor dem Wechsel abgebaut.
+
+---
+
+# Stand 0.10.0-dev · 27.12.2026
 
 **Neu: Plattform 0.10.** Nachweis je Punkt: [docs/ABNAHME_0.10.md](docs/ABNAHME_0.10.md). Rückfallreferenz: `frozen/v0.9.2-dev`, Commit `9495a7e52555e03c3ba0320382f72c1cc73d8c0e`; sie wurde nach Auftrag 0.10 gesichert und ist **keine Abnahme**.
 

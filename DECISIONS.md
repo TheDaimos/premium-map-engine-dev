@@ -173,3 +173,15 @@ Christians Hinweis: Der aktuelle Stand ist V4.14.46 auf `feature/v4.14-monitored
 
 ## D-60 · Auslieferung über den Deploy Relay Agent (28.12.2026)
 Christian möchte die PME mit denselben Werkzeugen weiterentwickeln wie seine anderen Projekte. DRA V2 ist deshalb der reguläre Weg auf die DEV-Instanz, nach Christians Regel mit einem Zweig je Versionslinie (`PME-0.10.xx`). Die CI schiebt ihn erst nach bestandener Installationsprüfung weiter, nie rückwärts. Die Kennung heißt `premium_map_engine_dev`, weil DRA V2 sie aus dem Repository-Namen ableitet; `premium_map_engine` wurde abgelehnt. Ändert sich die Integration, muss ihre Version steigen, sonst liefert die CI nicht aus. Installationsberichte exportiert DRA wie bei den anderen Projekten; an DRA wurde nichts verändert.
+
+## D-61 · Die Kartenschnittstelle gehört der Anwendung (28.12.2026)
+Weather Station Premium bekommt eine eigene Datei `map-engine.js`, hinter der interne Karte und PME austauschbar sind. Die PME schreibt der Anwendung nichts vor. Der Vergleich im Laboratory benutzt genau diese Datei: So zeigt er, was in der Wetterstation wirklich gezeichnet wird, und es entsteht kein zweiter Adapter, der abweichen könnte.
+
+## D-62 · Pilot ist die DWD-Karte, der Schalter gilt je Browser (28.12.2026)
+Die DWD-Karte bündelt die meisten Inhalte und ist deshalb der aussagekräftigste Vergleich. Der Schalter gilt je Browser wie der Kartenstil, weil die Leistung am Gerät hängt. Das Warnungscenter bleibt vorerst intern.
+
+## D-63 · Laufende Karten bleiben stehen, bis die Integration sicher fehlt (28.12.2026)
+Ein Neustart von Home Assistant ist kein Ausfall der PME. Erst wenn die Verbindung steht und die PME 45 Sekunden nicht antwortet, wechselt die Wetterstation zur internen Karte. Danach höchstens drei selbsttätige Versuche mit wachsendem Abstand; bei unverträglichen Fassungen keiner.
+
+## D-64 · Warnungen ohne amtliche Stufe (28.12.2026)
+Die interne Karte der Wetterstation zeichnet sie grau. Damit im Vergleich keine amtliche Meldung fehlt, kann das die PME jetzt auch, aber nur mit der Option `unrated` und mit dem Text „ohne Stufenangabe“. Eine Stufe wird weiter nie geschätzt, falsche Stufen bleiben abgelehnt.

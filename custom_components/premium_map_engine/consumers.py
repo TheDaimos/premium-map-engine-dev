@@ -23,10 +23,12 @@ KEEP_CLOSED = 600
 _NUMBERS = {
     "fps": (0, 1000), "frameMs": (0, 60_000), "frameMsP95": (0, 60_000), "gpuMs": (0, 60_000), "loadMs": (0, 600_000), "readyMs": (0, 600_000),
     "graphicsMemoryMB": (0, 65_536), "contextLosses": (0, 10_000), "contextRestores": (0, 10_000), "maps": (0, 64), "pixelRatio": (0, 16), "width": (0, 32_768), "height": (0, 32_768),
+    "errors": (0, 1_000_000), "tileErrors": (0, 1_000_000), "idleSeconds": (0, 31_536_000),
 }
 _TEXTS = {"browser": 60, "platform": 60, "renderer": 120, "quality": 20, "view": 20, "webgl": 20, "worker": 20, "lifecycle": 20}
 _FLAGS = ("visible", "webgl2", "workers", "softwareRenderer", "fallback2d")
 _NAMES = {"browser": re.compile(r"^[A-Za-z][A-Za-z ]{1,30}( \d{1,4})?$"), "platform": re.compile(r"^[A-Za-z][A-Za-z ]{1,19}$"), "quality": re.compile(r"^[a-z]{2,12}$"), "view": re.compile(r"^[a-z0-9]{2,16}$")}
+_LAYER = re.compile(r"^[a-z][a-z-]{1,23}$")
 _SAFE = re.compile(r"[^\w .,:;()/+\-äöüÄÖÜß®™@]")
 
 
@@ -42,6 +44,8 @@ def clean_metrics(value: Any) -> dict[str, Any]:
     for key, limit in _TEXTS.items():
         if isinstance(value.get(key), str) and value[key] and (key not in _NAMES or _NAMES[key].match(value[key])):
             out[key] = _SAFE.sub("", value[key])[:limit]
+    if isinstance(value.get("layers"), list):
+        out["layers"] = sorted({n for n in value["layers"][:48] if isinstance(n, str) and _LAYER.match(n)})[:24]
     for key in _FLAGS:
         if isinstance(value.get(key), bool):
             out[key] = value[key]

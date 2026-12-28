@@ -232,3 +232,10 @@ test('Adapter: Synoptik wird geprüft übernommen, Stationsdruck abgelehnt', () 
   assert.equal(ok.layers[0].type, 'synoptic'); assert.match(ok.rejected[0].reason, /Zugseite/);
   assert.equal(synopticToLayer({ ...base, pressure: { ...p, level: 'station' } }).layers.length, 0);
 });
+
+test('0.10.1: Warnung ohne Stufenangabe nur auf Wunsch, grau und ohne geschätzte Stufe', () => {
+  const g = { type: 'Polygon', coordinates: [[[8, 53], [9, 53], [9, 54], [8, 53]]] }, w = (level) => ({ type: 'Feature', geometry: g, properties: { id: `w${level}`, level, phenomenon: 'wind' } }), list = { features: [w(null), w(7), w(2)] };
+  assert.deepEqual(prepareWarnings(list, { now: 0 }).features.map((f) => f.properties.id), ['w2']);
+  const out = prepareWarnings(list, { now: 0, unrated: true }).features; assert.deepEqual(out.map((f) => f.properties.id), ['wnull', 'w2']); assert.equal(out[0].properties.level, 0); assert.match(out[0].properties.levelLabel, /ohne Stufenangabe/);
+  assert.equal(rejectedWarnings(list).length, 2); assert.deepEqual(rejectedWarnings(list, { unrated: true }).map((r) => r.id), ['w7'], 'eine falsche Stufe bleibt abgelehnt');
+});

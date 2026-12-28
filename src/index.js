@@ -1,5 +1,5 @@
 export { PME_VERSION } from './version.js';
-export { createPremiumMap, ensureStyles, VIEW_MODES, MAX_PITCH } from './core/engine.js';
+export { createPremiumMap, ensureStyles, VIEW_MODES, MAX_PITCH, BASEMAP } from './core/engine.js';
 export { CONTRACT_VERSION, SEMANTICS, QUALITY, normalizeMeta } from './core/contract.js';
 export { createTimeline } from './core/timeline.js';
 export { createTimeMachine, createFrameLoader, formatTime } from './core/time-machine.js';

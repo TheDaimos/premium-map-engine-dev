@@ -91,7 +91,7 @@ export const stationsFromRouter = guarded('Messstellen', (answer) => {
   const de = (v, d = 1) => v.toLocaleString('de-DE', { minimumFractionDigits: d, maximumFractionDigits: d }), rejected = [], features = answer.stations.flatMap((s) => {
     const text = [num(s.temperature_c) !== null && `${de(s.temperature_c)} °C`, num(s.wind_gust_kmh) !== null && `Böe ${de(s.wind_gust_kmh, 0)} km/h`, s.precipitation_10min_mm > 0 && `${de(s.precipitation_10min_mm)} mm/10 min`].filter(Boolean).join(' · ');
     if (!text) { rejected.push({ what: s.name, reason: 'keine aktuellen Werte' }); return []; }
-    return [feature({ type: 'Point', coordinates: [s.longitude, s.latitude] }, { id: s.station_id, name: s.name, text, time: s.observed_at, source: credit(answer) })];
+    return [feature({ type: 'Point', coordinates: [s.longitude, s.latitude] }, { id: s.station_id, name: s.name, condition: 'station', text, time: s.observed_at, source: credit(answer) })];
   });
   return { rejected, layers: [layer('stations', 'points', featureCollection(features), { title: 'Messstellen', source: credit(answer), semantics: 'observation', validAt: answer.observed_at })] };
 });

@@ -327,11 +327,11 @@
   },
   "weather_station_premium": {
    "basis": {
-    "commit": "182ba4a",
-    "manifest": "3.8.65",
+    "commit": null,
+    "manifest": "3.9.0",
     "state": "DEV",
-    "text": "3.8.65 DEV (WSP-3.8.xx, 182ba4a)",
-    "version": "3.8.65"
+    "text": "3.9.0 DEV (WSP-3.9.xx)",
+    "version": "3.9.0"
    },
    "default": "WSP-STABLE",
    "domains": [

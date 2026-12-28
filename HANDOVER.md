@@ -1,4 +1,4 @@
-# Übergabe und Fortsetzungsjournal · 0.10.0-dev
+# Übergabe und Fortsetzungsjournal · 0.10.1-dev
 
 1. `AGENTS.md` lesen, dann `DEVELOPMENT_STATUS.md`, `ROADMAP.md` und [Abnahmematrix](docs/ABNAHME_0.10.md), für die Plattform [docs/PLATTFORM.md](docs/PLATTFORM.md).
 2. Start: `python3 -m http.server 8080` → `/lab/` und `/lab/einbettung.html`. Parameter: `scenario` (A–V nach Namen, `w01`–`w20`, `x01`–`x20`, `y01`–`y12`, `z01`–`z14`), `theme`, `base=openfreemap`, `quality`, `still=1` (ruhiges Bild), `flash=0.05` (eingefrorener Blitz), `embed=1` (ohne Steuerung), `nogl=1` (Ersatzkarte), `nodem=1` (ohne Höhenquelle).
@@ -15,6 +15,7 @@ node --test tests/platform/*.test.mjs
 uv pip install -r tests/ha/requirements.txt   # Python 3.14, eigene Umgebung
 (cd tests/ha && python -m pytest .)
 python tests/ha/live.py --shots shots/ha      # echtes Home Assistant mit Browser; --record erneuert die Vorschau im Labor
+python tests/ha/wsp.py <Wetterstation> --shots shots/wsp   # beide Projekte zusammen; --labor nur Laboratory, --von <alte Fassung> nur Aktualisierung
 python3 scripts/site_platform.py              # pme/ für den Prüfstand im Labor
 ```
 
@@ -24,18 +25,20 @@ python3 scripts/site_platform.py              # pme/ für den Prüfstand im Labo
 | 27.12.2026 22:38 | Auftrag 0.10; Zweig `frozen/v0.9.2-dev` an `9495a7e` |
 | 27.12.2026 23:13 | Christian: aktueller Stand von GewitterRadar ist 4.14 DEV; Verträge, Tests und Konzept darauf umgestellt (D-59) |
 | 28.12.2026 | Auslieferung über DRA V2, Zweig `PME-0.10.xx` (D-60) |
+| 28.12.2026 09:55 | Auftrag PME-01; 0.10.0 läuft laut Christian auf VM109. Rückfall `frozen/v0.10.0-dev`, Wetterstation neue Linie `WSP-3.9.xx` ab `182ba4a` |
+| 28.12.2026 | Laboratory, A/B-Vergleich, Kartenschnittstelle der Wetterstation, Diagnose, gemeinsamer Prüfstand; Status REVIEW |
 | 27.12.2026, nachts | Integration, Verwaltung, Labor, Prüfungen, Dokumente fertig; Status REVIEW |
 
 **Labor zuerst (Christian, 27.12.2026: Die Bereitstellung dauert zu lange):** Nach Unit-Tests und der betroffenen Prüfreihe sofort pushen, damit das Labor in wenigen Minuten steht. Die vollständigen Prüfreihen laufen danach in der CI; Befunde werden nachgebessert.
 
 ## Nächste Schritte
-1. **Christian:** Integration über DRA auf VM109 installieren ([Installation](docs/INSTALLATION.md)) und den Diagnoseexport ansehen.
-2. **Christian:** ausdrückliche Abnahme von 0.9.2-dev und der STABLE-Profile; Schreibschutz für `frozen/v0.9.2-dev` in GitHub einschalten (Settings → Rules).
-3. Eigener Auftrag **Pilot GewitterRadar** nach [Konzept](docs/KONZEPT_GEWITTERRADAR.md), zuerst die schmale Kartenschnittstelle. Vorher den aktuellen Entwicklungszweig neu lesen.
-4. Danach Anbindung des Exports an Export2Git und die DEV Tools.
+1. **Christian:** [Sichtprüfung auf VM109](docs/ABNAHMEANLEITUNG_VM109.md) mit 0.10.1-dev und Weather Station Premium 3.9.0.
+2. Befunde daraus beheben. Danach mit eigenem Auftrag: Warnungscenter der Wetterstation als zweite Ansicht, dann Pilot GewitterRadar nach [Konzept](docs/KONZEPT_GEWITTERRADAR.md).
+3. **Christian:** Schreibschutz für `frozen/*` in GitHub einschalten (Settings → Rules); ausdrückliche Abnahme von 0.9.2-dev und der STABLE-Profile.
+4. Anbindung des Exports an Export2Git und die DEV Tools.
 
 ## Offen für Christian
-Abnahme von 0.9.2-dev; Geräteprüfung mit Messwerten; Erprobung auf VM109; Entscheidung über den Pilot.
+Sichtprüfung PME-01 auf VM109; Abnahme von 0.9.2-dev; Geräteprüfung mit Messwerten.
 
 ## Zu wissen
 - Prüfdateien nie wie ein Python-Standardmodul nennen (`platform.py` legte die ganze CI lahm).

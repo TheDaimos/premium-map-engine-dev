@@ -25,6 +25,9 @@ export const VIEW_MODES = Object.freeze({
   atmosphere: { label: '2.5D atmosphärisch', pitch: 60 },
   horizon: { label: 'Horizont', pitch: 74 },
 });
+/** Teile der Grundkarte, die sich ohne Stilwechsel aus- und einblenden lassen. */
+export const BASEMAP = Object.freeze({ country: true, state: true, district: true, labels: true });
+const PART = [['country', /^border-country/], ['state', /^border-state/], ['district', /^border-district/], ['labels', /^label-/]];
 export const MAX_PITCH = 85; // ab etwa 72 Grad ist der Himmel im Bild
 
 /** Stylesheets in den Baum der Karte: im Shadow DOM wirken die der Seite nicht. */
@@ -37,7 +40,7 @@ export function createPremiumMap({ maplibre, container, moonImages = null, theme
   if (!maplibre?.Map) throw new Error('MapLibre GL fehlt');
   assertLngLat(center, 'center');
   validateDem(dem);
-  const state = { dem, scene: { terrain: false, exaggeration: 1, shading: true, water: 0.85, ...CELESTIAL_DEFAULTS, ...scene }, radii: { storm: null, danger: null }, aura: null, lighting, sun: null, moon: null, place: null, themeId, base, geoBase, reference: [...center], radiusKm, ready: false, destroyed: false };
+  const state = { basemap: { ...BASEMAP }, dem, scene: { terrain: false, exaggeration: 1, shading: true, water: 0.85, ...CELESTIAL_DEFAULTS, ...scene }, radii: { storm: null, danger: null }, aura: null, lighting, sun: null, moon: null, place: null, themeId, base, geoBase, reference: [...center], radiusKm, ready: false, destroyed: false };
   const listeners = new Map();
   const emit = (name, detail) => { for (const fn of listeners.get(name) ?? []) fn(detail); };
   const styleOf = () => buildStyle(state.themeId, { base: state.base, ...(state.geoBase ? { geoBase: state.geoBase } : {}), dem: state.dem });
@@ -78,7 +81,7 @@ export function createPremiumMap({ maplibre, container, moonImages = null, theme
       observation = createObservation(maplibre, map, state);
       places = createPlaces(maplibre, map, state);
       horizon = createHorizon(map, look, celestial.frame);
-      addWater(); applyScene();
+      addWater(); applyScene(); applyBasemap();
       state.ready = true;
       queue.splice(0).forEach((fn) => fn());
       emit('ready');
@@ -89,7 +92,7 @@ export function createPremiumMap({ maplibre, container, moonImages = null, theme
       observation.remount();
       places.remount();
       horizon.mount();
-      addWater(); applyScene();
+      addWater(); applyScene(); applyBasemap();
       state.ready = true;
       emit('theme', state.themeId);
       while (state.ready && queue.length) queue.shift()();
@@ -108,6 +111,11 @@ export function createPremiumMap({ maplibre, container, moonImages = null, theme
       map.setPaintProperty('terrain-shade', 'hillshade-illumination-altitude', Math.min(60, Math.max(18, l.altitude)));
       map.setPaintProperty('terrain-shade', 'hillshade-highlight-color', `rgba(${c.join()},${(0.40 - 0.30 * night).toFixed(2)})`);
     }
+  }
+
+  function applyBasemap() {
+    for (const l of map.getStyle().layers) { const part = PART.find(([, r]) => r.test(l.id))?.[0]; if (part) map.setLayoutProperty(l.id, 'visibility', state.basemap[part] ? 'visible' : 'none'); }
+    places?.refresh();
   }
 
   /** Ohne Höhenquelle bleibt die flache Karte – nichts wird ersetzt. */
@@ -200,6 +208,13 @@ export function createPremiumMap({ maplibre, container, moonImages = null, theme
       state.scene = next;
       whenReady(applyScene);
     },
+    /** Grenzen und Ortsnamen der Grundkarte: { country, state, district, labels }. Übersteht Stilwechsel. */
+    setBaseMap(patch = {}) {
+      for (const k of Object.keys(patch)) if (!(k in BASEMAP)) throw new TypeError(`Grundkarte kennt „${k}“ nicht`);
+      state.basemap = { ...state.basemap, ...Object.fromEntries(Object.entries(patch).map(([k, v]) => [k, !!v])) };
+      whenReady(applyBasemap);
+    },
+    getBaseMap() { return { ...state.basemap }; },
     getScene() { return { ...state.scene, terrainAvailable: !!state.dem, terrainActive: !!map.getTerrain?.(), relief: state.dem ? 'Höhenquelle' : 'Natural-Earth-Schummerung' }; },
 
     getClusters(id = 'lightning') { return layers?.handle(id)?.lightning?.clusters() ?? []; },
@@ -236,7 +251,7 @@ export function createPremiumMap({ maplibre, container, moonImages = null, theme
       whenReady(() => {
         state.ready = false;
         layers.detachAll();
-        observation.detach();
+        observation.detach(); places.detach();
         horizon.detach(); water?.detach();
         if (map.getTerrain?.()) map.setTerrain(null); // sonst zeichnet MapLibre Gelände, bevor der neue Stil bereit ist (etwa während eines Blitzes)
         map.once('style.load', onStyle);

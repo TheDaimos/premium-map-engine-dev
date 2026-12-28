@@ -27,6 +27,7 @@
 | PME-023 | Celestial Engine: Sonne, Mond, Finsternis, Planeten, Sterne, Sternschnuppen | REVIEW | Christians Abnahme; Messwerte vom Gerät |
 | PME-021 | Gewässer-Anwendung Weser, Hunte, Elbe | TODO | eigener Auftrag; amtliche Zuordnung Warngebiet → Uferlinie |
 | PME-024 | Plattform 0.10: Integration, Versionspool, Profile, Diagnose | REVIEW | Erprobung auf VM109 durch Christian |
+| PME-01 | Laboratory, A/B-Vergleich, Weather Station Premium als erste Anwendung | REVIEW | [Sichtprüfung auf VM109](docs/ABNAHMEANLEITUNG_VM109.md) |
 | PME-025 | Pilot GewitterRadar | TODO | eigener Auftrag, [Konzept](docs/KONZEPT_GEWITTERRADAR.md) |
 | PME-026 | Pilot Weather Station Premium | TODO | nach PME-025, [Konzept](docs/KONZEPT_WEATHERSTATION.md) |
 | PME-FUTURE-001 | Earth 3D | FUTURE | |

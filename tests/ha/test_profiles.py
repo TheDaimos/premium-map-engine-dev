@@ -78,7 +78,7 @@ def _next_suite(tmp_path):
     import hashlib
 
     with zipfile.ZipFile(BUNDLE / "pme-bundle.zip") as z:
-        suite, module = json.loads(z.read("suites/0.10.0-dev.json")), json.loads(z.read("modules/lightning@0.9.2-dev.json"))
+        suite, module = json.loads(z.read("suites/0.10.1-dev.json")), json.loads(z.read("modules/lightning@0.9.2-dev.json"))
     data = b"export const NEU = true;\n"
     sha = hashlib.sha256(data).hexdigest()
     module["version"] = "0.11.0-dev"
@@ -123,8 +123,8 @@ async def test_update_offers_but_does_not_switch(hass, runtime, ask, tmp_path):
     assert beat["updateAvailable"] and beat["current"]["revision"] == 2
     # Der alte Verbund wird von der laufenden Karte und dem Rückfall gehalten.
     plan = await ask("admin/cleanup", dry_run=True)
-    assert plan["suites"] == []
-    assert await ask("admin/cleanup", dry_run=False, suites=["0.10.0-dev"]) == "pme.request_invalid"
+    assert plan["suites"] == ["0.10.0-dev"], "nur der unbenutzte ältere Verbund wird angeboten"
+    assert await ask("admin/cleanup", dry_run=False, suites=["0.10.1-dev"]) == "pme.request_invalid"
 
 
 async def test_save_failure_changes_nothing(runtime, ask, monkeypatch):

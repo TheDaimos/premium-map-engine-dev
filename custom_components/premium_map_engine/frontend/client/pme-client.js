@@ -3,7 +3,7 @@
 // Anwendung ihren eigenen Renderer benutzen soll.
 import { REQUEST_SCHEMA } from './evaluate.js';
 
-export const CLIENT_VERSION = '0.10.0-dev';
+export const CLIENT_VERSION = '0.10.1-dev';
 const loaded = new Map(); // Baumadresse → Promise der Engine; jede Fassung hat eigene Module, eigenes MapLibre und eigenen Worker
 let contracts = null;
 export const loadContracts = () => (contracts ??= fetch(new URL('./contracts.json', import.meta.url)).then((r) => (r.ok ? r.json() : Promise.reject(new Error(`contracts ${r.status}`)))).catch(() => { contracts = null; return { codes: {}, features: {}, consumers: {} }; }));
@@ -57,7 +57,8 @@ export async function connectPme(host, request, options = {}) {
   const session = uid(), listeners = new Map(), codes = new Map(), maps = new Set(), cleanups = [];
   const emit = (name, detail) => { for (const fn of listeners.get(name) ?? []) { try { fn(detail); } catch (e) { console.error('PME-Client', e); } } };
   let answer = null, tree = null, phase = 'handshake', timer = 0, closed = false, simple = false, pending = 0, rejoining = null;
-  const metrics = { browser: browserName(), platform: platformName(), contextLosses: 0, contextRestores: 0 };
+  const metrics = { browser: browserName(), platform: platformName(), contextLosses: 0, contextRestores: 0, errors: 0, tileErrors: 0 };
+  let lastAction = performance.now(), online = true;
 
   const message = () => ({ schema: REQUEST_SCHEMA, consumer: request.consumer, instance: { id: request.instance?.id ?? 'standard', kind: request.instance?.kind ?? 'card', session }, client: { version: CLIENT_VERSION }, api: [1], profile: request.profile ?? null, required: request.required ?? [], optional: request.optional ?? [], dataContracts: request.dataContracts ?? {} });
   const refuse = (code, detail = '') => ({ status: 'fallback', reasons: [{ code, detail }], profile: null, features: { granted: [], experimental: [], missing: [] }, rendering: {}, views: {}, budgets: {}, delivery: null, fallback: { required: true, reason: code, detail } });
@@ -69,7 +70,9 @@ export async function connectPme(host, request, options = {}) {
       const d = m.map.getDiagnostics?.(); if (!d) continue;
       for (const [to, v] of [['fps', d.frame?.fps], ['frameMs', d.frame?.frameMs], ['frameMsP95', d.frame?.frameMsP95], ['width', d.canvas?.[0]], ['height', d.canvas?.[1]], ['pixelRatio', d.pixelRatio], ['renderer', d.renderer], ['quality', d.layers?.clouds?.level]]) if (v !== null && v !== undefined) out[to] = v;
       out.view = m.map.view ?? undefined;
+      out.layers = [...new Set([...(out.layers ?? []), ...m.map.listLayers().filter((l) => l.visible).map((l) => l.type)])];
     }
+    if (maps.size) out.idleSeconds = Math.round((performance.now() - lastAction) / 1000);
     return JSON.parse(JSON.stringify({ ...out, ...measure() }));
   };
   const report = () => { clearTimeout(pending); pending = setTimeout(send, 150); };
@@ -77,11 +80,14 @@ export async function connectPme(host, request, options = {}) {
     if (closed || !answer?.session) return;
     try { await host.call('consumer/report', { session, report: { phase, visible: !document.hidden, codes: [...codes].map(([code, detail]) => ({ code, detail })), metrics: collect(), ...(tree ? { loaded: { profile: answer.profile?.id, revision: tree.revision, tree: tree.id, engine: tree.engine.PME_VERSION } } : {}) } }); } catch (e) { rejoin(e); }
   }
+  /** Verbindung zur Integration: { ok, code }. Laufende Karten bleiben stehen; ob die Anwendung wechselt, entscheidet sie selbst. */
+  const connection = (ok, code = null) => { if (ok === online) return; online = ok; emit('connection', { ok, code }); };
   /** Home Assistant kennt die Sitzung nicht mehr (Neustart): neu anmelden, laufende Karten bleiben stehen. */
   function rejoin() {
     if (closed || rejoining) return rejoining;
     return (rejoining = (async () => {
-      const next = await handshake(); rejoining = null; if (closed || !next.session) return;
+      const next = await handshake(); rejoining = null; if (closed) return; if (!next.session) { connection(false, next.fallback?.reason ?? 'pme.unavailable'); return; }
+      connection(true);
       const changed = tree && next.profile?.tree !== tree.id; answer = tree ? { ...next, delivery: next.delivery ?? answer.delivery } : next;
       if (changed) emit('update', next.profile); report();
     })());
@@ -90,12 +96,12 @@ export async function connectPme(host, request, options = {}) {
   const clear = (code) => { if (codes.delete(code)) report(); };
   const beat = async () => {
     if (closed || !answer?.session) return;
-    try { const r = await host.call('consumer/heartbeat', { session, visible: !document.hidden }); if (r.updateAvailable) emit('update', r.current); if (maps.size && !document.hidden) report(); } catch (e) { rejoin(e); }
+    try { const r = await host.call('consumer/heartbeat', { session, visible: !document.hidden }); connection(true); if (r.updateAvailable) emit('update', r.current); if (maps.size && !document.hidden) report(); } catch (e) { rejoin(e); }
   };
   const visibility = () => { beat(); };
 
   const api = {
-    get status() { return answer.status; }, get answer() { return answer; }, get profile() { return answer.profile; }, get reasons() { return answer.reasons; }, get fallback() { return answer.fallback; }, get session() { return session; }, get codes() { return [...codes.keys()]; }, get phase() { return phase; },
+    get status() { return answer.status; }, get answer() { return answer; }, get profile() { return answer.profile; }, get reasons() { return answer.reasons; }, get fallback() { return answer.fallback; }, get session() { return session; }, get codes() { return [...codes.keys()]; }, get phase() { return phase; }, get online() { return online; },
     has: (feature) => answer.features.granted.includes(feature),
     on(name, fn) { if (!listeners.has(name)) listeners.set(name, new Set()); listeners.get(name).add(fn); return () => listeners.get(name).delete(fn); },
     /** Zustand der Wetterdaten aus Sicht der Anwendung: weather.missing, weather.stale, weather.source_disabled oder null. */
@@ -127,6 +133,8 @@ export async function connectPme(host, request, options = {}) {
       try {
         if (!gl) { map = t.engine.createFallbackMap(common); simple = true; } else map = t.engine.createPremiumMap({ maplibre: t.maplibre, ...common, ...(dem ? { dem } : {}), scene: allowScene({ terrain: !!look.terrain, ...mapOptions.scene }, api.has) });
       } catch (e) { throw fail('core.init_failed', e?.message ?? ''); }
+      // Nur zählen: Fehlertexte können Adressen enthalten und bleiben im Browser.
+      if (gl) off.push(map.on('error', (e) => { metrics[e?.url || e?.status || /fetch|tile|AJAX|image/i.test(e?.message ?? '') ? 'tileErrors' : 'errors']++; }), map.on('camera', () => { lastAction = performance.now(); }), map.on('layers', () => { lastAction = performance.now(); report(); }));
       const guarded = guard(map, api.has, answer, (feature) => { mark('feature.missing', feature); emit('feature', feature); });
       if (gl) {
         off.push(map.on('context', (state) => { if (state === 'lost') { metrics.contextLosses++; mark('browser.context_lost'); } else { metrics.contextRestores++; clear('browser.context_lost'); } }) ?? (() => {}));

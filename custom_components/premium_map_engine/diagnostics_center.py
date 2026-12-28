@@ -178,6 +178,12 @@ def _consumers(rt: Any, installed: dict[str, Any]) -> list[dict[str, Any]]:
 
 # ---------- E Browser ----------
 
+PHASE_WORDS = {"handshake": "angemeldet", "loading": "lädt", "starting": "startet", "running": "läuft", "paused": "keine Karte geöffnet", "fallback": "Anwendung zeichnet selbst", "failed": "fehlgeschlagen", "closed": "geschlossen"}
+LAYER_WORDS = {
+    "radar-tiles": "Radar", "precipitation": "Niederschlag", "warnings": "Warnflächen", "lightning": "Blitze", "clouds": "Wolken", "points": "Messpunkte", "gauges": "Pegel", "motion": "Zugrichtung", "synoptic": "Synoptik",
+    "wind-arrows": "Windpfeile", "wind-flow": "Windströmung", "water-sections": "Gewässerabschnitte", "track": "Zugbahn",
+}
+
 
 def _sessions(rt: Any) -> list[dict[str, Any]]:
     out = []
@@ -211,7 +217,10 @@ def _session(rt: Any, s: dict[str, Any]) -> dict[str, Any]:
         checks.append({"id": "renderer", "title": "Eigener Renderer der Anwendung aktiv", "status": "warn", "code": why, "detail": codes.get(why, "")})
     title = rt.known.get(s["consumer"], {}).get("title", s["consumer"])
     unit = lambda key, suffix, digits=0: f"{m[key]:.{digits}f} {suffix}" if key in m else "nicht verfügbar"
-    return group("E", s["session"], f"{title} · {m.get('browser', 'Browser unbekannt')}", checks, consumer=s["consumer"], phase=s["phase"], state=s["state"], visible=s["visible"], measured={
+    return group("E", s["session"], f"{title} · {m.get('browser', 'Browser unbekannt')}", checks, consumer=s["consumer"], phase=s["phase"], state=s["state"], visible=s["visible"], version=s["version"], instance=s["instance"], measured={
+        "Anwendung": f"{title} {s['version']}", "Karteninstanz": s["instance"], "Profil": f"{s['assigned']['id']} r{s['assigned']['revision']}" if s["assigned"] else "nicht verfügbar", "Engine": (s["loaded"] or {}).get("engine") or "nicht geladen",
+        "Zustand": PHASE_WORDS.get(s["phase"], s["phase"]), "Kartenebenen": ", ".join(LAYER_WORDS.get(n, n) for n in m["layers"]) or "keine" if "layers" in m else "nicht verfügbar", "Funktionen": f"{len(s['features']['granted'])} freigegeben, {len(s['features']['missing'])} fehlen",
+        "Letzte Meldung": f"vor {s['ageSeconds']} s", "Letzte Änderung an der Karte": f"vor {m['idleSeconds'] + s['ageSeconds']} s" if "idleSeconds" in m else "nicht verfügbar", "Kartenfehler": str(m["errors"]) if "errors" in m else "nicht verfügbar", "Fehlende Kacheln": str(m["tileErrors"]) if "tileErrors" in m else "nicht verfügbar",
         "Bildrate": unit("fps", "Bilder/s"), "Bildzeit 95 %": unit("frameMsP95", "ms", 1), "GPU-Zeit": unit("gpuMs", "ms", 1), "Ladezeit": unit("loadMs", "ms"), "Bereit nach": unit("readyMs", "ms"),
         "Grafikspeicher (geschätzt)": unit("graphicsMemoryMB", "MB"), "Qualitätsstufe": m.get("quality", "nicht verfügbar"), "Ansicht": m.get("view", "nicht verfügbar"), "Größe": f"{m['width']} × {m['height']} bei {m.get('pixelRatio', 1)}" if "width" in m and "height" in m else "nicht verfügbar",
         "Temperatur": "nicht verfügbar", "Akku": "nicht verfügbar", "GPU-Auslastung": "nicht verfügbar",
@@ -246,7 +255,8 @@ async def build_export(rt: Any) -> dict[str, Any]:
     for g in data["groups"]:
         g = {**g, "checks": [dict(c) for c in g["checks"]]}
         if g["level"] == "E":
-            g.update(id=ident(g["id"]), consumer=consumer(g["consumer"]), title=f"{consumer(g['consumer'])} · {g['title'].rsplit(' · ', 1)[-1]}")
+            g.update(id=ident(g["id"]), consumer=consumer(g["consumer"]), instance=ident(g["instance"]), title=f"{consumer(g['consumer'])} · {g['title'].rsplit(' · ', 1)[-1]}")
+            g["measured"] = {**g["measured"], "Anwendung": f"{consumer(g['consumer'])} {g['version']}", "Karteninstanz": ident(g["instance"])}
         if g["level"] in "BDE":
             for c in g["checks"]:
                 if c["code"] or c["id"] in ("revision", "loaded"):

@@ -28,7 +28,7 @@ Ein Verbund ist die kleinste **gemeinsam geprüfte** Zusammenstellung. Weil die 
 
 Die Prüfsumme aller Module ergibt die Adresse `/premium_map_engine/t/<Baum>/<Pfad>`. Jeder Baum hat eigene ES-Module, eigenes MapLibre, eigenen Worker. Karten sitzen in einem Shadow DOM, ihre Stile wirken nicht nach außen. So laufen mehrere Fassungen auf einer Seite.
 
-Mitgeliefert: `0.9.2-dev` (eingefroren, Commit `9495a7e`, Zweig `frozen/v0.9.2-dev`) und `0.10.0-dev`.
+Mitgeliefert: `0.9.2-dev` (Zweig `frozen/v0.9.2-dev`), `0.10.0-dev` (Zweig `frozen/v0.10.0-dev`) und `0.10.1-dev`.
 
 ## Profilvertrag (`pme.profile.v1`)
 Felder: Kennung, Familie, Kanal (`stable`, `dev`, `experimental`), Verbund und Baum, Module mit Version und Prüfsumme, Funktionen, Darstellung, Ansichten, Budgets, verträgliche Anwendungsversionen, Datenverträge, Schnittstelle, Revision, Herkunft, Status, Prüfsumme.
@@ -43,7 +43,7 @@ Felder: Kennung, Familie, Kanal (`stable`, `dev`, `experimental`), Verbund und B
 | Transaktion | Kopie ändern, speichern, erst dann übernehmen. Schlägt das Speichern fehl, ändert sich nichts |
 | Sicherungen | die letzten 8 Stände vor Änderungen; Wiederherstellung ganz oder je Profil, spätere Revisionen bleiben |
 
-Neun Profile: GR, WSP und LAB, je STABLE (`0.9.2-dev`, REVIEW), DEV und EXPERIMENTAL (`0.10.0-dev`, DEV). „Gelände in 3D“ gilt als experimentell, weil Höhendaten getrennt abzulegen sind und Messwerte von echten Geräten fehlen.
+Neun Profile: GR, WSP und LAB, je STABLE (`0.9.2-dev`, REVIEW), DEV und EXPERIMENTAL (`0.10.1-dev`, DEV). „Gelände in 3D“ gilt als experimentell, weil Höhendaten getrennt abzulegen sind und Messwerte von echten Geräten fehlen.
 
 ## Consumer-Vertrag (`pme.handshake.v1`)
 Vorlage zum Kopieren: [`platform/examples/pme-guard.js`](../platform/examples/pme-guard.js). Client: `import('/premium_map_engine/client.js')`.
@@ -60,6 +60,7 @@ Vorlage zum Kopieren: [`platform/examples/pme-guard.js`](../platform/examples/pm
 - Profilwahl: Zuordnung der Instanz, dann der Anwendung, dann Wunsch der Anwendung, dann Vorgabe.
 - Sitzungen leben nur im Speicher. Nach 90 s ohne Lebenszeichen gilt ein sichtbares Fenster als verstummt, ein verborgenes nach 12 Minuten. Fenster erzeugen nie Konfiguration.
 - Offene Karten wechseln ihre Revision nicht im Betrieb; der Client meldet `update`, die Anwendung entscheidet.
+- Verschwindet die Integration, meldet der Client `connection { ok: false, code }` und später `{ ok: true }`. Karten bleiben stehen; ob die Anwendung wechselt, entscheidet sie (D-63).
 - `connectPme()` wirft nie. Nicht freigegebene Ebenen übergeht die Karte und meldet `feature.missing`.
 
 ## Diagnosevertrag

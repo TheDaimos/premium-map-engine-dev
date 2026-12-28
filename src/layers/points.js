@@ -7,6 +7,7 @@ export const POINT_KINDS = Object.freeze({
   black_ice: { color: '#d42a7a', label: 'Blitzeis' }, ice: { color: '#8e5bd9', label: 'Glätte' },
   freezing_rain: { color: '#c86bd0', label: 'Gefrierender Regen' }, snow: { color: '#e8f4ff', label: 'Schnee' }, frost: { color: '#9fd8ff', label: 'Frost' },
   fog: { color: '#aeb6bf', label: 'Nebel' }, dry: { color: '#7bc47f', label: 'Unauffällig' },
+  station: { color: '#e9cf96', label: 'Messstelle' }, rain: { color: '#4aa8ff', label: 'Niederschlag' }, thunderstorm: { color: '#f0c66c', label: 'Blitz' }, marker: { color: '#d9b46a', label: 'Markierung' },
 });
 
 export function preparePoints(fc) {

@@ -20,7 +20,7 @@ Zusätzlich nötig: `vendor/maplibre/maplibre-gl.css` und `src/pme.css`; im Shad
 Weitere Optionen: `pixelRatio` (begrenzt die Zeichenfläche, z. B. 2), `antialias: 'auto' | true | false` (Vorgabe `auto`: ab doppelter Pixeldichte aus), `interactive`, `lighting`, `dem`, `scene`.
 
 ## Methoden
-`setCamera` `getCamera` `getBounds` `fitBounds` `fitRadius` `recenter` `setViewMode(flat|tilt|perspective|atmosphere|horizon)` · `setReference` `setObservationRadius` `setRadii({observation, storm, danger, aura})` · `setLighting(auto|day|golden|dusk|night|storm|overcast, {altitudeDeg, azimuthDeg}?)` `getLight()` · `setScene({terrain, exaggeration, shading, water})` `getScene()` · `addLayer` `updateLayer` `setLayerVisible` `setLayerOpacity` `moveLayer` `removeLayer` `hasLayer` `listLayers` · `setTheme(id, base?)` · `applyView(id, {camera, overrides})` `getCapabilities()` `inspect(lngLat)` `sampleRadar(bounds, {id, width, height})` `snapshot({width, height})` · `getDiagnostics` `resetDiagnostics` `resize` `destroy`
+`setCamera` `getCamera` `getBounds` `fitBounds` `fitRadius` `recenter` `setViewMode(flat|tilt|perspective|atmosphere|horizon)` · `setReference` `setObservationRadius` `setRadii({observation, storm, danger, aura})` · `setLighting(auto|day|golden|dusk|night|storm|overcast, {altitudeDeg, azimuthDeg}?)` `getLight()` · `setScene({terrain, exaggeration, shading, water})` `getScene()` · `setBaseMap({country, state, district, labels})` `getBaseMap()` (Grenzen und Ortsnamen, übersteht Stilwechsel) · `addLayer` `updateLayer` `setLayerVisible` `setLayerOpacity` `moveLayer` `removeLayer` `hasLayer` `listLayers` · `setTheme(id, base?)` · `applyView(id, {camera, overrides})` `getCapabilities()` `inspect(lngLat)` `sampleRadar(bounds, {id, width, height})` `snapshot({width, height})` · `getDiagnostics` `resetDiagnostics` `resize` `destroy`
 
 `aura`: `{width: 15–60, intensity: 0–70}` oder `false`.
 
@@ -45,11 +45,11 @@ Weitere Optionen: `pixelRatio` (begrenzt die Zeichenfläche, z. B. 2), `antialia
 |---|---|---|
 | `precipitation` | `{west,south,east,north,width,height,values,unit:'mm/h'}`; `null` = keine Abdeckung; optional `noEcho` (vereinbarter Wert) oder `{tiles:[Raster,…]}` | `mode: soft\|precise\|smooth` (`smooth` = interpolierte Darstellung), `radius`, `scale` |
 | `radar-tiles` | Kacheln einer oder mehrerer Quellen, siehe [Radarkacheln](#radarkacheln) | `load` (Pflicht), `mode: soft\|precise` |
-| `warnings` | GeoJSON-Flächen: `level 1–4`, `phenomenon`, `onset`, `expires`, `headline`, `description`, `instruction` | `now`, `showExpired` (Historie), `patterns: selected\|always` |
+| `warnings` | GeoJSON-Flächen: `level 1–4`, `phenomenon`, `onset`, `expires`, `headline`, `description`, `instruction` | `now`, `showExpired` (Historie), `unrated` (Warnung ohne Stufenangabe grau zeichnen; Vorgabe aus), `patterns: selected\|always` |
 | `water-sections` | GeoJSON-Linien: `basis: official_warning\|official_section`, `status: confirmed\|forecast`, `water: river\|coast` | |
 | `gauges` | GeoJSON-Punkte: `level`, `unit`, `datum`, `trend`, `time`, `forecast`, `forecastAt`, `classification`, `sourceHealth` | `stale` |
 | `lightning` | GeoJSON-Punkte: `id`, `time` (ISO oder ms), `distance` (km), `danger` (von der Anwendung); neben `features` optional `activity`, siehe [Atmosphärische Blitze](#atmosphärische-blitze); optional `strikeType: ic\|cc\|cg` und Zuordnung, siehe [Blitzarten](#blitzarten) | `now`, `mode: cluster\|single\|combined\|atmosphere`, `grouped` (`false` = Einzelblitze, übersteht jeden Ansichtswechsel), `profile: classic\|early\|balanced\|late`, `radii`, `phase: live\|replay\|simulation`, `effects` (Hauptschalter), `atmosphere`, `atmosphereStrength`, `dynamicActivity`, `events`, `eventStrength`, `groundUnknown`, `groundLight` (Schein am Boden und auf Wasser), `damped` (nur gedämpftes Wolkenlicht), `effectLoop`, `pins` (angehobene Cluster in 3D) |
-| `points` | GeoJSON-Punkte: `condition` (`black_ice`, `ice`, `freezing_rain`, `snow`, `frost`, `fog`, `dry`), `semantics`, `text` (Messwerte unter dem Emblem, ab Zoom 6,8) | |
+| `points` | GeoJSON-Punkte: `condition` (`black_ice`, `ice`, `freezing_rain`, `snow`, `frost`, `fog`, `dry`, `station`, `rain`, `thunderstorm`, `marker`), `semantics`, `text` (Messwerte unter dem Emblem, ab Zoom 6,8) | |
 | `motion` | `[{from,bearingDeg,speedKmh,minutes,spreadDeg}]` | |
 | `wind-arrows` | GeoJSON-Punkte: `fromDeg`, `speedKmh` | |
 | `wind-flow` | `{west,south,east,north,width,height,u,v}` m/s | `count`, `color` |
