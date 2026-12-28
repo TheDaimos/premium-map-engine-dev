@@ -1,6 +1,6 @@
 """Weather Station Premium und PME zusammen in einem echten Home Assistant (Auftrag PME-01, Abschnitt 9).
 
-Aufruf: wsp.py <Checkout der Wetterstation> [--shots Ordner] [--keep] [--labor]   (--labor: nur Laboratory und Vergleich)
+Aufruf: wsp.py <Checkout der Wetterstation> [--shots Ordner] [--keep] [--labor]   (--labor: nur Laboratory und Vergleich; --gesten: nur Drehen mit zwei Fingern)
         --von <Ordner premium_map_engine einer älteren Fassung>: nur die Aktualisierung
 Echt: Home Assistant, beide Integrationen aus ihren Paketen, Browser, Karten. Nachgestellt: WeatherRouter (router_stub, erfundene
 Antworten) und, wo tiles.openfreemap.org nicht erreichbar ist, die Grundkarte (ersatzkarte). Kein Ersatz für die Prüfung auf Geräten.
@@ -8,6 +8,7 @@ Antworten) und, wo tiles.openfreemap.org nicht erreichbar ist, die Grundkarte (e
 import re, sys, urllib.parse
 from playwright.sync_api import sync_playwright
 import ersatzkarte, router_stub
+from finger import phantom
 from stand import *
 
 wsp = pathlib.Path(sys.argv[1]); shots = pathlib.Path(sys.argv[sys.argv.index("--shots") + 1]) if "--shots" in sys.argv else None
@@ -76,6 +77,10 @@ def laboratory(b):
     lab.get_by_role("button", name="Vergleich A/B").click(); page.wait_for_timeout(900); pick(lab, "Ort").select_option("kaltenkirchen"); lab.get_by_role("button", name="Vergleich starten").click(); ready(); page.wait_for_timeout(5000); check(page.evaluate(f"{L}.pair.length") == 2, f"Vergleich: beide Karten laufen {page.evaluate(L + '.code')}"); snap(page, "13-vergleich-simulation")
     page.evaluate(f"{L}.pair[0].map.jumpTo({{center:[9.5,53.6],zoom:7.7}})"); page.wait_for_timeout(700); same = page.evaluate(f"{L}.pair.map(e=>[e.map.getCenter().lng.toFixed(3),e.map.getCenter().lat.toFixed(3),e.map.getZoom().toFixed(2),e.map.getCanvas().clientWidth,e.map.getCanvas().clientHeight])"); check(same[0] == same[1], f"Vergleich: gleicher Ausschnitt, gleiche Größe {same[1]}")
     page.evaluate(f"{L}.pair[1].map.jumpTo({{zoom:8.4}})"); page.wait_for_timeout(300); check(page.evaluate(f"{L}.pair[0].map.getZoom().toFixed(1)") == "8.4", "Vergleich: Kopplung wirkt in beide Richtungen"); lab.get_by_label("Gekoppelt bewegen").uncheck(); page.evaluate(f"{L}.pair[0].map.jumpTo({{zoom:6}})"); page.wait_for_timeout(300); check(page.evaluate(f"{L}.pair[1].map.getZoom().toFixed(1)") == "8.4", "Vergleich: entkoppelt unabhängig")
+    for i, name in enumerate(("interne Karte der Wetterstation", "PME")):  # 3-Finger-Joe: beide Karten müssen danach mit einem Finger verschieben
+        m = f"document.querySelector('body') && {L}.pair[{i}].map"; cam = lambda: page.evaluate(f"()=>{{const m={L}.pair[{i}].map,c=m.getCenter();return [m.getBearing(),m.getZoom(),c.lng]}}"); page.evaluate(f"()=>{{{L}.pair[{i}].map.jumpTo({{zoom:8,bearing:0,pitch:0}})}}"); page.wait_for_timeout(300)
+        f = cam(); page.evaluate(phantom(m), {"moves": [[.5, .7, .8, .65]]}); page.wait_for_timeout(1500); g = cam(); check(g[0] == f[0] and abs(g[1] - f[1]) < .01 and abs(g[2] - f[2]) > .02, f"Nach dem Drei-Finger-Screenshot verschiebt ein Finger ({name}): Zoom {f[1]:.2f} → {g[1]:.2f}, Länge {g[2] - f[2]:+.2f}°")
+        f = cam(); page.evaluate(phantom(m), {"moves": [[.4, .6, .25, .6], [.6, .6, .75, .6]], "keep": True}); page.wait_for_timeout(1500); g = cam(); check(g[1] > f[1] + .4, f"Zwei Finger zoomen danach ({name}): {f[1]:.2f} → {g[1]:.2f}")
     lab.get_by_label("Gekoppelt bewegen").check(); lab.get_by_label("Echte Wetterdaten").check(); page.wait_for_timeout(1500); ready(); page.wait_for_timeout(8000); r = page.evaluate(f"()=>[{L}.status,{L}.facts?.stations?.length,{L}.facts?.warnings?.length,{L}.pair[1].card.map.hasLayer('radar'),!!{L}.pair[0].map.getLayer('wsp-radar')]"); check(r == ["running", 3, 1, True, True], f"Vergleich mit Daten der Wetterstation: {r}"); snap(page, "14-vergleich-router")
     check(page.evaluate("localStorage.getItem('wsp.dwd.map.style.v1')") is None and page.evaluate("localStorage.getItem('wsp.map.engine.v1')") is None, "Labor ändert keine Einstellung der Wetterstation"); lab.get_by_role("button", name="Übersicht").click(); page.wait_for_timeout(1500)
     left = page.evaluate("()=>find('pme-admin-panel').call('admin/overview').then(o=>o.diagnosis.groups.filter(g=>g.level==='E'&&g.state==='active'&&['verwaltung','labor-vergleich'].includes(g.instance)).length)"); check(left == 0, "Labor verlassen: alle Karten abgemeldet"); clean(page, "Labor"); page.context.close()
@@ -84,13 +89,36 @@ def laboratory(b):
     wide = page.evaluate("()=>{const p=find('pme-admin-panel');return [p.scrollWidth,p.clientWidth]}"); check(wide[0] <= wide[1], f"Handy: kein seitliches Verschieben {wide}"); clean(page, "Labor Handy"); page.context.close()
 
 
+def gestures(b):
+    """Echte Berührungen über den Browser: Drehen und Zoomen mit zwei Fingern in der Wetterstation, je Engine."""
+    import math
+    for engine in ("own", "pme"):
+        page = station(b, 412, 915, has_touch=True, is_mobile=True, device_scale_factor=2); page.evaluate("settings()")
+        if engine == "pme": switch(page, "pme"); page.evaluate("until(()=>/betriebsbereit/.test(lage()),30000)")
+        for place in ("Fachkarte", "Wetter-Meldungen"):
+            if place == "Fachkarte": page.evaluate("region()")
+            else: page.evaluate("close_()"); page.wait_for_timeout(700); page.evaluate("card().shadowRoot.querySelector('[data-dwd-messages]')?.click()"); page.evaluate("until(()=>card().shadowRoot.querySelector('[data-dwd-map-slot]')?.dataset.mapState==='ready',60000)"); page.wait_for_timeout(1500)
+            page.evaluate("async()=>{const u=performance.getEntriesByType('resource').map(r=>r.name).find(n=>/map-engine\\.js/.test(n));window.E=await import(u);window.raw=()=>{const e=E.engineMap(card());return e?.getCanvas?e:e?.map}}")
+            got = page.evaluate("()=>{const m=raw(),c=m?.getCanvas();if(!c)return null;c.scrollIntoView({block:'center'});const r=c.getBoundingClientRect();return {box:[r.left,r.top,r.width,r.height],touch:getComputedStyle(c).touchAction,rot:m.touchZoomRotate.isEnabled(),sperre:m.touchZoomRotate._rotationDisabled??null,bearing:m.getBearing(),zoom:m.getZoom()}}")
+            check(bool(got) and got["touch"] == "none", f"{place} ({engine}): Karte gehört die Berührung")
+            if not got: continue
+            page.wait_for_timeout(300); x, y, w, h = got["box"]; cx, cy = x + w / 2, y + h / 2; cdp = page.context.new_cdp_session(page)
+            pts = lambda a, r=70: [{"x": cx + r * math.cos(a), "y": cy + r * math.sin(a), "id": 0}, {"x": cx - r * math.cos(a), "y": cy - r * math.sin(a), "id": 1}]
+            cdp.send("Input.dispatchTouchEvent", {"type": "touchStart", "touchPoints": pts(0)})
+            for k in range(1, 25): cdp.send("Input.dispatchTouchEvent", {"type": "touchMove", "touchPoints": pts(k * math.pi / 72)}); page.wait_for_timeout(16)
+            cdp.send("Input.dispatchTouchEvent", {"type": "touchEnd", "touchPoints": []}); page.wait_for_timeout(900)
+            turned = page.evaluate("raw().getBearing()"); check(abs(turned) > 20 if engine == "pme" else turned == 0, f"{place}, {'PME dreht mit zwei Fingern' if engine == 'pme' else 'interne Karte bleibt nach Norden'}: {turned:.0f}°")
+        page.context.close()
+
+
 try:
     if "--von" in sys.argv: stand.copy(sys.argv[sys.argv.index("--von") + 1], PME)
-    if "--labor" in sys.argv: stand.unpack(next((ROOT / "dist").glob(f"{PME}-*.zip")))
+    if "--labor" in sys.argv or "--gesten" in sys.argv: stand.unpack(next((ROOT / "dist").glob(f"{PME}-*.zip")))
     stand.start(); stand.onboard(); stand.add("weather_station_premium", {"show_sidebar_panel": True})
     with sync_playwright() as p:
         b = p.chromium.launch(args=ARGS)
         if "--von" in sys.argv: board(b); upgrade(b); print(len(stand.failures), "Fehler"); sys.exit(bool(stand.failures))
+        if "--gesten" in sys.argv: stand.add(PME); board(b); gestures(b); print(len(stand.failures), "Fehler"); sys.exit(bool(stand.failures))
         if "--labor" in sys.argv: stand.add(PME); laboratory(b); print(len(stand.failures), "Fehler"); sys.exit(bool(stand.failures))
         # Die Karte steht in einem gewöhnlichen Dashboard, wie auf einem echten System; der eigene Seitenleisteneintrag wird einmal mitgeprüft.
         board(b)

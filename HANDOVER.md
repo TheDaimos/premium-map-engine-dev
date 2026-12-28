@@ -16,7 +16,7 @@ uv pip install -r tests/ha/requirements.txt   # Python 3.14, eigene Umgebung
 (cd tests/ha && python -m pytest .)
 python tests/ha/live.py --shots shots/ha      # echtes Home Assistant mit Browser; --record erneuert die Vorschau im Labor
 (cd tests/ha && python gesten.py --shots ../../shots/gesten)   # Gestenmessung, Export2Git; GitHub und Finger nachgestellt
-python tests/ha/wsp.py <Wetterstation> --shots shots/wsp   # beide Projekte zusammen; --labor nur Laboratory, --von <alte Fassung> nur Aktualisierung
+python tests/ha/wsp.py <Wetterstation> --shots shots/wsp   # beide Projekte zusammen; --labor nur Laboratory, --gesten nur Drehen, --von <alte Fassung> nur Aktualisierung
 python3 scripts/site_platform.py              # pme/ für den Prüfstand im Labor
 ```
 
@@ -35,6 +35,8 @@ python3 scripts/site_platform.py              # pme/ für den Prüfstand im Labo
 | 28.12.2026 17:11 | Erste echte Messung im Archiv: Phantomfinger bestätigt; 0.11.4-dev mit Schutz im Client (D-70) |
 | 28.12.2026 17:58 | Christian: 0.11.3 kaum besser. Zweite Messung zeigt den Screenshot selbst; 0.11.4-dev wertet den Abbruch für alle Finger |
 | 28.12.2026 18:40 | Christian: 0.11.4 funktioniert, keine Störungen. Nachher-Messung bestätigt es: 10 Einfinger-Berührungen nach zwei Screenshots, keine dreht oder zoomt |
+| 28.12.2026 18:43 | Christian: derselbe Schutz für GewitterRadar, Wetterstation und alle künftigen Anwendungen. Wetterstation 3.9.1 DEV (`3a45e60`) mit Kopie von `touch-guard.js`, Regel in `docs/PLATTFORM.md` |
+| 28.12.2026 18:49 | Christian: PME in GewitterRadar einbauen, Kartenengine, Kartenstil und Himmel in den Einstellungen wählbar |
 | 27.12.2026, nachts | Integration, Verwaltung, Labor, Prüfungen, Dokumente fertig; Status REVIEW |
 
 **Labor zuerst (Christian, 27.12.2026: Die Bereitstellung dauert zu lange):** Nach Unit-Tests und der betroffenen Prüfreihe sofort pushen, damit das Labor in wenigen Minuten steht. Die vollständigen Prüfreihen laufen danach in der CI; Befunde werden nachgebessert.

@@ -106,6 +106,15 @@ Befehle: `admin/export2git/{configure,remove_key,check,send,retry,discard}`. Der
 ## Schutz vor Phantomfingern
 `touch-guard.js` läuft an jeder Karte, die der Client einsetzt. Er vergleicht Finger mit ihren Zeigern und nimmt nachgewiesene Phantome aus `event.touches`, bevor MapLibre sie liest. Voraussetzung ist `touch-action: none` am Kartenfeld; sonst greift er nicht ein. `rawTouches(event)` liefert weiter die ursprüngliche Liste. Abschalten: `mount(target, { touchGuard: false })`.
 
+**Regel für jede Anwendung (Christian, 28.12.2026):**
+
+- Wer seine Karte mit `connectPme().mount()` einsetzt, hat den Schutz ohne eigenes Zutun, bei jeder Engine-Fassung.
+- Wer die Engine oder MapLibre selbst startet, ruft nach dem Anlegen der Karte `guardTouches(map)` auf und beim Abbau `.stop()`.
+- Eine eigene Karte, die ohne PME läuft, nimmt eine unveränderte Kopie von `touch-guard.js` mit. Vorbild: Weather Station Premium ab 3.9.1 DEV. Änderungen entstehen nur hier und werden dann übernommen.
+- Leaflet arbeitet anders und braucht eine eigene Lösung.
+
+Zuletzt geprüft mit `tests/ha/wsp.py --labor`: Nach dem nachgestellten Screenshot verschiebt ein Finger auf der internen Karte und auf der PME-Karte. Ohne Schutz (3.9.0) zoomt die interne Karte.
+
 ## Speicher
 | Ort | Inhalt | Im Backup |
 |---|---|---|
