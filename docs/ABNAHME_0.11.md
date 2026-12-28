@@ -6,7 +6,7 @@ Auftrag vom 28.12.2026, 12:26. Status **REVIEW**, nichts ist abgenommen. **3-Fin
 |---|---|
 | Ausgangsstand | 0.10.2-dev, Commit `cf081cf`, gesichert als `frozen/v0.10.2-dev` |
 | Zielstand | Integration 0.11.0-dev, **Engine unverändert 0.10.1-dev**, Zweig `PME-0.11.xx` |
-| Geänderte Repositories | `premium-map-engine-dev`, `Project-Log-And-Export` (Commit `22ef6d2`), `home-assistant-dev-toolkit` |
+| Geänderte Repositories | `premium-map-engine-dev`, `Project-Log-And-Export` (Commit `22ef6d2`), `home-assistant-dev-toolkit` (Commit `99c6d9d`) |
 | Nur gelesen | WeatherRouter, DRA V2, GewitterRadar |
 
 A = automatisch, H = in echtem Home Assistant 2026.10.4 mit Browser, N = GitHub oder Finger **nachgestellt**, V = von Christian zu prüfen.
