@@ -38,6 +38,9 @@ PME **0.10.2-dev** (Engine 0.10.1-dev) und Weather Station Premium **3.9.0 DEV**
 ## Aktualisierung von 0.10.0
 Geprüft (H): Nichts schaltet von selbst um. Die Wetterstation zeichnet mit Engine 0.10.0 und nach dem Aktivieren von Revision 2 mit 0.10.1.
 
+## Auslieferung
+Geprüft mit dem echten DRA V2 0.1.136 in einem Testsystem (`tests/ha/dra.py`): Weather Station Premium vom Zweig `WSP-3.9.xx`, 390 Dateien, alle identisch mit dem Commit, danach eingerichtet. DRA empfiehlt für dieses Repository von sich aus `main`, einen älteren Stand: Der Zweig muss von Hand gewählt werden.
+
 ## Grenzen
 - Kein Nachweis mit echten Wetterdaten, echtem WeatherRouter, echten Geräten, Safari.
 - Bildrate und Startzeit stammen aus Software-Grafik und sagen nichts über echte Geräte.

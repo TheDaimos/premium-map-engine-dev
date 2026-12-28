@@ -5,7 +5,7 @@ Dauer: etwa 20 Minuten. Reihenfolge einhalten. Jeder Schritt lässt sich zurück
 ## 1 · Einspielen über DRA
 1. Backup von VM109.
 2. **Premium Map Engine**, Zweig `PME-0.10.xx`: Vorschau zeigt **0.10.2-dev** → installieren.
-3. **Weather Station Premium**: Quelle auf Zweig **`WSP-3.9.xx`** stellen (bisher `WSP-3.8.xx` oder `develop/v3.8`). Vorschau zeigt **3.9.0** → installieren.
+3. **Weather Station Premium**: Quelle von Hand auf Zweig **`WSP-3.9.xx`** stellen (bisher `WSP-3.8.xx` oder `develop/v3.8`). Nicht „main“ nehmen, auch wenn DRA es vorschlägt: Dort liegt ein älterer Stand. Vorschau zeigt **3.9.0** → installieren.
 4. Home Assistant neu starten, danach im Browser und in der App neu laden.
 
 Beide sind voneinander unabhängig. Die Reihenfolge PME zuerst erspart nur einen zweiten Neustart.
