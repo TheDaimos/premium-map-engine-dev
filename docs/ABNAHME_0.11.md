@@ -1,6 +1,6 @@
 # Entwicklungsbericht 0.11.4-dev · Export2Git, Diagnosearchitektur, 3-Finger-Joe
 
-Auftrag vom 28.12.2026, 12:26. Status **REVIEW**, nichts ist abgenommen. 0.11.0 bis 0.11.2 waren der Zwischenstand zum Messen. **0.11.4-dev behebt 3-Finger-Joe** auf Grundlage der Messung von Christians Gerät; die Bestätigung dort steht aus.
+Auftrag vom 28.12.2026, 12:26. Status **REVIEW**, nichts ist abgenommen. 0.11.0 bis 0.11.2 waren der Zwischenstand zum Messen. **0.11.4-dev behebt 3-Finger-Joe**, bestätigt von Christian auf seinem Gerät am 28.12.2026, 18:40: „Das hat funktioniert, keine Störungen!“ Eine formelle Abnahme ist das nicht.
 
 | | |
 |---|---|
@@ -20,11 +20,11 @@ A = automatisch, H = in echtem Home Assistant 2026.10.4 mit Browser, N = GitHub 
 | EXP-05 Einzel, Auswahl, gesamt | REVIEW | JSON, Text, Git | A, H | V |
 | EXP-06 Anwendungen, Instanzen | REVIEW | je Fenster getrennt, letzter Stand nach dem Schließen | A, H | V |
 | EXP-07 Gestendiagnose | REVIEW | `gestures.js`, `gesture-panel.js` | A, H, N | V |
-| EXP-08 3-Finger-Joe | REVIEW | `touch-guard.js` | Messung vom Gerät, danach H, N | **V: Nachher-Messung** |
+| EXP-08 3-Finger-Joe | REVIEW | `touch-guard.js` | drei Messungen vom Gerät, H, N | ausdrückliche Abnahme |
 | EXP-09 Datenschutz | REVIEW | Schranke vor dem Senden, feste Wortlisten | A, H, N | |
 | EXP-10 Ressourcen | REVIEW | 25-mal gestartet und beendet: kein Horcher übrig | H | Speicher auf echten Geräten |
 | EXP-11 Prüfungen | REVIEW | siehe unten | | |
-| EXP-12 Android-Realabnahme | **OPEN** | [Anleitung](ANLEITUNG_3-FINGER-JOE.md) | – | V |
+| EXP-12 Android-Realabnahme | IN_PROGRESS | [Anleitung](ANLEITUNG_3-FINGER-JOE.md) | Verschieben, Zoomen, Drehen, Neigen nach zwei Screenshots | Doppeltipp, App-Wechsel, weitere Ansichten, iPad, Desktop |
 | EXP-13 Dokumente | REVIEW | dieses Repository, Exportstandard, DEV-Toolkit | | Realgeräte-Ergebnisse folgen |
 
 ## 3-Finger-Joe
@@ -49,6 +49,18 @@ A = automatisch, H = in echtem Home Assistant 2026.10.4 mit Browser, N = GitHub 
 | 11 Berührungen mit einem Finger nach dem Screenshot | alle zoomen, 8 drehen, bis 262° | keine dreht, keine zoomt, alle verschieben |
 | Berührungen mit zwei Fingern | verfälscht | zoomen und drehen |
 
+**Dritte Messung, Nachher** (0.11.4-dev, 18:39, 43 Sekunden, zwei Screenshots, nichts verworfen):
+
+| Nach dem Screenshot, auf dem Gerät | 0.11.3 (17:57) | 0.11.4 (18:39) |
+|---|---|---|
+| Berührungen mit einem Finger | 11 | 10 |
+| davon ungewollt gezoomt | 11 | 0 |
+| davon ungewollt gedreht | 8 | 0 |
+| davon verschoben | keine sauber | alle 10 |
+| Berührungen mit zwei Fingern | verfälscht | 8, Zoomen, Drehen und Neigen kamen zustande |
+
+Der Browser meldet die Phantome weiterhin (bis zu drei Finger, wo einer aufliegt); die Karte zählt sie nicht mehr. **Auf dem Gerät noch nicht gemessen:** Doppeltipp, Wechsel in eine andere App, andere Karten als das Laboratory, iPad, Desktop.
+
 Im Testsystem mit demselben Muster geprüft: Verschieben, Zoomen, Drehen, Neigen, Doppeltipp; dazu eine zweite Art der Störung und echte Browser-Ereignisse.
 
 Eine Anwendung kann den Schutz mit `mount(target, { touchGuard: false })` abschalten. Die interne Karte der Wetterstation und GewitterRadar benutzen ihn nicht.
@@ -66,7 +78,7 @@ Eine Anwendung kann den Schutz mit `mount(target, { touchGuard: false })` abscha
 | Bildprüfungen der unveränderten Engine | CI-Lauf 52312630509 (`7829851`): alle Prüfreihen bestanden. In früheren Läufen scheiterten einzelne Punkte an zu kurzen Wartefristen auf langsamen Rechnern (SKY9-04, CEL-09); die Fristen sind verlängert |
 | künstliche Exporte der PME gegen den Prüfer des Archivs | angenommen |
 
-**Nicht geprüft:** der Schutz auf echtem Android, Safari, VM109, Verhalten auf schwachen Geräten.
+**Nicht geprüft:** Safari, VM109, Verhalten auf schwachen Geräten.
 
 ## Sicherheit
 - Der Schlüssel liegt im Konfigurationseintrag von Home Assistant, wie bei anderen Integrationen unverschlüsselt in `.storage` und damit auch im Backup. Er steht in keiner Antwort an den Browser, in keinem Export und nicht im Protokoll (geprüft).

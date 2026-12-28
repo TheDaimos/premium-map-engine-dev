@@ -34,19 +34,20 @@ python3 scripts/site_platform.py              # pme/ für den Prüfstand im Labo
 | 28.12.2026 16:33 | Christian findet kein Feld für den GitHub-Schlüssel: 0.11.2-dev, Eintrag in der Verwaltung, Zahnrad repariert |
 | 28.12.2026 17:11 | Erste echte Messung im Archiv: Phantomfinger bestätigt; 0.11.4-dev mit Schutz im Client (D-70) |
 | 28.12.2026 17:58 | Christian: 0.11.3 kaum besser. Zweite Messung zeigt den Screenshot selbst; 0.11.4-dev wertet den Abbruch für alle Finger |
+| 28.12.2026 18:40 | Christian: 0.11.4 funktioniert, keine Störungen. Nachher-Messung bestätigt es: 10 Einfinger-Berührungen nach zwei Screenshots, keine dreht oder zoomt |
 | 27.12.2026, nachts | Integration, Verwaltung, Labor, Prüfungen, Dokumente fertig; Status REVIEW |
 
 **Labor zuerst (Christian, 27.12.2026: Die Bereitstellung dauert zu lange):** Nach Unit-Tests und der betroffenen Prüfreihe sofort pushen, damit das Labor in wenigen Minuten steht. Die vollständigen Prüfreihen laufen danach in der CI; Befunde werden nachgebessert.
 
 ## Nächste Schritte
 1. **Christian:** [Sichtprüfung PME-01](docs/ABNAHMEANLEITUNG_VM109.md) mit 0.10.2-dev und Weather Station Premium 3.9.0.
-2. **Christian:** 0.11.4-dev nach [Anleitung](docs/ANLEITUNG_3-FINGER-JOE.md) prüfen, Nachher-Messung nach Git übertragen.
-3. Nachher-Messung auswerten: `n` ist, was der Browser meldet, `f`, was die Karte zählt. Ergebnis im DEV-Toolkit nachtragen. Danach entscheidet Christian, ob die interne Karte der Wetterstation und GewitterRadar den Schutz bekommen.
+2. **Christian:** ausdrückliche Abnahme der Behebung von 3-Finger-Joe, wenn gewünscht; restliche Punkte von EXP-12.
+3. **Christian entscheidet:** Bekommen die interne Karte der Wetterstation und GewitterRadar denselben Schutz? Beide brauchen dafür einen Auftrag; GewitterRadar benutzt Leaflet und hat eine eigene Lösung.
 4. Danach mit eigenem Auftrag: Warnungscenter der Wetterstation, Pilot GewitterRadar nach [Konzept](docs/KONZEPT_GEWITTERRADAR.md).
 5. **Christian:** Schreibschutz für `frozen/*` in GitHub (Settings → Rules); Zweig `probe/pme-01` löschen, er diente nur einer Prüfung; Abnahme von 0.9.2-dev und der STABLE-Profile.
 
 ## Offen für Christian
-Sichtprüfung PME-01 auf VM109; Bestätigung 3-Finger-Joe; Abnahme von 0.9.2-dev; Geräteprüfung mit Messwerten.
+Sichtprüfung PME-01 auf VM109; Abnahme von 0.9.2-dev; Geräteprüfung mit Messwerten.
 
 ## Zu wissen
 - In `page.evaluate` nie die Karte zurückgeben, auch nicht über `stop()` oder `jumpTo()`: Playwright zerlegt sie und braucht dabei mehrere Gigabyte.

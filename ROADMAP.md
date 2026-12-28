@@ -35,11 +35,11 @@
 | EXP-05 | Einzel-, Auswahl-, Gesamtexport | REVIEW | Sichtprüfung |
 | EXP-06 | Anwendungs- und Instanzdiagnose | REVIEW | Sichtprüfung |
 | EXP-07 | Karten- und Gestendiagnose | REVIEW | echtes Gerät |
-| EXP-08 | 3-Finger-Joe: Ursache und Behebung | REVIEW | [Nachher-Messung auf dem Android-Gerät](docs/ANLEITUNG_3-FINGER-JOE.md) |
+| EXP-08 | 3-Finger-Joe: Ursache und Behebung | REVIEW | auf dem Android-Gerät bestätigt; ausdrückliche Abnahme |
 | EXP-09 | Datenschutz und Sicherheit | REVIEW | – |
 | EXP-10 | Ressourcen und Lebenszyklus | REVIEW | Speicher auf echten Geräten |
 | EXP-11 | Automatisierte Prüfungen | REVIEW | – |
-| EXP-12 | Android-Realabnahme | OPEN | Christian |
+| EXP-12 | Android-Realabnahme | IN_PROGRESS | Doppeltipp, App-Wechsel, weitere Ansichten, iPad, Desktop |
 | EXP-13 | Dokumente und DEV-Toolkit | REVIEW | Realgeräte-Ergebnisse |
 | PME-025 | Pilot GewitterRadar | TODO | eigener Auftrag, [Konzept](docs/KONZEPT_GEWITTERRADAR.md) |
 | PME-026 | Pilot Weather Station Premium | TODO | nach PME-025, [Konzept](docs/KONZEPT_WEATHERSTATION.md) |
