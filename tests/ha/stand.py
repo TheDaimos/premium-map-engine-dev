@@ -52,11 +52,11 @@ class Stand:
         page = c.new_page(); page.errors = []; page.log = []
         page.on("pageerror", lambda e: page.errors.append(str(e)[:300])); page.on("console", lambda m: m.type in ("error", "warning") and page.log.append(f"{m.type}: {m.text[:200]}")); page.goto(self.base + path); return page
     def confirm_port(self, page):
-        """Home Assistant fragt nach dem geänderten Port, nicht wir."""
-        ask = page.get_by_role("button", name="Bestätigen")
+        """Home Assistant nimmt einen geänderten Port nach fünf Minuten zurück und startet neu, wenn ihn niemand bestätigt."""
         if self.asked: return
-        try: ask.wait_for(timeout=25000); ask.click(); self.asked = True
-        except Exception: pass
+        got = page.evaluate("""async()=>{for(let i=0;i<120;i++){const h=document.querySelector('home-assistant')?.hass;if(h?.connection?.connected)try{await h.callWS({type:'http/config/promote'});return 'bestätigt'}catch(e){return e.code}await new Promise(r=>setTimeout(r,500))}return 'keine Verbindung'}"""); self.asked = True
+        if got != "bestätigt": print("     Port:", got)
+        page.reload(); page.wait_for_timeout(1500)  # ein schon offenes Rückfragefenster verschwindet
     def end(self, keep=False):
         if self.process and self.process.poll() is None: self.stop()
         print(self.config) if keep else shutil.rmtree(self.config, ignore_errors=True)
