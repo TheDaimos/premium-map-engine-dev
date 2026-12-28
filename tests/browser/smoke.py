@@ -107,7 +107,7 @@ with sync_playwright() as p:
     page.get_by_role("button", name="Öffnen", exact=True).click()
     page.get_by_role("button", name="Messung beenden").click()
     with page.expect_download() as saved:
-        page.get_by_role("button", name="Bericht speichern").click()
+        page.locator("section.box").get_by_role("button", name="Bericht speichern").click()
     check("pme.gestures.v1" in pathlib.Path(saved.value.path()).read_text(), "Gestenbericht lässt sich speichern")
     page.locator("section.box").get_by_role("button", name="Schließen").click()
     page.evaluate("pmeLab.map.destroy()")
