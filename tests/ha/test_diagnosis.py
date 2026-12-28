@@ -301,6 +301,16 @@ async def test_secret_never_leaves(hass, ask, github, key, caplog, hass_storage)
     guard({"token": None, "version": "1.0.5.9"}, GOOD)
 
 
+async def test_key_from_administration(hass, entry, ask, github):
+    """Eintragen in der Verwaltung: nur geprüft gespeichert, ein guter Schlüssel überlebt einen falschen Versuch."""
+    assert await ask("admin/export2git/configure", token="falscher_schluessel_00000000") == "export.auth_failed" and "export_token" not in entry.data
+    done = await ask("admin/export2git/configure", token=f" {GOOD} ")
+    assert done["configured"] and GOOD not in json.dumps(done) and entry.data["export_token"] == GOOD
+    assert await ask("admin/export2git/configure", token=READONLY) == "export.forbidden" and entry.data["export_token"] == GOOD
+    assert (await ask("admin/export2git/send"))["commit"]
+    assert not (await ask("admin/export2git/remove_key"))["configured"] and "export_token" not in entry.data
+
+
 async def test_too_large(ask, github, key, monkeypatch):
     from custom_components.premium_map_engine import export2git
 

@@ -23,7 +23,7 @@ button:focus-visible{outline:2px solid #d9b76a;outline-offset:2px}button.main{ba
 /**
  * host: Element der Karte (position: relative). options: { lang, versions, device, simulated, handOver?(report) → {id}, archive?(id) → {path, commit}, explain?(code) → Text, onClose? }
  */
-export function openGesturePanel(host, map, { lang = 'de', handOver = null, archive = null, explain = (c) => c, onClose = () => {}, top = 8, ...probeOptions } = {}) {
+export function openGesturePanel(host, map, { lang = 'de', handOver = null, archive = null, gitHint = '', explain = (c) => c, onClose = () => {}, top = 8, ...probeOptions } = {}) {
   const de = String(lang).toLowerCase().startsWith('de'), t = TEXT[de ? 'de' : 'en'], el = (tag, props = {}, ...kids) => { const n = Object.assign(document.createElement(tag), props); n.append(...kids.flat().filter(Boolean)); return n; };
   const frame = el('div'), root = frame.attachShadow({ mode: 'open' }), box = el('section', { className: 'box', ariaLabel: t.title }); frame.style.cssText = 'position:absolute;inset:0;pointer-events:none;z-index:30'; frame.style.setProperty('--top', `${top}px`); root.append(el('style', { textContent: CSS }), box);
   let small = false, message = '', kept = true, clock = 0, ended = false, asked = false, stored = null, busy = false;
@@ -52,6 +52,7 @@ export function openGesturePanel(host, map, { lang = 'de', handOver = null, arch
       run ? [el('p', { textContent: `${t.mark}:` }), el('div', { className: 'row phases' }, PHASES.map(([id, name]) => button(de ? name : PHASE_EN[id], () => probe.mark(id), '', { ariaPressed: String(s.phases.at(-1)?.[1] === id) }))), el('div', { className: 'row' }, button(t.try, () => probe.recover())), el('p', { textContent: t.tryHint })] : null,
       el('div', { className: 'row' }, run ? button(t.stop, () => { probe.stop(); paint(); }, 'main') : s ? null : button(t.start, begin, 'main'), s ? button(t.reset, () => { stored = null; asked = false; message = ''; if (!run) begin(); else probe.reset(); }) : null),
       s && !run ? el('div', { className: 'row' }, button(t.save, save, handOver ? '' : 'main', { disabled: busy }), sharable() ? button(t.share, share, '', { disabled: busy }) : null, handOver ? button(t.hand, () => guard(async () => { await hand(); return t.handed; }), '', { disabled: busy || !!stored }) : null, archive ? button(t.git, () => guard(async () => { const r = await archive((await hand()).id); return `${t.sent} ${r.path.split('/').at(-1)} (${r.commit.slice(0, 7)})`; }), 'main', { disabled: busy }) : null) : null,
+      s && !run && !archive && gitHint ? el('p', { textContent: gitHint }) : null,
       message ? el('p', { role: 'status', textContent: message }) : null].flat().filter(Boolean));
     if (at) root.querySelector(`[data-k="${at}"]`)?.focus();
   }

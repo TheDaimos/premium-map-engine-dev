@@ -93,7 +93,7 @@ const off = pme.diagnostics.register({ id: 'nebel.renderer', category: 'weather'
 | Name belegt, anderer Inhalt | `export.conflict`, nichts wird überschrieben |
 | verdächtiger Inhalt | `export.secret_found`, Abbruch |
 
-Befehle: `admin/export2git/{check,send,retry,discard}`. Der Schlüssel steht im Konfigurationseintrag und verlässt den Server nur in der Kopfzeile an GitHub.
+Befehle: `admin/export2git/{configure,remove_key,check,send,retry,discard}`. Der Schlüssel steht im Konfigurationseintrag und verlässt den Server nur in der Kopfzeile an GitHub.
 
 ## Gestenmessung (`pme.gestures.v1`)
 `pme.measureGestures()` öffnet das Feld über der Karte. In der Verwaltung lässt sich die Messung für die nächste Karte einer Anwendung 30 Minuten lang freigeben (`admin/measurement/arm`); der Handshake nennt das in `measure`.

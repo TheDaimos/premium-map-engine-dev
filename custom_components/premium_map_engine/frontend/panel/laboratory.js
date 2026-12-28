@@ -97,7 +97,7 @@ export class Laboratory {
   async measure() {
     const { panel, link } = this, git = panel.state.data?.export2git, ready = git?.configured && !git.pending;
     this.stage.scrollIntoView({ block: 'center' });
-    await link?.measureGestures({ lang: panel.lang, simulated: true, explain: (code) => { const c = panel.state.data?.codes?.[code]; return c ? panel.i18n.code(c).title : code; }, archive: ready ? (measurement) => panel.call('admin/export2git/send', { measurement }) : null });
+    await link?.measureGestures({ lang: panel.lang, simulated: true, explain: (code) => { const c = panel.state.data?.codes?.[code]; return c ? panel.i18n.code(c).title : code; }, gitHint: git?.pending ? this.t('Ein früherer Export wartet noch: Diagnose → Export2Git.') : this.t('Für „Nach Git übertragen“ erst unter Diagnose → Export2Git den GitHub-Schlüssel eintragen.'), archive: ready ? (measurement) => panel.call('admin/export2git/send', { measurement }) : null });
   }
 
   // ---------- Vergleich A/B ----------

@@ -1,4 +1,4 @@
-# Entwicklungsstand · 0.11.1-dev (Engine 0.10.1-dev) · 28.12.2026
+# Entwicklungsstand · 0.11.2-dev (Engine 0.10.1-dev) · 28.12.2026
 
 **Neu: Export2Git, Diagnosearchitektur, Gestenmessung.** Bericht: [docs/ABNAHME_0.11.md](docs/ABNAHME_0.11.md) · Realtest: [docs/ANLEITUNG_3-FINGER-JOE.md](docs/ANLEITUNG_3-FINGER-JOE.md) · Rückfall `frozen/v0.10.2-dev`, Commit `cf081cf`.
 

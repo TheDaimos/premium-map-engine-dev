@@ -4,13 +4,13 @@ Dauer: etwa 15 Minuten, auf dem Android-Gerät, auf dem der Fehler auftritt. Zie
 
 ## 1 · Installieren
 1. Backup von VM109.
-2. DRA: **Premium Map Engine**, Zweig `PME-0.11.xx`, Vorschau zeigt **0.11.1-dev** oder neuer → installieren, Home Assistant neu starten, App neu laden.
+2. DRA: **Premium Map Engine**, Zweig `PME-0.11.xx`, Vorschau zeigt **0.11.2-dev** oder neuer → installieren, Home Assistant neu starten, App neu laden.
 
 Wer erst PME-01 mit 0.10.2 prüfen will: Zweig `PME-0.10.xx` bleibt dafür unverändert. 0.11.0 enthält alles aus 0.10.2, die Engine ist dieselbe.
 
 ## 2 · Export2Git einrichten (einmal)
 1. GitHub → Settings → Developer settings → **Fine-grained tokens** → neuer Schlüssel: nur Repository `TheDaimos/Project-Log-And-Export`, Berechtigung **Contents: Read and write**.
-2. Home Assistant → Einstellungen → Geräte & Dienste → Premium Map Engine → **Konfigurieren** → **Export2Git** → Schlüssel eintragen. Gespeichert wird nur, wenn das Repository erreichbar, privat und beschreibbar ist.
+2. Premium Map Engine → **Diagnose** → **GitHub-Schlüssel eintragen** → **Prüfen und speichern**. Ein Schlüssel, mit dem DRA oder WeatherRouter schon dorthin exportieren, passt auch. Gespeichert wird nur, wenn das Repository erreichbar, privat und beschreibbar ist.
 
 Ohne diesen Schritt geht es auch: „Bericht speichern“ legt die Messung in den Ordner **Downloads** des Handys, Name `pme-gesten-<Datum>-<Uhrzeit>.json`. Zu finden in „Dateien“ → Downloads. „Teilen“ (nur in Browsern wie Chrome) gibt sie direkt an eine andere App.
 
@@ -43,4 +43,4 @@ Bitte dazu schreiben: Handy-Modell, ob in der App oder in Chrome, und ob Schritt
 | keine Widersprüche, Fehler trotzdem da | andere Ursache; die Aufzeichnung zeigt, welche Geste die Karte begonnen hat |
 
 ## Zurück
-DRA: Zweig `PME-0.10.xx` (0.10.2-dev) oder `frozen/v0.10.2-dev`. Schlüssel entfernen: Konfigurieren → Export2Git → „Gespeicherten Schlüssel entfernen“, danach auf GitHub widerrufen.
+DRA: Zweig `PME-0.10.xx` (0.10.2-dev) oder `frozen/v0.10.2-dev`. Schlüssel entfernen: Diagnose → „Schlüssel entfernen“, danach auf GitHub widerrufen.

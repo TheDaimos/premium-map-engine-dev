@@ -27,7 +27,7 @@ async def test_works_alone(hass, runtime):
 
 
 async def test_options_reload(hass, entry):
-    assert "premium-map-engine" in hass.data["frontend_panels"]
+    assert hass.data["frontend_panels"]["premium-map-engine"].config_panel_domain is None, "sonst sind die Optionen über das Zahnrad nicht erreichbar"
     flow = await hass.config_entries.options.async_init(entry.entry_id)
     await hass.config_entries.options.async_configure(flow["flow_id"], {"next_step_id": "general"})
     done = await hass.config_entries.options.async_configure(flow["flow_id"], {"show_panel": False, "verify_daily": False, "cleanup_auto": False, "history_days": 7})

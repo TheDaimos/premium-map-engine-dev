@@ -1,5 +1,13 @@
 # Änderungen
 
+## 0.11.2-dev – 2026-12-28
+
+Christians Befund: Es gab keinen erreichbaren Menüpunkt für den GitHub-Schlüssel. Ursache: Das Zahnrad an der Integration öffnete seit 0.10.0 die Verwaltung statt der Einstellungen; die Prüfung hatte den Dialog nur über die Schnittstelle aufgerufen.
+
+- GitHub-Schlüssel direkt unter Diagnose → Export2Git eintragen, ersetzen und entfernen; gespeichert wird nur ein geprüfter
+- Zahnrad öffnet wieder die Einstellungen (Betrieb, Export2Git)
+- Gestenmessung sagt, was für „Nach Git übertragen“ noch fehlt
+
 ## 0.11.1-dev – 2026-12-28
 
 Christians Befund: Gespeicherte Berichte waren auf dem Handy nicht wiederzufinden. Ursache im Quellcode der Home-Assistant-App für Android: Dateien, die erst im Browser entstehen, bekommen dort einen Namen aus Zufallszeichen.

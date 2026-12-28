@@ -143,8 +143,8 @@
   "export.not_configured": {
    "engineFault": false,
    "fallback": false,
-   "help": "Einstellungen → Geräte & Dienste → Premium Map Engine → Konfigurieren → Export2Git.",
-   "help_en": "Settings → Devices & services → Premium Map Engine → Configure → Export2Git.",
+   "help": "In der Verwaltung unter Diagnose → Export2Git einen GitHub-Schlüssel eintragen.",
+   "help_en": "Enter a GitHub key in the administration under Diagnostics → Export2Git.",
    "scope": "export",
    "severity": "error",
    "title": "Export2Git ist nicht eingerichtet",

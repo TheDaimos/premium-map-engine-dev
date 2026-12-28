@@ -1,7 +1,7 @@
 {
  "schema": "pme.suites.v1",
  "comment": "Verbünde, die das Paket ausliefert. Ein Verbund ist die kleinste gemeinsam geprüfte Zusammenstellung. commit null = Arbeitsstand. Freigegebene Verbünde nie ändern.",
- "integration": "0.11.1-dev",
+ "integration": "0.11.2-dev",
  "suites": [
   {
    "id": "0.9.2-dev",

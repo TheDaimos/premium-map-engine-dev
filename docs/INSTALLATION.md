@@ -1,6 +1,6 @@
 # Installation der Integration (DEV)
 
-Stand 0.11.1-dev, für einen Versuch auf der **DEV-Instanz**. Nicht für Produktivsysteme. Voraussetzung: Home Assistant 2026.9.0 oder neuer; geprüft mit 2026.10.4. Keine Zusatzpakete; einen GitHub-Schlüssel braucht nur, wer Export2Git benutzt.
+Stand 0.11.2-dev, für einen Versuch auf der **DEV-Instanz**. Nicht für Produktivsysteme. Voraussetzung: Home Assistant 2026.9.0 oder neuer; geprüft mit 2026.10.4. Keine Zusatzpakete; einen GitHub-Schlüssel braucht nur, wer Export2Git benutzt.
 
 **Vorher ein Backup anlegen.**
 
@@ -32,7 +32,7 @@ Optionen: Seitenleiste zeigen, Prüfsummen beim Start und nachts prüfen, ungenu
 In DRA die Quelle aktualisieren, Vorschau prüfen, installieren, neu starten. Neue Versionen kommen zum Bestand hinzu, neue Profilrevisionen stehen unter **Updates** bereit. Aktiv bleibt alles wie zuvor, bis du umschaltest.
 
 ## Diagnose
-Bereich **Diagnose**, Bereiche aufklappen oder auswählen, dann „Nach Git übertragen“, „Export (JSON)“ oder „Zusammenfassung (Text)“. Zugang für Git: Einstellungen → Geräte & Dienste → Premium Map Engine → Konfigurieren → Export2Git. Derselbe Bericht kommt über „Diagnose herunterladen“ am Integrationseintrag.
+Bereich **Diagnose**, Bereiche aufklappen oder auswählen, dann „Nach Git übertragen“, „Export (JSON)“ oder „Zusammenfassung (Text)“. Zugang für Git: im selben Bereich „GitHub-Schlüssel eintragen“. Derselbe Bericht kommt über „Diagnose herunterladen“ am Integrationseintrag.
 
 ## Wenn etwas schiefgeht
 | Lage | Hilfe |

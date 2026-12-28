@@ -54,17 +54,15 @@ class PmeOptionsFlow(OptionsFlowWithReload):
         stored = bool(entry.data.get(CONF_TOKEN))
         if user_input is not None:
             token = (user_input.get("token") or "").strip()
-            rest = {k: v for k, v in entry.data.items() if k != CONF_TOKEN}
             if user_input.get("remove"):
-                self.hass.config_entries.async_update_entry(entry, data=rest)
+                Export2Git(self.hass, entry).remove_key()
                 return self.async_create_entry(data=dict(entry.options))
             if token:
                 try:
-                    await Export2Git(self.hass, entry).async_verify(token)
+                    await Export2Git(self.hass, entry).async_configure(token)
                 except ContractError as err:
                     errors["token"] = err.code.split(".", 1)[1]
                 else:
-                    self.hass.config_entries.async_update_entry(entry, data={**rest, CONF_TOKEN: token})
                     return self.async_create_entry(data=dict(entry.options))
             elif stored:
                 return self.async_create_entry(data=dict(entry.options))

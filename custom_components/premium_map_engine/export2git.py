@@ -131,6 +131,16 @@ class Export2Git:
             "pending": self.pending and {k: self.pending[k] for k in ("exportId", "path", "type", "at", "tries", "code")},
         }
 
+    async def async_configure(self, token: str) -> dict[str, Any]:
+        """Schlüssel prüfen und erst dann speichern. Er geht einmal vom Eingabefeld zum Server und nie zurück."""
+        await self.async_verify(token)
+        self.hass.config_entries.async_update_entry(self.entry, data={**self.entry.data, CONF_TOKEN: token})
+        return self.status()
+
+    def remove_key(self) -> dict[str, Any]:
+        self.hass.config_entries.async_update_entry(self.entry, data={k: v for k, v in self.entry.data.items() if k != CONF_TOKEN})
+        return self.status()
+
     # ---------- GitHub ----------
 
     async def _call(self, token: str, method: str, path: str, body: dict[str, Any] | None = None, params: dict[str, str] | None = None) -> tuple[int, Any]:

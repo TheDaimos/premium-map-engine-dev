@@ -207,6 +207,20 @@ def _arm(hass, runtime, connection, msg):
 # ---------- Export2Git: nur auf ausdrückliche Aktion, nur Administratoren, Schlüssel nur auf dem Server ----------
 
 
+@command("admin/export2git/configure", {vol.Required("token"): vol.All(str, vol.Length(max=300))})
+async def _git_configure(hass, runtime, connection, msg):
+    status = await runtime.export2git.async_configure(msg["token"].strip())
+    runtime.async_notify()
+    return status
+
+
+@command("admin/export2git/remove_key")
+def _git_remove(hass, runtime, connection, msg):
+    status = runtime.export2git.remove_key()
+    runtime.async_notify()
+    return status
+
+
 @command("admin/export2git/check")
 async def _git_check(hass, runtime, connection, msg):
     return await runtime.export2git.async_check()

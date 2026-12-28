@@ -195,6 +195,8 @@ Repository und Ordner stehen im Code, nicht in einer Einstellung. So kann keine 
 ## D-67 · Schlüssel nur über den Dialog von Home Assistant (28.12.2026)
 Eingabe unter „Konfigurieren“, Ablage im Konfigurationseintrag. Die Verwaltung der PME fragt nie danach und zeigt auch keine Endziffern.
 
+**Geändert am 28.12.2026 (0.11.2):** Christian fand den Dialog nicht, und das Zahnrad führte nicht dorthin. Der Schlüssel lässt sich jetzt auch in der Verwaltung eintragen. Er geht einmal vom Eingabefeld zum Server, wie im Dialog, und nie zurück.
+
 ## D-68 · Erst messen, dann beheben (28.12.2026)
 Für 3-Finger-Joe gibt es noch keine Ersatzsteuerung. Der künstliche Versuch zeigt: Genau ein Phantomkontakt erzeugt das gemeldete Fehlerbild in MapLibre, zwei erzeugen ein anderes. Die Lösung aus GewitterRadar (Leaflet, zwei Phantomkontakte) lässt sich deshalb nicht einfach übernehmen. Der Knopf „Gesten der Karte neu starten“ ist ein ausdrücklicher Versuch der Person und Teil der Messung, keine Automatik.
 

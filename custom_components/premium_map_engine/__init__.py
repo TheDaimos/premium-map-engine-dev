@@ -45,7 +45,7 @@ async def async_setup_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
     if runtime.options[OPT_PANEL]:
         await panel_custom.async_register_panel(
             hass, frontend_url_path=PANEL_PATH, webcomponent_name=PANEL_ELEMENT, sidebar_title="Premium Map Engine", sidebar_icon="mdi:map-legend",
-            module_url=f"{URL}/client/{runtime.client_digest}/panel/pme-panel.js", require_admin=True, config={"version": INTEGRATION_VERSION}, config_panel_domain=DOMAIN,
+            module_url=f"{URL}/client/{runtime.client_digest}/panel/pme-panel.js", require_admin=True, config={"version": INTEGRATION_VERSION},  # ohne config_panel_domain: Sonst öffnet das Zahnrad diese Verwaltung statt der Einstellungen
         )
         runtime.panel = True
 
