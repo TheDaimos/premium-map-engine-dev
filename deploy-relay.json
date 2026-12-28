@@ -1,6 +1,6 @@
 {
   "schema": "deploy-relay.deployment.v1",
-  "project": { "id": "premium_map_engine", "name": "Premium Map Engine" },
+  "project": { "id": "premium_map_engine_dev", "name": "Premium Map Engine" },
   "source": { "repository": "TheDaimos/premium-map-engine-dev", "mode": "repository_contents" },
   "deployment": {
     "root": "/config",

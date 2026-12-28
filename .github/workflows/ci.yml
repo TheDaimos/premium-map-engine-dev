@@ -1,7 +1,7 @@
 name: CI
 on:
   push:
-    paths: ['src/**', 'lab/**', 'tests/**', 'scripts/**', 'fixtures/**', 'vendor/**', 'platform/**', 'contracts/**', 'custom_components/**', '.github/workflows/ci.yml']
+    paths: ['src/**', 'lab/**', 'tests/**', 'scripts/**', 'fixtures/**', 'vendor/**', 'platform/**', 'contracts/**', 'custom_components/**', 'deploy-relay*.json', '.github/workflows/ci.yml']
   pull_request:
   workflow_dispatch:
 permissions:
@@ -24,6 +24,8 @@ jobs:
         run: node --test tests/unit/*.test.mjs
       - name: Plattform-Verträge (Browser und Integration gleich)
         run: python scripts/platform_vectors.py --check && node --test tests/platform/*.test.mjs
+      - name: Beschreibung für den Deploy Relay Agent
+        run: python scripts/delivery.py check
       - name: Cluster-Parität (aufgezeichnete Referenz)
         run: node --test tests/parity/golden.test.mjs
       - name: Rechenzeiten (nur Protokoll)
@@ -117,3 +119,18 @@ jobs:
       - if: always()
         uses: actions/upload-artifact@v4
         with: { name: pme-openfreemap, path: shots/ }
+  # DRA bekommt nur, was sich in einem echten Home Assistant installieren ließ. Der Zweig der Versionslinie wandert mit (nur vorwärts).
+  # Die langen Bildprüfungen laufen daneben weiter; der Kanal heißt DEV.
+  deliver:
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    needs: [unit, integration, hassfest]
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+        with: { fetch-depth: 0 }
+      - run: |
+          branch=$(python3 -c "import json; print(json.load(open('deploy-relay-channel.json'))['recommended']['ref'])")
+          python3 scripts/delivery.py ready "$branch"
+          git push origin "HEAD:refs/heads/$branch"
