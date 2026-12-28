@@ -13,7 +13,7 @@ Auftrag „Central Integration, Profile Management & Consumer Diagnostics“ vom
 - Browser-Client und Vorlage für den Rückfall auf die eigene Karte der Anwendung
 - Labor: Plattform-Prüfstand mit Störungen auf Knopfdruck, Vorschau der Verwaltung
 - Konzepte für GewitterRadar (Grundlage V4.14.46 DEV) und Weather Station Premium (3.8.65 DEV)
-- Installationspaket, Beschreibungen für HACS und DRA; CI prüft in einem echten Home Assistant
+- Auslieferung über den Deploy Relay Agent V2 (Zweig `PME-0.10.xx`), Installationspaket, Beschreibung für HACS; CI prüft in einem echten Home Assistant
 
 ## 0.9.2-dev – 2026-12-27
 

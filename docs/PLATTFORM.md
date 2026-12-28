@@ -87,4 +87,4 @@ Der Pool liegt außerhalb der Integration, weil HACS und DRA deren Ordner beim U
 ## Neue Version bauen
 1. Code ändern, Version des betroffenen Moduls in `contracts/modules.json` erhöhen, neuen Verbund in `contracts/suites.json` eintragen; für den bisherigen `commit` und seine Modulversionen festhalten.
 2. DEV-Profile auf den neuen Verbund stellen. STABLE erst nach Christians Entscheidung.
-3. `python3 scripts/build_platform.py --publish`, `python3 scripts/platform_vectors.py`, Prüfungen, Commit. Das Installationspaket liegt danach in `dist/`.
+3. `python3 scripts/delivery.py version <neu>`, `python3 scripts/build_platform.py --publish`, `python3 scripts/platform_vectors.py`, Prüfungen, Commit. Nach dem Push auf `main` prüft die CI die Installation und schiebt den Zweig der Versionslinie weiter; DRA bietet den Stand dann an.

@@ -43,6 +43,7 @@ Zuerst war `main` (4.13.7) gelesen worden. Christian wies auf den Entwicklungsst
 | Home-Assistant-Kern: Lebenszyklus, Abbruch an fünf Stellen, Reparatur, Profile, Rechte, Export | 44/44 |
 | Echter Home-Assistant-Prozess mit Browser, installiert aus dem Paket | 0 Fehler |
 | Labor ohne Home Assistant, acht Störungen, Rückkehr | 0 Fehler |
+| Installation über das echte DRA V2 0.1.136 (28.12.) | 0 Fehler |
 | Amtliche Prüfung `hassfest` | bestanden |
 | Unit-Tests der Engine, Clusterparität | 122/122, 19/19 |
 | Vollständige Regression der Darstellung | alle 13 Prüfreihen grün, dazu Firefox und WebKit unter Linux ([CI-Lauf 52180347046](https://github.com/TheDaimos/premium-map-engine-dev/actions/runs/52180347046); dort scheiterte nur die Einrichtung der neuen Home-Assistant-Umgebung, behoben in [Lauf 52183453660](https://github.com/TheDaimos/premium-map-engine-dev/actions/runs/52183453660)). Der Engine-Code ist seither unverändert |
@@ -50,7 +51,7 @@ Zuerst war `main` (4.13.7) gelesen worden. Christian wies auf den Entwicklungsst
 Unterwegs gefunden und behoben: Kennung einer fremden Anwendung stand im Export; eine Prüfdatei legte die CI lahm; eine zurückgerollte Revision wurde wieder als Neuerung angeboten.
 
 ## 6. Grenzen
-- **Nichts lief auf VM109, über HACS, über DRA oder in GewitterRadar und Weather Station.** Beide Anwendungen sind nur nachgestellt. In ihren Repositories wurde nichts verändert.
+- **Nichts lief auf VM109, über HACS oder in GewitterRadar und Weather Station.** Beide Anwendungen sind nur nachgestellt. In ihren Repositories wurde nichts verändert.
 - Alle Browserprüfungen mit Software-Grafik. Bildrate, Akku, Wärme, Safari, iPhone, iPad und Edge bleiben offen, ebenso alle Punkte aus 0.9.x.
 - Grafikspeicher und GPU-Zeit stehen als „nicht verfügbar“, solange die Anwendung keinen eigenen Messwert übergibt.
 - Export2Git und DEV Tools: Der Export trägt einen passenden Umschlag, die Anbindung selbst fehlt. Versendet wird nichts.
@@ -59,6 +60,6 @@ Unterwegs gefunden und behoben: Kennung einer fremden Anwendung stand im Export;
 - Zweig `frozen/v0.9.2-dev` ist angelegt, sein Schreibschutz nicht. Das kann nur Christian in GitHub einschalten.
 
 ## 7. Nächster Schritt
-Christian spielt das Paket auf VM109 ein ([Anleitung](INSTALLATION.md)) und startet dort die Testkarte. Danach eigener Auftrag für den Pilot mit GewitterRadar.
+Christian installiert über DRA auf VM109 ([Anleitung](INSTALLATION.md)) und startet dort die Testkarte. Danach eigener Auftrag für den Pilot mit GewitterRadar.
 
 Belege je Punkt: [Abnahmematrix 0.10](ABNAHME_0.10.md) · Vorgänger: [Bericht 0.9.2](BERICHT_0.9.2.md)

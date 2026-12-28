@@ -23,12 +23,13 @@ python3 scripts/site_platform.py              # pme/ für den Prüfstand im Labo
 |---|---|
 | 27.12.2026 22:38 | Auftrag 0.10; Zweig `frozen/v0.9.2-dev` an `9495a7e` |
 | 27.12.2026 23:13 | Christian: aktueller Stand von GewitterRadar ist 4.14 DEV; Verträge, Tests und Konzept darauf umgestellt (D-59) |
+| 28.12.2026 | Auslieferung über DRA V2, Zweig `PME-0.10.xx` (D-60) |
 | 27.12.2026, nachts | Integration, Verwaltung, Labor, Prüfungen, Dokumente fertig; Status REVIEW |
 
 **Labor zuerst (Christian, 27.12.2026: Die Bereitstellung dauert zu lange):** Nach Unit-Tests und der betroffenen Prüfreihe sofort pushen, damit das Labor in wenigen Minuten steht. Die vollständigen Prüfreihen laufen danach in der CI; Befunde werden nachgebessert.
 
 ## Nächste Schritte
-1. **Christian:** Integration auf VM109 einspielen ([Installation](docs/INSTALLATION.md)) und den Diagnoseexport ansehen.
+1. **Christian:** Integration über DRA auf VM109 installieren ([Installation](docs/INSTALLATION.md)) und den Diagnoseexport ansehen.
 2. **Christian:** ausdrückliche Abnahme von 0.9.2-dev und der STABLE-Profile; Schreibschutz für `frozen/v0.9.2-dev` in GitHub einschalten (Settings → Rules).
 3. Eigener Auftrag **Pilot GewitterRadar** nach [Konzept](docs/KONZEPT_GEWITTERRADAR.md), zuerst die schmale Kartenschnittstelle. Vorher den aktuellen Entwicklungszweig neu lesen.
 4. Danach Anbindung des Exports an Export2Git und die DEV Tools.

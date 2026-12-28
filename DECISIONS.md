@@ -170,3 +170,6 @@ Die STABLE-Profile bilden 0.9.2-dev samt Himmel, Sternschnuppen und atmosphäris
 
 ## D-59 · GewitterRadar 4.14 DEV als Grundlage (27.12.2026)
 Christians Hinweis: Der aktuelle Stand ist V4.14.46 auf `feature/v4.14-monitored-areas`, in Entwicklung, kein Final. `main` (4.13.7) war die falsche Grundlage. Maßgeblich ist die Produktversion der Karte, nicht die Manifestnummer 0.25.232. STABLE nimmt 4.13 bis vor 5.0 an, DEV auch 5.0-Entwicklungsstände. Der Pilot beginnt mit GR-DEV.
+
+## D-60 · Auslieferung über den Deploy Relay Agent (28.12.2026)
+Christian möchte die PME mit denselben Werkzeugen weiterentwickeln wie seine anderen Projekte. DRA V2 ist deshalb der reguläre Weg auf die DEV-Instanz, nach Christians Regel mit einem Zweig je Versionslinie (`PME-0.10.xx`). Die CI schiebt ihn erst nach bestandener Installationsprüfung weiter, nie rückwärts. Die Kennung heißt `premium_map_engine_dev`, weil DRA V2 sie aus dem Repository-Namen ableitet; `premium_map_engine` wurde abgelehnt. Ändert sich die Integration, muss ihre Version steigen, sonst liefert die CI nicht aus. Installationsberichte exportiert DRA wie bei den anderen Projekten; an DRA wurde nichts verändert.

@@ -44,7 +44,7 @@
 | 8 Verwaltungsoberfläche | 7 | REVIEW | Sichtprüfung auf echten Geräten |
 | 9 Labor als Testclient | 6 | REVIEW | |
 | 10 Konzepte GR und WSP | 6 | REVIEW | Christians Entscheidung zum Pilot |
-| 11 Paket, HACS, DRA | 5 | IMPLEMENTED | Einspielen über HACS und DRA |
+| 11 Paket, HACS, DRA | 5 | REVIEW | DRA auf VM109, HACS |
 
 ## Celestial Engine 0.9.2 (27.12.2026)
 | Paket | Status | Offen |

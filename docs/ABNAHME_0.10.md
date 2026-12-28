@@ -30,6 +30,6 @@
 | 24 | Konzepte aus echtem Code (18) | erstellt | [GR](KONZEPT_GEWITTERRADAR.md), [WSP](KONZEPT_WEATHERSTATION.md) | Christians Entscheidung |
 | 25 | Rechte: Verwaltung nur für Administratoren (4, 19) | belegt | H `test_permissions`, alle Befehle | |
 | 26 | Vollständige Regression der Darstellung (19) | belegt | CI-Lauf 52180347046, [Bericht](BERICHT_CHATGPT.md) | echte Geräte |
-| 27 | Installationspaket (20) | belegt | L installiert daraus | HACS, DRA, VM109 |
+| 27 | Installationspaket (20) | belegt | L installiert daraus; `tests/ha/dra.py` installiert über das echte DRA V2 0.1.136 | HACS, VM109 |
 
 Offene Punkte aus 0.9.x stehen unverändert in [ABNAHME_0.9.2.md](ABNAHME_0.9.2.md) und [ABNAHME_0.9.1.md](ABNAHME_0.9.1.md).

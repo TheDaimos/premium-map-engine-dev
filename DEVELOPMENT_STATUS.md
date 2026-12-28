@@ -8,10 +8,13 @@
 | `cd tests/ha && pytest` | Home-Assistant-Kern 2026.10.4: Einrichtung, Neuladen, Neustart, Entfernen, Pool, Abbruch, Reparatur, Profile, Rechte, Export | 44/44 |
 | `tests/ha/live.py` | eigener Home-Assistant-Prozess mit Browser: Paket, Verwaltung, Testkarte, zwei nachgestellte Anwendungen, Neustart, Entfernen | 0 Fehler |
 | `tests/browser/plattform.py` | Labor ohne Home Assistant: acht Störungen, Rückfall, Rückkehr, Vorschau | 0 Fehler |
+| `tests/ha/dra.py` | Installation über das echte DRA V2 0.1.136, Vergleich aller Dateien, Neustart, Einrichtung | 0 Fehler |
 | `hassfest` | amtliche Prüfung der Integrationsdateien | bestanden |
 | alle bisherigen Prüfreihen | vollständige Regression der Engine, CI-Lauf 52180347046 | 0 Fehler |
 
-**Nicht geprüft:** VM109, HACS, DRA, GewitterRadar und Weather Station im Betrieb, echte Geräte mit der Verwaltung.
+**Offener Befund:** Beim doppelten Stilwechsel in kurzer Folge fragt MapLibre mitunter ein Ortsschild des verworfenen Stils an und schreibt eine Warnung in die Konsole. Das Bild danach stimmt. Behebung mit der nächsten Engine-Fassung.
+
+**Nicht geprüft:** VM109, HACS, GewitterRadar und Weather Station im Betrieb, echte Geräte mit der Verwaltung.
 
 Alles Weitere unten stammt aus 0.9.x und bleibt offen, solange nichts anderes dabeisteht.
 

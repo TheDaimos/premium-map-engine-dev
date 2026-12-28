@@ -4,17 +4,17 @@ Stand 0.10.0-dev, für einen Versuch auf der **DEV-Instanz**. Nicht für Produkt
 
 **Vorher ein Backup anlegen.**
 
-## Einspielen: ein Weg genügt
-**A · Paket von Hand**
-1. `premium_map_engine-0.10.0-dev.zip` entpacken.
-2. Den Ordner `custom_components/premium_map_engine` nach `/config/custom_components/` kopieren, etwa mit der App (früher Add-on) „Samba share“ oder „File editor“.
-3. Home Assistant neu starten.
+## Einspielen
+**Empfohlen: Deploy Relay Agent V2**, wie bei GewitterRadar und Weather Station.
+1. In DRA ein Projekt anlegen: Repository `TheDaimos/premium-map-engine-dev`, Name „Premium Map Engine“. Ein Token ist nicht nötig, das Repository ist öffentlich.
+2. Die empfohlene Quelle übernehmen: Zweig `PME-0.10.xx`, Kanal DEV.
+3. Vorschau prüfen, Installation bestätigen, Home Assistant neu starten.
 
-**B · Deploy Relay Agent**
-`deploy-relay.json` und `deploy-relay-channel.json` liegen im Repository, gebaut nach dem Muster von GewitterRadar. Quelle: `TheDaimos/premium-map-engine-dev`, Zweig `main`. Danach neu starten. Mit DRA selbst noch nicht geprüft.
+Der Zweig bekommt nur Stände, die sich in der CI in einem echten Home Assistant installieren, bedienen und entfernen ließen. Geprüft mit DRA V2 0.1.136 in einem Testsystem (`tests/ha/dra.py`).
 
-**C · HACS**
-Als benutzerdefiniertes Repository vom Typ „Integration“ eintragen. Mit HACS selbst noch nicht geprüft.
+**Ersatzweg von Hand:** `premium_map_engine-<Version>.zip` entpacken, den Ordner `custom_components/premium_map_engine` nach `/config/custom_components/` kopieren, neu starten. War die Fassung schon so eingespielt, meldet DRA „Keine Änderungen zu installieren“; das ist richtig.
+
+**HACS:** Beschreibung liegt bei, mit HACS selbst noch nicht geprüft.
 
 ## Einrichten
 1. Einstellungen → Geräte & Dienste → Integration hinzufügen → „Premium Map Engine“.
@@ -29,7 +29,7 @@ Optionen: Seitenleiste zeigen, Prüfsummen beim Start und nachts prüfen, ungenu
 **3D-Gelände (freiwillig):** Inhalt von `fixtures/dem` (37 MB) nach `/config/.cache/premium_map_engine/terrain/` kopieren, sodass dort `dem.json` liegt. Der Ordner ist nicht im Backup.
 
 ## Aktualisieren
-Neue Fassung auf demselben Weg einspielen, neu starten. Neue Versionen kommen zum Bestand hinzu, neue Profilrevisionen stehen unter **Updates** bereit. Aktiv bleibt alles wie zuvor, bis du umschaltest.
+In DRA die Quelle aktualisieren, Vorschau prüfen, installieren, neu starten. Neue Versionen kommen zum Bestand hinzu, neue Profilrevisionen stehen unter **Updates** bereit. Aktiv bleibt alles wie zuvor, bis du umschaltest.
 
 ## Diagnose
 Bereich **Diagnose**, Gruppen aufklappen, „Export (JSON)“ oder „Zusammenfassung (Text)“. Derselbe Bericht kommt über „Diagnose herunterladen“ am Integrationseintrag.

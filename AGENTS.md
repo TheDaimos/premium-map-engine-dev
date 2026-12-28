@@ -14,6 +14,7 @@ Christian Köhler ist Schöpfer und Projektgründer. Sprache der Doku: Deutsch.
 - Modulversionen sind unveränderlich: Inhalt geändert heißt neue Version in `contracts/modules.json`. Nach jeder Änderung an `src`, `contracts`, `platform/client`: `scripts/build_platform.py --publish` und `scripts/platform_vectors.py`.
 - Regeln stehen doppelt, in `contract.py` und `evaluate.js`. Immer beide ändern, die gemeinsamen Prüffälle halten sie gleich.
 - Kein Profil mischt Module frei; nur geprüfte Verbünde. Neue Module gelangen nie von selbst in STABLE.
+- Ausgeliefert wird über DRA: Zweig der Versionslinie (`deploy-relay-channel.json`), nur von der CI bewegt. Ändert sich die Integration, zuerst `scripts/delivery.py version <neu>`.
 - Diagnosecodes ändern nie ihre Bedeutung. Nicht Messbares heißt „nicht verfügbar“.
 - MapLibre wird injiziert. ES-Module ohne Pflicht-Build.
 - WeatherRouter beschafft Daten, die Anwendungen bewerten, PME zeichnet. Keine Provider-Abrufe in PME.
