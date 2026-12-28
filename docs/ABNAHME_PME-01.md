@@ -41,6 +41,9 @@ Geprüft (H): Nichts schaltet von selbst um. Die Wetterstation zeichnet mit Engi
 ## Auslieferung
 Geprüft mit dem echten DRA V2 0.1.136 in einem Testsystem (`tests/ha/dra.py`): Weather Station Premium vom Zweig `WSP-3.9.xx`, 390 Dateien, alle identisch mit dem Commit, danach eingerichtet. DRA empfiehlt für dieses Repository von sich aus `main`, einen älteren Stand: Der Zweig muss von Hand gewählt werden.
 
+## Befund aus der Prüfung mit echter Grundkarte
+Mit der echten OpenFreeMap-Karte kam nach einem Grafikausfall die PME schon zurück, bevor die interne Karte fertig aufgebaut war; auf einem langsamen Rechner sah man dadurch keinen stabilen Rückfall. Behoben in der Wetterstation (`c5c5767`): Der selbsttätige Versuch wartet, bis die interne Karte steht, nach einem Grafikausfall mindestens eine Minute. Danach liefen alle Prüfpunkte mit der echten Grundkarte fehlerfrei durch.
+
 ## Grenzen
 - Kein Nachweis mit echten Wetterdaten, echtem WeatherRouter, echten Geräten, Safari.
 - Bildrate und Startzeit stammen aus Software-Grafik und sagen nichts über echte Geräte.
