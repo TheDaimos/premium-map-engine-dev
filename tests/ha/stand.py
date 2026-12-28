@@ -24,6 +24,7 @@ class Stand:
         r = urllib.request.Request(self.base + path, body, {**({} if form or data is None else {"Content-Type": "application/json"}), **({"Authorization": f"Bearer {token}"} if token else {})}, method=method)
         with urllib.request.urlopen(r, timeout=60) as f: raw = f.read(); return json.loads(raw) if raw else None
     def start(self):
+        self.asked = False
         log = open(self.config / "lauf.log", "a"); self.process = p = subprocess.Popen([str(pathlib.Path(sys.executable).parent / "hass"), "--config", str(self.config)], stdout=log, stderr=log)
         for _ in range(300):
             try:
@@ -53,7 +54,8 @@ class Stand:
     def confirm_port(self, page):
         """Home Assistant fragt nach dem geänderten Port, nicht wir."""
         ask = page.get_by_role("button", name="Bestätigen")
-        try: ask.wait_for(timeout=8000); ask.click()
+        if self.asked: return
+        try: ask.wait_for(timeout=25000); ask.click(); self.asked = True
         except Exception: pass
     def end(self, keep=False):
         if self.process and self.process.poll() is None: self.stop()

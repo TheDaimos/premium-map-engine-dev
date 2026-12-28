@@ -1,6 +1,6 @@
 # Abnahmematrix · PME-01 (28.12.2026)
 
-PME **0.10.1-dev** und Weather Station Premium **3.9.0 DEV**. **ACCEPTED vergibt nur Christian.**
+PME **0.10.2-dev** (Engine 0.10.1-dev) und Weather Station Premium **3.9.0 DEV**. **ACCEPTED vergibt nur Christian.**
 
 **Art der Prüfung**
 - **A** automatisch ohne Browser (`node --test`, `pytest`)

@@ -1,5 +1,11 @@
 # Änderungen
 
+## 0.10.2-dev – 2026-12-28
+
+Engine unverändert 0.10.1-dev. Die Prüfung mit der echten OpenFreeMap-Karte in der CI zeigte: Auf langsamen Rechnern dauert der erste vollständige Aufbau über 15 Sekunden, und die Wetterstation wäre unnötig zur internen Karte gewechselt.
+
+- Client wartet bis 45 Sekunden auf den ersten vollständigen Aufbau; die Karte ist schon vorher zu sehen. Ein blockierter Worker wird davon getrennt nach 6 Sekunden erkannt
+
 ## 0.10.1-dev – 2026-12-28
 
 Auftrag PME-01 „Visuelle Realerprobung und erste optionale Client-Anbindung“. Vorgänger: 0.10.0-dev, Commit `a34342e`, Zweig `frozen/v0.10.0-dev`. Partner: Weather Station Premium 3.9.0 DEV (`WSP-3.9.xx`).

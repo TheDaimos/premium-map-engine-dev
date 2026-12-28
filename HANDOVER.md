@@ -1,4 +1,4 @@
-# Übergabe und Fortsetzungsjournal · 0.10.1-dev
+# Übergabe und Fortsetzungsjournal · 0.10.2-dev
 
 1. `AGENTS.md` lesen, dann `DEVELOPMENT_STATUS.md`, `ROADMAP.md` und [Abnahmematrix](docs/ABNAHME_0.10.md), für die Plattform [docs/PLATTFORM.md](docs/PLATTFORM.md).
 2. Start: `python3 -m http.server 8080` → `/lab/` und `/lab/einbettung.html`. Parameter: `scenario` (A–V nach Namen, `w01`–`w20`, `x01`–`x20`, `y01`–`y12`, `z01`–`z14`), `theme`, `base=openfreemap`, `quality`, `still=1` (ruhiges Bild), `flash=0.05` (eingefrorener Blitz), `embed=1` (ohne Steuerung), `nogl=1` (Ersatzkarte), `nodem=1` (ohne Höhenquelle).
@@ -32,7 +32,7 @@ python3 scripts/site_platform.py              # pme/ für den Prüfstand im Labo
 **Labor zuerst (Christian, 27.12.2026: Die Bereitstellung dauert zu lange):** Nach Unit-Tests und der betroffenen Prüfreihe sofort pushen, damit das Labor in wenigen Minuten steht. Die vollständigen Prüfreihen laufen danach in der CI; Befunde werden nachgebessert.
 
 ## Nächste Schritte
-1. **Christian:** [Sichtprüfung auf VM109](docs/ABNAHMEANLEITUNG_VM109.md) mit 0.10.1-dev und Weather Station Premium 3.9.0.
+1. **Christian:** [Sichtprüfung auf VM109](docs/ABNAHMEANLEITUNG_VM109.md) mit 0.10.2-dev und Weather Station Premium 3.9.0.
 2. Befunde daraus beheben. Danach mit eigenem Auftrag: Warnungscenter der Wetterstation als zweite Ansicht, dann Pilot GewitterRadar nach [Konzept](docs/KONZEPT_GEWITTERRADAR.md).
 3. **Christian:** Schreibschutz für `frozen/*` in GitHub einschalten (Settings → Rules); ausdrückliche Abnahme von 0.9.2-dev und der STABLE-Profile.
 4. Anbindung des Exports an Export2Git und die DEV Tools.

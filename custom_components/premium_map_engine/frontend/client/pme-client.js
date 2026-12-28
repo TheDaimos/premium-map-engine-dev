@@ -3,7 +3,7 @@
 // Anwendung ihren eigenen Renderer benutzen soll.
 import { REQUEST_SCHEMA } from './evaluate.js';
 
-export const CLIENT_VERSION = '0.10.1-dev';
+export const CLIENT_VERSION = '0.10.2-dev';
 const loaded = new Map(); // Baumadresse → Promise der Engine; jede Fassung hat eigene Module, eigenes MapLibre und eigenen Worker
 let contracts = null;
 export const loadContracts = () => (contracts ??= fetch(new URL('./contracts.json', import.meta.url)).then((r) => (r.ok ? r.json() : Promise.reject(new Error(`contracts ${r.status}`)))).catch(() => { contracts = null; return { codes: {}, features: {}, consumers: {} }; }));
@@ -53,7 +53,7 @@ function loadTree(delivery, timeout) {
  * options   { handshakeTimeout, loadTimeout, readyTimeout, webgl2?: () => boolean, measure?: () => ({...}) }
  */
 export async function connectPme(host, request, options = {}) {
-  const { handshakeTimeout = 8000, loadTimeout = 20000, readyTimeout = 20000, webgl2 = hasWebGL2, measure = () => ({}) } = options;
+  const { handshakeTimeout = 8000, loadTimeout = 20000, readyTimeout = 45000, webgl2 = hasWebGL2, measure = () => ({}) } = options;
   const session = uid(), listeners = new Map(), codes = new Map(), maps = new Set(), cleanups = [];
   const emit = (name, detail) => { for (const fn of listeners.get(name) ?? []) { try { fn(detail); } catch (e) { console.error('PME-Client', e); } } };
   let answer = null, tree = null, phase = 'handshake', timer = 0, closed = false, simple = false, pending = 0, rejoining = null;
@@ -138,7 +138,11 @@ export async function connectPme(host, request, options = {}) {
       const guarded = guard(map, api.has, answer, (feature) => { mark('feature.missing', feature); emit('feature', feature); });
       if (gl) {
         off.push(map.on('context', (state) => { if (state === 'lost') { metrics.contextLosses++; mark('browser.context_lost'); } else { metrics.contextRestores++; clear('browser.context_lost'); } }) ?? (() => {}));
-        try { await withTimeout(new Promise((ok) => { if (map.ready) ok(); else map.on('ready', ok); }), readyTimeout, 'late'); } catch { throw fail((await workerRuns(t.at(answer.delivery.worker))) ? 'core.init_failed' : 'browser.worker_blocked', 'nicht bereit'); }
+        // Bereit = erster vollständiger Aufbau samt Kacheln; langsame Netze brauchen dafür Zeit. Ein blockierter Worker wird deshalb getrennt und früh erkannt.
+        const worker = t.at(answer.delivery.worker); let early = 0;
+        try {
+          await Promise.race([withTimeout(new Promise((ok) => { if (map.ready) ok(); else map.on('ready', ok); }), readyTimeout, 'late'), new Promise((_, no) => { early = setTimeout(async () => { if (!map.ready && !(await workerRuns(worker))) no(new Error('blocked')); }, Math.min(6000, readyTimeout / 2)); })]);
+        } catch { throw fail((await workerRuns(worker)) ? 'core.init_failed' : 'browser.worker_blocked', 'nicht bereit'); } finally { clearTimeout(early); }
         metrics.workers = true;
       }
       entry.map = map; maps.add(entry); metrics.readyMs = Math.round(performance.now() - from); phase = 'running'; for (const c of ['core.init_failed', 'browser.worker_blocked', 'browser.webgl_unavailable', 'renderer.fallback_active']) codes.delete(c);

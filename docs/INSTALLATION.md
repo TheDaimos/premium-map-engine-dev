@@ -1,6 +1,6 @@
 # Installation der Integration (DEV)
 
-Stand 0.10.1-dev, für einen Versuch auf der **DEV-Instanz**. Nicht für Produktivsysteme. Voraussetzung: Home Assistant 2026.9.0 oder neuer; geprüft mit 2026.10.4. Keine Zugangsdaten, keine Zusatzpakete.
+Stand 0.10.2-dev, für einen Versuch auf der **DEV-Instanz**. Nicht für Produktivsysteme. Voraussetzung: Home Assistant 2026.9.0 oder neuer; geprüft mit 2026.10.4. Keine Zugangsdaten, keine Zusatzpakete.
 
 **Vorher ein Backup anlegen.**
 

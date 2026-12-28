@@ -4,7 +4,7 @@ Dauer: etwa 20 Minuten. Reihenfolge einhalten. Jeder Schritt lässt sich zurück
 
 ## 1 · Einspielen über DRA
 1. Backup von VM109.
-2. **Premium Map Engine**, Zweig `PME-0.10.xx`: Vorschau zeigt **0.10.1-dev** → installieren.
+2. **Premium Map Engine**, Zweig `PME-0.10.xx`: Vorschau zeigt **0.10.2-dev** → installieren.
 3. **Weather Station Premium**: Quelle auf Zweig **`WSP-3.9.xx`** stellen (bisher `WSP-3.8.xx` oder `develop/v3.8`). Vorschau zeigt **3.9.0** → installieren.
 4. Home Assistant neu starten, danach im Browser und in der App neu laden.
 
@@ -29,9 +29,9 @@ Beide sind voneinander unabhängig. Die Reihenfolge PME zuerst erspart nur einen
 
 ## 4 · Weather Station Premium
 1. Regionale Wetterlage öffnen und merken, wie die DWD-Karte aussieht.
-2. Zahnrad → Einstellungen → **Kartenengine**: Schalter steht auf Aus, Zustand „Installiert, aber nicht aktiviert“, PME-Version 0.10.1-dev.
+2. Zahnrad → Einstellungen → **Kartenengine**: Schalter steht auf Aus, Zustand „Installiert, aber nicht aktiviert“, PME-Version 0.10.2-dev.
 3. **An** tippen → „Verfügbar und betriebsbereit“.
-4. Regionale Wetterlage öffnen: Unter der Karte steht „Dargestellt mit Premium Map Engine 0.10.1-dev“. Radarzeit, Warnflächen, Messstellen, Pegel und Zugrichtung mit vorher vergleichen.
+4. Regionale Wetterlage öffnen: Unter der Karte steht „Dargestellt mit Premium Map Engine (Engine 0.10.1-dev)“. Radarzeit, Warnflächen, Messstellen, Pegel und Zugrichtung mit vorher vergleichen.
 5. PME-Verwaltung in einem zweiten Fenster → Übersicht → **Laufende Karten**: „Weather Station Premium 3.9.0“ mit Ebenen; Einzelheiten unter Diagnose → Browser und Karten.
 6. Dasselbe auf iPad und Android. Der Schalter gilt je Gerät.
 
