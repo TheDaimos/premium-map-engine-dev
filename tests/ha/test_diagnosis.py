@@ -113,7 +113,7 @@ async def test_last_state_survives_closing(ask):
 
 async def test_measurement_roundtrip(ask, runtime):
     await _open(ask)
-    assert (await ask("consumer/measurement", session="s1", measurement=MEASUREMENT)) == {"id": RUN, "events": 6}
+    assert (await ask("consumer/measurement", session="s1", measurement=MEASUREMENT)).items() >= {"id": RUN, "events": 6}.items()
     listed = (await ask("admin/overview"))["measurements"]
     assert len(listed) == 1 and listed[0]["summary"]["maxGhosts"] == 2 and "events" in listed[0] and listed[0]["events"] == 6
     report = await ask("admin/measurement", measurement=RUN)
@@ -152,6 +152,25 @@ async def test_arming_reaches_next_handshake_only_for_that_consumer(ask):
     await ask("admin/measurement/arm", consumer="gewitterradar", on=False)
     assert (await ask("consumer/handshake", request=request(session="s4")))["measure"] is None
     assert await ask("admin/measurement/arm", consumer="fremd", on=True) == "pme.request_invalid"
+
+
+async def test_downloads_keep_their_name(ask, runtime, hass_client_no_auth):
+    """Als Server-Download behält der Bericht seinen Namen. Die Adresse gilt nur für diese Datei und läuft ab."""
+    web = await hass_client_no_auth()
+    await _open(ask)
+    first = (await ask("consumer/measurement", session="s1", measurement=MEASUREMENT))["download"]
+    files = [first, await ask("admin/download", format="json", measurement=RUN), await ask("admin/download", format="json"), await ask("admin/download", format="txt", categories=["map"])]
+    assert first["name"] == "pme-gesten-2026-12-28-10-00-00.json" and re.fullmatch(r"pme-diagnose-[\d-]{19}\.json", files[2]["name"]) and re.fullmatch(r"pme-diagnose-map-[\d-]{19}\.txt", files[3]["name"])
+    for file in files:
+        answer = await web.get(file["url"])
+        assert answer.status == 200 and answer.headers["Content-Disposition"] == f'attachment; filename="{file["name"]}"' and answer.headers["Cache-Control"] == "no-store"
+    assert (await (await web.get(first["url"])).json())["id"] == RUN
+    assert (await web.get(first["url"].split("?")[0])).status == 401 and (await web.get(first["url"].replace("pme-gesten", "anders"))).status == 401
+    for _ in range(9):
+        await ask("admin/download", format="json")
+    assert len(runtime.downloads.items) == 6 and (await web.get(first["url"])).status == 404
+    runtime.downloads.now = lambda: 1e12
+    assert (await web.get(files[3]["url"])).status == 404
 
 
 # ---------- Export2Git ----------

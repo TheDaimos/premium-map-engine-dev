@@ -7,6 +7,7 @@ admin/*     nur Administratoren: Verwaltung, Diagnose, Speicher.
 from __future__ import annotations
 
 import functools
+import json
 from collections.abc import Callable
 from typing import Any
 
@@ -114,13 +115,18 @@ def _goodbye(hass, runtime, connection, msg):
     return {"ok": True}
 
 
+def _measurement_name(report: dict[str, Any]) -> str:
+    return f"pme-gesten-{report['startedAt'][:19].replace(':', '-').replace('T', '-')}.json"
+
+
 @command("consumer/measurement", {**SESSION, vol.Required("measurement"): dict}, admin=False)
 def _measurement(hass, runtime, connection, msg):
     """Abgeschlossene Gestenmessung übergeben. Bleibt im Arbeitsspeicher, bis ein Administrator sie archiviert oder sie verfällt."""
     session = _own(runtime, connection, msg["session"])
     item = runtime.measurements.add(clean_measurement(msg["measurement"]), session["consumer"])
     runtime.async_notify()
-    return {"id": item["id"], "events": item["events"]}
+    report = runtime.measurements.get(item["id"])["report"]
+    return {"id": item["id"], "events": item["events"], "download": runtime.downloads.offer(hass, connection, _measurement_name(report), json.dumps(report, ensure_ascii=False))}
 
 
 # ---------- Verwaltung: lesen ----------
@@ -163,6 +169,19 @@ RUN = {vol.Required("measurement"): vol.All(str, vol.Length(max=36))}
 async def _export(hass, runtime, connection, msg):
     export = await build_export(runtime, msg.get("categories"))
     return {"json": export, "text": text_report(export, runtime.diagnosis), "repository": repository_envelope(runtime, export)}
+
+
+@command("admin/download", {**AREAS, vol.Required("format"): vol.In(("json", "txt")), vol.Optional("measurement"): vol.All(str, vol.Length(max=36))})
+async def _download(hass, runtime, connection, msg):
+    """Bericht unter seinem Namen herunterladen."""
+    if "measurement" in msg:
+        report = runtime.measurements.get(msg["measurement"])["report"]
+        return runtime.downloads.offer(hass, connection, _measurement_name(report), json.dumps(report, ensure_ascii=False))
+    export = await build_export(runtime, msg.get("categories"))
+    scope = export["scope"]
+    part = "" if scope["complete"] else f"-{scope['categories'][0]}" if len(scope["categories"]) == 1 else "-auswahl"
+    text = json.dumps(export, ensure_ascii=False, indent=1) if msg["format"] == "json" else text_report(export, runtime.diagnosis)
+    return runtime.downloads.offer(hass, connection, f"pme-diagnose{part}-{export['at'][:19].replace(':', '-').replace('T', '-')}.{msg['format']}", text)
 
 
 @command("admin/measurement", RUN)

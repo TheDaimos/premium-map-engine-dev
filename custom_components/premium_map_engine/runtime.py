@@ -29,6 +29,7 @@ from .const import (
 )
 from .consumers import ConsumerRegistry
 from .contract import ContractError, check_request, evaluate, load_contract
+from .downloads import Downloads
 from .export2git import Export2Git
 from .gestures import Measurements
 from .pool import VersionPool, folder_size
@@ -74,6 +75,7 @@ class PmeRuntime:
         self.diagnosis: dict[str, Any] = {}  # Vertrag der Diagnosebereiche und Anbieter
         self.measurements = Measurements(time.monotonic, stamp)
         self.export2git = Export2Git(hass, entry)
+        self.downloads = Downloads(time.monotonic)
 
     # ---------- Start ----------
 

@@ -63,7 +63,8 @@ export class PmeAdminPanel extends HTMLElement {
       this.shadowRoot.append(box); check(); box.showModal();
     });
   }
-  download(name, text, type) { const a = h('a', { href: URL.createObjectURL(new Blob([text], { type })), download: name }); this.shadowRoot.append(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 4000); }
+/** Bericht vom Server holen: Nur so behält er in der Home-Assistant-App seinen Namen. */
+  async save(payload) { const f = await this.call('admin/download', payload).catch((e) => { this.toast(e, true); return null; }); if (!f) return; const a = h('a', { href: f.url, download: f.name }); this.shadowRoot.append(a); a.click(); a.remove(); this.toast(`${this.t('Liegt im Ordner „Downloads“')}: ${f.name}`); }
 
   /** Laboratory: lebt nur in diesem Bereich; beim Verlassen enden Karten und Anmeldungen. */
   lab() { return (this.state.lab ??= new Laboratory(this, h, THEMES)); }

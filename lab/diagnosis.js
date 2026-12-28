@@ -42,7 +42,7 @@ export function createDiagnosis({ root, map, scenario, onGestures = () => {} }) 
   /** Ohne Standort, Kennungen oder Wetterdaten; Kartenmitte ist nicht enthalten. */
   const report = () => ({ pme: PME_VERSION, szenario: scenario(), browser: nav.userAgent, fenster: [innerWidth, innerHeight, devicePixelRatio], werte: Object.fromEntries(readDiagnosis(map).map(([t, rows]) => [t, Object.fromEntries(rows.map(([k, v]) => [k, v ?? NONE]))])), messlauf: last ?? 'nicht durchgeführt', bereiche: areas(), hinweis: 'Simulation im Labor, keine Geräteabnahme' });
   run.onclick = () => measure();
-  keep.onclick = () => { const a = el('a', { href: URL.createObjectURL(new Blob([JSON.stringify(report(), null, 1)], { type: 'application/json' })), download: `pme-labor-diagnose-${new Date().toISOString().slice(0, 10)}.json` }); a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 4000); out.textContent = 'Gespeichert.'; };
+  keep.onclick = () => { const name = `pme-labor-diagnose-${new Date().toISOString().slice(0, 19).replace(/[:T]/g, '-')}.json`, a = el('a', { href: URL.createObjectURL(new Blob([JSON.stringify(report(), null, 1)], { type: 'application/json' })), download: name }); a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 60000); out.textContent = `Liegt im Ordner „Downloads“: ${name}`; };
   copy.onclick = async () => { const text = JSON.stringify(report(), null, 1); try { await nav.clipboard.writeText(text); out.textContent = 'Bericht kopiert. Er enthält Browser- und Grafikangaben, aber keinen Standort.'; } catch { const area = el('textarea', { value: text, readOnly: true, rows: 8 }); out.replaceChildren('Kopieren nicht erlaubt, bitte markieren:', area); area.select(); } };
   return { show, measure, report };
 }

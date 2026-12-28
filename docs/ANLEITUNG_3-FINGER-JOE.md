@@ -4,7 +4,7 @@ Dauer: etwa 15 Minuten, auf dem Android-Gerät, auf dem der Fehler auftritt. Zie
 
 ## 1 · Installieren
 1. Backup von VM109.
-2. DRA: **Premium Map Engine**, Zweig `PME-0.11.xx`, Vorschau zeigt **0.11.0-dev** → installieren, Home Assistant neu starten, App neu laden.
+2. DRA: **Premium Map Engine**, Zweig `PME-0.11.xx`, Vorschau zeigt **0.11.1-dev** oder neuer → installieren, Home Assistant neu starten, App neu laden.
 
 Wer erst PME-01 mit 0.10.2 prüfen will: Zweig `PME-0.10.xx` bleibt dafür unverändert. 0.11.0 enthält alles aus 0.10.2, die Engine ist dieselbe.
 
@@ -12,7 +12,9 @@ Wer erst PME-01 mit 0.10.2 prüfen will: Zweig `PME-0.10.xx` bleibt dafür unver
 1. GitHub → Settings → Developer settings → **Fine-grained tokens** → neuer Schlüssel: nur Repository `TheDaimos/Project-Log-And-Export`, Berechtigung **Contents: Read and write**.
 2. Home Assistant → Einstellungen → Geräte & Dienste → Premium Map Engine → **Konfigurieren** → **Export2Git** → Schlüssel eintragen. Gespeichert wird nur, wenn das Repository erreichbar, privat und beschreibbar ist.
 
-Ohne diesen Schritt geht es auch: „Bericht speichern“ legt die Messung auf dem Handy ab.
+Ohne diesen Schritt geht es auch: „Bericht speichern“ legt die Messung in den Ordner **Downloads** des Handys, Name `pme-gesten-<Datum>-<Uhrzeit>.json`. Zu finden in „Dateien“ → Downloads. „Teilen“ (nur in Browsern wie Chrome) gibt sie direkt an eine andere App.
+
+**Mit 0.11.0 gespeichert und nicht gefunden?** Die Home-Assistant-App hat den Namen durch Zufallszeichen ersetzt. In „Dateien“ → Downloads nach Datum sortieren; es ist eine Datei wie `3f2a91c4-….json`. Ab 0.11.1 stimmt der Name.
 
 ## 3 · Messen (Home-Assistant-App auf dem Handy)
 | Schritt | Was tun |
@@ -31,7 +33,7 @@ Ohne diesen Schritt geht es auch: „Bericht speichern“ legt die Messung auf d
 
 Bitte dazu schreiben: Handy-Modell, ob in der App oder in Chrome, und ob Schritt 8 geholfen hat. Tritt der Fehler nicht auf, Schritte 5 bis 7 bis zu fünfmal wiederholen.
 
-**Auch im öffentlichen Labor:** Steuerung → Gerätediagnose → „Gestenmessung öffnen“. Dort gibt es nur „Bericht speichern“, weil diese Seite nichts nach GitHub übertragen kann.
+**Auch im öffentlichen Labor:** Steuerung → Gerätediagnose → „Gestenmessung öffnen“. Dort gibt es nur „Bericht speichern“ und „Teilen“, weil diese Seite nichts nach GitHub übertragen kann.
 
 ## 4 · Was die Messung unterscheidet
 | Beobachtung | Bedeutung |

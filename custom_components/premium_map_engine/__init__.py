@@ -20,6 +20,7 @@ from homeassistant.helpers import config_validation as cv
 from . import websocket_api
 from .const import DOMAIN, INTEGRATION_VERSION, OPT_PANEL, OPT_VERIFY, PANEL_ELEMENT, PANEL_PATH, URL
 from .contract import ContractError
+from .downloads import DownloadView
 from .http import VIEWS
 from .runtime import PmeRuntime
 
@@ -28,7 +29,7 @@ CONFIG_SCHEMA = cv.config_entry_only_config_schema(DOMAIN)
 
 async def async_setup(hass: HomeAssistant, config: ConfigType) -> bool:
     """Adressen und Befehle einmal je Prozess anmelden; ohne geladenen Eintrag antworten sie „pme.unavailable“."""
-    for view in VIEWS:
+    for view in (*VIEWS, DownloadView):
         hass.http.register_view(view())
     websocket_api.async_register(hass)
     return True
@@ -51,6 +52,7 @@ async def async_setup_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
     @callback
     def sweep(_now: object) -> None:
         runtime.measurements.sweep()
+        runtime.downloads.sweep()
         if runtime.registry.sweep():
             runtime.async_notify()
 

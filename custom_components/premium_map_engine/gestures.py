@@ -110,10 +110,10 @@ class Measurements:
 
     def add(self, report: dict[str, Any], consumer: str) -> dict[str, Any]:
         self.sweep()
-        self.items.pop(report["id"], None)
+        before = self.items.pop(report["id"], {})
         while len(self.items) >= MAX_KEPT:
             del self.items[next(iter(self.items))]
-        self.items[report["id"]] = {"report": report, "consumer": consumer, "at": self.stamp(), "until": self.now() + KEEP_SECONDS, "archived": None}
+        self.items[report["id"]] = {"report": report, "consumer": consumer, "at": self.stamp(), "until": self.now() + KEEP_SECONDS, "archived": before.get("archived")}
         return self.view()[-1]
 
     def get(self, key: str) -> dict[str, Any]:

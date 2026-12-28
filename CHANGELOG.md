@@ -1,5 +1,13 @@
 # Änderungen
 
+## 0.11.1-dev – 2026-12-28
+
+Christians Befund: Gespeicherte Berichte waren auf dem Handy nicht wiederzufinden. Ursache im Quellcode der Home-Assistant-App für Android: Dateien, die erst im Browser entstehen, bekommen dort einen Namen aus Zufallszeichen.
+
+- Berichte und Messungen kommen in Home Assistant als Download vom Server und behalten ihren Namen; die Adresse gilt nur für diese Datei und läuft nach zehn Minuten ab
+- Nach dem Speichern steht dort, wo die Datei liegt und wie sie heißt
+- „Teilen“ in der Gestenmessung, wo der Browser es anbietet
+
 ## 0.11.0-dev – 2026-12-28
 
 Auftrag „Export2Git, zentrale Diagnosearchitektur und 3-Finger-Joe“. Vorgänger: 0.10.2-dev, Commit `cf081cf`, Zweig `frozen/v0.10.2-dev`. Engine unverändert 0.10.1-dev. **3-Finger-Joe ist noch nicht behoben,** diese Fassung misst ihn.
