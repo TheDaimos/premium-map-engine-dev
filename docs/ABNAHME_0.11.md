@@ -46,6 +46,9 @@ Das Fehlerbild passt also zu einem einzelnen Phantomkontakt. Mehr sagt der Versu
 | `tests/ha/gesten.py`: Einrichten, Messen, Phantomkontakte, Übertragen, Ausfall, Handy, iPad, Desktop | 0 Fehler |
 | `tests/ha/live.py`: Installation bis Entfernen | 0 Fehler |
 | `Project-Log-And-Export`: Prüfer mit künstlichen Daten | 6/6 |
+| `tests/ha/dra.py`: Installation über das echte DRA V2 0.1.136 vom Zweig `PME-0.11.xx` | 41 Dateien identisch, 0 Fehler |
+| `tests/ha/wsp.py` in der CI: zusammen mit Weather Station Premium 3.9.0 und echter Grundkarte, auch Aktualisierung von 0.10.0 | 0 Fehler |
+| Bildprüfungen der unveränderten Engine | in der CI scheiterten je Lauf wechselnde einzelne Punkte (SKY9-04, CEL-09, eine Wartefrist); örtlich bestanden. Die Prüfungen warten jetzt länger |
 | künstliche Exporte der PME gegen den Prüfer des Archivs | angenommen |
 
 **Nicht geprüft:** echtes GitHub, echtes Android, Drei-Finger-Geste, Safari, VM109, Verhalten auf schwachen Geräten.
