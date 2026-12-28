@@ -59,11 +59,11 @@ try:
         try: ask.wait_for(timeout=8000); ask.click()
         except Exception: pass
         page.wait_for_timeout(2500); snap(page, "1-uebersicht")
-        for name, want in (("Engine-Module", "Celestial Engine"), ("Versionspool", "PME 0.9.2 DEV"), ("Profile", "GewitterRadar · Stable"), ("Anwendungen", "Eigener Renderer bei Störung"), ("Diagnose", "Integration und System"), ("Speicher", "Ohne Mehrfachnutzung"), ("Updates", "Alle Profile sind auf dem neuesten Stand"), ("Wiederherstellung", "Alle Prüfsummen stimmen")):
+        for name, want in (("Engine-Module", "Celestial Engine"), ("Versionspool", "PME 0.9.2 DEV"), ("Profile", "GewitterRadar · Stable"), ("Anwendungen", "Eigener Renderer bei Störung"), ("Diagnose", "Export2Git"), ("Speicher", "Ohne Mehrfachnutzung"), ("Updates", "Alle Profile sind auf dem neuesten Stand"), ("Wiederherstellung", "Alle Prüfsummen stimmen")):
             go(page, name); text(page, want); check(True, f"Bereich {name}"); snap(page, f"2-{name.lower()}")
         go(page, "Diagnose"); check(page.locator(PANEL).locator("details[open]").count() == 0, "Diagnosegruppen sind anfangs eingeklappt")
         page.locator(PANEL).get_by_role("button", name="Alles aufklappen").click(); page.wait_for_timeout(300); snap(page, "3-diagnose-offen", True)
-        with page.expect_download() as d: page.locator(PANEL).get_by_role("button", name="Export (JSON)").click()
+        with page.expect_download() as d: page.locator(PANEL).get_by_role("button", name="Export (JSON)").first.click()
         export = json.loads(pathlib.Path(d.value.path()).read_text()); check(export["schema"] == "pme.export.v1" and "Prüferin" not in json.dumps(export, ensure_ascii=False), "Export lädt herunter, ohne Namen")
         # Profil: neue Revision, aktivieren, zurückrollen
         go(page, "Profile"); page.locator(PANEL).get_by_role("button", name="GewitterRadar · Dev").click(); text(page, "Revisionen"); snap(page, "4-profil", True)
@@ -90,7 +90,7 @@ try:
         snap(page, "7b-zwei-anwendungen"); page.evaluate("async()=>{for(const l of links)await l.dispose()}")
         check(not errors, f"Keine Fehler in der Oberfläche: {errors[:3]}"); page.context.close()
         for name, w, hgt in (("handy-hoch", 390, 844), ("handy-quer", 844, 390), ("ipad", 1024, 768)):
-            page, errors = open_page(b, "/premium-map-engine#diagnosis", w, hgt, has_touch=True); text(page, "Integration und System", 60000); page.wait_for_timeout(500)
+            page, errors = open_page(b, "/premium-map-engine#diagnosis", w, hgt, has_touch=True); text(page, "Export2Git", 60000); page.wait_for_timeout(500)
             wide = page.evaluate("()=>{const f=(r)=>{for(const n of r.querySelectorAll('*')){if(n.localName==='pme-admin-panel')return n;if(n.shadowRoot){const x=f(n.shadowRoot);if(x)return x}}};const p=f(document);return [p.scrollWidth,p.clientWidth]}"); check(wide[0] <= wide[1] and not errors, f"{name}: kein seitliches Verschieben {wide} {errors[:2]}"); snap(page, f"8-{name}")
             if w < 860: page.locator(PANEL).get_by_role("button", name="Menü", exact=True).click(); page.wait_for_timeout(400); snap(page, f"9-{name}-menue")
             page.context.close()

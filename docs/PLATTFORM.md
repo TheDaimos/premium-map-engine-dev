@@ -1,4 +1,4 @@
-# Plattform 0.10: Verträge und Aufbau
+# Plattform 0.11: Verträge und Aufbau
 
 Home Assistant verwaltet und liefert aus, gezeichnet wird im Browser. Die Engine (`src/`) kennt die Plattform nicht und läuft weiter ohne Home Assistant. WeatherRouter beschafft Daten, die Anwendungen bewerten, PME zeichnet.
 
@@ -54,6 +54,7 @@ Vorlage zum Kopieren: [`platform/examples/pme-guard.js`](../platform/examples/pm
 | `…/heartbeat` | alle 30 s; meldet zurück, ob eine neuere Revision aktiv ist |
 | `…/report` | Phase, geladenes Profil, Befunde, Messwerte |
 | `…/goodbye` | Abmeldung |
+| `…/measurement` | abgeschlossene Gestenmessung übergeben |
 
 - Antwort `ready`, `degraded` (Wunschfunktion fehlt) oder `fallback` (die Anwendung zeichnet selbst). Eine Ablehnung ist eine Antwort, kein Fehler.
 - `version` ist die **Produktversion der Karte**, nicht die Nummer im HA-Manifest. GewitterRadar 4.14.46 trägt dort 0.25.232.
@@ -64,13 +65,43 @@ Vorlage zum Kopieren: [`platform/examples/pme-guard.js`](../platform/examples/pm
 - `connectPme()` wirft nie. Nicht freigegebene Ebenen übergeht die Karte und meldet `feature.missing`.
 
 ## Diagnosevertrag
-Fünf Ebenen: A Integration und System, B Module, C Profile, D Anwendungen, E Browser und Karten. Zustände: bestanden, Hinweis, Fehler, nicht prüfbar, nicht erforderlich, inaktiv. **Nur die ersten drei zählen in „18/18“.**
+Sechs Ebenen: A Integration und System, B Module, C Profile, D Anwendungen, E Browser und Karten, F Bereiche je Karteninstanz. Zustände: bestanden, Hinweis, Fehler, nicht prüfbar, nicht erforderlich, inaktiv. **Nur die ersten drei zählen in „18/18“.**
 
-30 stabile Codes in [`contracts/codes.json`](../contracts/codes.json), Bedeutung wird nie geändert. `engineFault` trennt Fehler der Engine von allem anderen: Fehlende oder alte Wetterdaten sind nie ein Fehler der Engine. Der Fehler einer Anwendung färbt keine andere.
+41 stabile Codes in [`contracts/codes.json`](../contracts/codes.json), Bedeutung wird nie geändert. `engineFault` trennt Fehler der Engine von allem anderen: Fehlende oder alte Wetterdaten sind nie ein Fehler der Engine. Der Fehler einer Anwendung färbt keine andere.
 
 Messwerte kommen nur vom Browser. Temperatur, Akku und GPU-Auslastung verrät kein Browser, dort steht „nicht verfügbar“. Ebenso GPU-Zeit und Grafikspeicher, solange die Anwendung keinen eigenen Wert übergibt (`measure`).
 
-**Export** (`pme.export.v1`, JSON und Text): ohne Koordinaten, Zugangsdaten, Entitäten, Personen und Wetterwerte. Freitext aus Browsern wird auf bekannte Wörter gekürzt, Kennungen werden je Export neu verschlüsselt. Für Export2Git und die DEV Tools liegt ein Umschlag bereit (`pme.repository_export.v1`: Projekt, Version, Dateipfade). Versendet wird nichts; die Anbindung ist nicht gebaut.
+**Bereiche und Anbieter** (`pme.diagnosis_contract.v1`, [`contracts/diagnosis.json`](../contracts/diagnosis.json)): Integration, System, Engine, Rendering, Ressourcen, Kartenmaterial, Wettervisualisierung, Anwendungen, Lebenszyklus, Interaktion. Jeder Anbieter hat eine feste Kennung, ein Modul und Messwerte mit Art und Einheit. Ein späteres Modul meldet sich im Browser an:
+
+```js
+const off = pme.diagnostics.register({ id: 'nebel.renderer', category: 'weather', module: 'nebel', read: ({ live }) => ({ status: 'pass', values: { areas: 3 } }) });
+```
+
+`read` läuft nur, wenn der Client ohnehin meldet. Wirft es, erscheint nur dieser Anbieter als „nicht prüfbar“. Unbekannte Codes ordnet der Server keiner Komponente zu. Erlaubt sind Zahlen, Schalter und kurze Wörter; fehlt ein Wert, heißt er „nicht verfügbar“.
+
+**Export** (`pme.export.v1`, JSON und Text), ganz oder nach Bereichen (`scope`): ohne Koordinaten, Zugangsdaten, Entitäten, Personen und Wetterwerte. Freitext aus Browsern wird auf bekannte Wörter gekürzt, Kennungen werden je Export neu verschlüsselt.
+
+## Export2Git
+`export2git.py` überträgt auf Knopfdruck eines Administrators nach `TheDaimos/Project-Log-And-Export`, Ordner `exports/premium-map-engine/`, nach dem dortigen [Exportstandard](https://github.com/TheDaimos/Project-Log-And-Export/blob/main/docs/EXPORT_STANDARD_V1.md) (privat). Das Ziel steht fest im Code.
+
+| Lage | Verhalten |
+|---|---|
+| vor jeder Übertragung | Name, privat, beschreibbar, nicht archiviert; sonst wird nichts gesendet |
+| jeder Export | neue `exportId`; eine Gestenmessung behält ihre `test.runId`, ein Befund hat keine |
+| GitHub gestört | genau dieser Export wartet, auch über einen Neustart; „Erneut senden“ oder „Verwerfen“ |
+| Antwort verloren | Vergleich mit der Git-Prüfsumme: schon angekommen heißt erledigt, nichts entsteht doppelt |
+| Name belegt, anderer Inhalt | `export.conflict`, nichts wird überschrieben |
+| verdächtiger Inhalt | `export.secret_found`, Abbruch |
+
+Befehle: `admin/export2git/{check,send,retry,discard}`. Der Schlüssel steht im Konfigurationseintrag und verlässt den Server nur in der Kopfzeile an GitHub.
+
+## Gestenmessung (`pme.gestures.v1`)
+`pme.measureGestures()` öffnet das Feld über der Karte. In der Verwaltung lässt sich die Messung für die nächste Karte einer Anwendung 30 Minuten lang freigeben (`admin/measurement/arm`); der Handshake nennt das in `measure`.
+
+- Aufgezeichnet werden Zeiger-, Finger- und Mausereignisse am Kartenfeld, Kartengesten mit Zoom, Drehung und Neigung, aktive Gesten, Fokus und Sichtbarkeit, Marken, Versuche. Positionen in Promille der Kartenfläche, Verschiebungen in Bildpunkten, nie Koordinaten.
+- Drei Zahlen werden getrennt geführt: gemeldete Finger (`touches`), beobachtete Finger (Beginn gesehen, Ende nicht), Zeiger. Laufen sie auseinander, entsteht ein Widerspruch mit fester Kennung, zum Beispiel `touch.more_than_pointers` oder `gesture.two_finger_with_one`. `touch.silent_contact` ist nur ein Verdacht.
+- Zwei Ringe (1500 Bewegungen, 2500 andere Ereignisse). Bewegungen verdrängen nie Marken. Verworfenes, Ausgedünntes und Lücken stehen unter `ring`.
+- Die Messung ändert die Bedienung nicht. Alle Horcher sind passiv und nach dem Ende weg.
 
 ## Speicher
 | Ort | Inhalt | Im Backup |

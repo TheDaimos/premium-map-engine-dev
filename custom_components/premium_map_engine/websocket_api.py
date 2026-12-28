@@ -17,7 +17,8 @@ from homeassistant.core import HomeAssistant, callback
 
 from .const import DOMAIN
 from .contract import ContractError
-from .diagnostics_center import build_export, collect, repository_envelope, text_report
+from .diagnostics_center import archive_diagnosis, archive_measurement, build_export, collect, repository_envelope, text_report
+from .gestures import clean as clean_measurement
 from .profiles import ACCEPT_PHRASE, POLICIES
 from .runtime import PmeRuntime, stamp
 
@@ -113,6 +114,15 @@ def _goodbye(hass, runtime, connection, msg):
     return {"ok": True}
 
 
+@command("consumer/measurement", {**SESSION, vol.Required("measurement"): dict}, admin=False)
+def _measurement(hass, runtime, connection, msg):
+    """Abgeschlossene Gestenmessung übergeben. Bleibt im Arbeitsspeicher, bis ein Administrator sie archiviert oder sie verfällt."""
+    session = _own(runtime, connection, msg["session"])
+    item = runtime.measurements.add(clean_measurement(msg["measurement"]), session["consumer"])
+    runtime.async_notify()
+    return {"id": item["id"], "events": item["events"]}
+
+
 # ---------- Verwaltung: lesen ----------
 
 
@@ -126,6 +136,7 @@ async def _overview(hass, runtime, connection, msg):
         "suites": [{**s, "requiredBy": runtime.keep().get(s["id"], [])} for s in runtime.pool.suites.values()],
         "modules": [{k: m[k] for k in ("id", "title", "kind", "version", "digest", "requires", "provides")} | {"files": len(m["files"]), "bytes": sum(f["bytes"] for f in m["files"].values()), "state": "damaged" if key in runtime.pool.damaged else "missing" if key in runtime.pool.missing else "ok", "suites": [s["id"] for s in runtime.pool.suites.values() if any(f"{p['id']}@{p['version']}" == key for p in s["modules"])]} for key, m in sorted(runtime.pool.modules.items())],
         "references": runtime.state["references"], "import": runtime.state["import"], "history": runtime.history[:60], "events": list(runtime.registry.events)[:60],
+        "categories": runtime.diagnosis["categories"], "measurements": runtime.measurements.view(), "armed": sorted(runtime.measurements.armed), "export2git": runtime.export2git.status(),
     }
 
 
@@ -144,10 +155,72 @@ async def _storage(hass, runtime, connection, msg):
     return {**await runtime.async_storage(), "snapshots": await runtime.async_snapshots()}
 
 
-@command("admin/export")
+AREAS = {vol.Optional("categories"): vol.All([vol.All(str, vol.Length(max=32))], vol.Length(min=1, max=32))}
+RUN = {vol.Required("measurement"): vol.All(str, vol.Length(max=36))}
+
+
+@command("admin/export", AREAS)
 async def _export(hass, runtime, connection, msg):
-    export = await build_export(runtime)
-    return {"json": export, "text": text_report(export), "repository": repository_envelope(export)}
+    export = await build_export(runtime, msg.get("categories"))
+    return {"json": export, "text": text_report(export, runtime.diagnosis), "repository": repository_envelope(runtime, export)}
+
+
+@command("admin/measurement", RUN)
+def _read_measurement(hass, runtime, connection, msg):
+    return runtime.measurements.get(msg["measurement"])["report"]
+
+
+@command("admin/measurement/delete", RUN)
+def _delete_measurement(hass, runtime, connection, msg):
+    runtime.measurements.drop(msg["measurement"])
+    runtime.async_notify()
+
+
+@command("admin/measurement/arm", {vol.Required("consumer"): vol.All(str, vol.Length(max=64)), vol.Required("on"): bool})
+def _arm(hass, runtime, connection, msg):
+    """Die nächste Karte dieser Anwendung bietet 30 Minuten lang die Gestenmessung an."""
+    if msg["consumer"] not in runtime.known:
+        raise ContractError("pme.request_invalid", "Anwendung unbekannt")
+    runtime.measurements.arm(msg["consumer"], msg["on"])
+    runtime.async_notify()
+
+
+# ---------- Export2Git: nur auf ausdrückliche Aktion, nur Administratoren, Schlüssel nur auf dem Server ----------
+
+
+@command("admin/export2git/check")
+async def _git_check(hass, runtime, connection, msg):
+    return await runtime.export2git.async_check()
+
+
+@command("admin/export2git/send", {**AREAS, vol.Optional("measurement"): vol.All(str, vol.Length(max=36))})
+async def _git_send(hass, runtime, connection, msg):
+    item = runtime.measurements.get(msg["measurement"]) if "measurement" in msg else None
+    path, export_id, document = archive_measurement(runtime, item) if item else archive_diagnosis(runtime, await build_export(runtime, msg.get("categories")))
+    try:
+        done = await runtime.export2git.async_send(path, export_id, document["export"]["type"], document)
+    except ContractError as err:
+        runtime.note("Export2Git nicht übertragen", code=err.code)
+        runtime.async_notify()
+        raise
+    if item:
+        item["archived"] = done
+    runtime.note("Export2Git übertragen", detail=export_id)
+    runtime.async_notify()
+    return done
+
+
+@command("admin/export2git/retry")
+async def _git_retry(hass, runtime, connection, msg):
+    done = await runtime.export2git.async_retry()
+    runtime.note("Export2Git übertragen", detail=done["exportId"])
+    runtime.async_notify()
+    return done
+
+
+@command("admin/export2git/discard")
+async def _git_discard(hass, runtime, connection, msg):
+    return await runtime.export2git.async_discard()
 
 
 @command("admin/subscribe")

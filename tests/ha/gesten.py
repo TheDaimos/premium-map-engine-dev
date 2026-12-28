@@ -1,0 +1,91 @@
+"""Gestenmessung und Export2Git in echtem Home Assistant mit Browser und Fingereingabe.
+
+Finger, Phantomkontakte und GitHub sind nachgestellt. Das belegt die Messung und den Übertragungsweg,
+nicht das Verhalten eines Android-Geräts nach einem Drei-Finger-Screenshot.
+Aufruf: gesten.py [--shots Ordner]
+"""
+import asyncio, json, pathlib, re, sys, threading, time
+from aiohttp import web
+from playwright.sync_api import sync_playwright
+from github import GOOD, GitHub
+from stand import ARGS, FIND, PME, ROOT, Stand
+
+shots = pathlib.Path(sys.argv[sys.argv.index("--shots") + 1]) if "--shots" in sys.argv else None
+hub, st = GitHub(), Stand(); check = st.check
+loop = asyncio.new_event_loop(); threading.Thread(target=loop.run_forever, daemon=True).start()
+async def serve():
+    runner = web.AppRunner(hub.app); await runner.setup(); site = web.TCPSite(runner, "127.0.0.1", 0); await site.start(); return runner.addresses[0][1]
+git_port = asyncio.run_coroutine_threadsafe(serve(), loop).result(10)
+st.unpack(next((ROOT / "dist").glob(f"{PME}-*.zip")))
+module = st.config / "custom_components" / PME / "export2git.py"; module.write_text(module.read_text().replace('"https://api.github.com"', f'"http://127.0.0.1:{git_port}"'))  # nur in dieser Wegwerf-Kopie
+
+PANEL = "pme-admin-panel"
+MAP = "document.__lab().card.map.map"
+def snap(page, name):
+    if shots: shots.mkdir(parents=True, exist_ok=True); page.wait_for_timeout(400); page.screenshot(path=str(shots / f"{name}.png"))
+def camera(page): return page.evaluate(f"()=>{{const m={MAP},c=m.getCenter();return {{b:m.getBearing(),z:m.getZoom(),p:m.getPitch(),lng:c.lng,lat:c.lat}}}}")
+def rest(page): page.wait_for_function(f"()=>!{MAP}.isMoving()", timeout=20000); page.wait_for_timeout(200)
+def fingers(cdp, page, *paths, steps=14):
+    """Echte Fingereingabe über den Browser: paths = [(x0,y0,x1,y1), …]"""
+    at = lambda k: [{"x": a + (c - a) * k / steps, "y": b + (d - b) * k / steps, "id": i} for i, (a, b, c, d) in enumerate(paths)]
+    cdp.send("Input.dispatchTouchEvent", {"type": "touchStart", "touchPoints": at(0)})
+    for k in range(1, steps + 1): cdp.send("Input.dispatchTouchEvent", {"type": "touchMove", "touchPoints": at(k)}); page.wait_for_timeout(16)
+    page.wait_for_timeout(250); cdp.send("Input.dispatchTouchEvent", {"type": "touchEnd", "touchPoints": []}); rest(page)
+# Künstliche Phantomkontakte: Der Browser meldet Finger, die niemand auflegt, und einen, der sich wirklich bewegt.
+GHOST = """async({ghosts,steps,dx,dy})=>{const m=document.__lab().card.map.map,t=m.getCanvas(),r=t.getBoundingClientRect(),p=(id,x,y)=>new Touch({identifier:id,target:t,clientX:r.left+x*r.width,clientY:r.top+y*r.height});
+ const g=[p(900,.25,.35),p(901,.7,.3)].slice(0,ghosts),fire=(type,touches,changed)=>t.dispatchEvent(new TouchEvent(type,{touches,targetTouches:touches,changedTouches:changed,bubbles:true,cancelable:true,composed:true})),pt=(type,x,y)=>t.dispatchEvent(new PointerEvent(type,{pointerId:77,pointerType:'touch',isPrimary:false,clientX:r.left+x*r.width,clientY:r.top+y*r.height,bubbles:true,composed:true}));
+ let x=.5,y=.7;pt('pointerdown',x,y);let f=p(5,x,y);fire('touchstart',[...g,f],[f]);for(let i=0;i<steps;i++){x+=dx/steps;y+=dy/steps;await new Promise(requestAnimationFrame);pt('pointermove',x,y);f=p(5,x,y);fire('touchmove',[...g,f],[f])}await new Promise(k=>setTimeout(k,200));pt('pointerup',x,y);fire('touchend',g,[f])}"""
+COUNT = "(()=>{const a=EventTarget.prototype.addEventListener,r=EventTarget.prototype.removeEventListener,n=window.__horcher={touch:0},hit=(t)=>/^(touch|pointer|gotpointer|lostpointer)/.test(t);const seen=new WeakMap(),key=(t,f,o)=>t+(typeof o==='object'?!!o?.capture:!!o);EventTarget.prototype.addEventListener=function(t,f,o){if(f&&hit(t)){const m=seen.get(this)??seen.set(this,new Map()).get(this),k=m.get(f)??m.set(f,new Set()).get(f);if(!k.has(key(t,f,o))){k.add(key(t,f,o));n.touch++}}return a.call(this,t,f,o)};EventTarget.prototype.removeEventListener=function(t,f,o){if(f&&hit(t)&&seen.get(this)?.get(f)?.delete(key(t,f,o)))n.touch--;return r.call(this,t,f,o)}})()"
+
+try:
+    st.start(); st.onboard(); entry = st.add(PME)
+    flow = st.call("/api/config/config_entries/options/flow", {"handler": entry}); check(flow["type"] == "menu" and flow["menu_options"] == ["general", "export2git"], "Konfigurieren: Auswahl Betrieb und Export2Git")
+    form = st.call(f"/api/config/config_entries/options/flow/{flow['flow_id']}", {"next_step_id": "export2git"}); bad = st.call(f"/api/config/config_entries/options/flow/{flow['flow_id']}", {"token": "falscher_schluessel_00000000"}); check(bad["errors"] == {"token": "auth_failed"}, "Falscher Schlüssel wird nicht gespeichert")
+    done = st.call(f"/api/config/config_entries/options/flow/{flow['flow_id']}", {"token": GOOD}); check(done["type"] == "create_entry", "Künstlicher Schlüssel geprüft und gespeichert")
+    with sync_playwright() as p:
+        b = p.chromium.launch(args=ARGS); page = st.page(b, "/premium-map-engine#laboratory", 412, 860, init=COUNT, has_touch=True, is_mobile=True, device_scale_factor=1)
+        page.wait_for_function(f"()=>({FIND})('{PANEL}')?.state?.data", timeout=60000); st.confirm_port(page); page.wait_for_function(f"()=>({FIND})('{PANEL}')?.state?.data", timeout=60000)
+        page.evaluate(f"()=>{{document.__panel=({FIND})('{PANEL}');document.__lab=()=>document.__panel.state.lab}}"); lab = page.locator(PANEL)
+        lab.get_by_label("Grundkarte").select_option("offline"); lab.get_by_role("button", name="Testkarte starten").click(); page.wait_for_function("()=>['running','failed'].includes(document.__lab().status)", timeout=120000); check(page.evaluate("()=>document.__lab().status") == "running", "Testkarte läuft")
+        page.wait_for_timeout(1500); before = page.evaluate("()=>__horcher.touch"); lab.get_by_role("button", name="Gestenmessung").click(); page.wait_for_function("()=>document.__lab().card.root.querySelector('div[style*=\"z-index: 30\"], div[style*=\"z-index:30\"]')", timeout=15000)
+        box = lab.locator("section.box"); snap(page, "1-gestenmessung"); check(page.evaluate("()=>__horcher.touch") == before, "Offenes Feld ohne Messung hört nichts mit")
+        box.get_by_role("button", name="Messung starten").click(); page.wait_for_timeout(300); check(page.evaluate("()=>__horcher.touch") > before and "small" in box.get_attribute("class"), "Messung läuft, Feld ist verkleinert")
+        page.evaluate("()=>document.__lab().stage.scrollIntoView({block:'center'})"); page.wait_for_timeout(300); r = page.evaluate(f"()=>{{const b={MAP}.getCanvas().getBoundingClientRect();return [b.left,b.top,b.width,b.height]}}"); X = lambda f: r[0] + f * r[2]; Y = lambda f: r[1] + f * r[3]
+        cdp = page.context.new_cdp_session(page); state = lambda: page.evaluate("()=>document.__lab().link.diagnostics.snapshot(['interaction.gestures'])[0].values"); odd = lambda: page.evaluate("async()=>(await document.__lab().link.measureGestures()).probe.state().contradictions")
+        a = camera(page); fingers(cdp, page, (X(.5), Y(.7), X(.75), Y(.5))); c = camera(page); check(abs(c["lng"] - a["lng"]) > .01 and abs(c["b"] - a["b"]) < .01 and abs(c["z"] - a["z"]) < .01, f"Ein Finger verschiebt, dreht nicht: {c['b']:.2f}°")
+        fingers(cdp, page, (X(.35), Y(.6), X(.2), Y(.6)), (X(.65), Y(.6), X(.8), Y(.6))); d = camera(page); check(d["z"] > c["z"] + .3, f"Zwei Finger zoomen: {c['z']:.2f} → {d['z']:.2f}")
+        fingers(cdp, page, (X(.3), Y(.6), X(.4), Y(.42)), (X(.7), Y(.6), X(.6), Y(.78))); e = camera(page); check(abs(e["b"] - d["b"]) > 5, f"Zwei Finger drehen: {e['b']:.1f}°")
+        if "--debug" in sys.argv: print(r, json.dumps(page.evaluate("async()=>(await document.__lab().link.measureGestures()).probe.report().events.slice(-45)")))
+        check(odd() == {}, f"Gewöhnliche Gesten ergeben keinen Widerspruch: {odd()}")
+        report = page.evaluate("async()=>(await document.__lab().link.measureGestures()).probe.report()"); spots = [q for x in report["events"] if x[1] == "touchmove" for q in x[2]["ch"]]; check(report["device"]["height"] > 100 and spots and all(0 <= v <= 1000 for q in spots for v in q[1:]), f"Positionen in Promille der Kartenfläche: {spots[0]}")
+        lab.get_by_role("button", name="Öffnen").click(); box.get_by_role("button", name="Screenshot gemacht").click(); snap(page, "2-waehrend-der-messung"); box.get_by_role("button", name="Verkleinern").click()
+        page.evaluate(f"()=>{MAP}.jumpTo({{bearing:0}})"); f = camera(page); page.evaluate(GHOST, {"ghosts": 1, "steps": 16, "dx": .3, "dy": -.05}); page.wait_for_timeout(500); g = camera(page); found = odd()
+        check(abs(g["b"] - f["b"]) > 3, f"Mit einem künstlichen Phantomkontakt dreht ein einzelner Finger die Karte, wie gemeldet: {g['b']:.1f}°")
+        check({"touch.ghost_reported", "gesture.two_finger_with_one", "pointer.first_not_primary"} <= set(found), f"Messung erkennt den Widerspruch: {found}")
+        page.evaluate(f"()=>{MAP}.touchZoomRotate.disable()"); page.evaluate(f"()=>{MAP}.touchZoomRotate.enable()"); page.evaluate(f"()=>{MAP}.jumpTo({{bearing:0}})"); f = camera(page); page.evaluate(GHOST, {"ghosts": 2, "steps": 16, "dx": .3, "dy": -.05}); page.wait_for_timeout(500); g = camera(page); print(f"     Zwei Phantomkontakte: Drehung {g['b']:.1f}°, Verschiebung {abs(g['lng'] - f['lng']):.3f}°")
+        lab.get_by_role("button", name="Öffnen").click(); box.get_by_role("button", name="Fehler ist da").click(); box.get_by_role("button", name="Gesten der Karte neu starten").click(); check(page.evaluate(f"()=>[{MAP}.touchZoomRotate.isEnabled(),{MAP}.dragPan.isEnabled(),{MAP}.dragRotate.isEnabled()]") == [True] * 3, "Versuch „Gesten neu starten“ lässt alle Gesten eingeschaltet")
+        a = camera(page); box.get_by_role("button", name="Messung beenden").click(); page.wait_for_timeout(300); check(page.evaluate("()=>__horcher.touch") == before, "Nach dem Ende sind alle Horcher weg"); snap(page, "3-ergebnis")
+        with page.expect_download() as dl: box.get_by_role("button", name="Bericht speichern").click()
+        report = json.loads(pathlib.Path(dl.value.path()).read_text()); blob = json.dumps(report); check(report["schema"] == "pme.gestures.v1" and [x[1] for x in report["summary"]["phases"]] == ["screenshot", "faulty"] and report["summary"]["recoveries"] == 1, f"Bericht lokal gespeichert: {len(report['events'])} Ereignisse, {len(blob) // 1000} kB")
+        check("lng" not in blob and "center" not in blob and not re.search(r"\b\d{1,2}\.\d{4,}\b", blob), "Bericht ohne Koordinaten")
+        box.get_by_role("button", name="Nach Git übertragen").click(); page.wait_for_function("()=>/Übertragen:|Fehlgeschlagen/.test(document.__lab().card.root.lastElementChild.shadowRoot.textContent)", timeout=20000); snap(page, "4-uebertragen"); print("    ", page.evaluate("()=>[...document.__lab().card.root.lastElementChild.shadowRoot.querySelectorAll('p')].at(-1).textContent"))
+        docs = hub.documents(); path, doc = next(iter(docs.items())); check(len(docs) == 1 and doc["export"]["type"] == "gestures" and doc["test"]["runId"] == report["id"] and doc["diagnosis"]["measurement"]["events"] == report["events"], f"Im nachgestellten Archiv: {path}")
+        page.evaluate("async()=>{const l=document.__lab().link,p=await l.measureGestures();for(let i=0;i<25;i++){p.probe.start();p.probe.stop()}p.close()}"); check(page.evaluate("()=>__horcher.touch") == before, "25-mal gestartet und beendet: kein Horcher bleibt übrig")
+        # Freigabe für eine Anwendung: Die nächste Karte bietet die Messung an und gibt sie beim Schließen ab.
+        got = page.evaluate("""async()=>{const p=document.__panel;p.stopLab();await p.call('admin/measurement/arm',{consumer:'weather_station_premium',on:true});const pme=await import('/premium_map_engine/client.js'),l=await pme.connectPme(pme.hassHost(p.hass),{consumer:{id:'weather_station_premium',version:'3.9.0'},instance:{id:'probe',kind:'card'},required:['core.map']}),box=document.createElement('div');Object.assign(box.style,{position:'fixed',inset:'0',zIndex:99});document.body.append(box);const c=await l.mount(box);await new Promise(k=>setTimeout(k,1500));const panel=await l.measureGestures(),shown=!!c.root.querySelector('div').parentNode&&!!panel;panel.probe.start();await new Promise(k=>setTimeout(k,300));c.destroy();await new Promise(k=>setTimeout(k,800));await l.dispose();box.remove();await p.call('admin/measurement/arm',{consumer:'weather_station_premium',on:false});return [shown,(await p.call('admin/overview')).measurements.map(m=>m.consumer)]}""")
+        check(got == [True, ["pme_laboratory", "weather_station_premium"]], f"Freigegebene Messung erscheint und wird beim Schließen der Karte übergeben: {got}")
+        # Diagnose: Bereiche, Auswahl, Übertragung, Ausfall und Wiederholung
+        lab.get_by_role("button", name="Menü", exact=True).click(); lab.locator("nav").get_by_role("button", name="Diagnose").click(); lab.get_by_text("Export2Git").first.wait_for(); check(lab.locator("section.area details[open]").count() == 0 and lab.locator("section.area").count() == 10, "Zehn Diagnosebereiche, anfangs eingeklappt"); snap(page, "5-diagnose")
+        lab.locator("section.area").nth(9).locator("summary").first.click(); lab.get_by_text("Gestenmessungen").wait_for(); lab.locator("section.area").nth(9).scroll_into_view_if_needed(); snap(page, "6-interaktion")
+        lab.get_by_role("button", name="Keinen auswählen").click(); check(lab.get_by_role("button", name="Nach Git übertragen").first.is_disabled(), "Ohne Auswahl kein Export"); lab.locator(".chips button", has_text="Rendering").click(); lab.locator(".chips button", has_text="Kartenmaterial").click(); lab.get_by_role("button", name="Nach Git übertragen").first.click(); page.wait_for_function("()=>document.__panel.state.data.export2git.last?.type==='diagnostics'", timeout=20000)
+        doc = [d for d in hub.documents().values() if d["export"]["type"] == "diagnostics"][0]; check(doc["diagnosis"]["scope"] == {"categories": ["rendering", "map"], "complete": False}, "Auswahl aus zwei Bereichen übertragen"); check(lab.get_by_text("exports/premium-map-engine/").count() >= 1, "Archivpfad und Commit stehen in der Verwaltung"); page.evaluate("()=>scrollTo(0,0)"); snap(page, "7-letzter-export")
+        hub.fail = "500"; lab.get_by_role("button", name="Nach Git übertragen").first.click(); lab.get_by_text("Ein Export wartet").wait_for(timeout=20000); snap(page, "8-wartet"); n = len(hub.files); hub.fail = None; lab.get_by_role("button", name="Erneut senden").click(); page.wait_for_function("()=>!document.__panel.state.data.export2git.pending", timeout=20000); check(len(hub.files) == n + 1, "GitHub-Ausfall: Export wartet und kommt beim Wiederholen genau einmal an")
+        html = page.evaluate("()=>JSON.stringify(document.__panel.state)+document.__panel.shadowRoot.innerHTML"); check(GOOD not in html, "Schlüssel nicht im Browser")
+        wide = page.evaluate("()=>[document.__panel.scrollWidth,document.__panel.clientWidth]"); check(wide[0] <= wide[1], f"Kein seitliches Verschieben: {wide}"); check(not page.errors, f"Keine Skriptfehler: {page.errors[:3]}"); page.context.close()
+        for name, w, h in (("ipad", 1024, 768), ("desktop", 1440, 900)):
+            page = st.page(b, "/premium-map-engine#diagnosis", w, h, has_touch=name == "ipad"); page.locator(PANEL).get_by_text("Export2Git").first.wait_for(timeout=60000); snap(page, f"9-{name}"); check(not page.errors, f"{name}: keine Skriptfehler"); page.context.close()
+        b.close()
+    log = (st.config / "lauf.log").read_text(); check(GOOD not in log, "Schlüssel nicht im Protokoll")
+    ours = [l for l in log.splitlines() if PME in l and (" ERROR " in l or " WARNING " in l) and "has not been tested" not in l]; check(not ours, f"Protokoll ohne eigene Warnungen: {ours[:3]}")
+finally: st.end()
+print(f"\n{len(st.failures)} Fehler"); sys.exit(1 if st.failures else 0)

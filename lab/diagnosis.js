@@ -1,5 +1,6 @@
 // Gerätediagnose des Labors. Jede Zahl nennt ihre Herkunft; was ein Browser nicht verrät, steht als „nicht messbar“ da und wird nicht geschätzt.
 import { PME_VERSION, QUALITY_LEVELS } from '../src/index.js';
+import { BUILT_IN, createRegistry, embedding } from '../platform/client/diagnostics.js';
 const NONE = 'nicht messbar', dec = (v, d = 1) => (Number.isFinite(v) ? v.toLocaleString('de-DE', { minimumFractionDigits: d, maximumFractionDigits: d }) : null), mb = (v) => (Number.isFinite(v) ? `${dec(v / 1048576)} MB` : null);
 const nav = navigator;
 
@@ -20,11 +21,16 @@ export function readDiagnosis(map) {
   ];
 }
 
-export function createDiagnosis({ root, map, scenario }) {
+export function createDiagnosis({ root, map, scenario, onGestures = () => {} }) {
   const el = (tag, props = {}, ...kids) => { const n = Object.assign(document.createElement(tag), props); n.append(...kids); return n; };
-  const body = el('div'), run = el('button', { type: 'button', id: 'diagRun', className: 'wide', textContent: 'Messlauf starten (10 s)' }), copy = el('button', { type: 'button', id: 'diagCopy', className: 'wide', textContent: 'Bericht kopieren' }), out = el('p', { className: 'hint', role: 'status' });
-  root.append(body, run, copy, out);
-  let last = null;
+  const body = el('div'), run = el('button', { type: 'button', id: 'diagRun', className: 'wide', textContent: 'Messlauf starten (10 s)' }), copy = el('button', { type: 'button', id: 'diagCopy', className: 'wide', textContent: 'Bericht kopieren' }), keep = el('button', { type: 'button', id: 'diagSave', className: 'wide', textContent: 'Bericht speichern (JSON)' }), gesture = el('button', { type: 'button', id: 'gestures', className: 'wide', textContent: 'Gestenmessung öffnen' }), out = el('p', { className: 'hint', role: 'status' });
+  root.append(body, run, gesture, copy, keep, out);
+  let last = null, panel = null; const registry = createRegistry(), since = performance.now(); for (const p of BUILT_IN) registry.register(p);
+  const browser = nav.userAgentData?.brands?.find((b) => /chrome|edge|opera|samsung/i.test(b.brand)), device = { browser: browser ? `${browser.brand.replace(/^(Google|Microsoft) /, '')} ${browser.version}` : null, platform: nav.userAgentData?.platform ?? (/Android/.test(nav.userAgent) ? 'Android' : null), embed: embedding().replaceAll('-', '_') };
+  /** Dieselben Diagnosebereiche wie in Home Assistant; ohne Integration fehlen Anwendungen, Profile und Export2Git. */
+  const areas = () => registry.snapshot({ client: null, metrics: { ...device, webgl2: true, workers: true }, codes: new Map(), phase: 'running', answer: {}, tree: null, maps: 1, live: map, diag: map.getDiagnostics(), layers: map.listLayers(), measure: {}, counters: { since, mounted: 1, destroyed: 0, failed: 0, hidden: null, blurred: null, rejoined: null }, refused: 0, online: null, probe: panel?.probe ?? null, leftover: 0 });
+  /** Öffnet über der Karte. Diese Seite kann nichts übertragen, sie speichert nur auf dem Gerät. */
+  gesture.onclick = async () => { const { openGesturePanel } = await import('../platform/client/gesture-panel.js'); panel ??= openGesturePanel(map.map.getContainer().parentElement, map.map, { lang: 'de', simulated: true, top: 44, versions: { engine: PME_VERSION, client: null, maplibre: null }, device, onClose: () => { panel = null; } }); onGestures(); };
   const show = () => body.replaceChildren(...readDiagnosis(map).flatMap(([title, rows]) => [el('h4', { textContent: title }), el('dl', {}, ...rows.flatMap(([k, v]) => { const dd = el('dd', { textContent: v === null || v === undefined ? NONE : String(v) }); if (v === null || v === undefined) dd.className = 'none'; return [el('dt', { textContent: k }), dd]; }))]));
   /** Dauerzeichnen: zeigt, was das Gerät bei Bewegung schafft. Ohne Eingriff in Stufe oder Daten. */
   async function measure(seconds = 10) {
@@ -34,8 +40,9 @@ export function createDiagnosis({ root, map, scenario }) {
     out.textContent = `Messlauf: ${dec(fps)} Bilder/s${f.fps ? `, Bildabstand ${dec(f.intervalMs)} ms, langsamste 5 % ${dec(f.intervalMsP95)} ms` : ''}.`; run.disabled = false; show(); return last;
   }
   /** Ohne Standort, Kennungen oder Wetterdaten; Kartenmitte ist nicht enthalten. */
-  const report = () => ({ pme: PME_VERSION, szenario: scenario(), browser: nav.userAgent, fenster: [innerWidth, innerHeight, devicePixelRatio], werte: Object.fromEntries(readDiagnosis(map).map(([t, rows]) => [t, Object.fromEntries(rows.map(([k, v]) => [k, v ?? NONE]))])), messlauf: last ?? 'nicht durchgeführt', hinweis: 'Simulation im Labor, keine Geräteabnahme' });
+  const report = () => ({ pme: PME_VERSION, szenario: scenario(), browser: nav.userAgent, fenster: [innerWidth, innerHeight, devicePixelRatio], werte: Object.fromEntries(readDiagnosis(map).map(([t, rows]) => [t, Object.fromEntries(rows.map(([k, v]) => [k, v ?? NONE]))])), messlauf: last ?? 'nicht durchgeführt', bereiche: areas(), hinweis: 'Simulation im Labor, keine Geräteabnahme' });
   run.onclick = () => measure();
+  keep.onclick = () => { const a = el('a', { href: URL.createObjectURL(new Blob([JSON.stringify(report(), null, 1)], { type: 'application/json' })), download: `pme-labor-diagnose-${new Date().toISOString().slice(0, 10)}.json` }); a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 4000); out.textContent = 'Gespeichert.'; };
   copy.onclick = async () => { const text = JSON.stringify(report(), null, 1); try { await nav.clipboard.writeText(text); out.textContent = 'Bericht kopiert. Er enthält Browser- und Grafikangaben, aber keinen Standort.'; } catch { const area = el('textarea', { value: text, readOnly: true, rows: 8 }); out.replaceChildren('Kopieren nicht erlaubt, bitte markieren:', area); area.select(); } };
   return { show, measure, report };
 }

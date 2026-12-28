@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Browser-Prüfung des Labors (Offline-Grundkarte): Fenstergrößen, alle Szenarien, alle Stile, Bedienung.
 Aufruf: python3 tests/browser/smoke.py [--shots ORDNER]"""
-import argparse, sys
+import argparse, pathlib, sys
 from playwright.sync_api import sync_playwright
 from common import ARGS, check, failures, open_lab, serve
 
@@ -100,6 +100,16 @@ with sync_playwright() as p:
     page.evaluate("pmeLab.loadScenario('storm')")
     settle(3500)
     check("Wolkenstufe" in page.inner_text("#perfBody"), "Leistungsanzeige liefert Werte")
+    page.click("#gestures")
+    page.get_by_role("button", name="Messung starten").click()
+    page.wait_for_timeout(600)
+    check(page.get_by_role("button", name="Öffnen").is_visible() and page.get_by_role("button", name="Nach Git").count() == 0, "Gestenmessung läuft im öffentlichen Labor, ohne Weg nach Git")
+    page.get_by_role("button", name="Öffnen").click()
+    page.get_by_role("button", name="Messung beenden").click()
+    with page.expect_download() as saved:
+        page.get_by_role("button", name="Bericht speichern").click()
+    check("pme.gestures.v1" in pathlib.Path(saved.value.path()).read_text(), "Gestenbericht lässt sich speichern")
+    page.get_by_role("button", name="Schließen").last.click()
     page.evaluate("pmeLab.map.destroy()")
     check(page.locator("#map canvas").count() == 0 and page.locator(".pme-marker").count() == 0 and not errors, f"Abbau entfernt Canvas und Marker {errors[:2]}")
     browser.close()

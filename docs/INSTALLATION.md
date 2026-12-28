@@ -1,13 +1,13 @@
 # Installation der Integration (DEV)
 
-Stand 0.10.2-dev, für einen Versuch auf der **DEV-Instanz**. Nicht für Produktivsysteme. Voraussetzung: Home Assistant 2026.9.0 oder neuer; geprüft mit 2026.10.4. Keine Zugangsdaten, keine Zusatzpakete.
+Stand 0.11.0-dev, für einen Versuch auf der **DEV-Instanz**. Nicht für Produktivsysteme. Voraussetzung: Home Assistant 2026.9.0 oder neuer; geprüft mit 2026.10.4. Keine Zusatzpakete; einen GitHub-Schlüssel braucht nur, wer Export2Git benutzt.
 
 **Vorher ein Backup anlegen.**
 
 ## Einspielen
 **Empfohlen: Deploy Relay Agent V2**, wie bei GewitterRadar und Weather Station.
 1. In DRA ein Projekt anlegen: Repository `TheDaimos/premium-map-engine-dev`, Name „Premium Map Engine“. Ein Token ist nicht nötig, das Repository ist öffentlich.
-2. Die empfohlene Quelle übernehmen: Zweig `PME-0.10.xx`, Kanal DEV.
+2. Die empfohlene Quelle übernehmen: Zweig `PME-0.11.xx`, Kanal DEV.
 3. Vorschau prüfen, Installation bestätigen, Home Assistant neu starten.
 
 Der Zweig bekommt nur Stände, die sich in der CI in einem echten Home Assistant installieren, bedienen und entfernen ließen. Geprüft mit DRA V2 0.1.136 in einem Testsystem (`tests/ha/dra.py`).
@@ -32,7 +32,7 @@ Optionen: Seitenleiste zeigen, Prüfsummen beim Start und nachts prüfen, ungenu
 In DRA die Quelle aktualisieren, Vorschau prüfen, installieren, neu starten. Neue Versionen kommen zum Bestand hinzu, neue Profilrevisionen stehen unter **Updates** bereit. Aktiv bleibt alles wie zuvor, bis du umschaltest.
 
 ## Diagnose
-Bereich **Diagnose**, Gruppen aufklappen, „Export (JSON)“ oder „Zusammenfassung (Text)“. Derselbe Bericht kommt über „Diagnose herunterladen“ am Integrationseintrag.
+Bereich **Diagnose**, Bereiche aufklappen oder auswählen, dann „Nach Git übertragen“, „Export (JSON)“ oder „Zusammenfassung (Text)“. Zugang für Git: Einstellungen → Geräte & Dienste → Premium Map Engine → Konfigurieren → Export2Git. Derselbe Bericht kommt über „Diagnose herunterladen“ am Integrationseintrag.
 
 ## Wenn etwas schiefgeht
 | Lage | Hilfe |

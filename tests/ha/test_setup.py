@@ -29,6 +29,7 @@ async def test_works_alone(hass, runtime):
 async def test_options_reload(hass, entry):
     assert "premium-map-engine" in hass.data["frontend_panels"]
     flow = await hass.config_entries.options.async_init(entry.entry_id)
+    await hass.config_entries.options.async_configure(flow["flow_id"], {"next_step_id": "general"})
     done = await hass.config_entries.options.async_configure(flow["flow_id"], {"show_panel": False, "verify_daily": False, "cleanup_auto": False, "history_days": 7})
     assert done["type"] == "create_entry"
     await hass.async_block_till_done(wait_background_tasks=True)

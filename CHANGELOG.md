@@ -1,5 +1,15 @@
 # Änderungen
 
+## 0.11.0-dev – 2026-12-28
+
+Auftrag „Export2Git, zentrale Diagnosearchitektur und 3-Finger-Joe“. Vorgänger: 0.10.2-dev, Commit `cf081cf`, Zweig `frozen/v0.10.2-dev`. Engine unverändert 0.10.1-dev. **3-Finger-Joe ist noch nicht behoben,** diese Fassung misst ihn.
+
+- **Export2Git:** Übertragung auf Knopfdruck vom Server in das private Exportrepository, feste Zieladresse, eindeutige Kennung, nie Überschreiben, wartender Export nach Störung, Archivpfad und Commit in der Verwaltung; Zugang unter Konfigurieren → Export2Git
+- **Diagnosevertrag** `pme.diagnosis_contract.v1`: zehn Bereiche, 20 Anbieter mit Messwerten und Einheiten; spätere Module melden sich mit `diagnostics.register()` an, ohne Änderung an Export2Git
+- **Diagnose** nach Bereichen, eingeklappt, mit Einzel-, Auswahl- und Gesamtexport; der letzte Stand einer geschlossenen Karte bleibt zehn Minuten lesbar
+- **Gestenmessung** im Laboratory, im öffentlichen Labor und auf Freigabe in jeder angebundenen Anwendung: Finger, Zeiger, Kartengesten, Marken, Widersprüche, Versuch „Gesten der Karte neu starten“
+- Elf neue Codes (`interaction.*`, `export.*`); Umschlag `pme.repository_export.v2` ersetzt v1
+
 ## 0.10.2-dev – 2026-12-28
 
 Engine unverändert 0.10.1-dev. Die Prüfung mit der echten OpenFreeMap-Karte in der CI zeigte: Auf langsamen Rechnern dauert der erste vollständige Aufbau über 15 Sekunden, und die Wetterstation wäre unnötig zur internen Karte gewechselt.

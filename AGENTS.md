@@ -3,7 +3,7 @@
 Christian Köhler ist Schöpfer und Projektgründer. Sprache der Doku: Deutsch.
 
 ## Schreibbereich
-- Geschrieben wird in `TheDaimos/premium-map-engine-dev`. Ausnahme seit Auftrag PME-01 (28.12.2026): Weather Station Premium DEV, nur Zweig `WSP-3.9.xx` und nach deren `AGENTS.md`. WeatherRouter, GewitterRadar, Labore und alle FINAL-Repositories: nur lesen.
+- Geschrieben wird in `TheDaimos/premium-map-engine-dev`. Ausnahme seit Auftrag PME-01 (28.12.2026): Weather Station Premium DEV, nur Zweig `WSP-3.9.xx` und nach deren `AGENTS.md`. Ausnahme seit dem Auftrag vom 28.12.2026, 12:26: `Project-Log-And-Export` (Registrierung, Standard, Prüfer) und `home-assistant-dev-toolkit` (Dokumentation). Beide sind privat: ihre Inhalte nie hierher übernehmen. WeatherRouter, GewitterRadar, Labore und alle FINAL-Repositories: nur lesen.
 - Keine Änderungen an VM101, VM109 oder DRA und keine automatische Installation. Kein Einbau in Anwendungen ohne eigenen Auftrag.
 - Anwendungen immer am **aktuellen Entwicklungszweig** lesen, nicht an `main` (GewitterRadar: zurzeit `feature/v4.14-monitored-areas`). Beide sind in Entwicklung, nicht FINAL.
 - Kleine Commits, regelmäßig pushen, Remote prüfen. Kein Force-Push. Keine FINAL-Veröffentlichung.

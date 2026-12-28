@@ -13,6 +13,7 @@ from collections.abc import Callable
 from typing import Any
 
 from .contract import ContractError
+from .module_reports import clean as clean_modules
 
 PHASES = ("handshake", "loading", "starting", "running", "paused", "fallback", "failed", "closed")
 MAX_SESSIONS = 96
@@ -59,6 +60,7 @@ class ConsumerRegistry:
         self.codes, self.now, self.stamp, self.timeout = codes, now, stamp, timeout
         self.sessions: dict[str, dict[str, Any]] = {}
         self.events: deque[dict[str, Any]] = deque(maxlen=200)
+        self.contract: dict[str, Any] = {}  # Diagnosevertrag der Module
 
     def note(self, kind: str, session: dict[str, Any] | None = None, **facts: Any) -> None:
         self.events.appendleft({"at": self.stamp(), "kind": kind, **({"consumer": session["consumer"], "session": session["session"][:8]} if session else {}), **facts})
@@ -77,7 +79,7 @@ class ConsumerRegistry:
             "client": request["client"], "state": "active", "connected": True, "visible": True, "phase": "fallback" if answer["status"] == "fallback" else "handshake",
             "opened": before["opened"] if before else self.stamp(), "seen": self.now(), "lastContact": self.stamp(), "handshakes": (before["handshakes"] if before else 0) + 1,
             "requested": {"profile": request["profile"], "required": request["required"], "optional": request["optional"], "api": request["api"], "dataContracts": request["dataContracts"]},
-            "status": answer["status"], "reasons": answer["reasons"], "assigned": answer["profile"], "loaded": None, "features": answer["features"], "metrics": {}, "codes": [], "maps": 0,
+            "status": answer["status"], "reasons": answer["reasons"], "assigned": answer["profile"], "loaded": None, "features": answer["features"], "metrics": {}, "codes": [], "modules": [], "maps": 0,
         }
         self.note("handshake", session, status=answer["status"], profile=(answer["profile"] or {}).get("id"))
         return session
@@ -104,6 +106,8 @@ class ConsumerRegistry:
             session["loaded"] = {"profile": str(loaded.get("profile"))[:32], "revision": loaded.get("revision") if isinstance(loaded.get("revision"), int) else None, "tree": loaded["tree"][:32], "engine": str(loaded.get("engine") or "")[:40]}
         session["metrics"] = {**session["metrics"], **clean_metrics(message.get("metrics"))}
         session["maps"] = int(session["metrics"].get("maps", session["maps"]) or 0)
+        if self.contract and isinstance(message.get("modules"), list):
+            session["modules"] = clean_modules(message["modules"], self.contract, self.codes)
         if isinstance(message.get("codes"), list):
             seen, codes = set(), []
             for item in message["codes"][:MAX_CODES]:

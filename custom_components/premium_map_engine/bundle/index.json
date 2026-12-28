@@ -1,7 +1,7 @@
 {
  "bytes": 4464877,
  "content": "39bff76ec8942ab9ec1421e1ceec0b1db736f4477bcfdd996cf707347c4e1c1c",
- "integration": "0.10.2-dev",
+ "integration": "0.11.0-dev",
  "modules": [
   "adapters@0.10.1-dev",
   "adapters@0.9.2-dev",

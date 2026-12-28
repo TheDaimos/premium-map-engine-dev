@@ -1,4 +1,12 @@
-# Entwicklungsstand · 0.10.2-dev (Engine 0.10.1-dev) · 28.12.2026
+# Entwicklungsstand · 0.11.0-dev (Engine 0.10.1-dev) · 28.12.2026
+
+**Neu: Export2Git, Diagnosearchitektur, Gestenmessung.** Bericht: [docs/ABNAHME_0.11.md](docs/ABNAHME_0.11.md) · Realtest: [docs/ANLEITUNG_3-FINGER-JOE.md](docs/ANLEITUNG_3-FINGER-JOE.md) · Rückfall `frozen/v0.10.2-dev`, Commit `cf081cf`.
+
+**3-Finger-Joe ist offen.** Es fehlen Messdaten vom Android-Gerät. Mit echtem GitHub wurde noch nichts übertragen.
+
+---
+
+# Stand 0.10.2-dev (Engine 0.10.1-dev) · 28.12.2026
 
 **Neu: Laboratory mit A/B-Vergleich und erste echte Anwendung (PME-01).** Nachweis je Punkt: [docs/ABNAHME_PME-01.md](docs/ABNAHME_PME-01.md) · Sichtprüfung: [docs/ABNAHMEANLEITUNG_VM109.md](docs/ABNAHMEANLEITUNG_VM109.md) · Rückfallreferenz `frozen/v0.10.0-dev`, Commit `a34342e`.
 

@@ -29,6 +29,8 @@ from .const import (
 )
 from .consumers import ConsumerRegistry
 from .contract import ContractError, check_request, evaluate, load_contract
+from .export2git import Export2Git
+from .gestures import Measurements
 from .pool import VersionPool, folder_size
 from .profiles import ProfileManager, empty_state, migrate_state
 
@@ -69,12 +71,16 @@ class PmeRuntime:
         self._pool_lock = asyncio.Lock()  # Einspielen und Bereinigen schließen sich aus: Neues ist erst nach dem Anlegen der Profile referenziert
         self._listeners: set[Callable[[], None]] = set()
         self.registry = ConsumerRegistry({}, time.monotonic, stamp, TIMEOUT)
+        self.diagnosis: dict[str, Any] = {}  # Vertrag der Diagnosebereiche und Anbieter
+        self.measurements = Measurements(time.monotonic, stamp)
+        self.export2git = Export2Git(hass, entry)
 
     # ---------- Start ----------
 
     async def async_start(self) -> None:
         await self.hass.async_add_executor_job(self._load_files)
-        self.registry.codes = self.codes
+        self.registry.codes, self.registry.contract = self.codes, self.diagnosis
+        await self.export2git.async_load()
         self.history = ((await self._history.async_load()) or {}).get("events", [])
         stored = await self._store.async_load()
         self.state = migrate_state(stored)
@@ -91,6 +97,7 @@ class PmeRuntime:
         self.codes = load_contract("codes.json")["codes"]
         self.features = load_contract("features.json")["features"]
         self.known = load_contract("consumers.json")["consumers"]
+        self.diagnosis = load_contract("diagnosis.json")
         self.bundle = json.loads((HERE / "bundle/index.json").read_text(encoding="utf-8"))
         self.client_files = {
             str(p.relative_to(HERE / "frontend")).replace("\\", "/"): p.read_bytes()
@@ -251,7 +258,7 @@ class PmeRuntime:
         answer = evaluate({**request, "profile": chosen}, profile, suite, features=self.features, codes=self.codes, missing=missing, damaged=damaged)
         session = self.registry.open({**request, "profile": chosen}, answer)
         self.async_notify()
-        return {**answer, "session": session["session"], "heartbeat": HEARTBEAT, "timeout": TIMEOUT, "integration": INTEGRATION_VERSION, "delivery": self._delivery(suite) if answer["status"] != "fallback" and suite else None}
+        return {**answer, "session": session["session"], "heartbeat": HEARTBEAT, "timeout": TIMEOUT, "integration": INTEGRATION_VERSION, "measure": "gestures" if self.measurements.wanted(request["consumer"]["id"]) else None, "delivery": self._delivery(suite) if answer["status"] != "fallback" and suite else None}
 
     def _delivery(self, suite: dict[str, Any]) -> dict[str, Any]:
         root = f"{URL}/t/{suite['tree']}/"
@@ -366,6 +373,6 @@ class PmeRuntime:
 
     async def async_remove_files(self) -> None:
         """Vollständige Deinstallation: Zustand, Verlauf, Sicherungen, Pool und Caches."""
-        for store in (self._store, self._snapshots, self._history):
+        for store in (self._store, self._snapshots, self._history, self.export2git.store):
             await store.async_remove()
         await self.hass.async_add_executor_job(lambda: [shutil.rmtree(p, ignore_errors=True) for p in (self.base, self.cache)])

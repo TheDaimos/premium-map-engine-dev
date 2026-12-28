@@ -301,6 +301,116 @@
    "help": "Der vorige Stand gilt weiter. Erneut versuchen.",
    "title_en": "Update aborted",
    "help_en": "The previous state stays active. Retry under “Recovery”."
+  },
+  "interaction.contact_mismatch": {
+   "scope": "browser",
+   "severity": "warning",
+   "engineFault": false,
+   "fallback": false,
+   "title": "Browser meldet Finger, die nicht mehr aufliegen",
+   "help": "Gestenmessung ansehen; die Karte selbst ist nicht als Ursache belegt.",
+   "title_en": "Browser reports fingers that are no longer down",
+   "help_en": "See the gesture recording; the map itself is not proven to be the cause."
+  },
+  "interaction.gesture_stuck": {
+   "scope": "browser",
+   "severity": "warning",
+   "engineFault": false,
+   "fallback": false,
+   "title": "Eine Geste ist hängen geblieben",
+   "help": "Gestenmessung ansehen und exportieren.",
+   "title_en": "A gesture got stuck",
+   "help_en": "See and export the gesture recording."
+  },
+  "export.not_configured": {
+   "scope": "export",
+   "severity": "error",
+   "engineFault": false,
+   "fallback": false,
+   "title": "Export2Git ist nicht eingerichtet",
+   "help": "Einstellungen → Geräte & Dienste → Premium Map Engine → Konfigurieren → Export2Git.",
+   "title_en": "Export2Git is not set up",
+   "help_en": "Settings → Devices & services → Premium Map Engine → Configure → Export2Git."
+  },
+  "export.auth_failed": {
+   "scope": "export",
+   "severity": "error",
+   "engineFault": false,
+   "fallback": false,
+   "title": "GitHub lehnt den Zugangsschlüssel ab",
+   "help": "Schlüssel ist abgelaufen, widerrufen oder falsch. Neuen Schlüssel eintragen.",
+   "title_en": "GitHub rejects the access key",
+   "help_en": "The key has expired, was revoked or is wrong. Enter a new one."
+  },
+  "export.forbidden": {
+   "scope": "export",
+   "severity": "error",
+   "engineFault": false,
+   "fallback": false,
+   "title": "Kein Schreibzugriff auf das Exportrepository",
+   "help": "Der Schlüssel braucht für Project-Log-And-Export die Berechtigung „Contents: Read and write“.",
+   "title_en": "No write access to the export repository",
+   "help_en": "The key needs “Contents: Read and write” for Project-Log-And-Export."
+  },
+  "export.target_rejected": {
+   "scope": "export",
+   "severity": "error",
+   "engineFault": false,
+   "fallback": false,
+   "title": "Das Ziel ist nicht das private Exportrepository",
+   "help": "Es wurde nichts übertragen. Prüfen, ob das Repository noch privat ist.",
+   "title_en": "The target is not the private export repository",
+   "help_en": "Nothing was transferred. Check that the repository is still private."
+  },
+  "export.network": {
+   "scope": "export",
+   "severity": "warning",
+   "engineFault": false,
+   "fallback": false,
+   "title": "GitHub ist gerade nicht erreichbar",
+   "help": "Der Export wartet unverändert und kann erneut gesendet werden.",
+   "title_en": "GitHub cannot be reached",
+   "help_en": "The export is kept unchanged and can be sent again."
+  },
+  "export.conflict": {
+   "scope": "export",
+   "severity": "error",
+   "engineFault": false,
+   "fallback": false,
+   "title": "Unter diesem Namen liegt schon ein anderer Inhalt",
+   "help": "Es wurde nichts überschrieben. Wartenden Export verwerfen und neu exportieren.",
+   "title_en": "Different content already exists under this name",
+   "help_en": "Nothing was overwritten. Discard the waiting export and export again."
+  },
+  "export.too_large": {
+   "scope": "export",
+   "severity": "error",
+   "engineFault": false,
+   "fallback": false,
+   "title": "Der Export ist zu groß",
+   "help": "Weniger Bereiche auswählen oder lokal speichern.",
+   "title_en": "The export is too large",
+   "help_en": "Select fewer areas or save locally."
+  },
+  "export.secret_found": {
+   "scope": "export",
+   "severity": "error",
+   "engineFault": false,
+   "fallback": false,
+   "title": "Mögliches Zugangsmerkmal im Export",
+   "help": "Es wurde nichts übertragen. Bitte die Stelle melden.",
+   "title_en": "Possible credential in the export",
+   "help_en": "Nothing was transferred. Please report this."
+  },
+  "export.pending": {
+   "scope": "export",
+   "severity": "warning",
+   "engineFault": false,
+   "fallback": false,
+   "title": "Ein früherer Export wartet noch",
+   "help": "Erst diesen senden oder verwerfen.",
+   "title_en": "An earlier export is still waiting",
+   "help_en": "Send or discard it first."
   }
  }
 }

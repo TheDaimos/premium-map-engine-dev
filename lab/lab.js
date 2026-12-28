@@ -516,7 +516,7 @@ $('phoneClose').onclick = () => $('phone').close();
 $('phone').onclose = () => $('phoneFrame').replaceChildren();
 
 // --- Gerätediagnose: nur, solange der Abschnitt offen ist ---
-const diagnosis = createDiagnosis({ root: $('perfBody'), map, scenario: () => state.scenario });
+const diagnosis = createDiagnosis({ root: $('perfBody'), map, scenario: () => state.scenario, onGestures: () => { if (matchMedia('(max-width: 860px)').matches && !document.body.classList.contains('closed')) $('toggle').click(); } });
 $('perf').ontoggle = () => { if ($('perf').open) diagnosis.show(); };
 setInterval(() => { if ($('perf').open && !document.body.classList.contains('closed') && !document.hidden) diagnosis.show(); }, 1000);
 const creditSize = new ResizeObserver(() => {

@@ -185,3 +185,18 @@ Ein Neustart von Home Assistant ist kein Ausfall der PME. Erst wenn die Verbindu
 
 ## D-64 · Warnungen ohne amtliche Stufe (28.12.2026)
 Die interne Karte der Wetterstation zeichnet sie grau. Damit im Vergleich keine amtliche Meldung fehlt, kann das die PME jetzt auch, aber nur mit der Option `unrated` und mit dem Text „ohne Stufenangabe“. Eine Stufe wird weiter nie geschätzt, falsche Stufen bleiben abgelehnt.
+
+## D-65 · Diagnose der Module sitzt im Client, nicht in der Engine (28.12.2026)
+Die Anbieter lesen vorhandene öffentliche Werte der Engine. Dadurch ändert sich kein Modul, und die Diagnose gilt auch für die geschützten Stände 0.9.2 und 0.10.0. Neue Module melden sich über dasselbe Verzeichnis an. Der Server kennt nur die Form einer Meldung; Export2Git muss für neue Module nie geändert werden.
+
+## D-66 · Ein festes Ziel für Export2Git (28.12.2026)
+Repository und Ordner stehen im Code, nicht in einer Einstellung. So kann keine Fehlbedienung echte Diagnosen in ein öffentliches Repository leiten. Vorbilder: DRA V2 (Warteschlange, unveränderte Wiederholung) und WeatherRouter (Metadaten). Neu: Nach einem Abbruch wird anhand der Git-Prüfsumme erkannt, ob die Datei schon angekommen ist.
+
+## D-67 · Schlüssel nur über den Dialog von Home Assistant (28.12.2026)
+Eingabe unter „Konfigurieren“, Ablage im Konfigurationseintrag. Die Verwaltung der PME fragt nie danach und zeigt auch keine Endziffern.
+
+## D-68 · Erst messen, dann beheben (28.12.2026)
+Für 3-Finger-Joe gibt es noch keine Ersatzsteuerung. Der künstliche Versuch zeigt: Genau ein Phantomkontakt erzeugt das gemeldete Fehlerbild in MapLibre, zwei erzeugen ein anderes. Die Lösung aus GewitterRadar (Leaflet, zwei Phantomkontakte) lässt sich deshalb nicht einfach übernehmen. Der Knopf „Gesten der Karte neu starten“ ist ein ausdrücklicher Versuch der Person und Teil der Messung, keine Automatik.
+
+## D-69 · Neue Versionslinie 0.11 (28.12.2026)
+0.10.2 wartet auf Christians Sichtprüfung (PME-01). Damit dieser Stand unverändert bleibt, wird 0.11 über den eigenen Zweig `PME-0.11.xx` ausgeliefert.

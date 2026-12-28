@@ -18,7 +18,7 @@ export async function createLocalHost(platform, base, { onChange = () => {} } = 
     const out = await evaluate({ ...request, profile: chosen, api: faults.api ?? request.api }, profile, suite, { features: platform.features, codes: platform.codes, missing: faults.missing.filter(has).map(key), damaged: faults.damaged.filter(has).map(key) });
     const { session } = request.instance; sessions.set(session, { session, consumer: request.consumer.id, version: request.consumer.version, answer: out, report: null, at: Date.now(), state: 'active' }); onChange();
     const root = new URL(`t/${suite?.tree}/`, base).href;
-    return { ...out, session, heartbeat: 30, timeout: 90, integration: 'ohne Home Assistant', delivery: out.status === 'fallback' ? null : { root: faults.assetsGone ? new URL('t/fehlt/', base).href : root, ...Object.fromEntries(['entry', 'library', 'styles', 'geoBase'].map((k) => [k, suite[k]])), worker: faults.workerGone ? 'vendor/maplibre/fehlt.mjs' : suite.worker, terrain: platform.terrain ? new URL(platform.terrain, base).href : null } };
+    return { ...out, session, heartbeat: 30, timeout: 90, integration: 'ohne Home Assistant', measure: null, delivery: out.status === 'fallback' ? null : { root: faults.assetsGone ? new URL('t/fehlt/', base).href : root, ...Object.fromEntries(['entry', 'library', 'styles', 'geoBase'].map((k) => [k, suite[k]])), worker: faults.workerGone ? 'vendor/maplibre/fehlt.mjs' : suite.worker, terrain: platform.terrain ? new URL(platform.terrain, base).href : null } };
   };
   return {
     faults, profiles, suites, sessions, assignments,
@@ -29,7 +29,7 @@ export async function createLocalHost(platform, base, { onChange = () => {} } = 
       if (type === 'consumer/handshake') return answer(checkRequest(payload.request));
       const s = sessions.get(payload.session); if (!s || s.state === 'closed') throw fail('pme.request_invalid', 'session_unknown');
       s.at = Date.now();
-      if (type === 'consumer/report') s.report = payload.report; else if (type === 'consumer/goodbye') s.state = 'closed'; else if (type !== 'consumer/heartbeat') throw fail('unknown_command');
+      if (type === 'consumer/report') s.report = payload.report; else if (type === 'consumer/goodbye') s.state = 'closed'; else if (type === 'consumer/measurement') return { id: payload.measurement.id, events: payload.measurement.events.length }; else if (type !== 'consumer/heartbeat') throw fail('unknown_command');
       onChange(); return type === 'consumer/heartbeat' ? { current: null, updateAvailable: false } : { ok: true };
     },
   };

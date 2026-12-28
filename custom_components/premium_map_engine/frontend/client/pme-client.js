@@ -2,11 +2,12 @@
 // Grundsatz: Nichts hier darf eine Anwendung stören. connectPme() wirft nie; bei jedem Problem steht in fallback, warum die
 // Anwendung ihren eigenen Renderer benutzen soll.
 import { REQUEST_SCHEMA } from './evaluate.js';
+import { BUILT_IN, createRegistry, embedding } from './diagnostics.js';
 
-export const CLIENT_VERSION = '0.10.2-dev';
+export const CLIENT_VERSION = '0.11.0-dev';
 const loaded = new Map(); // Baumadresse → Promise der Engine; jede Fassung hat eigene Module, eigenes MapLibre und eigenen Worker
 let contracts = null;
-export const loadContracts = () => (contracts ??= fetch(new URL('./contracts.json', import.meta.url)).then((r) => (r.ok ? r.json() : Promise.reject(new Error(`contracts ${r.status}`)))).catch(() => { contracts = null; return { codes: {}, features: {}, consumers: {} }; }));
+export const loadContracts = () => (contracts ??= fetch(new URL('./contracts.json', import.meta.url)).then((r) => (r.ok ? r.json() : Promise.reject(new Error(`contracts ${r.status}`)))).catch(() => { contracts = null; return { codes: {}, features: {}, consumers: {}, diagnosis: null }; }));
 
 const withTimeout = (promise, ms, code) => { let timer; return Promise.race([promise, new Promise((_, no) => { timer = setTimeout(() => no(Object.assign(new Error(code), { code })), ms); })]).finally(() => clearTimeout(timer)); };
 const uid = () => (crypto.randomUUID?.() ?? [...crypto.getRandomValues(new Uint8Array(16))].map((b) => b.toString(16).padStart(2, '0')).join('')).slice(0, 36);
@@ -57,17 +58,23 @@ export async function connectPme(host, request, options = {}) {
   const session = uid(), listeners = new Map(), codes = new Map(), maps = new Set(), cleanups = [];
   const emit = (name, detail) => { for (const fn of listeners.get(name) ?? []) { try { fn(detail); } catch (e) { console.error('PME-Client', e); } } };
   let answer = null, tree = null, phase = 'handshake', timer = 0, closed = false, simple = false, pending = 0, rejoining = null;
-  const metrics = { browser: browserName(), platform: platformName(), contextLosses: 0, contextRestores: 0, errors: 0, tileErrors: 0 };
+  const metrics = { browser: browserName(), platform: platformName(), contextLosses: 0, contextRestores: 0, errors: 0, tileErrors: 0, graphicsErrors: 0 };
+  const counters = { since: performance.now(), mounted: 0, destroyed: 0, failed: 0, hidden: 0, blurred: 0, rejoined: 0 }, registry = createRegistry(); for (const p of BUILT_IN) registry.register(p);
+  let refused = 0, gestures = null; // offene Gestenmessung: { panel, entry }
   let lastAction = performance.now(), online = true;
 
   const message = () => ({ schema: REQUEST_SCHEMA, consumer: request.consumer, instance: { id: request.instance?.id ?? 'standard', kind: request.instance?.kind ?? 'card', session }, client: { version: CLIENT_VERSION }, api: [1], profile: request.profile ?? null, required: request.required ?? [], optional: request.optional ?? [], dataContracts: request.dataContracts ?? {} });
   const refuse = (code, detail = '') => ({ status: 'fallback', reasons: [{ code, detail }], profile: null, features: { granted: [], experimental: [], missing: [] }, rendering: {}, views: {}, budgets: {}, delivery: null, fallback: { required: true, reason: code, detail } });
   const handshake = async () => { try { return await withTimeout(host.call('consumer/handshake', { request: message() }), handshakeTimeout, 'pme.unavailable'); } catch (e) { return refuse(codeOf(e), ''); } };
 
-  const collect = () => {
-    const out = { ...metrics, maps: maps.size, visible: undefined };
+  /** Ein Schnappschuss je Karte genügt für Messwerte und Diagnoseanbieter. */
+  const read = () => new Map([...maps].map((m) => [m, m.map.getDiagnostics?.() ?? null]));
+  /** Was die Diagnoseanbieter sehen dürfen. Gelesen wird die zuletzt geöffnete Karte; weitere zählt „Karten“. */
+  const context = (seen = read()) => { const entry = [...maps].at(-1) ?? null, extra = JSON.parse(JSON.stringify(measure() ?? {})); return { client: CLIENT_VERSION, metrics: { ...metrics, ...extra }, codes, phase, answer, tree, maps: maps.size, live: entry?.map ?? null, diag: entry ? seen.get(entry) : null, layers: entry?.map.listLayers() ?? [], measure: extra, counters, refused, online, probe: gestures?.panel.probe ?? null, leftover: [...maps].filter((m) => m.frame && !m.frame.isConnected).length }; };
+  const collect = (seen) => {
+    const { graphicsErrors, ...shown } = metrics, out = { ...shown, maps: maps.size, visible: undefined };
     for (const m of maps) {
-      const d = m.map.getDiagnostics?.(); if (!d) continue;
+      const d = seen.get(m); if (!d) continue;
       for (const [to, v] of [['fps', d.frame?.fps], ['frameMs', d.frame?.frameMs], ['frameMsP95', d.frame?.frameMsP95], ['width', d.canvas?.[0]], ['height', d.canvas?.[1]], ['pixelRatio', d.pixelRatio], ['renderer', d.renderer], ['quality', d.layers?.clouds?.level]]) if (v !== null && v !== undefined) out[to] = v;
       out.view = m.map.view ?? undefined;
       out.layers = [...new Set([...(out.layers ?? []), ...m.map.listLayers().filter((l) => l.visible).map((l) => l.type)])];
@@ -78,7 +85,8 @@ export async function connectPme(host, request, options = {}) {
   const report = () => { clearTimeout(pending); pending = setTimeout(send, 150); };
   async function send() {
     if (closed || !answer?.session) return;
-    try { await host.call('consumer/report', { session, report: { phase, visible: !document.hidden, codes: [...codes].map(([code, detail]) => ({ code, detail })), metrics: collect(), ...(tree ? { loaded: { profile: answer.profile?.id, revision: tree.revision, tree: tree.id, engine: tree.engine.PME_VERSION } } : {}) } }); } catch (e) { rejoin(e); }
+    const seen = read(), modules = JSON.parse(JSON.stringify(registry.snapshot(context(seen))));
+    try { await host.call('consumer/report', { session, report: { phase, modules, visible: !document.hidden, codes: [...codes].map(([code, detail]) => ({ code, detail })), metrics: collect(seen), ...(tree ? { loaded: { profile: answer.profile?.id, revision: tree.revision, tree: tree.id, engine: tree.engine.PME_VERSION } } : {}) } }); } catch (e) { rejoin(e); }
   }
   /** Verbindung zur Integration: { ok, code }. Laufende Karten bleiben stehen; ob die Anwendung wechselt, entscheidet sie selbst. */
   const connection = (ok, code = null) => { if (ok === online) return; online = ok; emit('connection', { ok, code }); };
@@ -87,7 +95,7 @@ export async function connectPme(host, request, options = {}) {
     if (closed || rejoining) return rejoining;
     return (rejoining = (async () => {
       const next = await handshake(); rejoining = null; if (closed) return; if (!next.session) { connection(false, next.fallback?.reason ?? 'pme.unavailable'); return; }
-      connection(true);
+      connection(true); counters.rejoined++;
       const changed = tree && next.profile?.tree !== tree.id; answer = tree ? { ...next, delivery: next.delivery ?? answer.delivery } : next;
       if (changed) emit('update', next.profile); report();
     })());
@@ -98,12 +106,25 @@ export async function connectPme(host, request, options = {}) {
     if (closed || !answer?.session) return;
     try { const r = await host.call('consumer/heartbeat', { session, visible: !document.hidden }); connection(true); if (r.updateAvailable) emit('update', r.current); if (maps.size && !document.hidden) report(); } catch (e) { rejoin(e); }
   };
-  const visibility = () => { beat(); };
+  const visibility = () => { if (document.hidden) counters.hidden++; beat(); };
+  const blurred = () => { counters.blurred++; };
 
   const api = {
     get status() { return answer.status; }, get answer() { return answer; }, get profile() { return answer.profile; }, get reasons() { return answer.reasons; }, get fallback() { return answer.fallback; }, get session() { return session; }, get codes() { return [...codes.keys()]; }, get phase() { return phase; }, get online() { return online; },
     has: (feature) => answer.features.granted.includes(feature),
     on(name, fn) { if (!listeners.has(name)) listeners.set(name, new Set()); listeners.get(name).add(fn); return () => listeners.get(name).delete(fn); },
+    /** Diagnoseanbieter der Anwendung oder späterer Module: register({ id, category, module?, read(context) }) → abmelden. */
+    diagnostics: { register: (provider) => registry.register(provider), snapshot: (only) => registry.snapshot(context(), only), get ids() { return registry.ids; } },
+    /**
+     * Gestenmessung über der offenen Karte anbieten. Ohne diesen Aufruf (oder die Freigabe in der Verwaltung) hört nichts mit.
+     * options: { lang, simulated, archive?(id), explain?(code) }. Liefert das Bedienfeld oder null, wenn keine Karte offen ist.
+     */
+    async measureGestures(options = {}) {
+      const entry = [...maps].at(-1); if (!entry?.map?.map || simple) return null; if (gestures) return gestures.panel;
+      const { openGesturePanel } = await import('./gesture-panel.js'); if (!maps.has(entry) || gestures) return gestures?.panel ?? null;
+      const panel = openGesturePanel(entry.root, entry.map.map, { lang: document.documentElement.lang || navigator.language, handOver: (measurement) => host.call('consumer/measurement', { session, measurement }), versions: { client: CLIENT_VERSION, engine: tree.engine.PME_VERSION, maplibre: tree.maplibre.getVersion?.() ?? null }, device: { browser: metrics.browser, platform: metrics.platform, embed: embedding().replaceAll('-', '_') }, ...options, onClose: () => { gestures = null; report(); } });
+      gestures = { panel, entry }; return panel;
+    },
     /** Zustand der Wetterdaten aus Sicht der Anwendung: weather.missing, weather.stale, weather.source_disabled oder null. */
     setWeatherState(code, detail = '') { for (const c of [...codes.keys()]) if (c.startsWith('weather.') && c !== code) codes.delete(c); if (code) mark(code, detail); else report(); },
     /** Die Anwendung zeichnet selbst. Der Grund wird sichtbar gemeldet, die Einstellung der Person bleibt unberührt. */
@@ -124,9 +145,9 @@ export async function connectPme(host, request, options = {}) {
       const t = await api.load(), frame = document.createElement('div'), root = frame.attachShadow({ mode: 'open' }), stage = document.createElement('div');
       Object.assign(frame.style, { position: 'relative', width: '100%', height: '100%' }); Object.assign(stage.style, { position: 'absolute', inset: '0', overflow: 'hidden' });
       phase = 'starting'; report();
-      let map = null; const entry = { map: null }, off = [];
-      const destroy = () => { for (const f of off.splice(0)) f(); maps.delete(entry); map?.destroy(); map = null; frame.remove(); if (!maps.size && phase === 'running') phase = 'paused'; report(); };
-      const fail = (code, detail = '') => { destroy(); phase = 'failed'; mark(code, detail); return Object.assign(new Error(code), { code }); };
+      let map = null; const entry = { map: null, frame, root }, off = [];
+      const destroy = () => { if (gestures?.entry === entry) gestures.panel.close({ keep: true }); if (maps.has(entry)) counters.destroyed++; for (const f of off.splice(0)) f(); maps.delete(entry); map?.destroy(); map = null; frame.remove(); if (!maps.size && phase === 'running') phase = 'paused'; report(); };
+      const fail = (code, detail = '') => { destroy(); counters.failed++; phase = 'failed'; mark(code, detail); return Object.assign(new Error(code), { code }); };
       try { target.append(frame); await withTimeout(t.engine.ensureStyles(root, t.styles), loadTimeout, 'module.load_failed'); } catch (e) { throw fail('module.load_failed', e?.message ?? ''); }
       root.append(stage);
       const look = answer.rendering, dem = mapOptions.dem !== undefined || !gl ? undefined : await terrainOf(api.has('terrain.relief3d') ? answer.delivery.terrain : null), common = { container: stage, geoBase: t.geoBase, ...(look.theme ? { themeId: look.theme } : {}), ...(answer.budgets.pixelRatio ? { pixelRatio: Math.min(devicePixelRatio || 1, answer.budgets.pixelRatio) } : {}), ...mapOptions };
@@ -134,8 +155,8 @@ export async function connectPme(host, request, options = {}) {
         if (!gl) { map = t.engine.createFallbackMap(common); simple = true; } else map = t.engine.createPremiumMap({ maplibre: t.maplibre, ...common, ...(dem ? { dem } : {}), scene: allowScene({ terrain: !!look.terrain, ...mapOptions.scene }, api.has) });
       } catch (e) { throw fail('core.init_failed', e?.message ?? ''); }
       // Nur zählen: Fehlertexte können Adressen enthalten und bleiben im Browser.
-      if (gl) off.push(map.on('error', (e) => { metrics[e?.url || e?.status || /fetch|tile|AJAX|image/i.test(e?.message ?? '') ? 'tileErrors' : 'errors']++; }), map.on('camera', () => { lastAction = performance.now(); }), map.on('layers', () => { lastAction = performance.now(); report(); }));
-      const guarded = guard(map, api.has, answer, (feature) => { mark('feature.missing', feature); emit('feature', feature); });
+      if (gl) off.push(map.on('error', (e) => { const text = e?.message ?? ''; metrics[e?.url || e?.status || /fetch|tile|AJAX|image/i.test(text) ? 'tileErrors' : /shader|webgl|framebuffer/i.test(text) ? 'graphicsErrors' : 'errors']++; }), map.on('camera', () => { lastAction = performance.now(); }), map.on('layers', () => { lastAction = performance.now(); report(); }));
+      const guarded = guard(map, api.has, answer, (feature) => { refused++; mark('feature.missing', feature); emit('feature', feature); });
       if (gl) {
         off.push(map.on('context', (state) => { if (state === 'lost') { metrics.contextLosses++; mark('browser.context_lost'); } else { metrics.contextRestores++; clear('browser.context_lost'); } }) ?? (() => {}));
         // Bereit = erster vollständiger Aufbau samt Kacheln; langsame Netze brauchen dafür Zeit. Ein blockierter Worker wird deshalb getrennt und früh erkannt.
@@ -145,24 +166,25 @@ export async function connectPme(host, request, options = {}) {
         } catch { throw fail((await workerRuns(worker)) ? 'core.init_failed' : 'browser.worker_blocked', 'nicht bereit'); } finally { clearTimeout(early); }
         metrics.workers = true;
       }
-      entry.map = map; maps.add(entry); metrics.readyMs = Math.round(performance.now() - from); phase = 'running'; for (const c of ['core.init_failed', 'browser.worker_blocked', 'browser.webgl_unavailable', 'renderer.fallback_active']) codes.delete(c);
+      entry.map = map; maps.add(entry); counters.mounted++; metrics.readyMs = Math.round(performance.now() - from); phase = 'running'; for (const c of ['core.init_failed', 'browser.worker_blocked', 'browser.webgl_unavailable', 'renderer.fallback_active']) codes.delete(c);
       if (answer.budgets.maps && maps.size > answer.budgets.maps) mark('budget.exceeded', `${maps.size}`);
       if (look.view && answer.views.allowed?.includes(look.view) && mapOptions.view !== null) map.applyView?.(mapOptions.view ?? look.view, { camera: false });
       report(); emit('running', { simple });
+      if (answer.measure === 'gestures') api.measureGestures().catch(() => {}); // in der Verwaltung für diese Anwendung freigegeben
       return { map: guarded, raw: map, engine: t.engine, maplibre: t.maplibre, root, destroy };
     },
     refresh: send,
     /** Neue Revision übernehmen: neu anmelden. Karten baut die Anwendung danach selbst neu auf. */
-    async renew() { for (const m of [...maps]) m.map?.destroy(); maps.clear(); tree = null; codes.clear(); phase = 'handshake'; answer = await handshake(); return api; },
+    async renew() { for (const m of [...maps]) m.map?.destroy(); maps.clear(); gestures?.panel.close({ keep: true }); tree = null; codes.clear(); phase = 'handshake'; answer = await handshake(); return api; },
     async dispose() {
-      if (closed) return; closed = true; clearInterval(timer); clearTimeout(pending); for (const f of cleanups) f();
+      if (closed) return; gestures?.panel.close({ keep: true }); closed = true; clearInterval(timer); clearTimeout(pending); for (const f of cleanups) f();
       for (const m of [...maps]) m.map?.destroy(); maps.clear();
       if (answer?.session) try { await host.call('consumer/goodbye', { session }); } catch { /* Verbindung ist schon weg */ }
     },
   };
   answer = await handshake();
   if (answer.session) {
-    timer = setInterval(beat, (answer.heartbeat ?? 30) * 1000); document.addEventListener('visibilitychange', visibility); cleanups.push(() => document.removeEventListener('visibilitychange', visibility));
+    timer = setInterval(beat, (answer.heartbeat ?? 30) * 1000); document.addEventListener('visibilitychange', visibility); cleanups.push(() => document.removeEventListener('visibilitychange', visibility)); addEventListener('blur', blurred); cleanups.push(() => removeEventListener('blur', blurred));
     const leave = () => { host.call('consumer/goodbye', { session }).catch(() => {}); }; addEventListener('pagehide', leave); cleanups.push(() => removeEventListener('pagehide', leave));
   }
   const back = host.onReconnect?.(() => rejoin()); if (back) cleanups.push(back);

@@ -17,6 +17,13 @@
       "init": {
         "title": "Premium Map Engine",
         "description": "Profiles, versions and diagnostics are in the sidebar under “Premium Map Engine”.",
+        "menu_options": {
+          "general": "Operation",
+          "export2git": "Export2Git"
+        }
+      },
+      "general": {
+        "title": "Premium Map Engine",
         "data": {
           "show_panel": "Show administration in the sidebar",
           "verify_daily": "Verify checksums at startup and nightly",
@@ -26,7 +33,25 @@
         "data_description": {
           "cleanup_auto": "Only removes suites that no profile, fallback, reference protection or running map refers to."
         }
+      },
+      "export2git": {
+        "title": "Export2Git",
+        "description": "Transfers diagnostics only when you press a button and only to the private repository {repository}.\n\nState: {state}\n\nThe key stays on this Home Assistant and is never shown again. Recommended: a fine-grained token for this repository only, with “Contents: Read and write”.",
+        "data": {
+          "token": "GitHub access key",
+          "remove": "Remove the stored key"
+        },
+        "data_description": {
+          "token": "Leave empty to keep the stored key. Before saving, the repository is checked: reachable, private and writable."
+        }
       }
+    },
+    "error": {
+      "auth_failed": "GitHub rejects the key.",
+      "forbidden": "The key has no write access to the export repository.",
+      "target_rejected": "The target is not the private export repository. Nothing was saved.",
+      "network": "GitHub cannot be reached. Nothing was saved.",
+      "empty": "Please enter a key."
     }
   },
   "issues": {

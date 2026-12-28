@@ -15,11 +15,14 @@ from homeassistant.const import __version__ as HA_VERSION
 from homeassistant.loader import async_get_custom_components
 
 from .const import DOMAIN, INTEGRATION_VERSION
-from .contract import API_VERSIONS, profile_digest
+from .contract import API_VERSIONS, ContractError, profile_digest
+from .export2git import REPOSITORY, archive
+from .module_reports import words
 from .runtime import stamp
 
 SCHEMA = "pme.diagnosis.v1"
 EXPORT_SCHEMA = "pme.export.v1"
+CATEGORY = {"A": "integration", "B": "engine", "C": "engine", "D": "consumers", "E": "consumers"}  # Ebene F nennt ihren Bereich selbst
 RANK = {"fail": 3, "warn": 2, "pass": 1}
 SEVERITY = {"error": "fail", "warning": "warn", "info": "inactive"}
 
@@ -33,7 +36,7 @@ def check(ident: str, title: str, ok: bool | None, *, code: str | None = None, d
 def group(level: str, ident: str, title: str, checks: list[dict[str, Any]], **facts: Any) -> dict[str, Any]:
     counted = [c for c in checks if c["status"] in RANK]
     worst = max((c["status"] for c in counted), key=RANK.__getitem__, default="inactive" if any(c["status"] == "inactive" for c in checks) or not checks else "not_checkable")
-    return {"level": level, "id": ident, "title": title, "status": worst, "passed": sum(c["status"] == "pass" for c in counted), "counted": len(counted), "checks": checks, **facts}
+    return {"level": level, "category": CATEGORY.get(level), "id": ident, "title": title, "status": worst, "passed": sum(c["status"] == "pass" for c in counted), "counted": len(counted), "checks": checks, **facts}
 
 
 async def collect(runtime: Any) -> dict[str, Any]:
@@ -41,12 +44,12 @@ async def collect(runtime: Any) -> dict[str, Any]:
     runtime.registry.sweep()
     await runtime.hass.async_add_executor_job(runtime.measure_disk)
     installed = await async_get_custom_components(runtime.hass)
-    groups = [_integration(runtime), *_modules(runtime), *_profiles(runtime), *_consumers(runtime, installed), *_sessions(runtime)]
+    groups = [_integration(runtime), *_modules(runtime), *_profiles(runtime), *_consumers(runtime, installed), *_sessions(runtime), *_areas(runtime)]
     counts = {s: sum(g["status"] == s for g in groups) for s in ("pass", "warn", "fail", "inactive", "not_checkable")}
     return {
         "schema": SCHEMA, "at": stamp(), "integration": INTEGRATION_VERSION, "homeassistant": HA_VERSION, "api": list(API_VERSIONS), "started": runtime.started,
         "status": max((g["status"] for g in groups if g["status"] in RANK), key=RANK.__getitem__, default="pass"),
-        "counts": counts, "passed": sum(g["passed"] for g in groups), "counted": sum(g["counted"] for g in groups), "groups": groups, "sessions": [{k: v for k, v in s.items() if k not in ("user", "link")} for s in runtime.registry.view()],
+        "counts": counts, "passed": sum(g["passed"] for g in groups), "counted": sum(g["counted"] for g in groups), "groups": groups, "sessions": [{k: v for k, v in s.items() if k not in ("user", "link", "modules")} for s in runtime.registry.view()],
     }
 
 
@@ -227,6 +230,34 @@ def _session(rt: Any, s: dict[str, Any]) -> dict[str, Any]:
     })
 
 
+# ---------- F Bereiche je Karteninstanz ----------
+
+
+def _areas(rt: Any) -> list[dict[str, Any]]:
+    """Meldungen der Module, je Fenster und Bereich getrennt. Der Befund bleibt bei dem Anbieter, der ihn gemeldet hat.
+
+    Auf dem Handy schließt schon der Wechsel in die Verwaltung die Karte. Deshalb bleibt der letzte Stand einer eben beendeten
+    Karteninstanz zehn Minuten sichtbar, als beendet gekennzeichnet und ohne Einfluss auf den Gesamtzustand.
+    """
+    out, seen = [], set()
+    for s in sorted(rt.registry.view(), key=lambda s: (s["state"] != "active", s["ageSeconds"])):
+        place = (s["consumer"], s["instance"])
+        if not s["modules"] or (s["state"] == "closed" and place in seen):
+            continue
+        seen.add(place)
+        ended = s["state"] != "active"
+        title = f"{rt.known.get(s['consumer'], {}).get('title', s['consumer'])}{f' · beendet, Stand vor {max(1, round(s['ageSeconds'] / 60))} min' if ended else ''} · {s['metrics'].get('browser', 'Browser unbekannt')}"
+        for category in (c["id"] for c in rt.diagnosis["categories"]):
+            reports = [r for r in s["modules"] if r["category"] == category]
+            if not reports:
+                continue
+            name = lambda r: rt.diagnosis["providers"].get(r["id"], {}).get("title", r["id"])
+            checks = [{"id": r["id"], "title": name(r), "status": r["status"], "code": r["code"], "detail": ""} for r in reports]
+            item = group("F", f"{s['session']}:{category}", title, checks, session=s["session"], consumer=s["consumer"], instance=s["instance"], state=s["state"], reports=[{"id": r["id"], "title": name(r), "module": r["module"], "known": r["known"], "values": r["values"], "shown": words(r, rt.diagnosis)} for r in reports])
+            out.append({**item, "category": category, "ended": ended, **({"status": "inactive", "passed": 0, "counted": 0} if ended else {})})
+    return out
+
+
 # ---------- Export ----------
 
 _WORD = re.compile(r"[^\s,;]+")
@@ -246,17 +277,36 @@ def _scrubber(rt: Any) -> Any:
     return text, ident
 
 
-async def build_export(rt: Any) -> dict[str, Any]:
-    """Öffentlich teilbarer Befund: keine Koordinaten, Zugangsdaten, Entitäten, Personen oder Wetterwerte."""
+def chosen(rt: Any, categories: list[str] | None) -> list[str]:
+    """Gewählte Bereiche in fester Reihenfolge; ohne Angabe alle."""
+    every = [c["id"] for c in rt.diagnosis["categories"]]
+    if categories is None:
+        return every
+    if not categories or not set(categories) <= set(every):
+        raise ContractError("pme.request_invalid", "Diagnosebereich")
+    return [c for c in every if c in categories]
+
+
+async def build_export(rt: Any, categories: list[str] | None = None) -> dict[str, Any]:
+    """Teilbarer Befund, ganz oder nach Bereichen: keine Koordinaten, Zugangsdaten, Entitäten, Personen oder Wetterwerte."""
+    areas = chosen(rt, categories)
+    complete = categories is None or len(areas) == len(rt.diagnosis["categories"])
     text, ident = _scrubber(rt)
     consumer = lambda n: n if n in rt.known else f"unbekannt-{ident(n)}"
     data = await collect(rt)
     groups = []
     for g in data["groups"]:
+        if g["category"] not in areas:
+            continue
         g = {**g, "checks": [dict(c) for c in g["checks"]]}
         if g["level"] == "E":
             g.update(id=ident(g["id"]), consumer=consumer(g["consumer"]), instance=ident(g["instance"]), title=f"{consumer(g['consumer'])} · {g['title'].rsplit(' · ', 1)[-1]}")
             g["measured"] = {**g["measured"], "Anwendung": f"{consumer(g['consumer'])} {g['version']}", "Karteninstanz": ident(g["instance"])}
+        if g["level"] == "F":
+            g.update(id=f"{ident(g['session'])}:{g['category']}", session=ident(g["session"]), consumer=consumer(g["consumer"]), instance=ident(g["instance"]), title=f"{consumer(g['consumer'])}{' · beendet' if g['ended'] else ''} · {g['title'].rsplit(' · ', 1)[-1]}")
+            # Angaben unbekannter Anbieter sind Text aus dem Browser: nur Zahlen, Schalter und bekannte Wörter.
+            tidy = lambda v: text(v) if isinstance(v, str) else [text(x) for x in v] if isinstance(v, list) else v
+            g["reports"] = [r if r["known"] else {**r, "values": {k: tidy(v) for k, v in r["values"].items()}, "shown": {k: text(v) for k, v in r["shown"].items()}} for r in g["reports"]]
         if g["level"] in "BDE":
             for c in g["checks"]:
                 if c["code"] or c["id"] in ("revision", "loaded"):
@@ -265,50 +315,82 @@ async def build_export(rt: Any) -> dict[str, Any]:
             g["id"] = g["title"] = f"unbekannt-{ident(g['id'])}"
         groups.append(g)
     manager = rt.manager()
+    counted = [g for g in groups if g["status"] in RANK]
+    loaded = {s["tree"]: s for s in rt.pool.suites.values()}
+    pins = lambda s: [f"{m['id']}@{m['version']}" for m in loaded.get((s["loaded"] or {}).get("tree"), {}).get("modules", [])]
+    people = "consumers" in areas
     return {
-        "schema": EXPORT_SCHEMA, "at": data["at"], "integration": {"domain": DOMAIN, "version": INTEGRATION_VERSION, "started": data["started"], "bundle": rt.bundle.get("content", "")[:16]},
-        "homeassistant": HA_VERSION, "status": data["status"], "passed": data["passed"], "counted": data["counted"], "counts": data["counts"],
+        "schema": EXPORT_SCHEMA, "at": data["at"], "scope": {"categories": areas, "complete": complete}, "integration": {"domain": DOMAIN, "version": INTEGRATION_VERSION, "started": data["started"], "bundle": rt.bundle.get("content", "")[:16]},
+        "homeassistant": HA_VERSION, "status": max((g["status"] for g in counted), key=RANK.__getitem__, default="pass"), "passed": sum(g["passed"] for g in groups), "counted": sum(g["counted"] for g in groups), "counts": {s: sum(g["status"] == s for g in groups) for s in ("pass", "warn", "fail", "inactive", "not_checkable")},
         "profiles": [{**{k: v for k, v in manager.summary(p).items() if k not in ("title", "consumers")}, "digest": manager.revision(p)["digest"][:16]} for p in rt.state["profiles"]],
         "modules": [{"id": m["id"], "version": m["version"], "digest": m["digest"][:16]} for m in rt.pool.modules.values()],
         "suites": [{"id": s["id"], "tree": s["tree"], "commit": s["commit"]} for s in rt.pool.suites.values()],
         "consumers": [{"id": g["id"], "version": g["version"], "reported": g["reported"], "basis": g["basis"], "profile": g["profile"], "installed": g["installed"], "configured": g["configured"], "active": g["active"]} for g in groups if g["level"] == "D"],
         "sessions": [{
             "id": ident(s["session"]), "instance": ident(s["instance"]), "consumer": consumer(s["consumer"]), "version": s["version"], "client": s["client"], "phase": s["phase"], "state": s["state"], "status": s["status"],
+            "engine": (s["loaded"] or {}).get("engine"), "modules": pins(s),
             "profile": s["assigned"] and {k: s["assigned"][k] for k in ("id", "revision", "digest")}, "metrics": s["metrics"], "codes": [{"code": c["code"], "detail": text(c["detail"])} for c in s["codes"]],
             "reasons": [{"code": r["code"], "detail": text(r["detail"])} for r in s["reasons"]],
-        } for s in data["sessions"]],
+        } for s in data["sessions"]] if people else [],
         "options": dict(rt.options), "groups": groups,
         "codes": sorted({c["code"] for g in groups for c in g["checks"] if c["code"]}),
         "open": [{"group": g["id"], "check": c["id"], "status": c["status"]} for g in groups for c in g["checks"] if c["status"] == "not_checkable"],
-        "history": [{k: e[k] for k in ("at", "action", "code") if k in e} for e in rt.history[:60]],
+        "history": [{k: e[k] for k in ("at", "action", "code") if k in e} for e in rt.history[:60]] if "integration" in areas else [],
         "privacy": "Ohne Koordinaten, Zugangsdaten, Entitäten, Personen und Wetterwerte. Kennungen gelten nur für diesen Export.",
     }
 
 
 WORDS = {"pass": "bestanden", "warn": "Hinweis", "fail": "Fehler", "not_checkable": "nicht prüfbar", "not_required": "nicht erforderlich", "inactive": "inaktiv"}
-LEVELS = {"A": "Integration und System", "B": "Module", "C": "Profile", "D": "Anwendungen", "E": "Browser und Karten"}
 
 
-def text_report(export: dict[str, Any]) -> str:
+def text_report(export: dict[str, Any], contract: dict[str, Any]) -> str:
+    """Kurzfassung zum Lesen, nach Bereichen."""
+    scope = export["scope"]
     lines = [
         f"Premium Map Engine {export['integration']['version']} – Diagnose vom {export['at']}",
-        f"Home Assistant {export['homeassistant']} · Gesamtzustand: {WORDS[export['status']]} · {export['passed']}/{export['counted']} Prüfungen bestanden", "",
+        f"Home Assistant {export['homeassistant']} · Zustand: {WORDS[export['status']]} · {export['passed']}/{export['counted']} Prüfungen bestanden" + ("" if scope["complete"] else " · Auswahl"), "",
     ]
-    for level, title in LEVELS.items():
-        groups = [g for g in export["groups"] if g["level"] == level]
-        lines.append(f"{level} · {title}")
+    for category in contract["categories"]:
+        if category["id"] not in scope["categories"]:
+            continue
+        lines.append(category["title"])
+        groups = [g for g in export["groups"] if g["category"] == category["id"]]
         if not groups:
-            lines.append("  keine")
+            lines.append("  keine laufende Karte")
         for g in groups:
             lines.append(f"  {g['title']}: {WORDS[g['status']]}, {g['passed']}/{g['counted']}")
             lines += [f"    - {c['title']}: {WORDS[c['status']]}{' [' + c['code'] + ']' if c['code'] else ''}{' – ' + c['detail'] if c['detail'] else ''}" for c in g["checks"] if c["status"] != "pass"]
             lines += [f"    · {k}: {v}" for k, v in g.get("measured", {}).items()]
+            lines += [f"    · {r['title']} – {k}: {v}" for r in g.get("reports", []) for k, v in r["shown"].items()]
         lines.append("")
     return "\n".join([*lines, export["privacy"]]) + "\n"
 
 
-def repository_envelope(export: dict[str, Any]) -> dict[str, Any]:
-    """Umschlag für Export2Git und die DEV Tools. Er wird nur bereitgestellt; versendet wird hier nichts."""
-    day = export["at"][:10]
-    name = f"{DOMAIN}/{day}/{export['at'].replace(':', '')}-diagnose"
-    return {"schema": "pme.repository_export.v1", "project": DOMAIN, "version": export["integration"]["version"], "createdAt": export["at"], "userInitiated": True, "files": [{"path": f"{name}.json", "type": "application/json"}, {"path": f"{name}.txt", "type": "text/plain"}]}
+def _versions(rt: Any, export: dict[str, Any] | None = None) -> dict[str, Any]:
+    """Tatsächliche Versionen: Integration, laufende Engines, Module mit Prüfsumme."""
+    return {
+        "integration": INTEGRATION_VERSION, "homeassistant": HA_VERSION, "engines": sorted({s["loaded"]["engine"] for s in rt.registry.active() if s["loaded"]}),
+        "suites": [{"id": s["id"], "tree": s["tree"], "commit": s["commit"]} for s in rt.pool.suites.values()],
+        "modules": [{"id": m["id"], "version": m["version"], "digest": m["digest"][:16]} for m in rt.pool.modules.values()],
+    }
+
+
+def _wrap(rt: Any, kind: str, content: dict[str, Any], captured: str, run_id: str | None = None) -> tuple[str, str, dict[str, Any]]:
+    return archive(kind, content, captured=captured, build=rt.bundle.get("content", "")[:16], loader=rt.client_digest, versions=_versions(rt), run_id=run_id)
+
+
+def archive_diagnosis(rt: Any, export: dict[str, Any]) -> tuple[str, str, dict[str, Any]]:
+    return _wrap(rt, "diagnostics", {"scope": export["scope"], "report": export}, export["at"])
+
+
+def archive_measurement(rt: Any, item: dict[str, Any]) -> tuple[str, str, dict[str, Any]]:
+    """Jede Übertragung bekommt eine neue Exportkennung; die Kennung der Messung bleibt als runId."""
+    report = item["report"]
+    consumer = item["consumer"] if item["consumer"] in rt.known else "unbekannt"
+    return _wrap(rt, "gestures", {"scope": {"categories": ["interaction"], "complete": False}, "consumer": consumer, "measurement": report}, report["startedAt"].split(".")[0].replace("Z", "") + "Z", report["id"])
+
+
+def repository_envelope(rt: Any, export: dict[str, Any]) -> dict[str, Any]:
+    """Wohin dieser Befund mit Export2Git käme. Versendet wird hier nichts; die Exportkennung entsteht erst beim Senden."""
+    path, export_id, document = archive_diagnosis(rt, export)
+    return {"schema": "pme.repository_export.v2", "repository": REPOSITORY, "path": path.replace(export_id, "<exportId>"), "userInitiated": True, "metadata": {k: {**document[k], **({"exportId": None, "exportedAt": None} if k == "export" else {})} for k in ("exportSchema", "application", "export", "source", "test") if k != "exportSchema"}}

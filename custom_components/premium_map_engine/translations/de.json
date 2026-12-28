@@ -17,6 +17,13 @@
       "init": {
         "title": "Premium Map Engine",
         "description": "Profile, Versionen und Diagnose liegen in der Seitenleiste unter „Premium Map Engine“.",
+        "menu_options": {
+          "general": "Betrieb",
+          "export2git": "Export2Git"
+        }
+      },
+      "general": {
+        "title": "Premium Map Engine",
         "data": {
           "show_panel": "Verwaltung in der Seitenleiste zeigen",
           "verify_daily": "Prüfsummen beim Start und nachts prüfen",
@@ -26,7 +33,25 @@
         "data_description": {
           "cleanup_auto": "Entfernt nur Verbünde, auf die kein Profil, kein Rückfall, kein Referenzschutz und keine laufende Karte verweist."
         }
+      },
+      "export2git": {
+        "title": "Export2Git",
+        "description": "Überträgt Diagnosen nur auf Knopfdruck und nur in das private Repository {repository}.\n\nZustand: {state}\n\nDer Schlüssel bleibt auf diesem Home Assistant und wird nie wieder angezeigt. Empfohlen: ein „Fine-grained token“ nur für dieses Repository mit der Berechtigung „Contents: Read and write“.",
+        "data": {
+          "token": "GitHub-Zugangsschlüssel",
+          "remove": "Gespeicherten Schlüssel entfernen"
+        },
+        "data_description": {
+          "token": "Leer lassen, um den gespeicherten Schlüssel zu behalten. Vor dem Speichern wird geprüft, ob das Repository erreichbar, privat und beschreibbar ist."
+        }
       }
+    },
+    "error": {
+      "auth_failed": "GitHub lehnt den Schlüssel ab.",
+      "forbidden": "Der Schlüssel hat keinen Schreibzugriff auf das Exportrepository.",
+      "target_rejected": "Das Ziel ist nicht das private Exportrepository. Es wurde nichts gespeichert.",
+      "network": "GitHub ist gerade nicht erreichbar. Es wurde nichts gespeichert.",
+      "empty": "Bitte einen Schlüssel eintragen."
     }
   },
   "issues": {

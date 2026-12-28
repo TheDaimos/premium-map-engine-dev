@@ -76,6 +76,8 @@ jobs:
         run: cd tests/ha && python -m pytest .
       - name: Installation, Verwaltung, Karte, Neustart, Entfernen
         run: python tests/ha/live.py --shots shots
+      - name: Gestenmessung und Export2Git (GitHub und Finger nachgestellt)
+        run: cd tests/ha && python gesten.py --shots ../../shots/gesten
       - if: always()
         uses: actions/upload-artifact@v4
         with: { name: pme-homeassistant, path: shots/ }

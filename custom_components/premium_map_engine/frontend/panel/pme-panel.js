@@ -29,7 +29,8 @@ export class PmeAdminPanel extends HTMLElement {
     const lang = this.#hass.language ?? this.#hass.locale?.language ?? 'de'; this.i18n = translator(lang); this.t = this.i18n.t; this.lang = lang;
     this.shadowRoot.replaceChildren(h('style', { textContent: CSS }), (this.root = h('div', { className: 'shell' }))); this.root.lang = this.i18n.language;
     addEventListener('hashchange', this.#hash); const s = location.hash.slice(1); if (SECTIONS.some((x) => x.id === s)) this.state.section = s;
-    this.#draw(); this.refresh();
+    this.#draw(); this.refresh(); import('../client/gesture-panel.js').then((m) => { this.findings = m.FINDINGS; }).catch(() => {});
+    if (this.i18n.language !== 'de') fetch(new URL('../client/contracts.json', import.meta.url)).then((r) => r.json()).then((c) => { this.contract = c.diagnosis; if (this.state.section === 'diagnosis') this.#draw(); }).catch(() => {});
     this.#hass.connection?.subscribeMessage?.(() => { clearTimeout(this.#timer); this.#timer = setTimeout(() => this.refresh(), 250); }, { type: 'premium_map_engine/admin/subscribe' }).then((off) => { if (this.isConnected) this.#off = off; else off(); }).catch(() => {});
   }
   call(command, payload = {}) { return this.#hass.callWS({ type: `premium_map_engine/${command}`, ...payload }); }

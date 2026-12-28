@@ -1,0 +1,854 @@
+{
+ "schema": "pme.diagnosis_contract.v1",
+ "version": 1,
+ "comment": "Bereiche, Anbieter und Messwerte der Diagnose. Kennungen und Bedeutungen ändern sich nie, Neues kommt nur hinzu. Fehlende Messwerte heißen null und gelten als nicht verfügbar.",
+ "statuses": [
+  "pass",
+  "warn",
+  "fail",
+  "not_checkable",
+  "not_required",
+  "inactive"
+ ],
+ "types": [
+  "number",
+  "count",
+  "flag",
+  "state",
+  "list",
+  "text"
+ ],
+ "limits": {
+  "providers": 48,
+  "values": 24,
+  "list": 24
+ },
+ "categories": [
+  {
+   "id": "integration",
+   "title": "Integration",
+   "title_en": "Integration",
+   "help": "Home Assistant, Versionspool, Speicher"
+  },
+  {
+   "id": "system",
+   "title": "System und Laufzeit",
+   "title_en": "System and runtime",
+   "help": "Browser, Gerät, Einbettung, Schnittstellen"
+  },
+  {
+   "id": "engine",
+   "title": "Engine und Module",
+   "title_en": "Engine and modules",
+   "help": "Versionen, Prüfsummen, Profile, Verträglichkeit"
+  },
+  {
+   "id": "rendering",
+   "title": "Rendering",
+   "title_en": "Rendering",
+   "help": "Grafikkontext, Bildrate, Bildzeiten, Qualitätsstufe"
+  },
+  {
+   "id": "resources",
+   "title": "Ressourcen",
+   "title_en": "Resources",
+   "help": "Speicher, Animationen, Hintergrundrechner"
+  },
+  {
+   "id": "map",
+   "title": "Kartenmaterial",
+   "title_en": "Map material",
+   "help": "Kartenstil, Kacheln, Gelände, Projektion"
+  },
+  {
+   "id": "weather",
+   "title": "Wettervisualisierung",
+   "title_en": "Weather visualisation",
+   "help": "Ebenen, Blitze, Wolken, Niederschlag, Zeitsteuerung"
+  },
+  {
+   "id": "consumers",
+   "title": "Anwendungen",
+   "title_en": "Applications",
+   "help": "Angemeldete Anwendungen und ihre Fenster"
+  },
+  {
+   "id": "lifecycle",
+   "title": "Lebenszyklus",
+   "title_en": "Lifecycle",
+   "help": "Start, Sichtbarkeit, Wiederanmeldung, Aufräumen"
+  },
+  {
+   "id": "interaction",
+   "title": "Interaktion und Kartensteuerung",
+   "title_en": "Interaction and map control",
+   "help": "Finger, Maus, Gesten, Gestenmessung"
+  }
+ ],
+ "providers": {
+  "system.device": {
+   "category": "system",
+   "title": "Gerät und Browser",
+   "title_en": "Device and browser",
+   "module": null,
+   "values": {
+    "browser": {
+     "title": "Browser",
+     "title_en": "Browser",
+     "type": "text"
+    },
+    "platform": {
+     "title": "Betriebssystem",
+     "title_en": "Operating system",
+     "type": "text"
+    },
+    "embed": {
+     "title": "Einbettung",
+     "title_en": "Embedding",
+     "type": "state"
+    },
+    "viewport_width": {
+     "title": "Fensterbreite",
+     "title_en": "Viewport width",
+     "type": "number",
+     "unit": "px"
+    },
+    "viewport_height": {
+     "title": "Fensterhöhe",
+     "title_en": "Viewport height",
+     "type": "number",
+     "unit": "px"
+    },
+    "screen_width": {
+     "title": "Bildschirmbreite",
+     "title_en": "Screen width",
+     "type": "number",
+     "unit": "px"
+    },
+    "screen_height": {
+     "title": "Bildschirmhöhe",
+     "title_en": "Screen height",
+     "type": "number",
+     "unit": "px"
+    },
+    "pixel_ratio": {
+     "title": "Pixeldichte",
+     "title_en": "Pixel ratio",
+     "type": "number",
+     "digits": 2
+    },
+    "cores": {
+     "title": "Prozessorkerne",
+     "title_en": "Processor cores",
+     "type": "count"
+    },
+    "memory_class": {
+     "title": "Speicherklasse des Geräts",
+     "title_en": "Device memory class",
+     "type": "number",
+     "unit": "GB",
+     "digits": 1
+    },
+    "touch_points": {
+     "title": "Berührungspunkte",
+     "title_en": "Touch points",
+     "type": "count"
+    }
+   }
+  },
+  "system.interfaces": {
+   "category": "system",
+   "title": "Schnittstellen des Browsers",
+   "title_en": "Browser interfaces",
+   "module": null,
+   "values": {
+    "webgl2": {
+     "title": "WebGL 2",
+     "title_en": "WebGL 2",
+     "type": "flag"
+    },
+    "worker": {
+     "title": "Hintergrundrechner",
+     "title_en": "Workers",
+     "type": "flag"
+    },
+    "pointer_events": {
+     "title": "Pointer-Ereignisse",
+     "title_en": "Pointer events",
+     "type": "flag"
+    },
+    "touch_events": {
+     "title": "Touch-Ereignisse",
+     "title_en": "Touch events",
+     "type": "flag"
+    },
+    "resize_observer": {
+     "title": "Größenbeobachter",
+     "title_en": "Resize observer",
+     "type": "flag"
+    },
+    "offscreen_canvas": {
+     "title": "Zeichnen im Hintergrund",
+     "title_en": "Offscreen canvas",
+     "type": "flag"
+    },
+    "webgpu": {
+     "title": "WebGPU",
+     "title_en": "WebGPU",
+     "type": "flag"
+    },
+    "reduced_motion": {
+     "title": "Weniger Bewegung gewünscht",
+     "title_en": "Reduced motion preferred",
+     "type": "flag"
+    }
+   }
+  },
+  "engine.runtime": {
+   "category": "engine",
+   "title": "Laufende Engine",
+   "title_en": "Running engine",
+   "module": "render-core",
+   "values": {
+    "engine": {
+     "title": "Engine",
+     "title_en": "Engine",
+     "type": "text"
+    },
+    "maplibre": {
+     "title": "MapLibre",
+     "title_en": "MapLibre",
+     "type": "text"
+    },
+    "client": {
+     "title": "Browser-Client",
+     "title_en": "Browser client",
+     "type": "text"
+    },
+    "revision": {
+     "title": "Revision",
+     "title_en": "Revision",
+     "type": "count"
+    },
+    "tree_matches": {
+     "title": "Geladener Stand passt zur Zuweisung",
+     "title_en": "Loaded state matches assignment",
+     "type": "flag"
+    }
+   }
+  },
+  "rendering.context": {
+   "category": "rendering",
+   "title": "Grafikkontext",
+   "title_en": "Graphics context",
+   "module": "render-core",
+   "values": {
+    "webgl2": {
+     "title": "WebGL 2",
+     "title_en": "WebGL 2",
+     "type": "flag"
+    },
+    "lost": {
+     "title": "Verloren",
+     "title_en": "Lost",
+     "type": "count"
+    },
+    "restored": {
+     "title": "Wiederhergestellt",
+     "title_en": "Restored",
+     "type": "count"
+    },
+    "antialias": {
+     "title": "Kantenglättung",
+     "title_en": "Antialiasing",
+     "type": "flag"
+    },
+    "width": {
+     "title": "Zeichenbreite",
+     "title_en": "Canvas width",
+     "type": "number",
+     "unit": "px"
+    },
+    "height": {
+     "title": "Zeichenhöhe",
+     "title_en": "Canvas height",
+     "type": "number",
+     "unit": "px"
+    },
+    "graphics_errors": {
+     "title": "Grafik- und Shaderfehler",
+     "title_en": "Graphics and shader errors",
+     "type": "count"
+    }
+   }
+  },
+  "rendering.frames": {
+   "category": "rendering",
+   "title": "Bilder",
+   "title_en": "Frames",
+   "module": "render-core",
+   "values": {
+    "fps": {
+     "title": "Bildrate",
+     "title_en": "Frame rate",
+     "type": "number",
+     "unit": "Bilder/s"
+    },
+    "frame_ms": {
+     "title": "Rechenzeit je Bild",
+     "title_en": "Time per frame",
+     "type": "number",
+     "unit": "ms",
+     "digits": 1
+    },
+    "frame_ms_p95": {
+     "title": "Rechenzeit je Bild, 95 %",
+     "title_en": "Time per frame, 95 %",
+     "type": "number",
+     "unit": "ms",
+     "digits": 1
+    },
+    "interval_ms_p95": {
+     "title": "Bildabstand, 95 %",
+     "title_en": "Frame interval, 95 %",
+     "type": "number",
+     "unit": "ms",
+     "digits": 1
+    },
+    "frames": {
+     "title": "Gezeichnete Bilder",
+     "title_en": "Frames drawn",
+     "type": "count"
+    }
+   }
+  },
+  "rendering.quality": {
+   "category": "rendering",
+   "title": "Qualitätsstufe",
+   "title_en": "Quality level",
+   "module": "atmospheric",
+   "values": {
+    "level": {
+     "title": "Wolkenstufe",
+     "title_en": "Cloud level",
+     "type": "count"
+    },
+    "automatic": {
+     "title": "Automatisch gewählt",
+     "title_en": "Chosen automatically",
+     "type": "flag"
+    },
+    "width": {
+     "title": "Wolkenbild, Breite",
+     "title_en": "Cloud image width",
+     "type": "number",
+     "unit": "px"
+    },
+    "height": {
+     "title": "Wolkenbild, Höhe",
+     "title_en": "Cloud image height",
+     "type": "number",
+     "unit": "px"
+    },
+    "cloud_ms": {
+     "title": "Rechenzeit Wolkenbild",
+     "title_en": "Cloud image time",
+     "type": "number",
+     "unit": "ms",
+     "digits": 1
+    }
+   }
+  },
+  "resources.memory": {
+   "category": "resources",
+   "title": "Speicher",
+   "title_en": "Memory",
+   "module": null,
+   "values": {
+    "js_heap_mb": {
+     "title": "JavaScript-Speicher",
+     "title_en": "JavaScript memory",
+     "type": "number",
+     "unit": "MB"
+    },
+    "js_heap_limit_mb": {
+     "title": "JavaScript-Grenze",
+     "title_en": "JavaScript limit",
+     "type": "number",
+     "unit": "MB"
+    },
+    "graphics_mb": {
+     "title": "Grafikspeicher (geschätzt)",
+     "title_en": "Graphics memory (estimated)",
+     "type": "number",
+     "unit": "MB"
+    },
+    "system_free_mb": {
+     "title": "Freier Gerätespeicher",
+     "title_en": "Free device memory",
+     "type": "number",
+     "unit": "MB"
+    },
+    "images": {
+     "title": "Kartensymbole",
+     "title_en": "Map symbols",
+     "type": "count"
+    }
+   }
+  },
+  "resources.activity": {
+   "category": "resources",
+   "title": "Aktivität",
+   "title_en": "Activity",
+   "module": null,
+   "values": {
+    "maps": {
+     "title": "Karten",
+     "title_en": "Maps",
+     "type": "count"
+    },
+    "map_budget": {
+     "title": "Karten erlaubt",
+     "title_en": "Maps allowed",
+     "type": "count"
+    },
+    "workers": {
+     "title": "Hintergrundrechner laufen",
+     "title_en": "Workers running",
+     "type": "flag"
+    },
+    "animations": {
+     "title": "Laufende Animationen",
+     "title_en": "Running animations",
+     "type": "count"
+    },
+    "gpu_ms": {
+     "title": "GPU-Zeit",
+     "title_en": "GPU time",
+     "type": "number",
+     "unit": "ms",
+     "digits": 1
+    },
+    "temperature": {
+     "title": "Temperatur",
+     "title_en": "Temperature",
+     "type": "number",
+     "unit": "°C"
+    },
+    "battery": {
+     "title": "Akku",
+     "title_en": "Battery",
+     "type": "number",
+     "unit": "%"
+    }
+   }
+  },
+  "map.style": {
+   "category": "map",
+   "title": "Kartenstil",
+   "title_en": "Map style",
+   "module": "geo-offline",
+   "values": {
+    "theme": {
+     "title": "Kartenstil",
+     "title_en": "Map theme",
+     "type": "state"
+    },
+    "base": {
+     "title": "Grundkarte",
+     "title_en": "Base map",
+     "type": "state"
+    },
+    "loaded": {
+     "title": "Stil geladen",
+     "title_en": "Style loaded",
+     "type": "flag"
+    },
+    "projection": {
+     "title": "Projektion",
+     "title_en": "Projection",
+     "type": "state"
+    },
+    "zoom": {
+     "title": "Zoomstufe",
+     "title_en": "Zoom level",
+     "type": "number",
+     "digits": 1
+    },
+    "view": {
+     "title": "Ansicht",
+     "title_en": "View",
+     "type": "state"
+    }
+   }
+  },
+  "map.tiles": {
+   "category": "map",
+   "title": "Kacheln",
+   "title_en": "Tiles",
+   "module": "maplibre",
+   "values": {
+    "loaded": {
+     "title": "Sichtbare Kacheln vollständig",
+     "title_en": "Visible tiles complete",
+     "type": "flag"
+    },
+    "sources": {
+     "title": "Kartenquellen",
+     "title_en": "Map sources",
+     "type": "count"
+    },
+    "style_layers": {
+     "title": "Ebenen im Stil",
+     "title_en": "Style layers",
+     "type": "count"
+    },
+    "failed": {
+     "title": "Fehlgeschlagene Ladevorgänge",
+     "title_en": "Failed loads",
+     "type": "count"
+    },
+    "unattributed": {
+     "title": "Fehler ohne erkennbare Herkunft",
+     "title_en": "Errors of unknown origin",
+     "type": "count"
+    }
+   }
+  },
+  "map.terrain": {
+   "category": "map",
+   "title": "Gelände",
+   "title_en": "Terrain",
+   "module": "terrain",
+   "values": {
+    "source": {
+     "title": "Höhendaten vorhanden",
+     "title_en": "Elevation data present",
+     "type": "flag"
+    },
+    "active": {
+     "title": "3D-Gelände an",
+     "title_en": "3D terrain on",
+     "type": "flag"
+    },
+    "relief": {
+     "title": "Relief",
+     "title_en": "Relief",
+     "type": "state"
+    }
+   }
+  },
+  "weather.layers": {
+   "category": "weather",
+   "title": "Wetterebenen",
+   "title_en": "Weather layers",
+   "module": "render-core",
+   "values": {
+    "visible": {
+     "title": "Sichtbar",
+     "title_en": "Visible",
+     "type": "list"
+    },
+    "hidden": {
+     "title": "Ausgeblendet",
+     "title_en": "Hidden",
+     "type": "list"
+    },
+    "refused": {
+     "title": "Vom Profil nicht freigegeben",
+     "title_en": "Not granted by profile",
+     "type": "count"
+    },
+    "data_state": {
+     "title": "Zustand der Daten",
+     "title_en": "State of data",
+     "type": "state"
+    }
+   }
+  },
+  "weather.lightning": {
+   "category": "weather",
+   "title": "Blitze und Cluster",
+   "title_en": "Lightning and clusters",
+   "module": "lightning",
+   "values": {
+    "strikes": {
+     "title": "Einzelblitze gezeichnet",
+     "title_en": "Single strikes drawn",
+     "type": "count"
+    },
+    "clusters": {
+     "title": "Cluster gezeichnet",
+     "title_en": "Clusters drawn",
+     "type": "count"
+    },
+    "delivered": {
+     "title": "Blitze geliefert",
+     "title_en": "Strikes delivered",
+     "type": "count"
+    },
+    "effect_running": {
+     "title": "Blitzlicht läuft",
+     "title_en": "Flash running",
+     "type": "flag"
+    },
+    "activity": {
+     "title": "Gewitteraktivität",
+     "title_en": "Storm activity",
+     "type": "state"
+    }
+   }
+  },
+  "weather.clouds": {
+   "category": "weather",
+   "title": "Wolken und Atmosphäre",
+   "title_en": "Clouds and atmosphere",
+   "module": "atmospheric",
+   "values": {
+    "areas": {
+     "title": "Wolkengebiete",
+     "title_en": "Cloud areas",
+     "type": "count"
+    },
+    "motion": {
+     "title": "Bewegung",
+     "title_en": "Motion",
+     "type": "state"
+    },
+    "animating": {
+     "title": "Bewegt sich",
+     "title_en": "Animating",
+     "type": "flag"
+    },
+    "resting": {
+     "title": "Ruht, Gerät zu langsam",
+     "title_en": "Resting, device too slow",
+     "type": "flag"
+    }
+   }
+  },
+  "weather.precipitation": {
+   "category": "weather",
+   "title": "Niederschlag",
+   "title_en": "Precipitation",
+   "module": "precipitation",
+   "values": {
+    "tiles_loaded": {
+     "title": "Radarkacheln geladen",
+     "title_en": "Radar tiles loaded",
+     "type": "count"
+    },
+    "tiles_failed": {
+     "title": "Radarkacheln fehlgeschlagen",
+     "title_en": "Radar tiles failed",
+     "type": "count"
+    },
+    "grid": {
+     "title": "Niederschlagsraster sichtbar",
+     "title_en": "Precipitation grid visible",
+     "type": "flag"
+    }
+   }
+  },
+  "weather.time": {
+   "category": "weather",
+   "title": "Zeitsteuerung",
+   "title_en": "Time control",
+   "module": "time-machine",
+   "values": {
+    "timed_layers": {
+     "title": "Ebenen mit Zeitangabe",
+     "title_en": "Layers with timestamp",
+     "type": "count"
+    },
+    "oldest_minutes": {
+     "title": "Älteste Daten",
+     "title_en": "Oldest data",
+     "type": "number",
+     "unit": "min"
+    },
+    "newest_minutes": {
+     "title": "Neueste Daten",
+     "title_en": "Newest data",
+     "type": "number",
+     "unit": "min"
+    }
+   }
+  },
+  "lifecycle.instance": {
+   "category": "lifecycle",
+   "title": "Karteninstanz",
+   "title_en": "Map instance",
+   "module": null,
+   "values": {
+    "phase": {
+     "title": "Zustand",
+     "title_en": "State",
+     "type": "state"
+    },
+    "mounted": {
+     "title": "Karten geöffnet",
+     "title_en": "Maps opened",
+     "type": "count"
+    },
+    "destroyed": {
+     "title": "Karten geschlossen",
+     "title_en": "Maps closed",
+     "type": "count"
+    },
+    "failed": {
+     "title": "Starts fehlgeschlagen",
+     "title_en": "Failed starts",
+     "type": "count"
+    },
+    "ready_ms": {
+     "title": "Bereit nach",
+     "title_en": "Ready after",
+     "type": "number",
+     "unit": "ms"
+    },
+    "load_ms": {
+     "title": "Ladezeit",
+     "title_en": "Load time",
+     "type": "number",
+     "unit": "ms"
+    },
+    "uptime_s": {
+     "title": "Angemeldet seit",
+     "title_en": "Registered for",
+     "type": "number",
+     "unit": "s"
+    }
+   }
+  },
+  "lifecycle.window": {
+   "category": "lifecycle",
+   "title": "Fenster",
+   "title_en": "Window",
+   "module": null,
+   "values": {
+    "visible": {
+     "title": "Sichtbar",
+     "title_en": "Visible",
+     "type": "flag"
+    },
+    "hidden_count": {
+     "title": "In den Hintergrund gewechselt",
+     "title_en": "Moved to background",
+     "type": "count"
+    },
+    "focus_lost": {
+     "title": "Fokus verloren",
+     "title_en": "Focus lost",
+     "type": "count"
+    },
+    "rejoined": {
+     "title": "Neu angemeldet",
+     "title_en": "Re-registered",
+     "type": "count"
+    },
+    "online": {
+     "title": "Verbindung zur Integration",
+     "title_en": "Connection to integration",
+     "type": "flag"
+    },
+    "leftover": {
+     "title": "Nicht aufgeräumte Karten",
+     "title_en": "Maps not cleaned up",
+     "type": "count"
+    }
+   }
+  },
+  "interaction.input": {
+   "category": "interaction",
+   "title": "Eingabe",
+   "title_en": "Input",
+   "module": null,
+   "values": {
+    "coarse": {
+     "title": "Fingerbedienung",
+     "title_en": "Touch operation",
+     "type": "flag"
+    },
+    "hover": {
+     "title": "Maus vorhanden",
+     "title_en": "Mouse available",
+     "type": "flag"
+    },
+    "pan": {
+     "title": "Verschieben an",
+     "title_en": "Panning on",
+     "type": "flag"
+    },
+    "rotate": {
+     "title": "Drehen und Zoomen mit zwei Fingern an",
+     "title_en": "Two-finger zoom and rotation on",
+     "type": "flag"
+    },
+    "pitch": {
+     "title": "Neigen mit zwei Fingern an",
+     "title_en": "Two-finger pitch on",
+     "type": "flag"
+    },
+    "mouse_rotate": {
+     "title": "Drehen mit der Maus an",
+     "title_en": "Mouse rotation on",
+     "type": "flag"
+    },
+    "double_tap": {
+     "title": "Doppeltipp an",
+     "title_en": "Double tap on",
+     "type": "flag"
+    },
+    "wheel": {
+     "title": "Mausrad an",
+     "title_en": "Wheel on",
+     "type": "flag"
+    },
+    "stuck": {
+     "title": "Geste aktiv, obwohl die Karte ruht",
+     "title_en": "Gesture active while map rests",
+     "type": "flag"
+    }
+   }
+  },
+  "interaction.gestures": {
+   "category": "interaction",
+   "title": "Gestenmessung",
+   "title_en": "Gesture recording",
+   "module": null,
+   "values": {
+    "recording": {
+     "title": "Aufzeichnung läuft",
+     "title_en": "Recording",
+     "type": "flag"
+    },
+    "events": {
+     "title": "Aufgezeichnete Ereignisse",
+     "title_en": "Recorded events",
+     "type": "count"
+    },
+    "dropped": {
+     "title": "Verworfene Ereignisse",
+     "title_en": "Dropped events",
+     "type": "count"
+    },
+    "contradictions": {
+     "title": "Widersprüche",
+     "title_en": "Contradictions",
+     "type": "count"
+    },
+    "ghost_contacts": {
+     "title": "Höchstens gemeldete Phantomkontakte",
+     "title_en": "Most phantom contacts reported",
+     "type": "count"
+    },
+    "recoveries": {
+     "title": "Wiederherstellungsversuche",
+     "title_en": "Recovery attempts",
+     "type": "count"
+    }
+   }
+  }
+ }
+}

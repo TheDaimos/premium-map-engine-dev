@@ -50,6 +50,7 @@ async def async_setup_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
 
     @callback
     def sweep(_now: object) -> None:
+        runtime.measurements.sweep()
         if runtime.registry.sweep():
             runtime.async_notify()
 

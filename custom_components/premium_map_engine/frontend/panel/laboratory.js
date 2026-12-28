@@ -39,7 +39,7 @@ export class Laboratory {
         this.select(t('Kartenstil'), compare ? view.style : view.theme, split, (v) => this.setStyle(v)),
         compare ? null : this.select(t('Grundkarte'), view.base, [['openfreemap', t('Detailkarte (Internet)')], ['offline', t('Ohne Internet')]], (v) => { view.base = v; this.card?.map.setTheme(view.theme, v); }),
         compare ? null : this.select(t('Testprofil'), view.profile, profiles, (v) => { view.profile = v; if (this.running) this.start(); })].filter(Boolean)),
-      h('div', { className: 'actions' }, this.running ? button(compare ? 'Vergleich beenden' : 'Testkarte beenden', () => this.stop()) : button(compare ? 'Vergleich starten' : 'Testkarte starten', () => this.start(), 'main', { disabled: compare && !this.station }), button('Zentrieren', () => this.recenter(), '', { disabled: !this.running }), compare ? null : button('Kartenmitte als Ort', () => this.useCenter(), '', { disabled: !this.card })),
+      h('div', { className: 'actions' }, this.running ? button(compare ? 'Vergleich beenden' : 'Testkarte beenden', () => this.stop()) : button(compare ? 'Vergleich starten' : 'Testkarte starten', () => this.start(), 'main', { disabled: compare && !this.station }), button('Zentrieren', () => this.recenter(), '', { disabled: !this.running }), compare ? null : button('Kartenmitte als Ort', () => this.useCenter(), '', { disabled: !this.card }), compare ? null : button('Gestenmessung', () => this.measure(), '', { disabled: !this.card })),
       compare ? h('div', { className: 'labfields' }, this.toggle(t('Gekoppelt bewegen'), this.sync, (v) => { this.sync = v; if (v) this.follow(this.pair[0], true); }), this.toggle(t('Echte Wetterdaten der Wetterstation'), this.live, (v) => { this.live = v; this.facts = null; if (v) { this.view.place = 'home'; this.goTo('home'); } this.paint(); if (this.running) this.start(); }, { disabled: !panel.hass?.config?.components?.includes?.('weather_router') }), this.segment(t('Sichtbar'), this.show, [['both', t('Beide')], ['a', 'A'], ['b', 'B']], (v) => { this.show = v; this.stage.dataset.show = v; this.paint(); requestAnimationFrame(() => this.pair.forEach((p) => p.map.resize())); })) : null,
       compare && !this.station ? h('p', { className: 'mute', textContent: t('Für den Vergleich muss Weather Station Premium ab 3.9.0 in diesem Home Assistant installiert sein.') }) : null].filter(Boolean));
     this.controls.replaceChildren(...(compare ? [] : [
@@ -91,6 +91,13 @@ export class Laboratory {
   drawMarks() {
     const { map } = this.card ?? {}; if (!map) return; if (map.hasLayer('marks')) map.removeLayer('marks'); if (!this.marks.length) return;
     map.addLayer('marks', { type: 'points', data: { type: 'FeatureCollection', features: this.marks.map((c, i) => ({ type: 'Feature', geometry: { type: 'Point', coordinates: c }, properties: { id: `mark-${i}`, condition: 'marker', text: `${this.t('Markierung')} ${i + 1}` } })) }, meta: { title: this.t('Markierungen'), semantics: 'simulation', source: 'Laboratory' } });
+  }
+
+  /** Gestenmessung über der Testkarte. Übertragen nach Git nur, wenn Export2Git eingerichtet ist. */
+  async measure() {
+    const { panel, link } = this, git = panel.state.data?.export2git, ready = git?.configured && !git.pending;
+    this.stage.scrollIntoView({ block: 'center' });
+    await link?.measureGestures({ lang: panel.lang, simulated: true, explain: (code) => { const c = panel.state.data?.codes?.[code]; return c ? panel.i18n.code(c).title : code; }, archive: ready ? (measurement) => panel.call('admin/export2git/send', { measurement }) : null });
   }
 
   // ---------- Vergleich A/B ----------

@@ -3,7 +3,7 @@
 from pathlib import Path
 
 DOMAIN = "premium_map_engine"
-INTEGRATION_VERSION = "0.10.2-dev"
+INTEGRATION_VERSION = "0.11.0-dev"
 HERE = Path(__file__).parent
 
 URL = f"/{DOMAIN}"
@@ -14,6 +14,8 @@ STORAGE_VERSION = 1
 STORAGE_STATE = f"{DOMAIN}.state"
 STORAGE_SNAPSHOTS = f"{DOMAIN}.snapshots"
 STORAGE_HISTORY = f"{DOMAIN}.history"
+STORAGE_EXPORT = f"{DOMAIN}.export2git"
+CONF_TOKEN = "export_token"  # Konfigurationseintrag, nie Optionen, nie Browser
 
 HEARTBEAT = 30
 TIMEOUT = 90
