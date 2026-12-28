@@ -39,6 +39,7 @@ python3 scripts/site_platform.py              # pme/ für den Prüfstand im Labo
 | 28.12.2026 18:43 | Christian: derselbe Schutz für GewitterRadar, Wetterstation und alle künftigen Anwendungen. Wetterstation 3.9.1 DEV (`3a45e60`) mit Kopie von `touch-guard.js`, Regel in `docs/PLATTFORM.md` |
 | 28.12.2026 18:49 | Christian: PME in GewitterRadar einbauen, Kartenengine, Kartenstil und Himmel in den Einstellungen wählbar |
 | 28.12.2026 19:43 | Christian gibt den Upload frei: GewitterRadar 4.14.47 DEV auf `feature/v4.14-monitored-areas` (`dc94a3e`), Prüfungen dort grün. Status REVIEW, Geräteprüfung offen |
+| 28.12.2026 22:35 | Befund vom Gerät: Windlinien springen jede Sekunde zurück, keine Wolken und Gewitter, Karte langsamer. GewitterRadar 4.14.48 DEV örtlich fertig, Upload wartet auf Christian. `gr.py` prüft jetzt Neuaufbau, Radarlücke, Satellit, Gewitterwolken und Aufleuchten; `--wolken` macht nur Bilder |
 | 27.12.2026, nachts | Integration, Verwaltung, Labor, Prüfungen, Dokumente fertig; Status REVIEW |
 
 **Labor zuerst (Christian, 27.12.2026: Die Bereitstellung dauert zu lange):** Nach Unit-Tests und der betroffenen Prüfreihe sofort pushen, damit das Labor in wenigen Minuten steht. Die vollständigen Prüfreihen laufen danach in der CI; Befunde werden nachgebessert.
