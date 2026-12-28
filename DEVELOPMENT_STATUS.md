@@ -4,6 +4,8 @@
 
 **3-Finger-Joe ist offen.** Es fehlen Messdaten vom Android-Gerät. Mit echtem GitHub wurde noch nichts übertragen.
 
+**Offener Befund der Engine 0.10.1:** Beim doppelten Stilwechsel in kurzer Folge fragt MapLibre mitunter die Beschriftung der Radiusringe des verworfenen Stils an und schreibt eine Warnung in die Konsole (CI, `celestial.py`, zu `23c9781`, nicht bei jedem Lauf). Für die Ortsschilder ist dasselbe seit 0.10.1 behoben. Behebung mit der nächsten Engine-Fassung.
+
 ---
 
 # Stand 0.10.2-dev (Engine 0.10.1-dev) · 28.12.2026
