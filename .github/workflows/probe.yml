@@ -16,3 +16,4 @@ jobs:
           uv pip install -r tests/ha/requirements.txt mapbox-vector-tile==2.3.0 shapely==2.2.0 && playwright install --with-deps chromium
           echo "/tmp/ha/bin" >> "$GITHUB_PATH"; echo "VIRTUAL_ENV=/tmp/ha" >> "$GITHUB_ENV"
       - run: python scripts/build_platform.py && python tests/ha/wsp.py wsp --shots shots
+# 2
