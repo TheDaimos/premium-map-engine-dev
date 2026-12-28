@@ -202,3 +202,6 @@ Für 3-Finger-Joe gibt es noch keine Ersatzsteuerung. Der künstliche Versuch ze
 
 ## D-69 · Neue Versionslinie 0.11 (28.12.2026)
 0.10.2 wartet auf Christians Sichtprüfung (PME-01). Damit dieser Stand unverändert bleibt, wird 0.11 über den eigenen Zweig `PME-0.11.xx` ausgeliefert.
+
+## D-70 · Phantomfinger werden herausgefiltert, die Gesten bleiben bei MapLibre (28.12.2026)
+Die Messung zeigt: Neue Finger kommen vollständig an, nur die Liste der aufliegenden ist falsch. Eine eigene Ersatzsteuerung wie in GewitterRadar ist deshalb unnötig. Der Schutz berichtigt am Ereignis die Fingerliste, bevor MapLibre sie liest. Er sitzt im Client statt in der Engine, damit auch die geschützten Stände 0.9.2 und 0.10 ihn bekommen, ohne sich zu ändern. Beweis je Finger ist sein Zeiger, nicht die Anzahl und nicht ein Gerätename.

@@ -1,8 +1,8 @@
-# Entwicklungsstand · 0.11.2-dev (Engine 0.10.1-dev) · 28.12.2026
+# Entwicklungsstand · 0.11.3-dev (Engine 0.10.1-dev) · 28.12.2026
 
 **Neu: Export2Git, Diagnosearchitektur, Gestenmessung.** Bericht: [docs/ABNAHME_0.11.md](docs/ABNAHME_0.11.md) · Realtest: [docs/ANLEITUNG_3-FINGER-JOE.md](docs/ANLEITUNG_3-FINGER-JOE.md) · Rückfall `frozen/v0.10.2-dev`, Commit `cf081cf`.
 
-**3-Finger-Joe ist offen.** Es fehlen Messdaten vom Android-Gerät. Mit echtem GitHub wurde noch nichts übertragen.
+**3-Finger-Joe:** Ursache auf Christians Gerät gemessen, Behebung in 0.11.3-dev, Bestätigung auf dem Gerät offen. Erster echter Export am 28.12.2026, 17:11.
 
 **Offener Befund der Engine 0.10.1:** Beim doppelten Stilwechsel in kurzer Folge fragt MapLibre mitunter die Beschriftung der Radiusringe des verworfenen Stils an und schreibt eine Warnung in die Konsole (CI, `celestial.py`, zu `23c9781`, nicht bei jedem Lauf). Für die Ortsschilder ist dasselbe seit 0.10.1 behoben. Behebung mit der nächsten Engine-Fassung.
 

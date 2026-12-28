@@ -2,9 +2,10 @@
 // Grundsatz: Nichts hier darf eine Anwendung stören. connectPme() wirft nie; bei jedem Problem steht in fallback, warum die
 // Anwendung ihren eigenen Renderer benutzen soll.
 import { REQUEST_SCHEMA } from './evaluate.js';
+import { guardTouches } from './touch-guard.js';
 import { BUILT_IN, createRegistry, embedding } from './diagnostics.js';
 
-export const CLIENT_VERSION = '0.11.2-dev';
+export const CLIENT_VERSION = '0.11.3-dev';
 const loaded = new Map(); // Baumadresse → Promise der Engine; jede Fassung hat eigene Module, eigenes MapLibre und eigenen Worker
 let contracts = null;
 export const loadContracts = () => (contracts ??= fetch(new URL('./contracts.json', import.meta.url)).then((r) => (r.ok ? r.json() : Promise.reject(new Error(`contracts ${r.status}`)))).catch(() => { contracts = null; return { codes: {}, features: {}, consumers: {}, diagnosis: null }; }));
@@ -58,7 +59,7 @@ export async function connectPme(host, request, options = {}) {
   const session = uid(), listeners = new Map(), codes = new Map(), maps = new Set(), cleanups = [];
   const emit = (name, detail) => { for (const fn of listeners.get(name) ?? []) { try { fn(detail); } catch (e) { console.error('PME-Client', e); } } };
   let answer = null, tree = null, phase = 'handshake', timer = 0, closed = false, simple = false, pending = 0, rejoining = null;
-  const metrics = { browser: browserName(), platform: platformName(), contextLosses: 0, contextRestores: 0, errors: 0, tileErrors: 0, graphicsErrors: 0 };
+  const metrics = { browser: browserName(), platform: platformName(), contextLosses: 0, contextRestores: 0, errors: 0, tileErrors: 0, graphicsErrors: 0, phantomEpisodes: 0 };
   const counters = { since: performance.now(), mounted: 0, destroyed: 0, failed: 0, hidden: 0, blurred: 0, rejoined: 0 }, registry = createRegistry(); for (const p of BUILT_IN) registry.register(p);
   let refused = 0, gestures = null; // offene Gestenmessung: { panel, entry }
   let lastAction = performance.now(), online = true;
@@ -70,9 +71,9 @@ export async function connectPme(host, request, options = {}) {
   /** Ein Schnappschuss je Karte genügt für Messwerte und Diagnoseanbieter. */
   const read = () => new Map([...maps].map((m) => [m, m.map.getDiagnostics?.() ?? null]));
   /** Was die Diagnoseanbieter sehen dürfen. Gelesen wird die zuletzt geöffnete Karte; weitere zählt „Karten“. */
-  const context = (seen = read()) => { const entry = [...maps].at(-1) ?? null, extra = JSON.parse(JSON.stringify(measure() ?? {})); return { client: CLIENT_VERSION, metrics: { ...metrics, ...extra }, codes, phase, answer, tree, maps: maps.size, live: entry?.map ?? null, diag: entry ? seen.get(entry) : null, layers: entry?.map.listLayers() ?? [], measure: extra, counters, refused, online, probe: gestures?.panel.probe ?? null, leftover: [...maps].filter((m) => m.frame && !m.frame.isConnected).length }; };
+  const context = (seen = read()) => { const entry = [...maps].at(-1) ?? null, extra = JSON.parse(JSON.stringify(measure() ?? {})); return { client: CLIENT_VERSION, metrics: { ...metrics, ...extra }, codes, phase, answer, tree, maps: maps.size, live: entry?.map ?? null, diag: entry ? seen.get(entry) : null, layers: entry?.map.listLayers() ?? [], measure: extra, counters, refused, online, probe: gestures?.panel.probe ?? null, guard: entry?.guard?.state ?? null, leftover: [...maps].filter((m) => m.frame && !m.frame.isConnected).length }; };
   const collect = (seen) => {
-    const { graphicsErrors, ...shown } = metrics, out = { ...shown, maps: maps.size, visible: undefined };
+    const { graphicsErrors, phantomEpisodes, ...shown } = metrics, out = { ...shown, maps: maps.size, visible: undefined };
     for (const m of maps) {
       const d = seen.get(m); if (!d) continue;
       for (const [to, v] of [['fps', d.frame?.fps], ['frameMs', d.frame?.frameMs], ['frameMsP95', d.frame?.frameMsP95], ['width', d.canvas?.[0]], ['height', d.canvas?.[1]], ['pixelRatio', d.pixelRatio], ['renderer', d.renderer], ['quality', d.layers?.clouds?.level]]) if (v !== null && v !== undefined) out[to] = v;
@@ -139,7 +140,7 @@ export async function connectPme(host, request, options = {}) {
      * Karte in ein Element der Anwendung setzen. Liefert { map, engine, maplibre, root, destroy } oder wirft einen Fehler mit code.
      * simple2d: true zeichnet ohne WebGL die Ersatzkarte der Engine, sonst übernimmt die Anwendung.
      */
-    async mount(target, { simple2d = false, ...mapOptions } = {}) {
+    async mount(target, { simple2d = false, touchGuard = true, ...mapOptions } = {}) {
       const from = performance.now(), gl = webgl2(); metrics.webgl2 = gl;
       if (!gl && !simple2d) { phase = 'failed'; mark('browser.webgl_unavailable'); throw Object.assign(new Error('browser.webgl_unavailable'), { code: 'browser.webgl_unavailable' }); }
       const t = await api.load(), frame = document.createElement('div'), root = frame.attachShadow({ mode: 'open' }), stage = document.createElement('div');
@@ -156,6 +157,8 @@ export async function connectPme(host, request, options = {}) {
       } catch (e) { throw fail('core.init_failed', e?.message ?? ''); }
       // Nur zählen: Fehlertexte können Adressen enthalten und bleiben im Browser.
       if (gl) off.push(map.on('error', (e) => { const text = e?.message ?? ''; metrics[e?.url || e?.status || /fetch|tile|AJAX|image/i.test(text) ? 'tileErrors' : /shader|webgl|framebuffer/i.test(text) ? 'graphicsErrors' : 'errors']++; }), map.on('camera', () => { lastAction = performance.now(); }), map.on('layers', () => { lastAction = performance.now(); report(); }));
+      // Schutz vor Phantomfingern: vor allem anderen am Kartenfeld, damit die Karte nur echte Finger zählt. Gilt für jede Engine-Fassung.
+      if (gl && touchGuard) { entry.guard = guardTouches(map.map, { onChange: (s) => { metrics.phantomEpisodes = s.episodes; if (s.active) mark('interaction.contact_mismatch', 'guarded'); else clear('interaction.contact_mismatch'); report(); } }); off.push(() => entry.guard.stop()); }
       const guarded = guard(map, api.has, answer, (feature) => { refused++; mark('feature.missing', feature); emit('feature', feature); });
       if (gl) {
         off.push(map.on('context', (state) => { if (state === 'lost') { metrics.contextLosses++; mark('browser.context_lost'); } else { metrics.contextRestores++; clear('browser.context_lost'); } }) ?? (() => {}));
@@ -171,7 +174,7 @@ export async function connectPme(host, request, options = {}) {
       if (look.view && answer.views.allowed?.includes(look.view) && mapOptions.view !== null) map.applyView?.(mapOptions.view ?? look.view, { camera: false });
       report(); emit('running', { simple });
       if (answer.measure === 'gestures') api.measureGestures().catch(() => {}); // in der Verwaltung für diese Anwendung freigegeben
-      return { map: guarded, raw: map, engine: t.engine, maplibre: t.maplibre, root, destroy };
+      return { map: guarded, raw: map, engine: t.engine, maplibre: t.maplibre, root, destroy, touchGuard: entry.guard ?? null };
     },
     refresh: send,
     /** Neue Revision übernehmen: neu anmelden. Karten baut die Anwendung danach selbst neu auf. */

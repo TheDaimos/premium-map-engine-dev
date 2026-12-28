@@ -28,14 +28,14 @@
 | PME-021 | Gewässer-Anwendung Weser, Hunte, Elbe | TODO | eigener Auftrag; amtliche Zuordnung Warngebiet → Uferlinie |
 | PME-024 | Plattform 0.10: Integration, Versionspool, Profile, Diagnose | REVIEW | Erprobung auf VM109 durch Christian |
 | PME-01 | Laboratory, A/B-Vergleich, Weather Station Premium als erste Anwendung | REVIEW | [Sichtprüfung auf VM109](docs/ABNAHMEANLEITUNG_VM109.md) |
-| EXP-01 | Zentrale Registrierung | REVIEW | erster echter Export |
+| EXP-01 | Zentrale Registrierung | REVIEW | – |
 | EXP-02 | Exportstandard, Archivprüfer | REVIEW | – |
-| EXP-03 | Export2Git | REVIEW | Übertragung mit echtem GitHub |
+| EXP-03 | Export2Git | REVIEW | – |
 | EXP-04 | Modulare Diagnosezentrale | REVIEW | Sichtprüfung |
 | EXP-05 | Einzel-, Auswahl-, Gesamtexport | REVIEW | Sichtprüfung |
 | EXP-06 | Anwendungs- und Instanzdiagnose | REVIEW | Sichtprüfung |
 | EXP-07 | Karten- und Gestendiagnose | REVIEW | echtes Gerät |
-| EXP-08 | 3-Finger-Joe: Ursache und Behebung | BLOCKED | [Messung vom Android-Gerät](docs/ANLEITUNG_3-FINGER-JOE.md) |
+| EXP-08 | 3-Finger-Joe: Ursache und Behebung | REVIEW | [Nachher-Messung auf dem Android-Gerät](docs/ANLEITUNG_3-FINGER-JOE.md) |
 | EXP-09 | Datenschutz und Sicherheit | REVIEW | – |
 | EXP-10 | Ressourcen und Lebenszyklus | REVIEW | Speicher auf echten Geräten |
 | EXP-11 | Automatisierte Prüfungen | REVIEW | – |

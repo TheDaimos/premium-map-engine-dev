@@ -213,8 +213,8 @@
   "interaction.contact_mismatch": {
    "engineFault": false,
    "fallback": false,
-   "help": "Gestenmessung ansehen; die Karte selbst ist nicht als Ursache belegt.",
-   "help_en": "See the gesture recording; the map itself is not proven to be the cause.",
+   "help": "Nach einem Drei-Finger-Screenshot bekannt. Die Karte zählt nur noch die echten Finger, alle Gesten bleiben bedienbar.",
+   "help_en": "Known after a three-finger screenshot. The map counts real fingers only, all gestures keep working.",
    "scope": "browser",
    "severity": "warning",
    "title": "Browser meldet Finger, die nicht mehr aufliegen",
@@ -643,6 +643,34 @@
       "title": "Mausrad an",
       "title_en": "Wheel on",
       "type": "flag"
+     }
+    }
+   },
+   "interaction.touch_guard": {
+    "category": "interaction",
+    "module": null,
+    "title": "Schutz vor Phantomfingern",
+    "title_en": "Phantom finger guard",
+    "values": {
+     "active": {
+      "title": "Greift gerade ein",
+      "title_en": "Currently active",
+      "type": "flag"
+     },
+     "corrected": {
+      "title": "Bereinigte Ereignisse",
+      "title_en": "Corrected events",
+      "type": "count"
+     },
+     "episodes": {
+      "title": "Störungen seit dem Öffnen",
+      "title_en": "Episodes since opening",
+      "type": "count"
+     },
+     "phantoms": {
+      "title": "Phantomfinger",
+      "title_en": "Phantom fingers",
+      "type": "count"
      }
     }
    },

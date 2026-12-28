@@ -1,5 +1,13 @@
 # Änderungen
 
+## 0.11.3-dev – 2026-12-28
+
+**3-Finger-Joe behoben**, auf Grundlage der ersten Messung von Christians Android-Gerät. Bestätigung auf dem Gerät steht aus.
+
+- Ursache: Nach dem Drei-Finger-Screenshot meldet die Android-App weiter Finger, die niemand auflegt. MapLibre machte deshalb aus einem Finger eine Zweifingergeste
+- Schutz im Client: Nachgewiesene Phantomfinger zählen für die Karte nicht mehr. Verschieben, Zoomen, Drehen, Neigen und Doppeltipp bleiben die Gesten von MapLibre. Gilt für alle Engine-Fassungen und das öffentliche Labor
+- Diagnose „Schutz vor Phantomfingern“: greift gerade ein, Störungen, bereinigte Ereignisse. Die Gestenmessung zeigt weiter, was der Browser wirklich meldet, und dazu, was die Karte zählt
+
 ## 0.11.2-dev – 2026-12-28
 
 Christians Befund: Es gab keinen erreichbaren Menüpunkt für den GitHub-Schlüssel. Ursache: Das Zahnrad an der Integration öffnete seit 0.10.0 die Verwaltung statt der Einstellungen; die Prüfung hatte den Dialog nur über die Schnittstelle aufgerufen.

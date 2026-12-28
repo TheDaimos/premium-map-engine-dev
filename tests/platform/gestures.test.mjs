@@ -2,6 +2,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { createContactLedger, createRing } from '../../platform/client/gestures.js';
+import { createPhantomTracker } from '../../platform/client/touch-guard.js';
 import { BUILT_IN, createRegistry } from '../../platform/client/diagnostics.js';
 import { readFileSync } from 'node:fs';
 
@@ -44,4 +45,21 @@ test('Anbieter: an- und abmelden, Fehler bleiben beim Verursacher', () => {
 test('jeder eingebaute Anbieter steht im Vertrag und umgekehrt', () => {
   const c = JSON.parse(readFileSync(new URL('../../contracts/diagnosis.json', import.meta.url)));
   assert.deepEqual(BUILT_IN.map((p) => p.id).sort(), Object.keys(c.providers).sort()); for (const p of BUILT_IN) { assert.equal(p.category, c.providers[p.id].category, p.id); assert.equal(p.module ?? null, c.providers[p.id].module, p.id); }
+});
+
+// ---------- Schutz vor Phantomfingern ----------
+const down = (g, id, reported, pointer = 100 + id) => { if (pointer !== null) g.pointer('pointerdown', pointer); return [...g.touch('touchstart', reported, [id])]; };
+test('Schutz: gewöhnliche Gesten kennen keine Phantome', () => {
+  const g = createPhantomTracker(); assert.deepEqual(down(g, 0, [0]), []); assert.deepEqual(down(g, 1, [0, 1]), []); assert.deepEqual([...g.touch('touchmove', [0, 1], [1])], []);
+  g.pointer('pointerup', 101); assert.deepEqual([...g.touch('touchend', [0], [1])], []); assert.deepEqual(down(g, 1, [0, 1]), [], 'ein ruhender erster Finger bleibt echt'); assert.deepEqual(down(g, 2, [0, 1, 2]), []);
+});
+test('Schutz: nach dem Drei-Finger-Screenshot, wie auf dem Gerät gemessen', () => {
+  const g = createPhantomTracker(); for (const id of [0, 1, 2]) down(g, id, [0, 1, 2].slice(0, id + 1)); for (const id of [0, 1, 2]) g.pointer('pointercancel', 100 + id); // touchcancel bleibt aus
+  assert.deepEqual(down(g, 0, [0, 1, 2], 26), [1, 2], 'der neue Finger bekommt eine alte Kennung und ist echt'); assert.deepEqual([...g.touch('touchmove', [0, 1, 2], [0])], [1, 2]);
+  g.pointer('pointerup', 26); assert.deepEqual([...g.touch('touchend', [1, 2], [0])], [1, 2]);
+  down(g, 0, [0, 1, 2], 27); assert.deepEqual(down(g, 1, [0, 1, 2], 21), [2], 'zweiter echter Finger übernimmt eine Phantomkennung'); g.pointer('pointerup', 27); g.touch('touchend', [1, 2], [0]); g.pointer('pointerup', 21); assert.deepEqual([...g.touch('touchend', [2], [1])], [2]);
+  down(g, 0, [0, 2], 28); assert.deepEqual(g.phantoms, [2]); assert.deepEqual([...g.touch('touchmove', [0, 2], [0, 2])], [], 'rührt er sich doch, ist er echt');
+});
+test('Schutz: Finger ohne Zeiger bleiben echt, unbekannte sind Phantome', () => {
+  const g = createPhantomTracker(); assert.deepEqual(down(g, 4, [4], null), []); assert.deepEqual(down(g, 5, [4, 5], null), []); assert.deepEqual(down(createPhantomTracker(), 5, [3, 4, 5]), [3, 4]);
 });

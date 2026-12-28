@@ -308,9 +308,9 @@
    "engineFault": false,
    "fallback": false,
    "title": "Browser meldet Finger, die nicht mehr aufliegen",
-   "help": "Gestenmessung ansehen; die Karte selbst ist nicht als Ursache belegt.",
+   "help": "Nach einem Drei-Finger-Screenshot bekannt. Die Karte zählt nur noch die echten Finger, alle Gesten bleiben bedienbar.",
    "title_en": "Browser reports fingers that are no longer down",
-   "help_en": "See the gesture recording; the map itself is not proven to be the cause."
+   "help_en": "Known after a three-finger screenshot. The map counts real fingers only, all gestures keep working."
   },
   "interaction.gesture_stuck": {
    "scope": "browser",

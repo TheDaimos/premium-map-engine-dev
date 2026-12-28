@@ -6,6 +6,7 @@ import { CINEMA_SCENARIOS } from './scenarios-cinema.js';
 import { REFINE_SCENARIOS } from './scenarios-refine.js';
 import { createStormControl, makeStrike, trim } from './storm-control.js';
 import { createDiagnosis } from './diagnosis.js';
+import { guardTouches } from '../platform/client/touch-guard.js';
 import { ROUTER_SCENARIOS, seriesFor } from './scenarios-router.js';
 const SCENARIOS = { ...BASE_SCENARIOS, ...NEXT_SCENARIOS, ...CINEMA_SCENARIOS, ...ROUTER_SCENARIOS, ...REFINE_SCENARIOS };
 
@@ -36,7 +37,7 @@ await Promise.all(['rivers', 'coastline'].map(async (n) => { geo[n] = await (awa
 const noGl = params.has('nogl') || !hasWebGL2(); // ?nogl: Ersatzkarte prüfen
 const dem = params.has("nodem") ? null : await (await fetch(new URL("../fixtures/dem/dem.json", import.meta.url))).json(); if (dem) dem.tiles = dem.tiles.map((t) => new URL("../fixtures/dem/", import.meta.url).href + t);
 const make = (container, themeId) => (noGl ? createFallbackMap : createPremiumMap)({ maplibre: lib, container, themeId, base: state.base, geoBase, center: REFERENCE.lngLat, zoom: 7, radiusKm: 50, dem, moonImages });
-const map = make('map', state.theme);
+const map = make('map', state.theme), touchGuard = map.map?.getCanvasContainer ? guardTouches(map.map) : null; // wie bei angebundenen Anwendungen
 let mapB = null, syncing = false, specs = [];
 
 let timeline = null, bar = null, times = TIMES, shots = null;
@@ -516,7 +517,7 @@ $('phoneClose').onclick = () => $('phone').close();
 $('phone').onclose = () => $('phoneFrame').replaceChildren();
 
 // --- Gerätediagnose: nur, solange der Abschnitt offen ist ---
-const diagnosis = createDiagnosis({ root: $('perfBody'), map, scenario: () => state.scenario, onGestures: () => { if (matchMedia('(max-width: 860px)').matches && !document.body.classList.contains('closed')) $('toggle').click(); } });
+const diagnosis = createDiagnosis({ root: $('perfBody'), map, touchGuard, scenario: () => state.scenario, onGestures: () => { if (matchMedia('(max-width: 860px)').matches && !document.body.classList.contains('closed')) $('toggle').click(); } });
 $('perf').ontoggle = () => { if ($('perf').open) diagnosis.show(); };
 setInterval(() => { if ($('perf').open && !document.body.classList.contains('closed') && !document.hidden) diagnosis.show(); }, 1000);
 const creditSize = new ResizeObserver(() => {

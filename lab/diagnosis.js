@@ -21,14 +21,14 @@ export function readDiagnosis(map) {
   ];
 }
 
-export function createDiagnosis({ root, map, scenario, onGestures = () => {} }) {
+export function createDiagnosis({ root, map, scenario, touchGuard = null, onGestures = () => {} }) {
   const el = (tag, props = {}, ...kids) => { const n = Object.assign(document.createElement(tag), props); n.append(...kids); return n; };
   const body = el('div'), run = el('button', { type: 'button', id: 'diagRun', className: 'wide', textContent: 'Messlauf starten (10 s)' }), copy = el('button', { type: 'button', id: 'diagCopy', className: 'wide', textContent: 'Bericht kopieren' }), keep = el('button', { type: 'button', id: 'diagSave', className: 'wide', textContent: 'Bericht speichern (JSON)' }), gesture = el('button', { type: 'button', id: 'gestures', className: 'wide', textContent: 'Gestenmessung öffnen' }), out = el('p', { className: 'hint', role: 'status' });
   root.append(body, run, gesture, copy, keep, out);
   let last = null, panel = null; const registry = createRegistry(), since = performance.now(); for (const p of BUILT_IN) registry.register(p);
   const browser = nav.userAgentData?.brands?.find((b) => /chrome|edge|opera|samsung/i.test(b.brand)), device = { browser: browser ? `${browser.brand.replace(/^(Google|Microsoft) /, '')} ${browser.version}` : null, platform: nav.userAgentData?.platform ?? (/Android/.test(nav.userAgent) ? 'Android' : null), embed: embedding().replaceAll('-', '_') };
   /** Dieselben Diagnosebereiche wie in Home Assistant; ohne Integration fehlen Anwendungen, Profile und Export2Git. */
-  const areas = () => registry.snapshot({ client: null, metrics: { ...device, webgl2: true, workers: true }, codes: new Map(), phase: 'running', answer: {}, tree: null, maps: 1, live: map, diag: map.getDiagnostics(), layers: map.listLayers(), measure: {}, counters: { since, mounted: 1, destroyed: 0, failed: 0, hidden: null, blurred: null, rejoined: null }, refused: 0, online: null, probe: panel?.probe ?? null, leftover: 0 });
+  const areas = () => registry.snapshot({ client: null, metrics: { ...device, webgl2: true, workers: true }, codes: new Map(), phase: 'running', answer: {}, tree: null, maps: 1, live: map, diag: map.getDiagnostics(), layers: map.listLayers(), measure: {}, counters: { since, mounted: 1, destroyed: 0, failed: 0, hidden: null, blurred: null, rejoined: null }, refused: 0, online: null, probe: panel?.probe ?? null, guard: touchGuard?.state ?? null, leftover: 0 });
   /** Öffnet über der Karte. Diese Seite kann nichts übertragen, sie speichert nur auf dem Gerät. */
   gesture.onclick = async () => { const { openGesturePanel } = await import('../platform/client/gesture-panel.js'); panel ??= openGesturePanel(map.map.getContainer().parentElement, map.map, { lang: 'de', simulated: true, top: 44, versions: { engine: PME_VERSION, client: null, maplibre: null }, device, onClose: () => { panel = null; } }); onGestures(); };
   const show = () => body.replaceChildren(...readDiagnosis(map).flatMap(([title, rows]) => [el('h4', { textContent: title }), el('dl', {}, ...rows.flatMap(([k, v]) => { const dd = el('dd', { textContent: v === null || v === undefined ? NONE : String(v) }); if (v === null || v === undefined) dd.className = 'none'; return [el('dt', { textContent: k }), dd]; }))]));

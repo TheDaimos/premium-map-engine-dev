@@ -1,6 +1,6 @@
 # Installation der Integration (DEV)
 
-Stand 0.11.2-dev, für einen Versuch auf der **DEV-Instanz**. Nicht für Produktivsysteme. Voraussetzung: Home Assistant 2026.9.0 oder neuer; geprüft mit 2026.10.4. Keine Zusatzpakete; einen GitHub-Schlüssel braucht nur, wer Export2Git benutzt.
+Stand 0.11.3-dev, für einen Versuch auf der **DEV-Instanz**. Nicht für Produktivsysteme. Voraussetzung: Home Assistant 2026.9.0 oder neuer; geprüft mit 2026.10.4. Keine Zusatzpakete; einen GitHub-Schlüssel braucht nur, wer Export2Git benutzt.
 
 **Vorher ein Backup anlegen.**
 

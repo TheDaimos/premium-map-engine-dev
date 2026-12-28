@@ -1,4 +1,4 @@
-# Übergabe und Fortsetzungsjournal · 0.11.2-dev
+# Übergabe und Fortsetzungsjournal · 0.11.3-dev
 
 1. `AGENTS.md` lesen, dann `DEVELOPMENT_STATUS.md`, `ROADMAP.md` und [Abnahmematrix](docs/ABNAHME_0.10.md), für die Plattform [docs/PLATTFORM.md](docs/PLATTFORM.md).
 2. Start: `python3 -m http.server 8080` → `/lab/` und `/lab/einbettung.html`. Parameter: `scenario` (A–V nach Namen, `w01`–`w20`, `x01`–`x20`, `y01`–`y12`, `z01`–`z14`), `theme`, `base=openfreemap`, `quality`, `still=1` (ruhiges Bild), `flash=0.05` (eingefrorener Blitz), `embed=1` (ohne Steuerung), `nogl=1` (Ersatzkarte), `nodem=1` (ohne Höhenquelle).
@@ -32,21 +32,23 @@ python3 scripts/site_platform.py              # pme/ für den Prüfstand im Labo
 | 28.12.2026 | 0.11.0-dev: Export2Git, Diagnosevertrag, Gestenmessung; EXP-08 wartet auf die Messung vom Android-Gerät |
 | 28.12.2026 16:06 | Christian findet gespeicherte Berichte nicht wieder: App vergibt eigene Namen; 0.11.1-dev lädt vom Server |
 | 28.12.2026 16:33 | Christian findet kein Feld für den GitHub-Schlüssel: 0.11.2-dev, Eintrag in der Verwaltung, Zahnrad repariert |
+| 28.12.2026 17:11 | Erste echte Messung im Archiv: Phantomfinger bestätigt; 0.11.3-dev mit Schutz im Client (D-70) |
 | 27.12.2026, nachts | Integration, Verwaltung, Labor, Prüfungen, Dokumente fertig; Status REVIEW |
 
 **Labor zuerst (Christian, 27.12.2026: Die Bereitstellung dauert zu lange):** Nach Unit-Tests und der betroffenen Prüfreihe sofort pushen, damit das Labor in wenigen Minuten steht. Die vollständigen Prüfreihen laufen danach in der CI; Befunde werden nachgebessert.
 
 ## Nächste Schritte
 1. **Christian:** [Sichtprüfung PME-01](docs/ABNAHMEANLEITUNG_VM109.md) mit 0.10.2-dev und Weather Station Premium 3.9.0.
-2. **Christian:** [3-Finger-Joe aufzeichnen](docs/ANLEITUNG_3-FINGER-JOE.md) mit 0.11.2-dev und nach Git übertragen.
-3. Messung auswerten (`exports/premium-map-engine/<Monat>/gestures/`), Ursache festhalten, dann erst Wiederherstellung für MapLibre bauen, zweite Messung, DEV-Toolkit ergänzen. Nach dem ersten echten Export den Status in `Project-Log-And-Export` von `planned` auf `active` setzen.
+2. **Christian:** 0.11.3-dev nach [Anleitung](docs/ANLEITUNG_3-FINGER-JOE.md) prüfen, Nachher-Messung nach Git übertragen.
+3. Nachher-Messung auswerten: `n` ist, was der Browser meldet, `f`, was die Karte zählt. Ergebnis im DEV-Toolkit nachtragen. Danach entscheidet Christian, ob die interne Karte der Wetterstation und GewitterRadar den Schutz bekommen.
 4. Danach mit eigenem Auftrag: Warnungscenter der Wetterstation, Pilot GewitterRadar nach [Konzept](docs/KONZEPT_GEWITTERRADAR.md).
 5. **Christian:** Schreibschutz für `frozen/*` in GitHub (Settings → Rules); Zweig `probe/pme-01` löschen, er diente nur einer Prüfung; Abnahme von 0.9.2-dev und der STABLE-Profile.
 
 ## Offen für Christian
-Sichtprüfung PME-01 auf VM109; Messung 3-Finger-Joe; Abnahme von 0.9.2-dev; Geräteprüfung mit Messwerten.
+Sichtprüfung PME-01 auf VM109; Bestätigung 3-Finger-Joe; Abnahme von 0.9.2-dev; Geräteprüfung mit Messwerten.
 
 ## Zu wissen
+- In `page.evaluate` nie die Karte zurückgeben, auch nicht über `stop()` oder `jumpTo()`: Playwright zerlegt sie und braucht dabei mehrere Gigabyte.
 - Finger in MapLibre: Horcher müssen am Kartenfeld selbst sitzen. Am Fenster nennt der Browser für Finger im Shadow DOM nur noch dessen Wirt. `getCanvasContainer()` hat keine Höhe, Maße immer von `getCanvas()` nehmen.
 - `aiohttp` wiederholt ein abgebrochenes PUT mitunter selbst. Deshalb zählt bei Export2Git nur der Vergleich mit der Git-Prüfsumme.
 - Prüfdateien nie wie ein Python-Standardmodul nennen (`platform.py` legte die ganze CI lahm).

@@ -103,6 +103,9 @@ Befehle: `admin/export2git/{configure,remove_key,check,send,retry,discard}`. Der
 - Zwei Ringe (1500 Bewegungen, 2500 andere Ereignisse). Bewegungen verdrängen nie Marken. Verworfenes, Ausgedünntes und Lücken stehen unter `ring`.
 - Die Messung ändert die Bedienung nicht. Alle Horcher sind passiv und nach dem Ende weg.
 
+## Schutz vor Phantomfingern
+`touch-guard.js` läuft an jeder Karte, die der Client einsetzt. Er vergleicht Finger mit ihren Zeigern und nimmt nachgewiesene Phantome aus `event.touches`, bevor MapLibre sie liest. Voraussetzung ist `touch-action: none` am Kartenfeld; sonst greift er nicht ein. `rawTouches(event)` liefert weiter die ursprüngliche Liste. Abschalten: `mount(target, { touchGuard: false })`.
+
 ## Speicher
 | Ort | Inhalt | Im Backup |
 |---|---|---|

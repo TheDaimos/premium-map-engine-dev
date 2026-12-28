@@ -22,7 +22,7 @@ EVENTS = frozenset((
     "dragstart", "dragend", "zoomstart", "zoomend", "rotatestart", "rotateend", "pitchstart", "pitchend", "movestart", "moveend", "handlers", "blur", "focus", "hidden", "visible", "pagehide", "pageshow", "resize",
     "contradiction", "mark", "recovery", "start", "stop",
 ))
-_FIELDS = frozenset(("id", "p", "pt", "n", "c", "ids", "ch", "x", "y", "live", "cam", "d", "h", "code", "label", "ok", "k", "byhand", "on", "b", "w", "ms", "seq"))
+_FIELDS = frozenset(("id", "p", "pt", "n", "c", "ids", "ch", "x", "y", "live", "cam", "d", "h", "code", "label", "ok", "k", "byhand", "on", "b", "w", "f", "ms", "seq"))
 _WORD = re.compile(r"[a-z][a-z0-9_.]{0,39}")
 _ID = re.compile(r"[0-9a-f-]{16,36}")
 _VERSION = re.compile(r"\d{1,4}\.\d{1,4}\.\d{1,4}(-[a-z0-9.]{1,12})?")

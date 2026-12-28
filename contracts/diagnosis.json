@@ -812,6 +812,34 @@
     }
    }
   },
+  "interaction.touch_guard": {
+   "category": "interaction",
+   "title": "Schutz vor Phantomfingern",
+   "title_en": "Phantom finger guard",
+   "module": null,
+   "values": {
+    "active": {
+     "title": "Greift gerade ein",
+     "title_en": "Currently active",
+     "type": "flag"
+    },
+    "phantoms": {
+     "title": "Phantomfinger",
+     "title_en": "Phantom fingers",
+     "type": "count"
+    },
+    "episodes": {
+     "title": "Störungen seit dem Öffnen",
+     "title_en": "Episodes since opening",
+     "type": "count"
+    },
+    "corrected": {
+     "title": "Bereinigte Ereignisse",
+     "title_en": "Corrected events",
+     "type": "count"
+    }
+   }
+  },
   "interaction.gestures": {
    "category": "interaction",
    "title": "Gestenmessung",

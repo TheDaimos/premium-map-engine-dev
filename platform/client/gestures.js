@@ -2,6 +2,7 @@
 // Läuft nur zwischen start() und stop(); danach sind alle Horcher und Zeitgeber weg. Alle Horcher sind passiv, keiner hält ein Ereignis auf.
 // Positionen sind Promille der Kartenfläche. Kartenmitte und Koordinaten werden weder gelesen noch gespeichert.
 import { HANDLERS } from './diagnostics.js';
+import { rawTouches } from './touch-guard.js';
 
 export const GESTURE_SCHEMA = 'pme.gestures.v1';
 export const LIMITS = Object.freeze({ moves: 1500, events: 2500, moveEveryMs: 50, pointerLeadMs: 120, stuckAfterMs: 600, silentMs: 3000, singleMs: 1500, maxMinutes: 20 });
@@ -71,7 +72,7 @@ export function createRing({ moves = LIMITS.moves, events = LIMITS.events } = {}
  */
 export function createGestureProbe(map, { versions = {}, device = {}, simulated = false, onChange = () => {}, now = () => performance.now(), limits = LIMITS } = {}) {
   const ring = createRing(limits), box = map.getCanvasContainer(), canvas = map.getCanvas(); let ledger = createContactLedger();
-  let id = null, startedAt = null, zero = 0, duration = 0, off = [], stuckTimer = 0, endTimer = 0, thinned = 0, skipped = {}, lastMove = {}, lastHandlers = '', from = null, quiet = 0;
+  let id = null, startedAt = null, zero = 0, duration = 0, off = [], stuckTimer = 0, endTimer = 0, thinned = 0, skipped = {}, lastMove = {}, lastHandlers = '', from = null, quiet = 0, counted = 0;
   let count, contradictions, phases, maxReported, maxLive, ghosts, recoveries;
   const reset = () => { ring.clear(); ledger = createContactLedger(); count = { drag: 0, zoom: 0, rotate: 0, pitch: 0 }; contradictions = {}; phases = []; maxReported = maxLive = ghosts = recoveries = thinned = 0; skipped = {}; lastMove = {}; lastHandlers = ''; from = null; zero = now(); duration = 0; id = (crypto.randomUUID?.() ?? [...crypto.getRandomValues(new Uint8Array(16))].map((b) => b.toString(16).padStart(2, '0')).join('')); startedAt = new Date().toISOString(); };
   const at = () => Math.round(now() - zero), note = (type, data) => { ring.push(at(), type, data); }, tell = () => { if (!quiet) quiet = setTimeout(() => { quiet = 0; onChange(); }, 200); };
@@ -91,11 +92,11 @@ export function createGestureProbe(map, { versions = {}, device = {}, simulated 
     note(e.type, { id: e.pointerId, p: e.isPrimary, pt: e.pointerType || null, x, y, live: ledger.livePointers, ...(k ? { k } : {}) }); found.forEach((c) => contradict(c, { id: e.pointerId, live: ledger.livePointers })); tell();
   };
   const onTouch = (e) => {
-    const all = [...e.touches].filter(ofMap), changed = [...e.changedTouches].filter(ofMap);
-    const reported = all.map((t) => t.identifier), ids = changed.map((t) => t.identifier), before = ledger.live;
+    const raw = [...rawTouches(e)], all = raw.filter(ofMap), seen = [...e.touches].filter(ofMap).length, changed = [...e.changedTouches].filter(ofMap);
+    counted = seen; const reported = all.map((t) => t.identifier), ids = changed.map((t) => t.identifier), before = ledger.live;
     const found = ledger.touch(e.type, { reported, changed: ids }, now()); let k = 0; if (e.type === 'touchmove') { k = thin(e.type, ids.join()); if (k === null && !found.length) return; }
     maxReported = Math.max(maxReported, reported.length); maxLive = Math.max(maxLive, ledger.live); ghosts = Math.max(ghosts, ledger.ghosts(reported));
-    note(e.type, { n: reported.length, c: ids.length, ids: reported.slice(0, 12), ch: changed.slice(0, 8).map((t) => [t.identifier, ...place(t)]), live: ledger.live, ...(e.touches.length !== all.length ? { w: e.touches.length } : {}), ...(k ? { k } : {}) });
+    note(e.type, { n: reported.length, c: ids.length, ids: reported.slice(0, 12), ch: changed.slice(0, 8).map((t) => [t.identifier, ...place(t)]), live: ledger.live, ...(raw.length !== all.length ? { w: raw.length } : {}), ...(seen !== all.length ? { f: seen } : {}), ...(k ? { k } : {}) });
     found.forEach((c) => contradict(c, { n: reported.length, c: ids.length, live: ledger.live })); if (e.type === 'touchstart' || (!ledger.live && before)) handlers(); if (!ledger.live) watchRest(); tell();
   };
   const onCapture = (e) => note(e.type, { id: e.pointerId }), onMouse = (e) => { const [x, y] = place(e); note(e.type, { x, y, b: e.button }); };
@@ -105,7 +106,7 @@ export function createGestureProbe(map, { versions = {}, device = {}, simulated 
     if (type.endsWith('start') && kind in count) count[kind]++;
     note(type, { byhand: user, cam: camera(), h: active(), ...(d ? { d } : {}) });
     // Der gemeldete Fehler in einem Satz: Ein einziger Finger bewegt sich, und die Karte dreht, zoomt oder neigt.
-    if (type.endsWith('start') && ['rotate', 'zoom', 'pitch'].includes(kind) && /^touch/.test(e.originalEvent?.type ?? '')) { const n = [...e.originalEvent.touches].filter(ofMap).length; if (n >= 2 && ledger.movingSince(now() - LIMITS.singleMs) === 1) contradict('gesture.two_finger_with_one', { label: kind, live: ledger.livePointers, n }); }
+    if (type.endsWith('start') && ['rotate', 'zoom', 'pitch'].includes(kind) && /^touch/.test(e.originalEvent?.type ?? '')) { const n = counted; /* was die Karte zuletzt zählte; am Ereignis selbst ist das nach der Zustellung nicht mehr ablesbar */ if (n >= 2 && ledger.movingSince(now() - LIMITS.singleMs) === 1) contradict('gesture.two_finger_with_one', { label: kind, live: ledger.livePointers, n }); }
   };
   const onLife = (e) => { note({ blur: 'blur', focus: 'focus', pagehide: 'pagehide', pageshow: 'pageshow', resize: 'resize' }[e.type] ?? (document.hidden ? 'hidden' : 'visible'), { live: ledger.live }); tell(); };
   const listen = (target, names, fn, options = { passive: true, capture: true }) => { for (const n of names) { target.addEventListener(n, fn, options); off.push(() => target.removeEventListener(n, fn, options)); } };
