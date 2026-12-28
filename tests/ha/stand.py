@@ -50,7 +50,7 @@ class Stand:
         c.add_init_script("addEventListener('unhandledrejection',e=>{const r=e.reason;console.error('ABGELEHNT '+(JSON.stringify(r)??String(r)).slice(0,200)+' '+String(r?.stack??'').slice(0,300))})")
         if prepare: prepare(c)
         page = c.new_page(); page.errors = []; page.log = []
-        page.on("pageerror", lambda e: page.errors.append(str(e)[:300])); page.on("console", lambda m: m.type in ("error", "warning") and page.log.append(f"{m.type}: {m.text[:200]}")); page.goto(self.base + path); return page
+        page.on("pageerror", lambda e: page.errors.append((str(e) + " " + str(getattr(e, "stack", "") or ""))[:700])); page.on("console", lambda m: m.type in ("error", "warning") and page.log.append(f"{m.type}: {m.text[:200]}")); page.goto(self.base + path); return page
     def confirm_port(self, page):
         """Home Assistant nimmt einen geänderten Port nach fünf Minuten zurück und startet neu, wenn ihn niemand bestätigt."""
         if self.asked: return

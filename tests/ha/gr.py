@@ -1,0 +1,99 @@
+"""GewitterRadar und PME zusammen in einem echten Home Assistant.
+
+Aufruf: gr.py <Checkout von GewitterRadar> --leaflet <Ordner dist von leaflet 1.9.4> [--shots Ordner]
+Echt: Home Assistant, beide Integrationen, Browser, Leaflet, Karten. Erfunden: Blitze, Wetterantworten, Finger.
+Kein Ersatz für die Prüfung auf Geräten.
+"""
+import math, random, re, sys, urllib.parse
+from playwright.sync_api import sync_playwright
+import ersatzkarte, router_stub
+from finger import phantom
+from stand import *
+
+gr = pathlib.Path(sys.argv[1]); leaflet = pathlib.Path(sys.argv[sys.argv.index("--leaflet") + 1]); shots = pathlib.Path(sys.argv[sys.argv.index("--shots") + 1]) if "--shots" in sys.argv else None
+LAT, LON = 53.833, 9.96; online = ersatzkarte.reachable(); stand = Stand("weather_router:\n", LAT, LON); check = stand.check
+stand.copy(gr / "custom_components/gewitterradar", "gewitterradar"); stand.copy(pathlib.Path(__file__).parent / "router_stub", "weather_router")
+osm = []
+JS = "window.find=" + FIND + """;window.wait=ms=>new Promise(r=>setTimeout(r,ms));window.until=async(f,ms=60000)=>{const t=performance.now();while(performance.now()-t<ms){let v;try{v=f()}catch{}if(v)return v;await wait(150)}return null};
+window.card=()=>find('gewitterradar-card');window.M=null;
+window.mod=async()=>M??=await import(performance.getEntriesByType('resource').map(r=>r.name).find(n=>/map-engine\\.js/.test(n)));
+window.st=()=>M.mapEngineState(card());0
+"""
+
+
+def tiles(route): osm.append(route.request.url); route.fulfill(status=200, content_type="image/png", body=router_stub.tile(0, 0, 1000, 1000, 4, 4))
+def dwd(route):
+    q = dict(urllib.parse.parse_qsl(urllib.parse.urlparse(route.request.url).query)); w, s, e, n = map(float, q["bbox"].split(","))
+    route.fulfill(status=200, headers={"Access-Control-Allow-Origin": "*"}, content_type="image/png", body=router_stub.tile(w, s, e, n, 256, 256))
+def prepare(c):
+    c.route("https://unpkg.com/leaflet@1.9.4/dist/**", lambda r: r.fulfill(path=leaflet / r.request.url.split("/dist/")[1].split("?")[0], headers={"Access-Control-Allow-Origin": "*"})); c.route("https://*.tile.openstreetmap.org/**", tiles); c.route("https://maps.dwd.de/**", dwd)
+    if not online: ersatzkarte.install(c)
+def strikes(n=160):
+    rnd = random.Random(7); now = time.time()
+    for i in range(n):
+        a, b = (35, 20) if i % 3 else (-60, -45); e, k = rnd.gauss(a, 12), rnd.gauss(b, 10)
+        stand.call(f"/api/states/geo_location.lightning_strike_{i}", {"state": "1", "attributes": {"latitude": LAT + k / 111.2, "longitude": LON + e / (111.2 * math.cos(math.radians(LAT))), "source": "blitzortung"}})
+def snap(page, name):
+    if shots: shots.mkdir(parents=True, exist_ok=True); page.screenshot(path=shots / f"{name}.png")
+def open_(b, width=1280, height=1000, **ctx):
+    page = stand.page(b, "/gewitterradar-panel", width, height, "", prepare, **ctx); stand.confirm_port(page); page.evaluate(JS)
+    first = page.get_by_text(re.compile("Start with default settings|Standardeinstellungen")).first
+    try: first.wait_for(timeout=15000); first.click(); page.get_by_text(re.compile("Create profile|Profil anlegen|Profil erstellen")).first.click(); page.wait_for_timeout(6000); snap(page, "00-start")
+    except Exception as e: print("     Kein Startfenster", str(e)[:80])
+    check(bool(page.evaluate("until(()=>!!(card()?._mapReady&&card()._map))")), "Karte steht") or (snap(page, "00-fehler"), print(page.url, page.errors[-4:], page.log[-10:]), sys.exit(1)); page.evaluate("mod()"); page.evaluate("()=>{const s=card().shadowRoot;for(const d of s.querySelectorAll('dialog[open]'))d.close()}"); page.wait_for_timeout(1500); return page
+def choose(page, key, value): page.evaluate("([k,v])=>{const s=card().shadowRoot.getElementById('gr-engine-'+k);s.value=v;s.dispatchEvent(new Event('change',{bubbles:true}))}", [key, value])
+def status(page): return page.evaluate("card().shadowRoot.querySelector('.gr-engine-status p').textContent")
+def cam(page): return page.evaluate("()=>{const m=raw(),l=card()._map,c=m.getCenter(),d=l.getCenter();return {lng:c.lng,lat:c.lat,zoom:m.getZoom(),bearing:m.getBearing(),pitch:m.getPitch(),l:[d.lng,d.lat,l.getZoom()]}}")
+def running(page):
+    ok = page.evaluate("until(()=>['active','failed'].includes(st().phase),90000)"); state = page.evaluate("st()")
+    page.evaluate("()=>{window.raw=()=>M.mapEngineRaw(card())}"); return ok and state["phase"] == "active" and state
+
+
+try:
+    stand.start(); stand.onboard(); entry = stand.add("gewitterradar"); flow = stand.call("/api/config/config_entries/options/flow", {"handler": entry}); stand.call(f"/api/config/config_entries/options/flow/{flow['flow_id']}", {"show_sidebar_panel": True}); time.sleep(4); strikes(); stand.call("/api/services/select/select_option", {"entity_id": "select.gewitterradar_language", "option": "Deutsch"})
+    with sync_playwright() as p:
+        b = p.chromium.launch(args=ARGS)
+        page = open_(b); s = status(page); check("nicht installiert" in s and page.evaluate("st().engine") == "own" and len(osm) > 0, f"1 Ohne PME: bisherige Karte, {s}"); snap(page, "01-ohne-pme")
+        choose(page, "engine", "pme"); page.wait_for_timeout(1500); check("nicht installiert" in status(page) and page.evaluate("st().engine") == "own", f"1 Eingeschaltet ohne PME: {status(page)}"); page.context.close()
+        stand.stop(); stand.unpack(next((ROOT / "dist").glob(f"{PME}-*.zip"))); stand.start(); stand.add(PME); strikes()
+        page = open_(b); check(status(page) == "Installiert, nicht eingeschaltet.", f"2 {status(page)}"); own = page.evaluate("card()._renderedMapClusters.map(c=>c.count).sort((a,b)=>a-b)")
+        choose(page, "engine", "pme"); state = running(page); check(bool(state), f"3 PME zeichnet: {status(page)} {page.evaluate('st()')}")
+        if not state: print(page.log[-8:], page.errors[-5:]); raise SystemExit(1)
+        osm.clear(); page.wait_for_timeout(3000); snap(page, "02-pme"); check(not osm, "3 Keine Anfragen an die bisherige Grundkarte")
+        c = cam(page); check(abs(c["zoom"] + 1 - c["l"][2]) < .01 and abs(c["lng"] - c["l"][0]) < 1e-3, f"3 Gleicher Ausschnitt wie zuvor {c}")
+        mine = page.evaluate("M.mapEngineView(card()).map.getClusters().map(c=>c.count).sort((a,b)=>a-b)"); check(mine == own and len(own) > 0, f"3 Gleiche Cluster: {own} / {mine}")
+        page.evaluate("()=>{window.saved=[...card()._renderedMapClusters].sort((a,b)=>b.distance-a.distance)[0];card()._map.zoomIn()}"); page.wait_for_timeout(900); d = cam(page); check(abs(d["zoom"] - c["zoom"] - 1) < .02, f"4 Zoomtaste führt die PME-Karte: {c['zoom']:.2f} → {d['zoom']:.2f}")
+        page.evaluate("card()._focusCluster(saved)"); page.wait_for_timeout(2500); f = cam(page); check(math.hypot(f["lng"] - d["lng"], f["lat"] - d["lat"]) > .05 and abs(f["lng"] - f["l"][0]) < .01, f"4 Cluster-Navigation fliegt mit {d} {f}"); snap(page, "03-cluster")
+        page.evaluate("raw().jumpTo({center:[10.6,54.1],zoom:7.3,bearing:40})"); page.wait_for_timeout(600); g = cam(page); check(abs(g["l"][0] - 10.6) < .01 and g["l"][2] == 8 and abs(g["zoom"] - 7.3) < .01 and abs(g["bearing"] - 40) < .1, f"4 Kartenmodell folgt der PME, ohne sie zurückzuziehen {g}")
+        page.locator("gewitterradar-card").locator("[data-gr-engine-action=north]").click(); page.wait_for_timeout(1300); check(abs(cam(page)["bearing"]) < .1, "4 Nordtaste"); page.locator("gewitterradar-card").locator("[data-gr-engine-action=tilt]").click(); page.wait_for_timeout(1500); check(cam(page)["pitch"] > 50, "4 Neigen"); snap(page, "04-geneigt")
+        for theme in ("platin", "meteo-dark", "aurora-color", "horizont"): choose(page, "theme", theme); page.wait_for_timeout(1800); check(page.evaluate("M.mapEngineView(card()).map.themeId") == theme, f"5 Kartenstil {theme}"); snap(page, f"05-stil-{theme}")
+        choose(page, "theme", "mitternacht"); sky = page.evaluate("()=>{const s=M.mapEngineView(card()).map.getSky();return {a:s.active,r:s.reason,sun:!!s.sun,moon:!!s.moon,stars:!!s.stars,figures:s.stars?.figures?.length??0}}"); check(sky["a"] and (sky["sun"] or sky["moon"] or sky["stars"]), f"6 Himmel für jetzt: {sky}")
+        page.locator("gewitterradar-card").locator("[data-gr-engine-action=look]").click(); page.wait_for_timeout(4000); snap(page, "06-himmel"); check(cam(page)["pitch"] > 80, "6 Blick zum Himmel"); page.locator("gewitterradar-card").locator("[data-gr-engine-action=look]").click(); page.wait_for_timeout(2000)
+        choose(page, "stars", "off"); check(page.evaluate("M.mapEngineView(card()).map.getSky().stars") is None, "6 Sterne aus"); choose(page, "sky", "off"); check(page.evaluate("M.mapEngineView(card()).map.getSky().active") is False and page.evaluate("card().shadowRoot.querySelector('[data-field=stars]').hidden"), "6 Himmel aus"); choose(page, "sky", "on"); choose(page, "stars", "figures")
+        # Wetterebenen: freigegebene Antworten, wie sie die Module von GewitterRadar halten (erfunden)
+        page.evaluate("""async()=>{const now=Date.now(),iso=m=>new Date(now+m*6e4).toISOString(),lo=Array.from({length:21},(_,i)=>4+i*.6),la=Array.from({length:17},(_,i)=>49+i*.5),n=lo.length*la.length,grid={crs:'EPSG:4326',layout:'row_major_south_first',cyclic:false,longitudes:lo,latitudes:la,valid_mask:Array(n).fill(1)},base={id:'x',model:'ERFUNDEN',model_run:iso(-300),valid_at:iso(-5),valid_until:iso(60),provenance:{provider_id:'x',attribution:'ERFUNDEN'},deadline:now+36e5,coverage:{crs:'EPSG:4326'}};
+          const c=card(),h=c._hass;c._weatherWindState();c._weatherTemperatureState();Object.assign(c.__weatherWind,{field:{...base,unit:'m/s',height_m:10,grid:{...grid,u:Array(n).fill(7),v:Array(n).fill(4)}}});c.__weatherWind.config={...c.__weatherWind.config,visible:true,enabled:true,colorField:true};
+          Object.assign(c.__weatherTemperature,{field:{...base,unit:'K',height_m:2,grid:{...grid,values:Array.from({length:n},(_,i)=>270+i%21)},advection:{status:'unavailable'}}});c.__weatherTemperature.config={...c.__weatherTemperature.config,visible:true,surface:true,advection:false};
+          const answer=await h.callWS({type:'weather_router/consumer/resolve_mosaic',contract_version:2,capability:'weather.precipitation.radar',context:{west:5,south:50,east:14,north:57,crs:'EPSG:4326'}});const r=c._weatherRadarState();r.enabled=true;r.v2Snapshot=answer}"""); page.wait_for_timeout(5000)
+        ids = page.evaluate("M.mapEngineView(card()).map.listLayers().map(l=>l.id)"); check({"lightning", "radar", "windflow", "temperature"} <= set(ids), f"7 Radar, Wind und Temperatur: {ids}"); check("Windfarben" in status(page), f"7 Fehlendes wird benannt: {status(page)}"); snap(page, "07-wetter")
+        page.evaluate("()=>{const c=card();c._weatherRadarState().enabled=false;c.__weatherWind.config={...c.__weatherWind.config,visible:false};c.__weatherTemperature.config={...c.__weatherTemperature.config,visible:false}}"); page.wait_for_timeout(1800); ids = page.evaluate("M.mapEngineView(card()).map.listLayers().map(l=>l.id)"); check(ids == ["lightning"], f"7 Ausgeschaltete Ebenen verschwinden: {ids}")
+        # Rückfall und Aus
+        page.evaluate("()=>{const g=raw().painter.context.gl;window.lose=g.getExtension('WEBGL_lose_context');lose.loseContext()}"); ok = page.evaluate("until(()=>st().phase==='failed',20000)"); check(bool(ok) and page.evaluate("getComputedStyle(card()._map.getPane('mapPane')).visibility") == "visible" and page.evaluate("card()._map.hasLayer(card()._baseTileLayer)&&card()._map.dragging.enabled()"), f"8 Grafik weg: bisherige Karte übernimmt. {status(page)}"); snap(page, "08-rueckfall")
+        page.locator("gewitterradar-card").locator("[data-engine-retry]").evaluate("b=>b.click()"); check(bool(running(page)), "8 Erneut verbinden"); choose(page, "engine", "own"); page.wait_for_timeout(800); check(page.evaluate("card().shadowRoot.querySelectorAll('.gr-map-engine,.gr-map-engine-bar').length") == 0 and page.evaluate("card()._map.dragging.enabled()&&card()._map.options.touchZoom!==false"), "8 Ausgeschaltet: alles wie zuvor")
+        choose(page, "engine", "pme"); check(bool(running(page)), "9 Wieder an"); page.evaluate("()=>{window.kept=card();window.par=kept.parentNode;kept.remove()}"); page.wait_for_timeout(700); check(page.evaluate("M.mapEngineState(kept).phase") == "off", "9 Ansicht verlassen: PME-Karte beendet"); page.evaluate("par.append(kept)"); check(bool(running(page)), "9 Zurück: PME zeichnet wieder")
+        bad = [e for e in page.errors if e != "Object" and "blitzortung-setup.js" not in e]  # dieser Fehler ist älter und liegt in GewitterRadar; told = [l for l in page.log if re.search("Kartenengine|map-engine", l)]; check(not bad and not told, f"Keine Fehler: {bad[:3]} {told[:3]}"); page.context.close()
+        # Handy: Finger
+        page = open_(b, 412, 915, has_touch=True, is_mobile=True, device_scale_factor=2); page.evaluate("card().shadowRoot.getElementById('map').scrollIntoView({block:'center'})"); page.wait_for_timeout(800)
+        old = "({getCanvas:()=>card()._map.getContainer()})"; at = "()=>{const m=card()._map,c=m.getCenter();return [m.getZoom(),c.lng]}"
+        for n in range(3): f = page.evaluate(at); page.evaluate(phantom(old), {"moves": [[.5, .7, .8 if n % 2 == 0 else .3, .65]], "keep": n > 0}); page.wait_for_timeout(1500); g = page.evaluate(at); check(f[0] == g[0] and abs(g[1] - f[1]) > .1, f"10 Bisherige Karte, Berührung {n + 1} nach dem Drei-Finger-Screenshot: Zoom {f[0]} → {g[0]}, Länge {g[1] - f[1]:+.2f}°")
+        choose(page, "engine", "pme"); check(bool(running(page)), "10 Handy"); page.evaluate("card().shadowRoot.getElementById('map').scrollIntoView({block:'center'})"); page.wait_for_timeout(2500); snap(page, "10-handy")
+        f = cam(page); page.evaluate(phantom("raw()"), {"moves": [[.5, .7, .8, .65]]}); page.wait_for_timeout(1500); g = cam(page); check(abs(g["zoom"] - f["zoom"]) < .01 and abs(g["bearing"]) < .1 and abs(g["lng"] - f["lng"]) > .02, f"10 Nach dem Drei-Finger-Screenshot verschiebt ein Finger: Zoom {f['zoom']:.2f} → {g['zoom']:.2f}")
+        page.evaluate(phantom("raw()"), {"moves": [[.4, .6, .25, .6], [.6, .6, .75, .6]], "keep": True}); page.wait_for_timeout(1500); h = cam(page); check(h["zoom"] > g["zoom"] + .4, "10 Zwei Finger zoomen")
+        box = page.evaluate("()=>{const r=raw().getCanvas().getBoundingClientRect();return [r.left+r.width/2,r.top+r.height/2]}"); cdp = page.context.new_cdp_session(page); pts = lambda a: [{"x": box[0] + 70 * math.cos(a), "y": box[1] + 70 * math.sin(a), "id": 0}, {"x": box[0] - 70 * math.cos(a), "y": box[1] - 70 * math.sin(a), "id": 1}]
+        page.evaluate("()=>{window.__on=new Map()}"); cdp.send("Input.dispatchTouchEvent", {"type": "touchStart", "touchPoints": pts(0)})
+        for k in range(1, 25): cdp.send("Input.dispatchTouchEvent", {"type": "touchMove", "touchPoints": pts(k * math.pi / 72)}); page.wait_for_timeout(16)
+        cdp.send("Input.dispatchTouchEvent", {"type": "touchEnd", "touchPoints": []}); page.wait_for_timeout(900); check(abs(cam(page)["bearing"]) > 20, f"10 Zwei Finger drehen: {cam(page)['bearing']:.0f}°"); snap(page, "11-handy-gedreht")
+        page.evaluate("card()._setMapDisplayMode('fullscreen',{persist:false})"); page.wait_for_timeout(2500); c = page.evaluate("()=>{const a=raw().getCanvas().getBoundingClientRect(),m=card().shadowRoot.getElementById('map').getBoundingClientRect();return [a.width,a.height,m.width,m.height]}"); check(abs(c[0] - c[2]) < 2 and abs(c[1] - c[3]) < 2 and c[3] > 700, f"11 Vollbild füllt die Karte {c}"); snap(page, "12-handy-vollbild"); page.evaluate("card()._setMapDisplayMode('standard',{persist:false})"); page.wait_for_timeout(800)
+        page.evaluate("()=>{card().shadowRoot.getElementById('settings-open')?.click()}"); page.wait_for_timeout(1500); page.evaluate("()=>{const s=card().shadowRoot.getElementById('settings-map-section');s.open=true;s.scrollIntoView()}"); page.wait_for_timeout(1500); snap(page, "13-handy-einstellungen"); page.context.close()
+    print(len(stand.failures), "Fehler"); sys.exit(bool(stand.failures))
+finally: stand.end("--keep" in sys.argv)

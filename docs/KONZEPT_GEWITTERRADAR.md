@@ -2,6 +2,8 @@
 
 **Grundlage:** V4.14.46 DEV, Zweig `feature/v4.14-monitored-areas`, Commit `27b3996` (Manifest 0.25.232), nur gelesen am 27.12.2026. Dieser Stand ist **in Entwicklung, kein Final**. Vor Beginn der Arbeit den dann aktuellen Stand neu lesen; Zeilen und Namen unten können sich ändern. In GewitterRadar wurde nichts verändert.
 
+**Umsetzung (28.12.2026):** GewitterRadar 4.14.47 DEV bringt die Kartenengine-Wahl mit. Abweichend vom Konzept bleibt Leaflet als unsichtbares, führendes Kartenmodell bestehen; dadurch braucht kein Modul eine neue Kartenschnittstelle. Prüfung: `tests/ha/gr.py`.
+
 ## Was heute da ist
 | Thema | Fundstelle (`frontend/modules/…`) |
 |---|---|

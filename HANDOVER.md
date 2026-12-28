@@ -16,6 +16,7 @@ uv pip install -r tests/ha/requirements.txt   # Python 3.14, eigene Umgebung
 (cd tests/ha && python -m pytest .)
 python tests/ha/live.py --shots shots/ha      # echtes Home Assistant mit Browser; --record erneuert die Vorschau im Labor
 (cd tests/ha && python gesten.py --shots ../../shots/gesten)   # Gestenmessung, Export2Git; GitHub und Finger nachgestellt
+python tests/ha/gr.py <GewitterRadar> --leaflet <leaflet 1.9.4>/dist   # GewitterRadar und PME zusammen
 python tests/ha/wsp.py <Wetterstation> --shots shots/wsp   # beide Projekte zusammen; --labor nur Laboratory, --gesten nur Drehen, --von <alte Fassung> nur Aktualisierung
 python3 scripts/site_platform.py              # pme/ für den Prüfstand im Labor
 ```
