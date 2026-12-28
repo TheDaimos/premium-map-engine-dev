@@ -1,5 +1,12 @@
 # Änderungen
 
+## 0.11.4-dev – 2026-12-28
+
+**Zweiter Anlauf für 3-Finger-Joe.** 0.11.3 griff auf Christians Gerät nicht ein. Seine zweite Messung enthält erstmals den Screenshot selbst: Die App bricht nur einen der drei Finger ab, für die anderen beiden kommt gar kein Ende, auch nicht am Zeiger. Genau darauf hatte sich der Schutz verlassen.
+
+- Ein Abbruch gilt jetzt für alle aufliegenden Finger. Weitere Belege: neuer erster Finger, neu vergebener Zeiger, ein Finger ohne jede Regung über zwei fremde Berührungen
+- Beide Messungen vom Gerät nachgerechnet: Bei jeder Berührung zählt die Karte genau die echten Finger. Auf einer Karte abgespielt, dreht und zoomt kein einzelner Finger mehr
+
 ## 0.11.3-dev – 2026-12-28
 
 **3-Finger-Joe behoben**, auf Grundlage der ersten Messung von Christians Android-Gerät. Bestätigung auf dem Gerät steht aus.

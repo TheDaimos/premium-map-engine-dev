@@ -1,9 +1,9 @@
 # Anleitung für Christian: 3-Finger-Joe prüfen
 
-Die Ursache ist auf deinem Gerät gemessen, 0.11.3-dev behebt sie. Diese Prüfung zeigt, ob das auf dem Gerät stimmt. Dauer: etwa 5 Minuten.
+Die Ursache ist auf deinem Gerät gemessen, 0.11.4-dev behebt sie. Diese Prüfung zeigt, ob das auf dem Gerät stimmt. Dauer: etwa 5 Minuten.
 
 ## 1 · Installieren
-Backup, dann DRA: **Premium Map Engine**, Zweig `PME-0.11.xx`, Vorschau zeigt **0.11.3-dev** oder neuer → installieren, Home Assistant neu starten, App neu laden. Der GitHub-Schlüssel bleibt erhalten.
+Backup, dann DRA: **Premium Map Engine**, Zweig `PME-0.11.xx`, Vorschau zeigt **0.11.4-dev** oder neuer → installieren, Home Assistant neu starten, App neu laden. Der GitHub-Schlüssel bleibt erhalten.
 
 ## 2 · Prüfen (Home-Assistant-App auf dem Handy)
 | Schritt | Was tun | Erwartet |

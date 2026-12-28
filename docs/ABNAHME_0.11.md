@@ -1,11 +1,11 @@
-# Entwicklungsbericht 0.11.3-dev · Export2Git, Diagnosearchitektur, 3-Finger-Joe
+# Entwicklungsbericht 0.11.4-dev · Export2Git, Diagnosearchitektur, 3-Finger-Joe
 
-Auftrag vom 28.12.2026, 12:26. Status **REVIEW**, nichts ist abgenommen. 0.11.0 bis 0.11.2 waren der Zwischenstand zum Messen. **0.11.3-dev behebt 3-Finger-Joe** auf Grundlage der Messung von Christians Gerät; die Bestätigung dort steht aus.
+Auftrag vom 28.12.2026, 12:26. Status **REVIEW**, nichts ist abgenommen. 0.11.0 bis 0.11.2 waren der Zwischenstand zum Messen. **0.11.4-dev behebt 3-Finger-Joe** auf Grundlage der Messung von Christians Gerät; die Bestätigung dort steht aus.
 
 | | |
 |---|---|
 | Ausgangsstand | 0.10.2-dev, Commit `cf081cf`, gesichert als `frozen/v0.10.2-dev` |
-| Zielstand | Integration 0.11.3-dev, **Engine unverändert 0.10.1-dev**, Zweig `PME-0.11.xx` |
+| Zielstand | Integration 0.11.4-dev, **Engine unverändert 0.10.1-dev**, Zweig `PME-0.11.xx` |
 | Geänderte Repositories | `premium-map-engine-dev`, `Project-Log-And-Export` (Commit `22ef6d2`), `home-assistant-dev-toolkit` (Commit `99c6d9d`) |
 | Nur gelesen | WeatherRouter, DRA V2, GewitterRadar |
 
@@ -40,22 +40,23 @@ A = automatisch, H = in echtem Home Assistant 2026.10.4 mit Browser, N = GitHub 
 
 **Ursache:** MapLibre zählt `TouchEvent.touches`. Steht dort ein Phantom, wird aus einem Finger eine Zweifingergeste. Woher die Phantome im System kommen, ist nicht belegt.
 
-**Nicht in der Messung:** der Zustand vorher und der Screenshot selbst.
+**Zweite Messung** (0.11.3-dev, 17:57, 43 Sekunden, mit Normalzustand und Screenshot): 0.11.3 griff nicht ein. Beim Screenshot liegen drei Finger auf; ein `touchcancel` nennt nur einen davon. Für die beiden anderen kommt weder ein Ende noch `pointercancel`. Einer bleibt danach dauerhaft gemeldet. 0.11.3 hatte sich auf das Ende des Zeigers verlassen, das hier ausbleibt.
 
-**Behebung** (`platform/client/touch-guard.js`): Der Client führt Buch, welcher Finger wirklich aufliegt. Ein gemeldeter Finger, dessen Zeiger beendet ist oder dessen Beginn nie kam und der sich nicht rührt, wird aus der Liste genommen, die MapLibre liest. Alle Gesten bleiben die von MapLibre, auch das Drehen. Ohne Phantome ändert sich kein Ereignis. Keine Sperre, kein Zeitgeber, kein Neuaufbau; je Störung wird einmal die angefangene Geste beendet. Rührt sich ein ausgeschlossener Finger doch, zählt er sofort wieder.
+**Behebung** (`platform/client/touch-guard.js`): Der Client führt Buch, welcher Finger wirklich aufliegt, und nimmt Phantome aus der Liste, die MapLibre liest. Belege für ein Phantom: Beginn nie gesehen; Zeiger beendet oder neu vergeben; die Berührung wurde abgebrochen (gilt für alle Finger); ein neuer Finger meldet sich als erster; keine Regung, während andere zweimal aufsetzten und abhoben. Rührt sich ein ausgeschlossener Finger, zählt er sofort wieder. Alle Gesten bleiben die von MapLibre, auch das Drehen. Ohne Phantome ändert sich kein Ereignis. Keine Sperre, kein Zeitgeber, kein Neuaufbau; je Störung wird einmal die angefangene Geste beendet.
 
-| Nachstellung im Testsystem mit dem gemessenen Muster | ohne Schutz | mit Schutz |
+| Christians zweite Messung, auf einer Karte abgespielt (nur örtlich, Rohdaten nicht im Repository) | ohne Schutz | mit Schutz |
 |---|---|---|
-| ein Finger | dreht 131°, zoomt | verschiebt, 0° |
-| zwei Finger zoomen, drehen, neigen | – | richtig |
-| Doppeltipp | – | genau eine Stufe |
+| 11 Berührungen mit einem Finger nach dem Screenshot | alle zoomen, 8 drehen, bis 262° | keine dreht, keine zoomt, alle verschieben |
+| Berührungen mit zwei Fingern | verfälscht | zoomen und drehen |
+
+Im Testsystem mit demselben Muster geprüft: Verschieben, Zoomen, Drehen, Neigen, Doppeltipp; dazu eine zweite Art der Störung und echte Browser-Ereignisse.
 
 Eine Anwendung kann den Schutz mit `mount(target, { touchGuard: false })` abschalten. Die interne Karte der Wetterstation und GewitterRadar benutzen ihn nicht.
 
 ## Prüfungen
 | Prüfung | Ergebnis |
 |---|---|
-| `tests/platform`, `tests/unit`, `tests/parity` | 174/174 |
+| `tests/platform`, `tests/unit`, `tests/parity` | 176/176 |
 | `tests/ha` (pytest, darin Diagnose, Messung, Export2Git) | 75/75 |
 | `tests/ha/gesten.py`: Einrichten, Messen, Phantomkontakte, Übertragen, Ausfall, Handy, iPad, Desktop | 0 Fehler |
 | `tests/ha/live.py`: Installation bis Entfernen | 0 Fehler |

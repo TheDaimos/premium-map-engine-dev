@@ -53,7 +53,7 @@ test('Schutz: gewöhnliche Gesten kennen keine Phantome', () => {
   const g = createPhantomTracker(); assert.deepEqual(down(g, 0, [0]), []); assert.deepEqual(down(g, 1, [0, 1]), []); assert.deepEqual([...g.touch('touchmove', [0, 1], [1])], []);
   g.pointer('pointerup', 101); assert.deepEqual([...g.touch('touchend', [0], [1])], []); assert.deepEqual(down(g, 1, [0, 1]), [], 'ein ruhender erster Finger bleibt echt'); assert.deepEqual(down(g, 2, [0, 1, 2]), []);
 });
-test('Schutz: nach dem Drei-Finger-Screenshot, wie auf dem Gerät gemessen', () => {
+test('Schutz: alle Zeiger abgebrochen, touchcancel bleibt aus', () => {
   const g = createPhantomTracker(); for (const id of [0, 1, 2]) down(g, id, [0, 1, 2].slice(0, id + 1)); for (const id of [0, 1, 2]) g.pointer('pointercancel', 100 + id); // touchcancel bleibt aus
   assert.deepEqual(down(g, 0, [0, 1, 2], 26), [1, 2], 'der neue Finger bekommt eine alte Kennung und ist echt'); assert.deepEqual([...g.touch('touchmove', [0, 1, 2], [0])], [1, 2]);
   g.pointer('pointerup', 26); assert.deepEqual([...g.touch('touchend', [1, 2], [0])], [1, 2]);
@@ -62,4 +62,16 @@ test('Schutz: nach dem Drei-Finger-Screenshot, wie auf dem Gerät gemessen', () 
 });
 test('Schutz: Finger ohne Zeiger bleiben echt, unbekannte sind Phantome', () => {
   const g = createPhantomTracker(); assert.deepEqual(down(g, 4, [4], null), []); assert.deepEqual(down(g, 5, [4, 5], null), []); assert.deepEqual(down(createPhantomTracker(), 5, [3, 4, 5]), [3, 4]);
+});
+test('Schutz: Drei-Finger-Screenshot, wie auf dem Gerät gemessen – touchcancel nennt nur einen Finger, für die anderen kommt gar kein Ende', () => {
+  const start = () => { const g = createPhantomTracker(); g.pointer('pointerdown', 24, true); g.touch('touchstart', [0], [0]); g.pointer('pointerdown', 25); g.touch('touchstart', [0, 1], [1]); g.pointer('pointerdown', 26); assert.deepEqual([...g.touch('touchstart', [0, 1, 2], [2])], []); g.touch('touchcancel', [1, 2], [0]); return g; }, g = start();
+  g.pointer('pointerdown', 24, true); assert.deepEqual([...g.touch('touchstart', [0, 1, 2], [0])], [1, 2]); g.pointer('pointerdown', 25); assert.deepEqual([...g.touch('touchstart', [0, 1, 2], [1])], [2]); assert.deepEqual([...g.touch('touchmove', [0, 1, 2], [0, 1])], [2]);
+  g.pointer('pointerup', 25); g.touch('touchend', [0, 2], [1]); g.pointer('pointerup', 24); g.touch('touchend', [2], [0]);
+  for (let n = 27; n < 40; n++) { g.pointer('pointerdown', n); assert.deepEqual([...g.touch('touchstart', [0, 2], [0])], [2]); assert.deepEqual([...g.touch('touchmove', [0, 2], [0])], [2]); g.pointer('pointerup', n); g.touch('touchend', [2], [0]); }
+  const h = start(); assert.deepEqual([...h.touch('touchmove', [1, 2], [1])], []); h.pointer('pointerdown', 30); assert.deepEqual([...h.touch('touchstart', [0, 1, 2], [0])], [2], 'wer sich nach dem Abbruch noch rührt, bleibt echt');
+});
+test('Schutz: weitere Belege – neuer erster Finger, neu vergebener Zeiger, stummer Finger', () => {
+  const g = createPhantomTracker(); down(g, 0, [0]); down(g, 1, [0, 1]); g.pointer('pointerdown', 500, true); assert.deepEqual([...g.touch('touchstart', [0, 1, 2], [2])], [0, 1]);
+  const h = createPhantomTracker(); down(h, 0, [0]); h.pointer('pointerdown', 100); assert.deepEqual([...h.touch('touchstart', [0, 1], [1])], [0]);
+  const q = createPhantomTracker(), stroke = (n) => { const p = down(q, 1, [0, 1], 600 + n); q.pointer('pointerup', 600 + n); q.touch('touchend', [0], [1]); return p; }; down(q, 0, [0]); assert.deepEqual([stroke(1), stroke(2), stroke(3)], [[], [], [0]]); q.touch('touchmove', [0], [0]); assert.deepEqual(stroke(4), [], 'bewegt er sich, zählt er wieder');
 });
