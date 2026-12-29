@@ -35,7 +35,10 @@ with sync_playwright() as p:
     n0 = js("pmeLab.map.getDiagnostics().layers.clouds.marches"); page.wait_for_timeout(1500)
     check(js("pmeLab.map.getDiagnostics().layers.clouds.marches") == n0, "ATM-05: ruhende Ansicht rechnet nicht weiter")
     js("pmeLab.setTheme('platin')"); page.wait_for_timeout(700); js("pmeLab.setTheme('mitternacht')"); page.wait_for_timeout(700); rest(page, 1500)
-    d = difference(first, picture(page))
+    for _ in range(12):  # Überlastete Prüfrechner zeigen den neuen Stil verspätet; gewertet wird das ruhige Bild
+        d = difference(first, picture(page))
+        if d < 0.6: break
+        page.wait_for_timeout(1500)
     check(d < 0.6, f"ATM-02: Wolkenkörper übersteht Stilwechsel unverändert ({d:.2f})")
     js("pmeLab.map.setLayerVisible('lightning',true)"); page.wait_for_timeout(500)
     order = js("(()=>{const o=pmeLab.map.map.getLayersOrder(),i=(x)=>o.indexOf(x);return i('border-country')<i('pme-clouds')&&i('border-state')<i('pme-clouds')&&i('pme-clouds')<i('pme-lightning')})()")

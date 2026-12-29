@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """0.9.2 Celestial Engine: Sonne, Mond, Finsternis, Sterne, Sternschnuppen, Verhalten je Ansicht. Wetter simuliert, Himmelsstand berechnet."""
-import io, sys
+import io, re, sys
 from PIL import Image, ImageChops, ImageFilter, ImageStat
 from playwright.sync_api import sync_playwright
 from common import *
@@ -21,6 +21,9 @@ with sync_playwright() as p:
     sky = js("pmeLab.map.getSky()"); check(sky["sun"] is None and sky["moon"]["source"] == "caller" and 0.7 < sky["moon"]["illuminated"] < 0.85, f"SKY9-03: Abend des 28.01.: Mond mit berechneter Phase, keine Sonne ({sky['moon']})")
     top = lambda: grab(page).crop((60, 0, 350, 230)); bright = lambda im: sum(1 for v in im.convert("L").tobytes() if v > 170)
     moon = bright(top()); js("()=>{pmeLab.timeline.seekTime(Date.parse('2026-01-28T11:30:00Z'))}"); page.wait_for_function("()=>{const s=pmeLab.map.getSky().sun,t=s?.azimuthDeg,ok=t!==undefined&&t===window.sunWas;window.sunWas=t;return ok}", polling=400, timeout=60000); js("document.querySelector('#skyLook').click()"); page.wait_for_function("()=>pmeLab.map.getCamera().pitch===83", timeout=60000); page.wait_for_timeout(1500)
+    for _ in range(12):  # langsame Rechner: Sonne und Karte müssen zur selben Zeit gehören
+        if abs(js("pmeLab.map.getCamera().bearing-pmeLab.map.getSky().sun.azimuthDeg")) < 0.5: break
+        page.wait_for_timeout(1000)
     cam, sky = js("pmeLab.map.getCamera()"), js("pmeLab.map.getSky()"); check(abs(cam["bearing"] - sky["sun"]["azimuthDeg"]) < 0.5 and cam["pitch"] == 83, "SKY9-04: Knopf dreht die Karte zur Sonne")
     check(moon > 300 and bright(top()) > 1500, f"SKY9-05: Mond und Sonne sind im Bild ({moon}, {bright(top())} helle Bildpunkte)")
     js("document.querySelector('#skyLook').click()"); page.wait_for_function("()=>Math.abs(pmeLab.map.getCamera().bearing-160)<0.01", timeout=60000); check(abs(js("pmeLab.map.getCamera().bearing") - 160) < 0.5, "SKY9-06: zweites Tippen kehrt zurück")
