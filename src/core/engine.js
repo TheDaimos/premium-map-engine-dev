@@ -26,7 +26,7 @@ export const VIEW_MODES = Object.freeze({
   horizon: { label: 'Horizont', pitch: 74 },
 });
 /** Teile der Grundkarte, die sich ohne Stilwechsel aus- und einblenden lassen. */
-export const BASEMAP = Object.freeze({ country: true, state: true, district: true, labels: true });
+export const BASEMAP = Object.freeze({ country: true, state: true, district: true, labels: true, occlude: false }); // occlude: Bei geneigter Karte verdecken Wolken die Ortsnamen dahinter
 const PART = [['country', /^border-country/], ['state', /^border-state/], ['district', /^border-district/], ['labels', /^label-/]];
 export const MAX_PITCH = 85; // ab etwa 72 Grad ist der Himmel im Bild
 
@@ -71,6 +71,7 @@ export function createPremiumMap({ maplibre, container, moonImages = null, theme
   const queue = [];
   const whenReady = (fn) => (state.ready ? fn() : queue.push(fn));
 
+  let behind = null, moved = false;
   const onStyle = () => {
     if (state.destroyed || !map.getLayer('pme-anchor-label')) return;
     if (!layers) {
@@ -115,8 +116,18 @@ export function createPremiumMap({ maplibre, container, moonImages = null, theme
 
   function applyBasemap() {
     for (const l of map.getStyle().layers) { const part = PART.find(([, r]) => r.test(l.id))?.[0]; if (part) map.setLayoutProperty(l.id, 'visibility', state.basemap[part] ? 'visible' : 'none'); }
-    places?.refresh();
+    places?.refresh(); behind = null; orderLabels();
   }
+
+  /** In der Draufsicht stehen Ortsnamen über den Wolken, damit man sieht, welcher Ort im Gewitter liegt. Geneigt ragen Wolken auf und verdecken, was hinter ihnen liegt. */
+  function orderLabels() {
+    const want = state.basemap.occlude && map.getPitch() > (behind ? 34 : 40);
+    if (want === behind || !map.getLayer('pme-anchor-ring') || (!state.basemap.occlude && !moved)) return; // ohne occlude bleibt die Reihenfolge des Stils unberührt
+    behind = want; moved ||= want;
+    const before = want ? 'pme-anchor-boundary' : 'pme-anchor-ring';
+    for (const { id } of map.getStyle().layers) if (/^(label-|pme-places)/.test(id)) map.moveLayer(id, before);
+  }
+  map.on('pitch', () => { if (state.ready && !state.destroyed) orderLabels(); });
 
   /** Ohne Höhenquelle bleibt die flache Karte – nichts wird ersetzt. */
   function applyScene() {

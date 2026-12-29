@@ -62,7 +62,7 @@ try:
         choose(page, "engine", "pme"); page.wait_for_timeout(1500); check("nicht installiert" in status(page) and page.evaluate("st().engine") == "own", f"1 Eingeschaltet ohne PME: {status(page)}"); page.context.close()
         stand.stop(); stand.unpack(next((ROOT / "dist").glob(f"{PME}-*.zip"))); stand.start(); stand.add(PME); strikes()
         if "--zoomreihe" in sys.argv:  # dieselben Wolken von fern bis nah
-            spread(); page = open_(b, 412, 915, has_touch=True, is_mobile=True, device_scale_factor=2); choose(page, "engine", "pme"); running(page); page.evaluate("card()._setMapDisplayMode('fullscreen',{persist:false})"); page.wait_for_timeout(4000)
+            spread(); page = open_(b, 412, 915, has_touch=True, is_mobile=True, device_scale_factor=2); choose(page, "engine", "pme"); running(page); choose(page, "theme", "aurora-color"); page.wait_for_timeout(1500); page.evaluate("card()._setMapDisplayMode('fullscreen',{persist:false})"); page.wait_for_timeout(4000)
             CL = "JSON.stringify([M.mapEngineView(card()).map.getDiagnostics().layers.clouds,M.mapEngineView(card()).map.listLayers().find(l=>l.id==='storms')])"
             at = page.evaluate("()=>{const m=card()._mapHistory.at(-1);return [m.lon,m.lat]}"); print(at)
             for pitch in (0, 60):
@@ -113,6 +113,11 @@ try:
         for z in (5.2, 6, 6.8, 7.6, 8.4, 7, 5.6): page.evaluate("z=>raw().easeTo({zoom:z,duration:500})", z); page.wait_for_timeout(1900); seen.append(page.evaluate(KEY) == before)
         check(before and all(seen), f"7 Wolken bleiben über sieben Zoomstufen dieselben {seen} {before[:150]}")
         page.evaluate("c=>raw().jumpTo({zoom:11,center:c})", page.evaluate("()=>{const m=card()._mapHistory.at(-1);return [m.lon,m.lat]}")); page.wait_for_timeout(1500); near = page.evaluate("M.mapEngineView(card()).map.listLayers().find(l=>l.id==='storms')?.opacity"); page.evaluate("()=>raw().jumpTo({zoom:7})"); page.wait_for_timeout(2500); check(near == 0 and page.evaluate("M.mapEngineView(card()).map.listLayers().find(l=>l.id==='storms')?.opacity") == 1, f"7 Ganz nah ausgeblendet ({near}), danach wieder da")
+        # Geneigt liegen Ortsnamen unter den Wolken, in der Draufsicht darüber
+        ORDER = "()=>{const i=raw().getStyle().layers.map(l=>l.id),n=i.filter(x=>/^(label-|pme-places)/.test(x)).map(x=>i.indexOf(x));return !n.length?'keine':n.every(x=>x<i.indexOf('pme-anchor-atmosphere'))?'unter':n.every(x=>x>i.indexOf('pme-anchor-atmosphere'))?'über':'gemischt'}"
+        got = []
+        for p in (50, 20, 36, 60, 37, 20): page.evaluate("p=>raw().jumpTo({pitch:p})", p); page.wait_for_timeout(400); got.append(page.evaluate(ORDER))
+        check(got[1:] == ["über", "über", "unter", "unter", "über"], f"7 Ortsnamen je Neigung 50/20/36/60/37/20: {got}"); page.evaluate("()=>raw().jumpTo({pitch:0})"); page.wait_for_timeout(1500)
         choose(page, "storms", "off"); page.wait_for_timeout(1500); check(not page.evaluate("M.mapEngineView(card()).map.hasLayer('storms')||/Illustration/.test(card()._map.attributionControl.getContainer().textContent)"), "7 Gewitterwolken aus"); choose(page, "storms", "on")
         for d in ("fast", "high", "auto"): choose(page, "detail", d); page.wait_for_timeout(900); print("     Darstellung", d, page.evaluate("raw().getPixelRatio()"))
         # Rückfall und Aus

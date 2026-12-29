@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { CLOUD_STYLES, CLOUD_TIERS, bufferSize, stepBudget, resolveLight, curtainImage, validateCloudAreas } from '../../src/layers/cloud-model.js';
-import { createGovernor, AUTO_LEVELS } from '../../src/fx/quality.js';
+import { createGovernor, AUTO_LEVELS, STILL_MS, MOVE_FENCE_MS } from '../../src/fx/quality.js';
 import { compile, createPool } from '../../src/fx/gl.js';
 import { auraStops } from '../../src/layers/radius-aura.js';
 import { SLOTS } from '../../src/core/layer-manager.js';
@@ -171,4 +171,25 @@ test('Gewitterformen: sechs verschiedene Körper, je Kennung anders, der bisheri
   assert.ok(buildBody('storm.growing', 4, 0.86).puffs.every((p) => p.soft < 0.2), 'wachsende Zelle ohne Schirm');
   assert.throws(() => buildBody('storm.quatsch', 1, 0.86)); assert.throws(() => validateCloudAreas({ areas: [{ center: [9, 53], radiusKm: 40, form: 'quatsch' }] }), /Gewitterform/);
   assert.equal(validateCloudAreas({ areas: [{ center: [9, 53], radiusKm: 40, form: 'super' }] })[0].form, 'super');
+});
+
+test('Automatik: im Stand scharf, in Bewegung nach Zeit; Messung mit Wartezeit drückt nicht auf die unterste Stufe', () => {
+  const run = (g, ms, n = 200) => { for (let i = 0; i < n; i++) g.sample(ms + (i % 3), i * 40); return g.level; };
+  assert.equal(run(createGovernor(), 18), 'eco', 'so blieb die Wolke auf Telefonen bisher grob');
+  const move = createGovernor(); move.budget(MOVE_FENCE_MS); assert.equal(run(move, 18), 'medium');
+  const rest = () => createGovernor({ start: 'high', budgetMs: STILL_MS });
+  assert.equal(run(rest(), 35), 'high'); assert.equal(run(rest(), 90, 6), 'medium'); assert.equal(run(rest(), 400), 'eco', 'ohne Grafikkarte weiter sparsam');
+});
+
+test('Nachtlicht: Tag bleibt unverändert, Nacht wird heller, Richtung und Reihenfolge bleiben', async () => {
+  const { nightReadable, resolveLight } = await import('../../src/core/lighting.js'), day = resolveLight('auto', { altitudeDeg: 40, azimuthDeg: 180 }), night = resolveLight('auto', { altitudeDeg: -40, azimuthDeg: 20 });
+  assert.equal(nightReadable(day, 1), day); assert.equal(nightReadable(night, 0), night); assert.equal(nightReadable(night), night);
+  const lit = nightReadable(night, 1), half = nightReadable(night, 0.5);
+  for (const k of ['sun', 'sky', 'bounce']) for (let i = 0; i < 3; i++) assert.ok(lit[k][i] > half[k][i] && half[k][i] > night[k][i] && lit[k][i] < day.sun[2]);
+  assert.deepEqual(lit.dir, night.dir); assert.ok(lit.sun[2] > lit.sun[1] && lit.sun[1] > lit.sun[0], 'kühles Licht');
+});
+
+test('Gewässernamen: in jedem Stil mit lesbarem Saum', async () => {
+  const { buildStyle, contrast } = await import('../../src/styles/build-style.js'), { THEME_IDS } = await import('../../src/styles/themes.js');
+  for (const id of THEME_IDS) { const { paint } = buildStyle(id, { base: 'openfreemap' }).layers.find((l) => l.id === 'label-water'); assert.ok(contrast(paint['text-color'], paint['text-halo-color']) >= 3, id); }
 });

@@ -1,5 +1,15 @@
 # Änderungen
 
+## 0.11.6-dev, Engine 0.10.3-dev – 2026-12-29
+
+**Wolken bleiben scharf, Nacht wird lesbar**, nach Christians Befunden vom Gerät.
+
+- Automatische Qualität: Das ruhende Wolkenbild hat jetzt einen eigenen Regler, der bei „Hoch“ beginnt. Bisher galt eine Stufe für Bewegung und Stand. Ohne GPU-Zeitabfrage steckt Wartezeit in jeder Messung, deshalb landete sie auf Telefonen auf „Eco“ und stieg im Stand nicht wieder an
+- In Bewegung regelt weiter die gemessene Zeit; das Budget passt jetzt zur Messart (10 ms mit, 24 ms ohne GPU-Zeitabfrage)
+- `clouds`: neue Option `nightLight` 0–1 hellt Wolken bei Nacht kühl auf. Vorgabe 0, das bisherige Bild bleibt
+- `setBaseMap({occlude})`: Bei geneigter Karte verdecken Wolken die Ortsnamen dahinter, in der Draufsicht stehen sie darüber. Vorgabe aus
+- Gewässernamen auf der OpenFreeMap-Karte: Im Stil „Aurora Color“ war der Saum so hell wie die Schrift. Der Saum nimmt jetzt die Wasserfarbe, wenn der Kontrast sonst unter 2,5 liegt
+
 ## 0.11.5-dev, Engine 0.10.2-dev – 2026-12-29
 
 **Gewitterwolken in sechs Formen**, nach Christians Befund aus GewitterRadar: Alle Gewitterwolken sahen gleich aus.

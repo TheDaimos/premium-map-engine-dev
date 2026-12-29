@@ -29,6 +29,14 @@ export function resolveLight(profile = 'day', sun = null, moonBody = null) {
   return { ...p, exposure: 1, source: 'caller', altitude: h, azimuth: sun.azimuthDeg, west: vector(Math.max(0, h), sun.azimuthDeg), dir: night ? vector(lamp.altitude, lamp.azimuth) : vector(Math.max(12, h), sun.azimuthDeg) };
 }
 
+/** Wolken bei Nacht lesbar halten: mehr kühles Licht von oben, Richtung und Tageslicht bleiben. amount 0 ändert nichts, 1 ist die volle Aufhellung. */
+export function nightReadable(light, amount = 0) {
+  const k = Math.min(1, Math.max(0, Number(amount) || 0)) * Math.min(1, Math.max(0, (light.veil - 0.2) / 0.22));
+  if (!k) return light;
+  const lift = (c, gain, floor) => c.map((v, i) => v + (Math.max(v * gain, floor[i]) - v) * k);
+  return { ...light, sun: lift(light.sun, 2.8, [0.44, 0.56, 0.84]), sky: lift(light.sky, 2.1, [0.095, 0.128, 0.215]), bounce: lift(light.bounce, 1.8, [0.030, 0.038, 0.062]) };
+}
+
 export const rgbOf = (hex) => [1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16) / 255);
 export const hexOf = (c) => `#${c.map((v) => Math.round(Math.min(1, Math.max(0, v)) * 255).toString(16).padStart(2, '0')).join('')}`;
 export function skyColors(theme, light) {

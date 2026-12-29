@@ -20,7 +20,7 @@ with sync_playwright() as p:
     trees = {u.split("/t/")[1].split("/")[0] for u in loaded if "/t/" in u}; check(len(trees) == 1, f"Zwei Anwendungen mit gleichem Verbund teilen die Dateien: {trees}")
     page.select_option("article:first-of-type select >> nth=0", "GR-DEV"); page.wait_for_timeout(300); settle(page)
     v = page.evaluate("()=>pmePlatform.panels.map(p=>[p.renderer.link.profile.id,p.renderer.card.engine.PME_VERSION,p.renderer.card.maplibre.getWorkerUrl().split('/t/')[1].slice(0,24)])")
-    check(v[0][1] == "0.10.2-dev" and v[1][1] == "0.9.2-dev" and v[0][2] != v[1][2], f"Zwei Engine-Fassungen gleichzeitig, je eigener Worker: {v}")
+    check(v[0][1] == "0.10.3-dev" and v[1][1] == "0.9.2-dev" and v[0][2] != v[1][2], f"Zwei Engine-Fassungen gleichzeitig, je eigener Worker: {v}")
     check(page.evaluate("()=>pmePlatform.panels[0].renderer.card.map.getLightningCounts()?.delivered") == 42, "Alle 42 übergebenen Blitze kommen an")
     check(page.evaluate("()=>!document.querySelector('head link[href*=\"/t/\"]')"), "Stile der Engine bleiben im Schatten der Karte")
     if "--shots" in sys.argv: page.screenshot(path=str(ROOT / "shots/plattform.png"), full_page=True)

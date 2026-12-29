@@ -45,7 +45,7 @@ export function stepBudget(rois, tier) {
   return Math.max(12, Math.round(tier.steps * k));
 }
 
-export { LIGHT_PROFILES, resolveLight } from '../core/lighting.js';
+export { LIGHT_PROFILES, nightReadable, resolveLight } from '../core/lighting.js';
 
 export const cloudViewFactor = (pitch, presence = 0) => Math.max(Math.min(1, presence), 0.16 + 0.84 * Math.min(1, Math.max(0, (pitch - 10) / 40)));
 

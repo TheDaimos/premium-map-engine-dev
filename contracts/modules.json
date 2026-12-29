@@ -71,7 +71,7 @@
    "id": "atmospheric",
    "title": "Atmospheric Engine",
    "kind": "engine",
-   "version": "0.10.2-dev",
+   "version": "0.10.3-dev",
    "files": [
     "src/layers/clouds.js",
     "src/layers/cloud-*.js",
@@ -216,7 +216,7 @@
    "id": "render-core",
    "title": "PME Render Core",
    "kind": "core",
-   "version": "0.10.2-dev",
+   "version": "0.10.3-dev",
    "files": [
     "src/**"
    ],

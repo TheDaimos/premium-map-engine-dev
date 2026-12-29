@@ -15,6 +15,9 @@ export function graticule() {
   return { type: 'FeatureCollection', features: lines };
 }
 
+const luminance = (hex) => [1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16) / 255).map((v) => (v <= 0.04045 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4)).reduce((n, v, i) => n + v * [0.2126, 0.7152, 0.0722][i], 0);
+/** Kontrast zweier Farben nach WCAG, 1 bis 21. */
+export const contrast = (a, b) => { const [x, y] = [luminance(a), luminance(b)].sort((p, q) => q - p); return (x + 0.05) / (y + 0.05); };
 const zoom = (...stops) => ['interpolate', ['linear'], ['zoom'], ...stops];
 
 function boundaryLayers(t, src) {
@@ -79,7 +82,7 @@ export function buildStyle(themeId, { base = 'offline', geoBase = './fixtures/ge
     boundaries = boundaryLayers(t, (level) => ({ source: 'omt', 'source-layer': 'boundary', filter: ['all', ['==', ['get', 'admin_level'], level], ['!=', ['get', 'maritime'], 1]] }));
     const text = (id, layer, filter, size, color, extra = {}) => ({ id, ...vl(layer), type: 'symbol', filter, layout: { 'text-field': ['coalesce', ['get', 'name:de'], ['get', 'name']], 'text-font': ['Noto Sans Regular'], 'text-size': size, ...extra }, paint: { 'text-color': color, 'text-halo-color': t.halo, 'text-halo-width': 1.4 } });
     labels = [
-      text('label-water', 'water_name', ['has', 'name'], 11, t.waterText),
+      { ...text('label-water', 'water_name', ['has', 'name'], 11, t.waterText), paint: { 'text-color': t.waterText, 'text-halo-color': contrast(t.waterText, t.halo) >= 2.5 ? t.halo : t.water, 'text-halo-width': 1.4 } }, // helle Schrift auf hellem Saum wäre unlesbar
       text('label-town', 'place', ['match', ['get', 'class'], ['town', 'village'], true, false], zoom(8, 10, 14, 14), t.text, { 'text-padding': 4 }),
       text('label-city', 'place', ['==', ['get', 'class'], 'city'], zoom(4, 11, 10, 17), t.text),
     ];

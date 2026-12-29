@@ -1,9 +1,9 @@
 // Volumenwolken in einem eigenen, begrenzten Bild; ruhende Ansichten verfeinern sich und stehen dann still.
 // GRAFIK, KEINE MESSUNG: Form, Höhe, Dicke und Bewegung sind Gestaltung.
-import { validateCloudAreas, cloudViewFactor, cloudZoomFactor, lowerTier, bufferSize, stepBudget, resolveLight, curtainImage, heightScale, bodyName, CLOUD_STYLES, CLOUD_TIERS } from './cloud-model.js';
+import { validateCloudAreas, cloudViewFactor, cloudZoomFactor, lowerTier, bufferSize, stepBudget, resolveLight, nightReadable, curtainImage, heightScale, bodyName, CLOUD_STYLES, CLOUD_TIERS } from './cloud-model.js';
 import { createPool, flatState, groundZ, guard, isWebGL2, reducedMotion, mercator, localMatrix, invert, shared, unshare } from '../fx/gl.js';
 import { activityOf } from '../fx/activity.js';
-import { frameMeter, governorOf, createGpuTimer } from '../fx/quality.js';
+import { frameMeter, governorOf, stillGovernorOf, createGpuTimer, MOVE_MS, MOVE_FENCE_MS } from '../fx/quality.js';
 import { loadNoise, NOISE_SIZE } from '../fx/noise3d.js';
 import { loadVolume, volumeKey, seedOf } from '../fx/cloud-volume.js';
 import { createMotion, driftAt, motionHash, MOTION_PROFILES, WARP } from '../fx/cloud-motion.js';
@@ -23,12 +23,15 @@ function mount({ map, id, before, data, options, context }) {
   let opacity = 1, visible = true, raf = 0, last = 0, clock = 0, amount = 1, version = 0, painted = -1, failed = false, noise = null, gone = false, frames = 0, frames0 = 0, lastFrame = '';
   const volumes = new Map(); // Schlüssel -> { volume, texture }
   let gl, pool = null, res = null, timer = null, drawn = '', pending = 0, scene = '', lit = '', info = { ms: null, marches: 0, glows: 0, updates: 0 };
-  const governor = governorOf(map), meter = frameMeter(map), activity = activityOf(map);
-  const level = () => (opts.quality === 'auto' ? governor.level : CLOUD_TIERS[opts.quality] ? opts.quality : 'medium');
+  const governor = governorOf(map), rest = stillGovernorOf(map), meter = frameMeter(map), activity = activityOf(map);
+  /** Stufe des ruhenden Bildes; sie bestimmt auch die Feinheit der Wolkenkörper. In Bewegung darf die Automatik gröber rechnen. */
+  const auto = () => opts.quality === 'auto', level = () => (auto() ? rest.level : CLOUD_TIERS[opts.quality] ? opts.quality : 'medium');
   let full = false, was = false; // volle Stufe auch in Bewegung; je Bewegung höchstens einmal nach unten
   const tier = () => {
     const own = CLOUD_TIERS[level()];
-    return activity.moving && !full ? { ...lowerTier(own), light: own.light } : own; // gleiche Lichtproben: sonst änderte die Wolke beim Anfassen ihre Helligkeit
+    if (!activity.moving || full) return own;
+    const low = lowerTier(own), move = auto() ? CLOUD_TIERS[governor.level] : low;
+    return { ...(move.pixels < low.pixels ? move : low), light: own.light }; // gleiche Lichtproben: sonst änderte die Wolke beim Anfassen ihre Helligkeit
   };
   const shift = () => { if (activity.moving && !was) full = info.ms !== null && info.ms < FULL_MS && (meter.cost ?? Infinity) < FRAME_MS; was = activity.moving; };
   loadNoise().then((v) => { noise = v; if (!gone) map.triggerRepaint(); });
@@ -74,13 +77,13 @@ function mount({ map, id, before, data, options, context }) {
       // past: Bild der bewegten Ansicht, glow: gemitteltes Blitzlicht; beide wechseln zwischen zwei Texturen
       const turn = ([a, b]) => ({ front: a, back: b, matrix: null, unit: 1, count: 0, live: false, key: '' });
       res = { noise: noise3, rain: rainMap, target, depth, history, light, half, sizes: new Map(), past: turn(views), flash: turn(views.slice(2)), clean: null, flow: false, steady: half ? next.program(BLIT_VS, STEADY_FS) : null, fbo: next.framebuffer(), march: next.program(MARCH_VS, MARCH_FS), blit: next.program(BLIT_VS, BLIT_FS), glow: null, warp: new Map() };
-      pool = next; timer = createGpuTimer(gl); rainDirty = true; frames = 0; lit = '';
+      pool = next; timer = createGpuTimer(gl); governor.budget(timer.source.startsWith('GPU') ? MOVE_MS : MOVE_FENCE_MS); rainDirty = true; frames = 0; lit = '';
     } catch (error) { next.dispose(); res = null; failed = true; map.fire?.('error', { error }); }
   }
   function pixelStore() { gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL, false); gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL, false); gl.pixelStorei(gl.UNPACK_ALIGNMENT, 1); }
 
   const styleOf = (area) => CLOUD_STYLES[area.style ?? opts.style] ?? CLOUD_STYLES.cumulus;
-  const lightNow = () => resolveLight(opts.lighting ?? ctx.lighting, opts.sun ?? ctx.sun, ctx.moon);
+  const lightNow = () => nightReadable(resolveLight(opts.lighting ?? ctx.lighting, opts.sun ?? ctx.sun, ctx.moon), opts.nightLight);
   const axisOf = (area) => { const turn = (area.bearingDeg ?? styleOf(area).turn) * RAD; return [Math.sin(turn), -Math.cos(turn)]; };
 
   const bodies = new Map(); // Gebiets-ID -> aktueller Schlüssel
@@ -345,11 +348,11 @@ function mount({ map, id, before, data, options, context }) {
       guard(gl, () => {
         if (!res) init();
         if (!res) return;
-        const job = march(args.defaultProjectionData.mainMatrix);
+        const job = march(args.defaultProjectionData.mainMatrix), moving = activity.moving;
         if (job) timer.measure(job, (ms) => {
           if (gone) return;
           judge(ms);
-          if (opts.quality === 'auto' && governor.sample(ms, performance.now())) { order(); map.triggerRepaint(); }
+          if (auto() && (moving ? governor : rest).sample(ms, performance.now())) { order(); map.triggerRepaint(); }
         });
       });
     },
@@ -385,7 +388,7 @@ function mount({ map, id, before, data, options, context }) {
   const release = () => { gone = true; clearTimeout(again); stop(); unsubscribe(); };
   return {
     layerIds: [id], selectable: [],
-    stats: () => ({ ...info, quality: opts.quality, level: level(), changes: governor.changes, measuredBy: timer?.source ?? null, animating: raf !== 0, motion: profile().label, resting: profile().rate > 0 && resting(), motionTime: now(), motionHash: [...moves].map(([k, m]) => `${k}:${motionHash(m.field)}`).join(), objects: (pool?.count ?? 0) + [...volumes.values()].filter((v) => v.texture).length, pending, refined: !visible || painted === version ? frames : 0, refineTarget: tier().refine }),
+    stats: () => ({ ...info, quality: opts.quality, level: level(), moveLevel: auto() ? governor.level : null, changes: governor.changes + rest.changes, measuredBy: timer?.source ?? null, animating: raf !== 0, motion: profile().label, resting: profile().rate > 0 && resting(), motionTime: now(), motionHash: [...moves].map(([k, m]) => `${k}:${motionHash(m.field)}`).join(), objects: (pool?.count ?? 0) + [...volumes.values()].filter((v) => v.texture).length, pending, refined: !visible || painted === version ? frames : 0, refineTarget: tier().refine }),
     setVisible(v) { if (v !== visible) { visible = v; notifyBodies(map); } v ? run() : stop(); order(); map.triggerRepaint(); },
     setOpacity(k) { opacity = k; k > 0 ? run() : stop(); map.triggerRepaint(); },
     context(next) { if (next.dark !== ctx.dark || next.lighting !== ctx.lighting || next.sun !== ctx.sun || next.moon !== ctx.moon) { version++; ctx = next; order(); map.triggerRepaint(); } ctx = next; },

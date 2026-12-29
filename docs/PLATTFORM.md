@@ -28,7 +28,7 @@ Ein Verbund ist die kleinste **gemeinsam geprüfte** Zusammenstellung. Weil die 
 
 Die Prüfsumme aller Module ergibt die Adresse `/premium_map_engine/t/<Baum>/<Pfad>`. Jeder Baum hat eigene ES-Module, eigenes MapLibre, eigenen Worker. Karten sitzen in einem Shadow DOM, ihre Stile wirken nicht nach außen. So laufen mehrere Fassungen auf einer Seite.
 
-Mitgeliefert: `0.9.2-dev` (Zweig `frozen/v0.9.2-dev`), `0.10.0-dev` (Zweig `frozen/v0.10.0-dev`) `0.10.1-dev` und `0.10.2-dev`.
+Mitgeliefert: `0.9.2-dev` (Zweig `frozen/v0.9.2-dev`), `0.10.0-dev` (Zweig `frozen/v0.10.0-dev`), `0.10.1-dev`, `0.10.2-dev` und `0.10.3-dev`.
 
 ## Profilvertrag (`pme.profile.v1`)
 Felder: Kennung, Familie, Kanal (`stable`, `dev`, `experimental`), Verbund und Baum, Module mit Version und Prüfsumme, Funktionen, Darstellung, Ansichten, Budgets, verträgliche Anwendungsversionen, Datenverträge, Schnittstelle, Revision, Herkunft, Status, Prüfsumme.
@@ -43,7 +43,7 @@ Felder: Kennung, Familie, Kanal (`stable`, `dev`, `experimental`), Verbund und B
 | Transaktion | Kopie ändern, speichern, erst dann übernehmen. Schlägt das Speichern fehl, ändert sich nichts |
 | Sicherungen | die letzten 8 Stände vor Änderungen; Wiederherstellung ganz oder je Profil, spätere Revisionen bleiben |
 
-Neun Profile: GR, WSP und LAB, je STABLE (`0.9.2-dev`, REVIEW), DEV und EXPERIMENTAL (`0.10.2-dev`, DEV). „Gelände in 3D“ gilt als experimentell, weil Höhendaten getrennt abzulegen sind und Messwerte von echten Geräten fehlen.
+Neun Profile: GR, WSP und LAB, je STABLE (`0.9.2-dev`, REVIEW), DEV und EXPERIMENTAL (`0.10.3-dev`, DEV). „Gelände in 3D“ gilt als experimentell, weil Höhendaten getrennt abzulegen sind und Messwerte von echten Geräten fehlen.
 
 ## Consumer-Vertrag (`pme.handshake.v1`)
 Vorlage zum Kopieren: [`platform/examples/pme-guard.js`](../platform/examples/pme-guard.js). Client: `import('/premium_map_engine/client.js')`.

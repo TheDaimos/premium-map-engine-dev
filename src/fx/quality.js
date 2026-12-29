@@ -6,6 +6,8 @@ export const AUTO_LEVELS = Object.freeze(['eco', 'low', 'medium', 'high']);
 export function createGovernor({ start = 'medium', budgetMs = 10, levels = AUTO_LEVELS } = {}) {
   let index = levels.indexOf(start), samples = [], blockedUntil = 0, block = 20000, changes = 0;
   return {
+    /** Zeitbudget an die Messart anpassen: Ohne GPU-Zeitabfrage steckt Wartezeit in jeder Messung. */
+    budget(ms) { budgetMs = ms; },
     get level() { return levels[index]; },
     get changes() { return changes; },
     get average() { return samples.length ? samples.reduce((a, b) => a + b, 0) / samples.length : null; },
@@ -55,6 +57,10 @@ export function frameMeter(map) {
 const governors = new WeakMap();
 /** Ein Regler je Karte: Die gefundene Stufe übersteht Stilwechsel und Wiederherstellung. */
 export const governorOf = (map) => { if (!governors.has(map)) governors.set(map, createGovernor()); return governors.get(map); };
+const still = new WeakMap();
+/** Regler für das ruhende Wolkenbild: Es wird einmal verfeinert und steht dann, daher zählt Schärfe mehr als Zeit. Nach unten erst, wenn ein Durchgang wirklich zu lange dauert. */
+export const stillGovernorOf = (map) => { if (!still.has(map)) still.set(map, createGovernor({ start: 'high', budgetMs: STILL_MS })); return still.get(map); };
+export const STILL_MS = 60, MOVE_MS = 10, MOVE_FENCE_MS = 24;
 
 export function createGpuTimer(gl) {
   const ext = gl.getExtension('EXT_disjoint_timer_query_webgl2');

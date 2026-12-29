@@ -1,4 +1,10 @@
-# Entwicklungsstand · 0.11.5-dev (Engine 0.10.2-dev) · 29.12.2026
+# Entwicklungsstand · 0.11.6-dev (Engine 0.10.3-dev) · 29.12.2026
+
+**Neu:** eigener Regler für das ruhende Wolkenbild, Nachtlicht für Wolken, Ortsnamen hinter Wolken, lesbare Gewässernamen. Erster Nutzer GewitterRadar 4.14.50 DEV. Status REVIEW. Ob „Automatisch“ auf dem Telefon jetzt scharf bleibt, kann nur Christian prüfen: Hier gibt es keine Grafikkarte.
+
+---
+
+# Stand 0.11.5-dev (Engine 0.10.2-dev) · 29.12.2026
 
 **Neu: sechs Gewitterformen** (`form` je Wolkengebiet), erster Nutzer GewitterRadar 4.14.49 DEV. Status REVIEW, Geräteprüfung offen.
 

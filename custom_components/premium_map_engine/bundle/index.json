@@ -1,11 +1,12 @@
 {
- "bytes": 4493619,
- "content": "59ad41e680d36b83b5efd82b130e0ef4fc61603494df6d1bbb6270d4c72881a6",
- "integration": "0.11.5-dev",
+ "bytes": 4529069,
+ "content": "fd735bd2bdd027f98a717777ed481123552f08c125ea3b72065546d1844f6233",
+ "integration": "0.11.6-dev",
  "modules": [
   "adapters@0.10.1-dev",
   "adapters@0.9.2-dev",
   "atmospheric@0.10.2-dev",
+  "atmospheric@0.10.3-dev",
   "atmospheric@0.9.2-dev",
   "celestial@0.9.2-dev",
   "geo-offline@1.0.0",
@@ -18,12 +19,13 @@
   "render-core@0.10.0-dev",
   "render-core@0.10.1-dev",
   "render-core@0.10.2-dev",
+  "render-core@0.10.3-dev",
   "render-core@0.9.2-dev",
   "synoptic@0.9.2-dev",
   "terrain@0.9.2-dev",
   "time-machine@0.9.2-dev"
  ],
- "objects": 113,
+ "objects": 120,
  "profiles": [
   "GR-DEV",
   "GR-EXPERIMENTAL",
@@ -36,11 +38,12 @@
   "WSP-STABLE"
  ],
  "schema": "pme.bundle.v1",
- "sha256": "3f1c54ccdc93874718808e346b53c9c4c0faf4da802ecd815396a7bdacb5b0e2",
+ "sha256": "f7ec6120f1e8ed8f2d4e5e37bbcfb28d550d2e821b3202eab7709d06613d5ed2",
  "suites": [
   "0.9.2-dev",
   "0.10.0-dev",
   "0.10.1-dev",
-  "0.10.2-dev"
+  "0.10.2-dev",
+  "0.10.3-dev"
  ]
 }
