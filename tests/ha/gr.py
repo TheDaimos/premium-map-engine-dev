@@ -33,6 +33,18 @@ def strikes(n=160):
     for i in range(n):
         a, b = (35, 20) if i % 3 else (-60, -45); e, k = rnd.gauss(a, 12), rnd.gauss(b, 10)
         stand.call(f"/api/states/geo_location.lightning_strike_{i}", {"state": "1", "attributes": {"latitude": LAT + k / 111.2, "longitude": LON + e / (111.2 * math.cos(math.radians(LAT))), "source": "blitzortung"}})
+def picker(page):
+    g = page.locator("gewitterradar-card"); val = lambda k: page.evaluate("k=>card().shadowRoot.getElementById('gr-engine-'+k+'-value')?.textContent", k); expanded = lambda k: g.locator(f"#gr-engine-{k}").get_attribute("aria-expanded"); conf = lambda: page.evaluate("M.readEngineConfig()")
+    check(page.evaluate("card().shadowRoot.querySelectorAll('#gr-map-engine-settings select').length") == 0, "13 Kein Auswahlfeld des Betriebssystems mehr")
+    g.locator("#gr-engine-theme").tap(); page.wait_for_timeout(900); snap(page, "14-kartenstile"); cards = g.locator("#gr-engine-theme-choices .gr-choice"); check(cards.count() == 10 and expanded("theme") == "true", "13 Zehn Kartenstile mit Vorschau")
+    shots = page.evaluate("()=>{const n=[...card().shadowRoot.querySelectorAll('#gr-engine-theme-choices .gr-shot')];return [new Set(n.map(x=>x.style.backgroundPosition)).size,n.every(x=>x.clientWidth>80&&x.clientHeight>48),getComputedStyle(n[0]).backgroundImage]}"); check(shots[0] == 10 and shots[1] and page.evaluate("async u=>(await fetch(u.slice(5,-2))).ok", shots[2]), f"13 Vorschaubilder geladen {shots}")
+    font = page.evaluate("()=>parseFloat(getComputedStyle(card().shadowRoot.querySelector('#gr-engine-theme-choices .gr-choice')).fontSize)"); check(font < 14, f"13 Schrift {font} px")
+    wide = page.evaluate("()=>{const b=card().shadowRoot.getElementById('gr-map-engine-settings');return [b.scrollWidth,b.clientWidth,Math.min(...[...b.querySelectorAll('button')].filter(x=>x.offsetHeight).map(x=>x.offsetHeight))]}"); check(wide[0] <= wide[1] and wide[2] >= 44, f"13 Nichts läuft über, Tippflächen ab 44 px {wide}")
+    cards.nth(6).tap(); page.wait_for_timeout(700); check(conf()["theme"] == "bronze" and val("theme") == "Bronze" and expanded("theme") == "false" and page.evaluate("M.mapEngineView(card()).map.themeId") == "bronze", f"13 Antippen wählt und schließt: {val('theme')}")
+    g.locator("#gr-engine-detail").tap(); page.wait_for_timeout(500); snap(page, "15-darstellung"); page.keyboard.press("ArrowDown"); page.keyboard.press("Enter"); page.wait_for_timeout(400); check(conf()["detail"] == "fast", f"13 Pfeil und Eingabe wählen: {conf()['detail']}")
+    g.locator("#gr-engine-stars").tap(); g.locator("#gr-engine-theme").tap(); page.wait_for_timeout(300); check([expanded("stars"), expanded("theme")] == ["false", "true"], "13 Nur eine Auswahl offen")
+    page.keyboard.press("Escape"); page.wait_for_timeout(300); check(expanded("theme") == "false" and g.locator("#gr-engine-theme").is_visible(), "13 Escape schließt nur die Auswahl")
+    g.locator("#gr-engine-sky").tap(); page.wait_for_timeout(300); a = [conf()["sky"], g.locator("#gr-engine-stars").is_visible()]; g.locator("#gr-engine-sky").tap(); page.wait_for_timeout(300); check(a == [False, False] and conf()["sky"], f"13 Schalter {a}")
 def spread():  # zwölf Gewitter verschiedener Stärke; Blitze ab Nummer 160
     rnd = random.Random(11); i = 160; now = [(-150, 120, 3), (-60, 150, 22), (40, 130, 6), (130, 160, 14), (-170, 20, 9), (-70, 40, 2), (150, 60, 30), (-130, -90, 12), (-30, -110, 4), (70, -90, 18), (170, -60, 1), (20, -170, 7)]
     for e0, k0, n in now:
@@ -46,7 +58,7 @@ def open_(b, width=1280, height=1000, **ctx):
     try: first.wait_for(timeout=15000); first.click(); page.get_by_text(re.compile("Create profile|Profil anlegen|Profil erstellen")).first.click(); page.wait_for_timeout(6000); snap(page, "00-start")
     except Exception as e: print("     Kein Startfenster", str(e)[:80])
     check(bool(page.evaluate("until(()=>!!(card()?._mapReady&&card()._map))")), "Karte steht") or (snap(page, "00-fehler"), print(page.url, page.errors[-4:], page.log[-10:]), sys.exit(1)); page.evaluate("mod()"); page.evaluate("()=>{const s=card().shadowRoot;for(const d of s.querySelectorAll('dialog[open]'))d.close()}"); page.wait_for_timeout(1500); return page
-def choose(page, key, value): page.evaluate("([k,v])=>{const s=card().shadowRoot.getElementById('gr-engine-'+k);s.value=v;s.dispatchEvent(new Event('change',{bubbles:true}))}", [key, value])
+def choose(page, key, value): page.evaluate("([k,v])=>{const r=card().shadowRoot,b=r.getElementById('gr-engine-'+k);if(b.matches('.gr-switch')){if(b.getAttribute('aria-checked')!==String(v==='on'))b.click()}else r.querySelector('#gr-engine-'+k+'-choices .gr-choice[data-value=\"'+v+'\"]').click()}", [key, value])
 def status(page): return page.evaluate("card().shadowRoot.querySelector('.gr-engine-status p').textContent")
 def cam(page): return page.evaluate("()=>{const m=raw(),l=card()._map,c=m.getCenter(),d=l.getCenter();return {lng:c.lng,lat:c.lat,zoom:m.getZoom(),bearing:m.getBearing(),pitch:m.getPitch(),l:[d.lng,d.lat,l.getZoom()]}}")
 def running(page):
@@ -137,6 +149,8 @@ try:
         for k in range(1, 25): cdp.send("Input.dispatchTouchEvent", {"type": "touchMove", "touchPoints": pts(k * math.pi / 72)}); page.wait_for_timeout(16)
         cdp.send("Input.dispatchTouchEvent", {"type": "touchEnd", "touchPoints": []}); page.wait_for_timeout(900); check(abs(cam(page)["bearing"]) > 20, f"10 Zwei Finger drehen: {cam(page)['bearing']:.0f}°"); snap(page, "11-handy-gedreht")
         page.evaluate("card()._setMapDisplayMode('fullscreen',{persist:false})"); page.wait_for_timeout(2500); c = page.evaluate("()=>{const a=raw().getCanvas().getBoundingClientRect(),m=card().shadowRoot.getElementById('map').getBoundingClientRect();return [a.width,a.height,m.width,m.height]}"); check(abs(c[0] - c[2]) < 2 and abs(c[1] - c[3]) < 2 and c[3] > 700, f"11 Vollbild füllt die Karte {c}"); snap(page, "12-handy-vollbild"); page.evaluate("card()._setMapDisplayMode('standard',{persist:false})"); page.wait_for_timeout(800)
-        page.evaluate("()=>{card().shadowRoot.getElementById('settings-open')?.click()}"); page.wait_for_timeout(1500); page.evaluate("()=>{const s=card().shadowRoot.getElementById('settings-map-section');s.open=true;s.scrollIntoView()}"); page.wait_for_timeout(1500); snap(page, "13-handy-einstellungen"); page.context.close()
+        page.evaluate("()=>{card().shadowRoot.getElementById('settings-open')?.click()}"); page.wait_for_timeout(1500); page.evaluate("()=>{const s=card().shadowRoot.getElementById('settings-map-section');s.open=true;s.scrollIntoView()}"); page.wait_for_timeout(1500);
+        # Eigene Auswahl statt des Android-Felds
+        snap(page, "13-handy-einstellungen"); picker(page); page.context.close()
     print(len(stand.failures), "Fehler"); sys.exit(bool(stand.failures))
 finally: stand.end("--keep" in sys.argv)
