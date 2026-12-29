@@ -205,3 +205,6 @@ Für 3-Finger-Joe gibt es noch keine Ersatzsteuerung. Der künstliche Versuch ze
 
 ## D-70 · Phantomfinger werden herausgefiltert, die Gesten bleiben bei MapLibre (28.12.2026)
 Die Messung zeigt: Neue Finger kommen vollständig an, nur die Liste der aufliegenden ist falsch. Eine eigene Ersatzsteuerung wie in GewitterRadar ist deshalb unnötig. Der Schutz berichtigt am Ereignis die Fingerliste, bevor MapLibre sie liest. Er sitzt im Client statt in der Engine, damit auch die geschützten Stände 0.9.2 und 0.10 ihn bekommen, ohne sich zu ändern. Beweis ist das Verhalten des einzelnen Fingers, nicht die Anzahl und nicht ein Gerätename. Geändert mit 0.11.4: Das Ende des Zeigers allein genügt nicht, weil die App es verschweigt; ein Abbruch gilt für alle Finger.
+
+## D-71 · Höhendaten kommen auf Knopfdruck, nicht im Paket (29.12.2026)
+37 MB in jedem DRA-Update wären unnötig, die Daten ändern sich nicht. Die Integration lädt sie einmal aus einem festen Stand des eigenen öffentlichen Repositorys. Das ist kein Abruf bei einem Wetter- oder Kartenanbieter. Selbst abgelegte Daten haben Vorrang. Schattierung und 3D sind getrennt, weil 3D deutlich mehr Rechenleistung braucht; Höhen werden nicht überhöht. Ändert D-38 nur für den Betrieb, nicht für das Labor.

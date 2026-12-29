@@ -34,6 +34,7 @@ from .export2git import Export2Git
 from .gestures import Measurements
 from .pool import VersionPool, folder_size
 from .profiles import ProfileManager, empty_state, migrate_state
+from .terrain import Terrain
 
 _LOGGER = logging.getLogger(__name__)
 
@@ -76,6 +77,7 @@ class PmeRuntime:
         self.measurements = Measurements(time.monotonic, stamp)
         self.export2git = Export2Git(hass, entry)
         self.downloads = Downloads(time.monotonic)
+        self.terrain = Terrain(hass, self.cache, self.async_notify, self.note)
 
     # ---------- Start ----------
 
@@ -109,6 +111,7 @@ class PmeRuntime:
         for name, data in self.client_files.items():
             mark.update(name.encode() + b"\0" + data)
         self.client_digest = mark.hexdigest()[:16]
+        self.terrain.load()
         self.pool.open()
         self.measure_disk()
 
@@ -264,7 +267,7 @@ class PmeRuntime:
 
     def _delivery(self, suite: dict[str, Any]) -> dict[str, Any]:
         root = f"{URL}/t/{suite['tree']}/"
-        return {"root": root, **{k: suite[k] for k in ("entry", "library", "worker", "styles", "geoBase")}, "terrain": f"{URL}/terrain/" if (self.cache / "terrain").is_dir() else None}
+        return {"root": root, **{k: suite[k] for k in ("entry", "library", "worker", "styles", "geoBase")}, "terrain": f"{URL}/terrain/" if (self.cache / "terrain/dem.json").is_file() else None}
 
     def current_of(self, session: dict[str, Any]) -> dict[str, Any] | None:
         """Welche Revision bekäme das Fenster jetzt? Umgeschaltet wird erst beim nächsten Handshake."""

@@ -5,7 +5,7 @@ import { REQUEST_SCHEMA } from './evaluate.js';
 import { guardTouches } from './touch-guard.js';
 import { BUILT_IN, createRegistry, embedding } from './diagnostics.js';
 
-export const CLIENT_VERSION = '0.11.6-dev';
+export const CLIENT_VERSION = '0.11.7-dev';
 const loaded = new Map(); // Baumadresse → Promise der Engine; jede Fassung hat eigene Module, eigenes MapLibre und eigenen Worker
 let contracts = null;
 export const loadContracts = () => (contracts ??= fetch(new URL('./contracts.json', import.meta.url)).then((r) => (r.ok ? r.json() : Promise.reject(new Error(`contracts ${r.status}`)))).catch(() => { contracts = null; return { codes: {}, features: {}, consumers: {}, diagnosis: null }; }));
@@ -151,7 +151,7 @@ export async function connectPme(host, request, options = {}) {
       const fail = (code, detail = '') => { destroy(); counters.failed++; phase = 'failed'; mark(code, detail); return Object.assign(new Error(code), { code }); };
       try { target.append(frame); await withTimeout(t.engine.ensureStyles(root, t.styles), loadTimeout, 'module.load_failed'); } catch (e) { throw fail('module.load_failed', e?.message ?? ''); }
       root.append(stage);
-      const look = answer.rendering, dem = mapOptions.dem !== undefined || !gl ? undefined : await terrainOf(api.has('terrain.relief3d') ? answer.delivery.terrain : null), common = { container: stage, geoBase: t.geoBase, ...(look.theme ? { themeId: look.theme } : {}), ...(answer.budgets.pixelRatio ? { pixelRatio: Math.min(devicePixelRatio || 1, answer.budgets.pixelRatio) } : {}), ...mapOptions };
+      const look = answer.rendering, dem = mapOptions.dem !== undefined || !gl || !(look.terrain || ['terrain', 'shading'].some((k) => k in (mapOptions.scene ?? {}))) ? undefined : await terrainOf(api.has('terrain.relief3d') ? answer.delivery.terrain : null), common = { container: stage, geoBase: t.geoBase, ...(look.theme ? { themeId: look.theme } : {}), ...(answer.budgets.pixelRatio ? { pixelRatio: Math.min(devicePixelRatio || 1, answer.budgets.pixelRatio) } : {}), ...mapOptions };
       try {
         if (!gl) { map = t.engine.createFallbackMap(common); simple = true; } else map = t.engine.createPremiumMap({ maplibre: t.maplibre, ...common, ...(dem ? { dem } : {}), scene: allowScene({ terrain: !!look.terrain, ...mapOptions.scene }, api.has) });
       } catch (e) { throw fail('core.init_failed', e?.message ?? ''); }
@@ -194,7 +194,8 @@ export async function connectPme(host, request, options = {}) {
   return api;
 }
 
-/** Höhenquelle des Betreibers: dem.json neben den Kacheln beschreibt sie samt Quellenangabe. Fehlt sie, bleibt die Karte flach. */
+/** Höhenquelle des Betreibers: dem.json neben den Kacheln beschreibt sie samt Quellenangabe. Fehlt sie, bleibt die Karte flach.
+    Abgefragt nur, wenn Profil oder Anwendung Gelände nennen (scene.shading oder scene.terrain); sonst ändert sich für eine Anwendung nichts. */
 async function terrainOf(root) {
   if (!root) return null;
   try { const at = new URL(root, location.href).href, r = await fetch(`${at}dem.json`), d = r.ok ? await r.json() : null; return d ? { ...d, tiles: d.tiles.map((t) => (/^https?:|^\//.test(t) ? t : at + t)) } : null; } catch { return null; }

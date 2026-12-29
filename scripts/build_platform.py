@@ -114,7 +114,7 @@ content = {f"suites/{k}.json": pretty(v) for k, v in built.items()} | {f"modules
 bundle = packed(content)
 index = {"schema": "pme.bundle.v1", "integration": suites["integration"], "content": contract.digest({n: sha(b) for n, b in content.items()}), "bytes": len(bundle), "sha256": sha(bundle), "suites": list(built), "modules": sorted(manifests), "profiles": list(seeds), "objects": len(objects)}
 write = {TARGET / "bundle/pme-bundle.zip": bundle, TARGET / "bundle/index.json": pretty(index)}
-for name in ("features.json", "codes.json", "consumers.json", "diagnosis.json"):
+for name in ("features.json", "codes.json", "consumers.json", "diagnosis.json", "terrain.json"):
     write[TARGET / "contracts" / name] = (ROOT / "contracts" / name).read_bytes()
 for path in sorted((ROOT / "platform/client").glob("*.js")):
     data = path.read_bytes(); write[TARGET / "frontend/client" / path.name] = data

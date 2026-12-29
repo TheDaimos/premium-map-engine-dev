@@ -3,7 +3,7 @@
  "family": "weatherstation",
  "channel": "dev",
  "title": "Weather Station · Dev",
- "suite": "0.10.3-dev",
+ "suite": "0.10.4-dev",
  "features": [
   "atmosphere.clouds",
   "atmosphere.motion",
@@ -33,6 +33,7 @@
   "synoptic.fronts",
   "synoptic.pressure",
   "synoptic.temperature",
+  "terrain.relief3d",
   "terrain.water",
   "time.travel",
   "wind.arrows",

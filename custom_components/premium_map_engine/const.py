@@ -3,7 +3,7 @@
 from pathlib import Path
 
 DOMAIN = "premium_map_engine"
-INTEGRATION_VERSION = "0.11.6-dev"
+INTEGRATION_VERSION = "0.11.7-dev"
 HERE = Path(__file__).parent
 
 URL = f"/{DOMAIN}"

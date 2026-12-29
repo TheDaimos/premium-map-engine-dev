@@ -126,7 +126,7 @@ async def test_permissions(hass, ask, hass_read_only_access_token):
     answer = await ask("consumer/handshake", token, request=request(session="gast"))
     assert answer["status"] == "ready", "auch Gäste dürfen Karten sehen"
     from custom_components.premium_map_engine.websocket_api import COMMANDS
-    samples = {"profile": "GR-DEV", "revision": 1, "a": ["GR-DEV", 1], "b": ["GR-DEV", 1], "new_id": "X-1", "changes": {}, "policy": "manual", "phrase": "ABGENOMMEN", "consumer": "gewitterradar", "suite": "0.9.2-dev", "reason": None, "dry_run": True, "snapshot": 0, "file": "a.zip", "measurement": "x", "on": True, "categories": ["map"], "format": "json", "token": "x"}
+    samples = {"action": "load", "profile": "GR-DEV", "revision": 1, "a": ["GR-DEV", 1], "b": ["GR-DEV", 1], "new_id": "X-1", "changes": {}, "policy": "manual", "phrase": "ABGENOMMEN", "consumer": "gewitterradar", "suite": "0.9.2-dev", "reason": None, "dry_run": True, "snapshot": 0, "file": "a.zip", "measurement": "x", "on": True, "categories": ["map"], "format": "json", "token": "x"}
     names = [c._ws_command.split("/", 1)[1] for c in COMMANDS]
     admin = [n for n in names if n.startswith("admin/")]
     assert len(admin) >= 20 and len(names) - len(admin) == 5

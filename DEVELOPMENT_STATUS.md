@@ -1,4 +1,10 @@
-# Entwicklungsstand · 0.11.6-dev (Engine 0.10.3-dev) · 29.12.2026
+# Entwicklungsstand · 0.11.7-dev (Engine 0.10.4-dev) · 29.12.2026
+
+**Neu: Gelände für Anwendungen.** Höhendaten auf Knopfdruck, Schattierung und 3D, erster Nutzer GewitterRadar 4.14.51 DEV. Status REVIEW. Geprüft in echtem Home Assistant samt Download von GitHub (`gr.py --gelaende`, `test_terrain.py`). Offen: Leistung von 3D und Schattierung auf dem Telefon.
+
+---
+
+# Stand 0.11.6-dev (Engine 0.10.3-dev) · 29.12.2026
 
 **Neu:** eigener Regler für das ruhende Wolkenbild, Nachtlicht für Wolken, Ortsnamen hinter Wolken, lesbare Gewässernamen. Erster Nutzer GewitterRadar 4.14.50 DEV. Status REVIEW. Ob „Automatisch“ auf dem Telefon jetzt scharf bleibt, kann nur Christian prüfen: Hier gibt es keine Grafikkarte.
 

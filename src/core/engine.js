@@ -2,7 +2,7 @@
 import { CONTRACT_VERSION } from './contract.js';
 import { LayerManager } from './layer-manager.js';
 import { assertLngLat, boundsOfRing, circleRing } from './geo.js';
-import { buildStyle, skyOf, validateDem } from '../styles/build-style.js';
+import { buildStyle, reliefOpacity, shadeAt, skyOf, validateDem } from '../styles/build-style.js';
 import { CELESTIAL_DEFAULTS, celestialOptions, createCelestialEngine } from '../celestial/index.js';
 import { LIGHT_PROFILES, resolveLight, rgbOf, skyColors } from './lighting.js';
 import { theme } from '../styles/themes.js';
@@ -40,7 +40,7 @@ export function createPremiumMap({ maplibre, container, moonImages = null, theme
   if (!maplibre?.Map) throw new Error('MapLibre GL fehlt');
   assertLngLat(center, 'center');
   validateDem(dem);
-  const state = { basemap: { ...BASEMAP }, dem, scene: { terrain: false, exaggeration: 1, shading: true, water: 0.85, ...CELESTIAL_DEFAULTS, ...scene }, radii: { storm: null, danger: null }, aura: null, lighting, sun: null, moon: null, place: null, themeId, base, geoBase, reference: [...center], radiusKm, ready: false, destroyed: false };
+  const state = { basemap: { ...BASEMAP }, dem, scene: { terrain: false, exaggeration: 1, shading: true, shadingStrength: 1, water: 0.85, ...CELESTIAL_DEFAULTS, ...scene }, radii: { storm: null, danger: null }, aura: null, lighting, sun: null, moon: null, place: null, themeId, base, geoBase, reference: [...center], radiusKm, ready: false, destroyed: false };
   const listeners = new Map();
   const emit = (name, detail) => { for (const fn of listeners.get(name) ?? []) fn(detail); };
   const styleOf = () => buildStyle(state.themeId, { base: state.base, ...(state.geoBase ? { geoBase: state.geoBase } : {}), dem: state.dem });
@@ -107,10 +107,11 @@ export function createPremiumMap({ maplibre, container, moonImages = null, theme
     if (map.getLayer('pme-night')) map.setPaintProperty('pme-night', 'background-opacity', veil * (dark ? 1 : 0.8));
     if (map.getLayer('built-lights')) map.setPaintProperty('built-lights', 'fill-opacity', night * 0.17);
     if (map.getLayer('terrain-shade')) { // Schummerung aus derselben Richtung wie Wolken und Schatten
-      const warm = l.sun, top = Math.max(...warm), c = warm.map((v) => Math.round(255 * (0.35 + 0.65 * v / top)));
+      const k = state.scene.shadingStrength, warm = l.sun, top = Math.max(...warm), c = warm.map((v) => Math.round(255 * (0.35 + 0.65 * v / top)));
       map.setPaintProperty('terrain-shade', 'hillshade-illumination-direction', ((l.azimuth % 360) + 360) % 360);
       map.setPaintProperty('terrain-shade', 'hillshade-illumination-altitude', Math.min(60, Math.max(18, l.altitude)));
-      map.setPaintProperty('terrain-shade', 'hillshade-highlight-color', `rgba(${c.join()},${(0.40 - 0.30 * night).toFixed(2)})`);
+      map.setPaintProperty('terrain-shade', 'hillshade-highlight-color', `rgba(${c.join()},${Math.min(0.75, (0.40 - 0.30 * night / k ** 2) * k).toFixed(2)})`);
+      map.setPaintProperty('terrain-shade', 'hillshade-exaggeration', shadeAt(k, state.dem?.maxzoom ?? 12));
     }
   }
 
@@ -133,6 +134,9 @@ export function createPremiumMap({ maplibre, container, moonImages = null, theme
   function applyScene() {
     const s = state.scene, on = !!state.dem && s.terrain && !!map.getSource('pme-dem');
     for (const id of ['terrain-tint', 'terrain-shade']) if (map.getLayer(id)) map.setLayoutProperty(id, 'visibility', s.shading ? 'visible' : 'none');
+    if (state.dem && map.getLayer('relief')) { // ohne Schummerung zeigt die Übersicht wieder das einfache Relief, wie ohne Höhenquelle
+      const r = theme(state.themeId).relief; map.setPaintProperty('relief', 'raster-opacity', reliefOpacity(r, s.shading));
+    }
     const now = map.getTerrain?.() ?? null;
     if (on ? now?.exaggeration !== s.exaggeration : now) {
       map.setTerrain(on ? { source: 'pme-dem', exaggeration: s.exaggeration } : null);
@@ -215,9 +219,10 @@ export function createPremiumMap({ maplibre, container, moonImages = null, theme
     setScene(patch = {}) {
       const next = { ...state.scene, ...patch };
       if (!(next.exaggeration >= 1 && next.exaggeration <= 6)) throw new RangeError('Überhöhung nur von 1 bis 6');
+      if (!(next.shadingStrength >= 0.3 && next.shadingStrength <= 2)) throw new RangeError('Schummerung nur von 0,3 bis 2');
       next.water = Math.min(1, Math.max(0, Number(next.water))); next.terrain = !!next.terrain; next.shading = !!next.shading; Object.assign(next, celestialOptions(next));
-      state.scene = next;
-      whenReady(applyScene);
+      const shade = next.shadingStrength !== state.scene.shadingStrength; state.scene = next;
+      whenReady(() => { applyScene(); if (shade) applyLighting(); });
     },
     /** Grenzen und Ortsnamen der Grundkarte: { country, state, district, labels }. Übersteht Stilwechsel. */
     setBaseMap(patch = {}) {
@@ -226,7 +231,7 @@ export function createPremiumMap({ maplibre, container, moonImages = null, theme
       whenReady(applyBasemap);
     },
     getBaseMap() { return { ...state.basemap }; },
-    getScene() { return { ...state.scene, terrainAvailable: !!state.dem, terrainActive: !!map.getTerrain?.(), relief: state.dem ? 'Höhenquelle' : 'Natural-Earth-Schummerung' }; },
+    getScene() { return { ...state.scene, terrainAvailable: !!state.dem, terrainActive: !!map.getTerrain?.(), relief: state.dem && state.scene.shading ? 'Höhenquelle' : 'Natural-Earth-Schummerung' }; },
 
     getClusters(id = 'lightning') { return layers?.handle(id)?.lightning?.clusters() ?? []; },
     getSelectedCluster(id = 'lightning') { return layers?.handle(id)?.lightning?.selected() ?? null; },

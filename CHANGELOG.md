@@ -1,5 +1,16 @@
 # Änderungen
 
+## 0.11.7-dev, Engine 0.10.4-dev – 2026-12-29
+
+**Gelände für die Anwendungen**, bisher nur im Labor (Auftrag Christian, 29.12.2026).
+
+- Verwaltung → Speicher: Knopf „Höhendaten laden“. Einmaliger Download von 37 MB aus dem öffentlichen PME-Repository, mit Fortschritt, Abbruch und Fortsetzung. Fester Stand, jede Datei mit Größe und Prüfsumme (`contracts/terrain.json`). Ohne Knopfdruck kein Abruf, Unvollständiges wird nie ausgeliefert, selbst abgelegte Höhendaten werden nie überschrieben
+- Deutschland DGM200 (200 m), übriges Mitteleuropa SRTM30 (rund 900 m), Bereich 3–17° Ost, 44–57° Nord. Außerhalb bleibt die Karte flach
+- Profile GR-DEV und WSP-DEV enthalten `terrain.relief3d`. Der Client fragt Höhen nur ab, wenn Profil oder Anwendung Gelände nennen (`scene.shading` oder `scene.terrain`). Für andere Anwendungen ändert sich nichts
+- `setScene({shadingStrength})` 0,3–2, Vorgabe 1 wie bisher. Dunkle Stile brauchen bei Nacht mehr
+- Schummerung läuft ab zwei Stufen über der Auflösung der Höhen aus, statt zu verwaschen. Ohne Schummerung zeigt die Übersicht wieder das einfache Relief
+- Neue Codes `terrain.download_failed`, `terrain.own_data`
+
 ## 0.11.6-dev, Engine 0.10.3-dev – 2026-12-29
 
 **Wolken bleiben scharf, Nacht wird lesbar**, nach Christians Befunden vom Gerät.

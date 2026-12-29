@@ -370,6 +370,26 @@
    "title": "Zustand ließ sich nicht speichern",
    "title_en": "Storage not writable"
   },
+  "terrain.download_failed": {
+   "engineFault": false,
+   "fallback": false,
+   "help": "Internetzugang von Home Assistant prüfen und erneut laden; Vorhandenes wird fortgesetzt. Die Karte bleibt bis dahin flach.",
+   "help_en": "Check the internet access of Home Assistant and try again; the download resumes. The map stays flat until then.",
+   "scope": "platform",
+   "severity": "warning",
+   "title": "Höhendaten ließen sich nicht laden",
+   "title_en": "Elevation data could not be downloaded"
+  },
+  "terrain.own_data": {
+   "engineFault": false,
+   "fallback": false,
+   "help": "Selbst abgelegte Höhendaten werden nie überschrieben. Zum Wechseln zuerst entfernen.",
+   "help_en": "Elevation data you placed yourself is never overwritten. Remove it first to switch.",
+   "scope": "platform",
+   "severity": "info",
+   "title": "Eigene Höhendaten vorhanden",
+   "title_en": "Your own elevation data is present"
+  },
   "update.aborted": {
    "engineFault": false,
    "fallback": false,
@@ -1473,7 +1493,7 @@
   },
   "terrain.relief3d": {
    "state": "experimental",
-   "title": "Gelände in 3D"
+   "title": "Gelände: Relief und 3D"
   },
   "terrain.water": {
    "state": "released",

@@ -134,7 +134,7 @@
    ]
   },
   "terrain.relief3d": {
-   "title": "Gelände in 3D",
+   "title": "Gelände: Relief und 3D",
    "state": "experimental"
   },
   "terrain.water": {

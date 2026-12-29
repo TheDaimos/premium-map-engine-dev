@@ -18,6 +18,7 @@
   "render-core@0.10.1-dev": "e45dbe3fda115ba5e597171f978116f852f713ec68f930056d9eca055ca0d70d",
   "render-core@0.10.2-dev": "4bbab3a6df33bed87bc007b6c71eb2e54feacdc5e70494c8c3dc1b06c1320489",
   "render-core@0.10.3-dev": "ca52ab73813f76c5517b618a6646bf6ac8a464468341986bd019e2e846c9f468",
+  "render-core@0.10.4-dev": "136047471909bfbe0d40f6cd6eab1468dc3f83bb493eb3633e001501bebf7fc5",
   "render-core@0.9.2-dev": "036e4a8f3a9bf49fc726fd23e3201c6537f62da2d70327ca5f487e6a4ff46e2d",
   "synoptic@0.9.2-dev": "d047ef98985a38e3e7d7a36ac04e8a60da13c7c0f130af83d68e72a8d383a805",
   "terrain@0.9.2-dev": "b2e91513f91ef8561785850705db3e25c5c2733d5a14d34f1c4bbe7eed2339fe",
@@ -28,6 +29,7 @@
   "0.10.0-dev": "3472f9641230e1c8ff0f3b1a",
   "0.10.1-dev": "b6472ab8176dc7a902ecfa5b",
   "0.10.2-dev": "1cb62067f803f86dc6d221fb",
-  "0.10.3-dev": "95b9a5b07a1b4c3c6bc9f979"
+  "0.10.3-dev": "95b9a5b07a1b4c3c6bc9f979",
+  "0.10.4-dev": "911f860238d284a0000f9199"
  }
 }

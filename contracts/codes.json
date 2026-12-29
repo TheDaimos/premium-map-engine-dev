@@ -411,6 +411,26 @@
    "help": "Erst diesen senden oder verwerfen.",
    "title_en": "An earlier export is still waiting",
    "help_en": "Send or discard it first."
+  },
+  "terrain.download_failed": {
+   "scope": "platform",
+   "severity": "warning",
+   "engineFault": false,
+   "fallback": false,
+   "title": "Höhendaten ließen sich nicht laden",
+   "help": "Internetzugang von Home Assistant prüfen und erneut laden; Vorhandenes wird fortgesetzt. Die Karte bleibt bis dahin flach.",
+   "title_en": "Elevation data could not be downloaded",
+   "help_en": "Check the internet access of Home Assistant and try again; the download resumes. The map stays flat until then."
+  },
+  "terrain.own_data": {
+   "scope": "platform",
+   "severity": "info",
+   "engineFault": false,
+   "fallback": false,
+   "title": "Eigene Höhendaten vorhanden",
+   "help": "Selbst abgelegte Höhendaten werden nie überschrieben. Zum Wechseln zuerst entfernen.",
+   "title_en": "Your own elevation data is present",
+   "help_en": "Elevation data you placed yourself is never overwritten. Remove it first to switch."
   }
  }
 }

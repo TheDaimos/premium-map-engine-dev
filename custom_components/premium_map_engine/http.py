@@ -148,7 +148,7 @@ class TerrainView(HomeAssistantView):
         file = runtime.cache / "terrain" / path
         if not safe_path(path) or file.suffix not in (".webp", ".png", ".json") or not await hass.async_add_executor_job(_inside, file, runtime.cache / "terrain"):
             return _gone("module.missing", 404)
-        return web.FileResponse(file, headers={"Content-Type": TYPES[file.suffix], "Cache-Control": "public, max-age=604800"})
+        return web.FileResponse(file, headers={"Content-Type": TYPES[file.suffix], "Cache-Control": "no-cache" if file.suffix == ".json" else "public, max-age=604800"})
 
 
 def _inside(file: Path, folder: Path) -> bool:

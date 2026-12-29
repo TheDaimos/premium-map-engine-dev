@@ -1,6 +1,6 @@
 # Höhenquellen für 3D-Gelände
 
-PME enthält für den Betrieb keine Höhen und ruft keine ab. Das Labor nutzt für Deutschland das DGM200 des BKG (200 m) und außerhalb NASA SRTM30 (rund 900 m), Stufen 3–8, 37 MB. Vorher und nachher: [Schwarzwald](bilder/nach-0.9/gelaende-vorher-nachher-schwarzwald.jpg), [Harz](bilder/nach-0.9/gelaende-vorher-nachher-harz.jpg). Für feineres Gelände liefert die Anwendung Kacheln über `dem`.
+Das Paket enthält keine Höhen. In Home Assistant lädt sie die Verwaltung auf Knopfdruck (Speicher → „Höhendaten laden“, 37 MB, Verzeichnis `contracts/terrain.json`), sonst ruft PME keine ab. Es sind dieselben Kacheln wie im Labor. Dieses nutzt für Deutschland das DGM200 des BKG (200 m) und außerhalb NASA SRTM30 (rund 900 m), Stufen 3–8, 37 MB. Vorher und nachher: [Schwarzwald](bilder/nach-0.9/gelaende-vorher-nachher-schwarzwald.jpg), [Harz](bilder/nach-0.9/gelaende-vorher-nachher-harz.jpg). Für feineres Gelände liefert die Anwendung Kacheln über `dem`.
 
 | Quelle | Raster | Lizenz | Eignung |
 |---|---|---|---|

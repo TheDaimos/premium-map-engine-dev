@@ -22,11 +22,11 @@ Der Zweig bekommt nur Stände, die sich in der CI in einem echten Home Assistant
 3. Übersicht öffnen. Erwartet: „Alles in Ordnung“.
 4. Bereich **Laboratory** → „Testkarte starten“. Karte echt, Wetter erfunden.
 
-**Weather Station Premium** benutzt die Engine ab 3.9.0, wenn du es dort unter Einstellungen → Kartenengine einschaltest ([Sichtprüfung](ABNAHMEANLEITUNG_VM109.md)). GewitterRadar benutzt sie noch nicht.
+**Weather Station Premium** benutzt die Engine ab 3.9.0, wenn du es dort unter Einstellungen → Kartenengine einschaltest ([Sichtprüfung](ABNAHMEANLEITUNG_VM109.md)). GewitterRadar benutzt sie ab 4.14.47 DEV, einzuschalten unter Einstellungen → Kartendarstellung → Kartenengine.
 
 Optionen: Seitenleiste zeigen, Prüfsummen beim Start und nachts prüfen, ungenutzte Versionen nachts entfernen, Dauer des Verlaufs.
 
-**3D-Gelände (freiwillig):** Inhalt von `fixtures/dem` (37 MB) nach `/config/.cache/premium_map_engine/terrain/` kopieren, sodass dort `dem.json` liegt. Der Ordner ist nicht im Backup.
+**Gelände (freiwillig):** Verwaltung → **Speicher** → „Höhendaten laden“ (37 MB, einmalig von GitHub). Ohne Internet: Inhalt von `fixtures/dem` nach `/config/.cache/premium_map_engine/terrain/` kopieren, sodass dort `dem.json` liegt, dann Home Assistant neu starten. Gezeigt wird es, wo die Anwendung einen Schalter dafür hat. Der Ordner ist nicht im Backup.
 
 ## Aktualisieren
 In DRA die Quelle aktualisieren, Vorschau prüfen, installieren, neu starten. Neue Versionen kommen zum Bestand hinzu, neue Profilrevisionen stehen unter **Updates** bereit. Aktiv bleibt alles wie zuvor, bis du umschaltest.

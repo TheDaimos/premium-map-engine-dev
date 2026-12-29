@@ -142,7 +142,7 @@ async def _overview(hass, runtime, connection, msg):
         "suites": [{**s, "requiredBy": runtime.keep().get(s["id"], [])} for s in runtime.pool.suites.values()],
         "modules": [{k: m[k] for k in ("id", "title", "kind", "version", "digest", "requires", "provides")} | {"files": len(m["files"]), "bytes": sum(f["bytes"] for f in m["files"].values()), "state": "damaged" if key in runtime.pool.damaged else "missing" if key in runtime.pool.missing else "ok", "suites": [s["id"] for s in runtime.pool.suites.values() if any(f"{p['id']}@{p['version']}" == key for p in s["modules"])]} for key, m in sorted(runtime.pool.modules.items())],
         "references": runtime.state["references"], "import": runtime.state["import"], "history": runtime.history[:60], "events": list(runtime.registry.events)[:60],
-        "categories": runtime.diagnosis["categories"], "measurements": runtime.measurements.view(), "armed": sorted(runtime.measurements.armed), "export2git": runtime.export2git.status(),
+        "categories": runtime.diagnosis["categories"], "measurements": runtime.measurements.view(), "armed": sorted(runtime.measurements.armed), "export2git": runtime.export2git.status(), "terrain": runtime.terrain.status(),
     }
 
 
@@ -354,6 +354,19 @@ async def _cleanup(hass, runtime, connection, msg):
 @command("admin/clear_cache")
 async def _clear(hass, runtime, connection, msg):
     await runtime.async_clear_cache()
+
+
+@command("admin/terrain", {vol.Required("action"): vol.In(("load", "cancel", "remove"))})
+async def _terrain(hass, runtime, connection, msg):
+    """Höhendaten laden (läuft im Hintergrund weiter), abbrechen oder entfernen."""
+    if msg["action"] == "load":
+        runtime.terrain.start(lambda job: runtime.entry.async_create_background_task(hass, job, f"{DOMAIN} Höhendaten"))
+        runtime.async_notify()
+    elif msg["action"] == "cancel":
+        await runtime.terrain.async_cancel()
+    else:
+        await runtime.terrain.async_remove()
+    return runtime.terrain.status()
 
 
 @command("admin/restore", {vol.Required("snapshot"): vol.All(int, vol.Range(min=0)), vol.Optional("profile"): str})

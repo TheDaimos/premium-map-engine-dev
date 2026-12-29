@@ -7,7 +7,7 @@ import { chooseEffect, depthAt, planEffect, strikeType } from '../../src/lightni
 import { effectStrikes, prepareStrikes } from '../../src/layers/lightning.js';
 import { flashIntensity, FLASH_LENGTH, createFlashQueue } from '../../src/fx/flash-queue.js';
 import { LIGHT_PROFILES, resolveLight, skyColors, sunAt } from '../../src/core/lighting.js';
-import { buildStyle, validateDem } from '../../src/styles/build-style.js';
+import { buildStyle, shadeAt, validateDem } from '../../src/styles/build-style.js';
 import { THEME_IDS, theme } from '../../src/styles/themes.js';
 import { capabilities } from '../../src/views/profiles.js';
 import { mercator } from '../../src/fx/gl.js';
@@ -142,6 +142,7 @@ test('TER8-01: Höhenquelle nur mit Kodierung und Quellenangabe; ohne Quelle kei
   const without = buildStyle('horizont', { base: 'offline' }), withDem = buildStyle('horizont', { base: 'offline', dem });
   assert.ok(!without.layers.some((l) => l.id.startsWith('terrain-')) && without.layers.some((l) => l.id === 'relief'));
   assert.equal(withDem.sources['pme-dem'].attribution, 'Quelle'); assert.equal(withDem.terrain, undefined, '3D erst auf ausdrücklichen Wunsch');
+  const shade = shadeAt(1, 8); assert.deepEqual([shade[3], shade[4], shade[5]], [10, 0.62, 12.5]); assert.ok(shade[6] < 0.2 && shadeAt(2, 8)[4] === 1, 'Stärke begrenzt, ganz nah fast aus');
   const ids = withDem.layers.map((l) => l.id); assert.ok(ids.indexOf('terrain-shade') < ids.indexOf('pme-anchor-field'), 'Gelände liegt unter allen Wetterdaten');
   assert.equal(capabilities([], { terrain: false }).terrain, false); assert.equal(capabilities([], { terrain: true }).terrain, true);
   assert.ok(!JSON.stringify(buildStyle('platin', { base: 'offline' })).includes('http'), 'keine fest eingebaute Netzquelle');

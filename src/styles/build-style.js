@@ -43,6 +43,12 @@ export function skyOf(themeId, light = resolveLight('day')) {
 }
 
 /** PME bringt keine Höhenquelle mit und ruft keinen Dienst ab. */
+/** Einfaches Relief der Übersicht (Natural Earth). Mit Höhenquelle übernimmt ab Zoom 6,4 deren Schummerung. */
+export const reliefOpacity = (relief, handsOver) => (handsOver ? zoom(2.5, 0, 4, relief, 5.2, relief * 0.7, 6.4, 0) : zoom(2.5, 0, 4, relief, 6.6, relief, 8.4, relief * 0.45, 10, 0));
+
+/** Stärke der Schummerung. Näher als das Höhenraster auflöst, wäre sie nur verwaschen: ab zwei Stufen darüber läuft sie aus. */
+export const shadeAt = (strength, maxzoom) => { const e = Math.min(1, 0.62 * strength); return zoom(maxzoom + 2, e, maxzoom + 4.5, e * 0.2); };
+
 export function validateDem(dem) {
   if (!dem) return null;
   if (!Array.isArray(dem.tiles) || !dem.tiles.length || !dem.tiles.every((t) => typeof t === 'string')) throw new TypeError('Höhenquelle braucht tiles');
@@ -120,7 +126,7 @@ export function buildStyle(themeId, { base = 'offline', geoBase = './fixtures/ge
   if (t.relief && geoBase) {
     sources.relief = { type: 'image', url: `${geoBase}relief-europe.webp`, coordinates: [[-28, 72], [46, 72], [46, 33], [-28, 33]] };
     const at = ground.findIndex((l) => l.id === 'built');
-    ground.splice(at < 0 ? ground.length : at, 0, { id: 'relief', source: 'relief', type: 'raster', paint: { 'raster-opacity': dem ? zoom(2.5, 0, 4, t.relief, 5.2, t.relief * 0.7, 6.4, 0) : zoom(2.5, 0, 4, t.relief, 6.6, t.relief, 8.4, t.relief * 0.45, 10, 0), 'raster-fade-duration': 0 } });
+    ground.splice(at < 0 ? ground.length : at, 0, { id: 'relief', source: 'relief', type: 'raster', paint: { 'raster-opacity': reliefOpacity(t.relief, !!dem), 'raster-fade-duration': 0 } });
   }
 
   // Getrennte Quellen für Schummerung und 3D, wie MapLibre es empfiehlt.
@@ -130,7 +136,7 @@ export function buildStyle(themeId, { base = 'offline', geoBase = './fixtures/ge
     const at = ground.findIndex((l) => l.id === 'built'), k = t.dark ? 1 : 0.55;
     ground.splice(at < 0 ? ground.length : at, 0,
       { id: 'terrain-tint', source: 'pme-dem-shade', type: 'color-relief', paint: { 'color-relief-opacity': 0.55 * k, 'color-relief-color': ['interpolate', ['linear'], ['elevation'], 0, 'rgba(120,150,96,0)', 120, 'rgba(104,128,78,0.10)', 500, 'rgba(98,112,66,0.42)', 1100, 'rgba(124,112,78,0.62)', 1900, 'rgba(142,130,112,0.78)', 2600, 'rgba(196,196,196,0.88)', 3400, 'rgba(238,243,248,0.95)'] } },
-      { id: 'terrain-shade', source: 'pme-dem-shade', type: 'hillshade', paint: { 'hillshade-method': 'combined', 'hillshade-exaggeration': 0.62, 'hillshade-illumination-anchor': 'map', 'hillshade-illumination-direction': 315, 'hillshade-shadow-color': 'rgba(4,8,20,0.80)', 'hillshade-highlight-color': 'rgba(255,240,215,0.34)', 'hillshade-accent-color': 'rgba(10,14,20,0.35)' } });
+      { id: 'terrain-shade', source: 'pme-dem-shade', type: 'hillshade', paint: { 'hillshade-method': 'combined', 'hillshade-exaggeration': shadeAt(1, relief.maxzoom), 'hillshade-illumination-anchor': 'map', 'hillshade-illumination-direction': 315, 'hillshade-shadow-color': 'rgba(4,8,20,0.80)', 'hillshade-highlight-color': 'rgba(255,240,215,0.34)', 'hillshade-accent-color': 'rgba(10,14,20,0.35)' } });
   }
 
   if (t.graticule) {

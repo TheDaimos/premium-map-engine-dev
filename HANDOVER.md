@@ -1,4 +1,4 @@
-# Übergabe und Fortsetzungsjournal · 0.11.6-dev
+# Übergabe und Fortsetzungsjournal · 0.11.7-dev
 
 1. `AGENTS.md` lesen, dann `DEVELOPMENT_STATUS.md`, `ROADMAP.md` und [Abnahmematrix](docs/ABNAHME_0.10.md), für die Plattform [docs/PLATTFORM.md](docs/PLATTFORM.md).
 2. Start: `python3 -m http.server 8080` → `/lab/` und `/lab/einbettung.html`. Parameter: `scenario` (A–V nach Namen, `w01`–`w20`, `x01`–`x20`, `y01`–`y12`, `z01`–`z14`), `theme`, `base=openfreemap`, `quality`, `still=1` (ruhiges Bild), `flash=0.05` (eingefrorener Blitz), `embed=1` (ohne Steuerung), `nogl=1` (Ersatzkarte), `nodem=1` (ohne Höhenquelle).
@@ -16,7 +16,8 @@ uv pip install -r tests/ha/requirements.txt   # Python 3.14, eigene Umgebung
 (cd tests/ha && python -m pytest .)
 python tests/ha/live.py --shots shots/ha      # echtes Home Assistant mit Browser; --record erneuert die Vorschau im Labor
 (cd tests/ha && python gesten.py --shots ../../shots/gesten)   # Gestenmessung, Export2Git; GitHub und Finger nachgestellt
-python tests/ha/gr.py <GewitterRadar> --leaflet <leaflet 1.9.4>/dist   # GewitterRadar und PME zusammen
+python tests/ha/gr.py <GewitterRadar> --leaflet <leaflet 1.9.4>/dist   # GewitterRadar und PME zusammen; --gelaende nur Höhendaten und Gelände (lädt 37 MB von GitHub)
+python3 scripts/terrain_manifest.py --check   # Verzeichnis der Höhenkacheln passt zu fixtures/dem
 python tests/ha/wsp.py <Wetterstation> --shots shots/wsp   # beide Projekte zusammen; --labor nur Laboratory, --gesten nur Drehen, --von <alte Fassung> nur Aktualisierung
 python3 scripts/site_platform.py              # pme/ für den Prüfstand im Labor
 ```
@@ -75,3 +76,4 @@ Sichtprüfung PME-01 auf VM109; Abnahme von 0.9.2-dev; Geräteprüfung mit Messw
 - Fixture-Küsten liegen ab Zoom 9 sichtbar neben der OpenStreetMap-Küste.
 - Der Zoom im Original zählt um eins höher als in MapLibre (`clusterZoom`).
 - `docs/bilder/<Version>/` enthält die Aufnahmen je Version; ältere Ordner nicht überschreiben.
+| 29.12.2026 | Auftrag „in PME und GR einbauen“: Höhendaten auf Knopfdruck, Gelände in GR 4.14.51 (D-71). Weather Station baut es im eigenen Chat ein |
