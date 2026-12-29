@@ -50,11 +50,16 @@ with sync_playwright() as p:
     page, errors = open_lab(b, url, "still=1&embed=1&quality=low&scenario=z12", viewport={"width": 412, "height": 760}); js = page.evaluate; page.wait_for_timeout(1200)
     look = "pmeLab.map.setCamera({bearing:160,pitch:83},{animate:false});0"; js(look); page.wait_for_timeout(1500)
     top = lambda: grab(page).crop((60, 0, 350, 230)); bright = lambda: sum(1 for v in top().convert("L").tobytes() if v > 170); before = bright()
+    def back():  # langsame Rechner brauchen nach dem Ansichtswechsel länger bis zum ersten vollen Bild
+        for n in range(16):
+            page.wait_for_timeout(1500)
+            if bright() - empty > 350: break
+        return (n + 1) * 1.5
     js("pmeLab.setView('hazard');0"); js(look); page.wait_for_timeout(1500); sky = js("pmeLab.map.getSky()"); empty = bright()
     check(sky["reason"] == "view" and sky["stars"] is None and before - empty > 350, f"CEL-04: Gefahrenlage ohne Sonne, Mond und Sterne ({before} → {empty} helle Bildpunkte)")
     check(js("document.querySelector('#skyLook').disabled && document.querySelector('#skyLook').title.includes('Gefahrenlage')"), "CEL-05: Knopf ist dort gesperrt und nennt den Grund")
     panel(page, "celestial", "on"); page.wait_for_timeout(1200); check(js("pmeLab.map.getSky().active") and bright() - empty > 350, "CEL-06: auf Wunsch auch in der Gefahrenlage")
-    panel(page, "celestial", "auto"); js("pmeLab.setView('storm3d');0"); js(look); page.wait_for_timeout(1500); check(js("pmeLab.map.getSky().active") and bright() - empty > 350, "CEL-07: zurück in Storm 3D ist alles wieder da")
+    panel(page, "celestial", "auto"); js("pmeLab.setView('storm3d');0"); js(look); took = back(); check(js("pmeLab.map.getSky().active") and bright() - empty > 350, f"CEL-07 ({took} s): zurück in Storm 3D ist alles wieder da")
     panel(page, "celestial", "off"); page.wait_for_timeout(900); check(js("document.querySelector('#fxPanel [data-effect=stars]').disabled && document.querySelector('#fxPanel [data-effect=moon]').disabled") and before - bright() > 350, "CEL-08: ganz abschaltbar, abhängige Schalter gesperrt"); panel(page, "celestial", "auto")
     js("pmeLab.setTheme('platin');0"); page.wait_for_function("()=>pmeLab.map.ready", timeout=60000); js("pmeLab.setTheme('mitternacht');0"); page.wait_for_timeout(1500); page.wait_for_function("()=>pmeLab.map.ready", timeout=60000)
     for _ in range(12):  # langsame Rechner brauchen nach dem Stilwechsel länger bis zum ersten vollen Bild
