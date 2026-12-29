@@ -157,3 +157,18 @@ test('Darstellung: hohe Bewölkung ohne Vorhang, große Gebiete gedeckelt, Decku
   assert.throws(() => validateCloudAreas({ areas: [{ center: [NaN, 53], radiusKm: 5 }] }));
   assert.equal(SDF_RANGE > 0, true);
 });
+
+test('Gewitterformen: sechs verschiedene Körper, je Kennung anders, der bisherige bleibt bitgleich', async () => {
+  const { STORM_FORMS, bodyName } = await import('../../src/layers/cloud-model.js'), prints = new Set(), storm = CLOUD_STYLES.storm;
+  assert.equal(Object.keys(STORM_FORMS).length, 6);
+  assert.equal(bodyName(storm), 'storm'); assert.equal(bodyName(CLOUD_STYLES.cumulus, 'super'), 'cumulus');
+  for (const form of Object.keys(STORM_FORMS)) for (const seed of [1, 2, 77]) {
+    const a = buildBody(bodyName(storm, form), seed, 0.86), b = buildBody(bodyName(storm, form), seed, 0.86);
+    assert.deepEqual(a, b, 'wiederholbar'); assert.ok(a.puffs.every((p) => [p.x, p.y, p.z, p.r].every(Number.isFinite) && p.r > 0)); assert.ok(a.puffs.length < 3200);
+    assert.ok(a.box.x1 - a.box.x0 < 3.9 && a.box.y1 - a.box.y0 < 3.7 && a.box.z1 < 1.35, `${form} ${seed}`); prints.add([a.puffs.length, a.box.x1.toFixed(4)].join());
+  }
+  assert.equal(prints.size, 18);
+  assert.ok(buildBody('storm.growing', 4, 0.86).puffs.every((p) => p.soft < 0.2), 'wachsende Zelle ohne Schirm');
+  assert.throws(() => buildBody('storm.quatsch', 1, 0.86)); assert.throws(() => validateCloudAreas({ areas: [{ center: [9, 53], radiusKm: 40, form: 'quatsch' }] }), /Gewitterform/);
+  assert.equal(validateCloudAreas({ areas: [{ center: [9, 53], radiusKm: 40, form: 'super' }] })[0].form, 'super');
+});

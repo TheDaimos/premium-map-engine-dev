@@ -13,7 +13,7 @@ export { THEMES, THEME_IDS, FAMILIES, FUTURE_THEMES } from './styles/themes.js';
 export { buildStyle, ATTRIBUTION } from './styles/build-style.js';
 export { LAYER_TYPES } from './layers/index.js';
 export { createCloudsLayerType } from './layers/clouds.js';
-export { CLOUD_STYLES, CLOUD_TIERS, QUALITY_LEVELS, LIGHT_PROFILES } from './layers/cloud-model.js';
+export { CLOUD_STYLES, STORM_FORMS, CLOUD_TIERS, QUALITY_LEVELS, LIGHT_PROFILES } from './layers/cloud-model.js';
 export { resolveLight } from './core/lighting.js';
 export { moonAt, sunAt, planetsAt, showerAt, CELESTIAL_BASIS, CELESTIAL_MODES } from './celestial/index.js';
 export { MOTION_PROFILES, motionTimeAt } from './fx/cloud-motion.js';

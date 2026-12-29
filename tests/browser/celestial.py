@@ -61,8 +61,8 @@ with sync_playwright() as p:
         page.wait_for_timeout(2500)
         if bright() - empty > 350: break
     check(bright() - empty > 350, "CEL-09: Himmel übersteht den Stilwechsel")
-    # Beim doppelten Stilwechsel fragt MapLibre mitunter noch ein Ortsschild des verworfenen Stils an; das Bild danach stimmt (DEVELOPMENT_STATUS, offen).
-    errors = [e for e in errors if "pme-place|platin|" not in e]; check(errors == [], f"CEL: keine Fehler {errors[:2]}"); page.close()
+    # Beim doppelten Stilwechsel fragt MapLibre mitunter noch ein Ortsschild oder eine Ringbeschriftung des verworfenen Stils an; das Bild danach stimmt (DEVELOPMENT_STATUS).
+    errors = [e for e in errors if not re.search(r"pme-(place|ringlabel)\|platin\|", e)]; check(errors == [], f"CEL: keine Fehler {errors[:2]}"); page.close()
 
     b.close()
 print(f"\n{len(failures)} Fehler"); sys.exit(1 if failures else 0)

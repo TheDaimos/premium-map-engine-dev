@@ -1,6 +1,6 @@
 // Volumenwolken in einem eigenen, begrenzten Bild; ruhende Ansichten verfeinern sich und stehen dann still.
 // GRAFIK, KEINE MESSUNG: Form, Höhe, Dicke und Bewegung sind Gestaltung.
-import { validateCloudAreas, cloudViewFactor, cloudZoomFactor, lowerTier, bufferSize, stepBudget, resolveLight, curtainImage, heightScale, CLOUD_STYLES, CLOUD_TIERS } from './cloud-model.js';
+import { validateCloudAreas, cloudViewFactor, cloudZoomFactor, lowerTier, bufferSize, stepBudget, resolveLight, curtainImage, heightScale, bodyName, CLOUD_STYLES, CLOUD_TIERS } from './cloud-model.js';
 import { createPool, flatState, groundZ, guard, isWebGL2, reducedMotion, mercator, localMatrix, invert, shared, unshare } from '../fx/gl.js';
 import { activityOf } from '../fx/activity.js';
 import { frameMeter, governorOf, createGpuTimer } from '../fx/quality.js';
@@ -88,7 +88,7 @@ function mount({ map, id, before, data, options, context }) {
     const light = lightNow(), size = CLOUD_TIERS[level()].size, wanted = new Set();
     for (const area of areas) {
       const st = styleOf(area), [ax, ay] = axisOf(area), [sx, sy, sz] = light.dir, step = (v) => Math.round(v * 20) / 20;
-      const job = { style: st.body, seed: seedOf(area.id) % 100000, rise: Math.round(st.rise * heightScale(area.radiusKm) * 100) / 100, sun: [step(sx * ax + sy * ay), step(-sx * ay + sy * ax), Math.max(0.15, step(sz))], k: st.k, size, relief: st.relief };
+      const job = { style: bodyName(st, area.form), seed: seedOf(area.id) % 100000, rise: Math.round(st.rise * heightScale(area.radiusKm) * 100) / 100, sun: [step(sx * ax + sy * ay), step(-sx * ay + sy * ax), Math.max(0.15, step(sz))], k: st.k, size, relief: st.relief };
       const key = volumeKey(job);
       wanted.add(key);
       if (volumes.has(key)) { if (volumes.get(key).volume) bodies.set(area.id, key); continue; }

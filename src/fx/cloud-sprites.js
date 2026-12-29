@@ -1,10 +1,10 @@
 // Wolkenkörper als beleuchtete Scheiben auf 2D-Zeichenfläche (Ersatzdarstellung).
 import { buildBody, seedOf } from './cloud-volume.js';
-import { CLOUD_STYLES, heightScale, resolveLight } from '../layers/cloud-model.js';
+import { CLOUD_STYLES, heightScale, resolveLight, bodyName } from '../layers/cloud-model.js';
 
 const css = (c, a) => `rgba(${c.map((v) => Math.round(255 * Math.min(1, v))).join()},${a})`;
-export function drawCloudSprites(g, { id, style = 'cumulus', density = 1, radiusKm, bearingDeg, project, lighting = 'day', opacity = 1, detail = 0.05 }) {
-  const st = CLOUD_STYLES[style] ?? CLOUD_STYLES.cumulus, tall = heightScale(radiusKm), light = resolveLight(lighting), { puffs } = buildBody(st.body, seedOf(id) % 100000, st.rise * tall);
+export function drawCloudSprites(g, { id, style = 'cumulus', form, density = 1, radiusKm, bearingDeg, project, lighting = 'day', opacity = 1, detail = 0.05 }) {
+  const st = CLOUD_STYLES[style] ?? CLOUD_STYLES.cumulus, tall = heightScale(radiusKm), light = resolveLight(lighting), { puffs } = buildBody(bodyName(st, form), seedOf(id) % 100000, st.rise * tall);
   const turn = ((bearingDeg ?? st.turn) * Math.PI) / 180, ax = Math.sin(turn), ay = -Math.cos(turn), top = st.rise * tall;
   const list = puffs.filter((p) => p.r > detail).map((p) => { const q = project([p.x * ax - p.y * ay, p.x * ay + p.y * ax, st.base * tall + p.z]); return q && { ...q, p }; }).filter(Boolean).sort((a, b) => b.depth - a.depth);
   const a = project([0, 0, 0.3]), b = project([light.dir[0] * 0.2, light.dir[1] * 0.2, 0.3 + light.dir[2] * 0.2]);

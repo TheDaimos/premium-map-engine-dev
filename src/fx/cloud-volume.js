@@ -121,8 +121,73 @@ const BUILD = {
 };
 export const BODY_STYLES = Object.freeze(Object.keys(BUILD));
 
+/* Gewitterformen: eigener Aufbau je Form, Lage, Höhe und Breite der Türme sowie der Amboss aus der Kennung. Der Schirm beginnt immer bei (0,10 | 0), dort laufen seine Fasern zusammen. */
+const between = (rand, a, b) => a + (b - a) * rand();
+function anvil(out, rand, h, rise, { reach = 1.1, wide = 4.4, back = 0.6, flat = 0.86, n = 80, thick = 1, soft = 0.26 } = {}) {
+  for (let i = 0; i < n; i++) {
+    const t = i / (n - 1), a = (rand() - 0.5) * (wide - wide * 0.68 * t), d = 0.12 + reach * t ** 0.85, r = (0.235 - 0.155 * t) * thick * (0.8 + 0.4 * rand());
+    out.push(puff(0.10 + Math.cos(a) * d * (Math.cos(a) < 0 ? back : 1), Math.sin(a) * d * flat, h + rise * 0.05 * t + (rand() - 0.5) * 0.02, r, 1.8 + 0.9 * t, 1.5, 0.46 - 0.20 * t, Math.min(1, soft + 1.05 * t)));
+  }
+  for (let i = 0; i < 24; i++) { const a = (rand() - 0.5) * wide * 0.6, d = reach * between(rand, 0.86, 1.18); out.push(puff(0.10 + Math.cos(a) * d, Math.sin(a) * d * flat, h + rise * 0.05, 0.07 + 0.05 * rand(), 2.6, 1.3, 0.36, 1)); }
+}
+function crown(out, rand, h, rise, size = 1) { // Quellung über dem Turm, durchstößt den Schirm
+  for (let i = 0; i < 12; i++) { const a = rand() * TAU, d = 0.30 * rand() * size, m = puff(0.08 + Math.cos(a) * d, Math.sin(a) * d, h - rise * 0.07 + 0.02 * rand(), 0.18 * size, 1.4, 1.3, 0.56, 0.05); out.push(m); if (i % 2) sprout(out, m, rand, { n: 7, size: 0.42, up: 0.5 }); }
+  const top = puff(0.08, 0, h + rise * 0.05 * size, 0.16 * size, 1.35, 1.25, 0.6); out.push(top); sprout(out, top, rand, { n: 12, depth: 2, size: 0.46 });
+}
+function fringe(out, rand, rise, n, from = 0.45, to = 0.8) { // niedrige Quellungen am Rand
+  for (let i = 0; i < n; i++) { const a = rand() * TAU, d = between(rand, from, to), big = rand() ** 2; tower(out, Math.cos(a) * d, Math.sin(a) * d, rise * (0.08 + 0.24 * big), 0.08 + 0.10 * big, rand, { n: 6 }); }
+}
+const FORMS = {
+  single(out, rand, rise) { // einzelne reife Zelle: schlanker Turm, kleiner Schirm
+    const h = rise * between(rand, 0.80, 0.98), side = rand() * TAU;
+    deck(out, between(rand, 0.46, 0.60), 0.13, 24, rand);
+    tower(out, 0.03, 0, h * 1.02, between(rand, 0.28, 0.36), rand, { lean: between(rand, 0, 0.12), n: 12 });
+    for (let i = 0; i < 3; i++) { const a = side + i * between(rand, 0.7, 1.5), d = between(rand, 0.28, 0.44); tower(out, Math.cos(a) * d, Math.sin(a) * d, rise * between(rand, 0.24, 0.62), between(rand, 0.15, 0.23), rand, { n: 9 }); }
+    fringe(out, rand, rise, 4, 0.40, 0.66); crown(out, rand, h, rise, 0.9);
+    anvil(out, rand, h, rise, { reach: between(rand, 0.55, 0.95), wide: between(rand, 4.2, 5.8), back: between(rand, 0.55, 0.95), n: 60 });
+  },
+  growing(out, rand, rise) { // wachsende Zelle: Blumenkohl ohne Schirm
+    const n = 3 + Math.floor(rand() * 3), turn = rand() * TAU;
+    deck(out, 0.55, 0.13, 20, rand);
+    for (let i = 0; i < n; i++) { const a = turn + (i / n) * TAU + rand() * 0.7, d = i ? between(rand, 0.24, 0.50) : 0.06; tower(out, Math.cos(a) * d, Math.sin(a) * d, rise * (i ? between(rand, 0.30, 0.74) : between(rand, 0.74, 0.95)), i ? between(rand, 0.17, 0.27) : 0.31, rand, { lean: between(rand, 0, 0.10), n: 12 }); }
+    fringe(out, rand, rise, 7);
+  },
+  multi(out, rand, rise) { // Mehrfachzelle: Türme in verschiedenem Alter, der älteste trägt den Schirm
+    const h = rise * between(rand, 0.84, 0.96), way = (rand() < 0.5 ? -1 : 1) * between(rand, 0.55, 1.1), count = 3 + Math.floor(rand() * 2);
+    deck(out, 0.70, 0.15, 36, rand, { sx: 1.05, sy: 0.9 });
+    tower(out, 0.06, 0, h * 1.02, 0.32, rand, { lean: 0.08, n: 12 });
+    for (let i = 1; i <= count; i++) { const d = i * 0.27, a = Math.PI + way * (0.4 + i * 0.22), k = 1 - i * between(rand, 0.17, 0.21), x = Math.cos(a) * d, y = Math.sin(a) * d; tower(out, x, y, rise * Math.max(0.2, k * 0.92), Math.max(0.13, 0.28 - i * 0.03), rand, { n: 11 }); if (i === 1) { const cap = puff(x + 0.05, y, rise * k * 0.90, 0.17, 1.9, 1.6, 0.42, 0.22); out.push(cap); sprout(out, cap, rand, { n: 8, size: 0.4 }); } }
+    fringe(out, rand, rise, 6, 0.5, 0.86); crown(out, rand, h, rise);
+    anvil(out, rand, h, rise, { reach: between(rand, 0.80, 1.10), wide: 4.0, back: 0.45, flat: between(rand, 0.65, 0.95), n: 72 });
+  },
+  super(out, rand, rise) { // Superzelle: ein mächtiger Aufwind, weiter runder Schirm, treppenförmige Flanke
+    const h = rise * between(rand, 0.90, 1.0), flank = between(rand, 1.9, 4.4);
+    deck(out, 0.62, 0.17, 34, rand);
+    tower(out, 0.05, 0, h, 0.45, rand, { lean: between(rand, 0.04, 0.14), n: 13 });
+    tower(out, -0.10, 0.16 * (rand() < 0.5 ? -1 : 1), rise * 0.72, 0.32, rand, { n: 12 });
+    for (let i = 0; i < 5; i++) { const d = 0.50 + i * 0.16; tower(out, Math.cos(flank) * d, Math.sin(flank) * d, rise * Math.max(0.10, 0.56 - i * 0.105), 0.22 - i * 0.028, rand, { n: 9 }); }
+    fringe(out, rand, rise, 4, 0.5, 0.7); crown(out, rand, h, rise, 1.35);
+    anvil(out, rand, h, rise, { reach: between(rand, 1.10, 1.32), wide: 6.2, back: between(rand, 0.75, 0.95), flat: 0.95, n: 104, thick: 1.12 });
+  },
+  line(out, rand, rise) { // Gewitterlinie: Türme nebeneinander, Schirm zieht nach hinten
+    const n = 6 + Math.floor(rand() * 2), bow = between(rand, 0.10, 0.34), lead = Math.floor(n / 2) + (rand() < 0.5 ? 0 : -1);
+    deck(out, 0.50, 0.15, 44, rand, { sx: 0.72, sy: 2.2 });
+    for (let i = 0; i < n; i++) { const y = -1.06 + (i / (n - 1)) * 2.12, x = -bow * y * y + 0.08 + (rand() - 0.5) * 0.12, k = i === lead ? 1 : between(rand, 0.52, 0.88) * (1 - Math.abs(y) * 0.22); tower(out, x, y, rise * 0.92 * k, 0.20 + 0.10 * k, rand, { lean: 0.07, n: 10 }); if (k > 0.66) for (let j = 0; j < 12; j++) { const t = j / 11; out.push(puff(x + 0.06 + t * between(rand, 0.55, 0.95), y + (rand() - 0.5) * (0.22 + 0.4 * t), rise * (0.86 * k + 0.05 * t), (0.17 - 0.08 * t) * (0.85 + 0.3 * rand()), 1.9, 1.6, 0.42 - 0.12 * t, Math.min(1, 0.25 + 0.95 * t))); } }
+    for (let i = 0; i < 26; i++) { const y = -1.1 + (i / 25) * 2.2; out.push(puff(-bow * y * y - 0.26 + (rand() - 0.5) * 0.05, y, rise * 0.11, 0.10 + 0.04 * rand(), 1.1, 1.6, 0.74)); }
+  },
+  decaying(out, rand, rise) { // zerfallende Zelle: Fuß löst sich auf, Schirm bleibt
+    const h = rise * between(rand, 0.70, 0.84);
+    deck(out, 0.42, 0.10, 12, rand, { x: between(rand, -0.2, 0.1) });
+    tower(out, 0.06, 0, h, 0.21, rand, { lean: 0.10, n: 9, base: rise * 0.10 });
+    tower(out, between(rand, -0.34, -0.18), between(rand, -0.3, 0.3), rise * 0.34, 0.17, rand, { n: 8 }); fringe(out, rand, rise, 6, 0.36, 0.9);
+    for (let i = 0; i < 26; i++) { const a = rand() * TAU, d = 0.42 * Math.sqrt(rand()); out.push(puff(0.12 + Math.cos(a) * d, Math.sin(a) * d, h - rise * 0.05 * rand(), 0.17 + 0.05 * rand(), 1.7, 1.5, 0.46, 0.35)); }
+    anvil(out, rand, h, rise, { reach: between(rand, 1.05, 1.30), wide: between(rand, 3.4, 4.6), back: 0.7, flat: between(rand, 0.7, 0.9), n: 92, thick: 1.05, soft: 0.42 });
+  },
+};
+
+
 export function buildBody(style, seed, rise) {
-  const make = BUILD[style];
+  const make = BUILD[style] ?? (style.startsWith('storm.') ? FORMS[style.slice(6)] : null);
   if (!make) throw new Error(`Unbekannter Wolkenkörper: ${style}`);
   const puffs = [];
   make(puffs, rng(seed), rise);

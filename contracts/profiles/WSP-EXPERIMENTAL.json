@@ -3,7 +3,7 @@
  "family": "weatherstation",
  "channel": "experimental",
  "title": "Weather Station · Experimental",
- "suite": "0.10.1-dev",
+ "suite": "0.10.2-dev",
  "features": [
   "atmosphere.clouds",
   "atmosphere.motion",

@@ -1,4 +1,4 @@
-# Übergabe und Fortsetzungsjournal · 0.11.4-dev
+# Übergabe und Fortsetzungsjournal · 0.11.5-dev
 
 1. `AGENTS.md` lesen, dann `DEVELOPMENT_STATUS.md`, `ROADMAP.md` und [Abnahmematrix](docs/ABNAHME_0.10.md), für die Plattform [docs/PLATTFORM.md](docs/PLATTFORM.md).
 2. Start: `python3 -m http.server 8080` → `/lab/` und `/lab/einbettung.html`. Parameter: `scenario` (A–V nach Namen, `w01`–`w20`, `x01`–`x20`, `y01`–`y12`, `z01`–`z14`), `theme`, `base=openfreemap`, `quality`, `still=1` (ruhiges Bild), `flash=0.05` (eingefrorener Blitz), `embed=1` (ohne Steuerung), `nogl=1` (Ersatzkarte), `nodem=1` (ohne Höhenquelle).
@@ -40,6 +40,8 @@ python3 scripts/site_platform.py              # pme/ für den Prüfstand im Labo
 | 28.12.2026 18:49 | Christian: PME in GewitterRadar einbauen, Kartenengine, Kartenstil und Himmel in den Einstellungen wählbar |
 | 28.12.2026 19:43 | Christian gibt den Upload frei: GewitterRadar 4.14.47 DEV auf `feature/v4.14-monitored-areas` (`dc94a3e`), Prüfungen dort grün. Status REVIEW, Geräteprüfung offen |
 | 28.12.2026 22:35 | Befund vom Gerät: Windlinien springen jede Sekunde zurück, keine Wolken und Gewitter, Karte langsamer. GewitterRadar 4.14.48 DEV örtlich fertig, Upload wartet auf Christian. `gr.py` prüft jetzt Neuaufbau, Radarlücke, Satellit, Gewitterwolken und Aufleuchten; `--wolken` macht nur Bilder |
+| 29.12.2026 02:32 | Christian gibt den Upload frei: GewitterRadar 4.14.48 DEV (`1f4f061`), dort alle Prüfungen grün |
+| 29.12.2026 12:53 | Befund vom Gerät: Gewitterwolken sehen gleich aus und entstehen bei jeder Zoomstufe neu. Engine 0.10.2-dev mit sechs Formen, GewitterRadar 4.14.49 DEV mit festen Wolken. `gr.py --zoomreihe` macht die Bilder dazu |
 | 27.12.2026, nachts | Integration, Verwaltung, Labor, Prüfungen, Dokumente fertig; Status REVIEW |
 
 **Labor zuerst (Christian, 27.12.2026: Die Bereitstellung dauert zu lange):** Nach Unit-Tests und der betroffenen Prüfreihe sofort pushen, damit das Labor in wenigen Minuten steht. Die vollständigen Prüfreihen laufen danach in der CI; Befunde werden nachgebessert.

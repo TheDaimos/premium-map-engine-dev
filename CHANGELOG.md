@@ -1,5 +1,16 @@
 # Änderungen
 
+## 0.11.5-dev, Engine 0.10.2-dev – 2026-12-29
+
+**Gewitterwolken in sechs Formen**, nach Christians Befund aus GewitterRadar: Alle Gewitterwolken sahen gleich aus.
+
+- Ursache: Der Bauplan `storm` hat feste Turmplätze und immer denselben Schirm, nur die Quellungen kommen aus der Kennung
+- Neu je Wolkengebiet: `form: single | growing | multi | super | line | decaying`. Türme, Höhen, Breiten und Schirm kommen aus der Kennung. Reine Gestaltung, keine Einstufung des Gewitters
+- Ohne `form` bleibt die bisherige Gewitterwolke bitgleich
+- Mehr Wolken zugleich: 16 bis 24 je nach Qualitätsstufe, bisher 10 bis 16. Das Budget an Bildpunkten und Schritten ist unverändert
+
+Der neue Verbund kommt als neue Revision der DEV- und EXPERIMENTAL-Profile. Aktiviert wird sie von Hand unter „Updates“.
+
 ## 0.11.4-dev – 2026-12-28
 
 **Zweiter Anlauf für 3-Finger-Joe.** 0.11.3 griff auf Christians Gerät nicht ein. Seine zweite Messung enthält erstmals den Screenshot selbst: Die App bricht nur einen der drei Finger ab, für die anderen beiden kommt gar kein Ende, auch nicht am Zeiger. Genau darauf hatte sich der Schutz verlassen.

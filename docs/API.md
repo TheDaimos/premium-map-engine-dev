@@ -53,7 +53,7 @@ Weitere Optionen: `pixelRatio` (begrenzt die Zeichenfläche, z. B. 2), `antialia
 | `motion` | `[{from,bearingDeg,speedKmh,minutes,spreadDeg}]` | |
 | `wind-arrows` | GeoJSON-Punkte: `fromDeg`, `speedKmh` | |
 | `wind-flow` | `{west,south,east,north,width,height,u,v}` m/s | `count`, `color` |
-| `clouds` | `{areas:[{id,center,radiusKm,density,style?,bearingDeg?}], precipitation?}` stilisiert | `style: cumulus\|broken\|storm\|showers\|front\|nimbostratus\|stratus\|stratocumulus\|altocumulus\|veil`, `quality: auto\|eco\|low\|medium\|high\|ultra`, `motion: static\|calm\|lively`, `motionTime` (Sekunden), `curtains`, `lighting`, `sun`, `presence` 0–1 (Mindestdeckung in der Draufsicht) |
+| `clouds` | `{areas:[{id,center,radiusKm,density,style?,form?,bearingDeg?}], precipitation?}` stilisiert | `style: cumulus\|broken\|storm\|showers\|front\|nimbostratus\|stratus\|stratocumulus\|altocumulus\|veil`, `quality: auto\|eco\|low\|medium\|high\|ultra`, `motion: static\|calm\|lively`, `motionTime` (Sekunden), `curtains`, `lighting`, `sun`, `presence` 0–1 (Mindestdeckung in der Draufsicht) |
 | `synoptic` | Frame, siehe unten | `step` (hPa, Vorgabe 4), `isobars`, `centers`, `derive: {radiusDeg, prominence}`, `fronts`, `wind: barbs\|arrows\|false`, `temperature`, `letters: de\|int` |
 | `track` | `[{id,name?,observed:[{time,lngLat,label?}],forecast?,runTime?,uncertainty?}]` | `now`, `showForecast`, `maxGapMinutes`, `timeZone` |
 

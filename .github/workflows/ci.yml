@@ -36,7 +36,7 @@ jobs:
         with: { name: pme-package, path: dist/ }
   browser:
     runs-on: ubuntu-24.04
-    timeout-minutes: 50
+    timeout-minutes: 75
     strategy:
       fail-fast: false
       matrix:

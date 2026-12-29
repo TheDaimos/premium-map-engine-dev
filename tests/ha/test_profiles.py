@@ -123,8 +123,8 @@ async def test_update_offers_but_does_not_switch(hass, runtime, ask, tmp_path):
     assert beat["updateAvailable"] and beat["current"]["revision"] == 2
     # Der alte Verbund wird von der laufenden Karte und dem Rückfall gehalten.
     plan = await ask("admin/cleanup", dry_run=True)
-    assert plan["suites"] == ["0.10.0-dev"], "nur der unbenutzte ältere Verbund wird angeboten"
-    assert await ask("admin/cleanup", dry_run=False, suites=["0.10.1-dev"]) == "pme.request_invalid"
+    assert sorted(plan["suites"]) == ["0.10.0-dev", "0.10.1-dev"], "nur unbenutzte ältere Verbünde werden angeboten"
+    assert await ask("admin/cleanup", dry_run=False, suites=["0.10.2-dev"]) == "pme.request_invalid"
 
 
 async def test_save_failure_changes_nothing(runtime, ask, monkeypatch):

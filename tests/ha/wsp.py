@@ -49,7 +49,7 @@ def live(page): return [g for g in overview(page)["diagnosis"]["groups"] if g["l
 def counts(page): got = ws(page, {"type": "weather_router/pruefung", "reset": True}); got.pop("opera_tile", None); return got
 def clean(page, label):
     """„Object“ und showModal kommen aus Home Assistant und aus der unfertigen Ersteinrichtung der Wetterstation (so auch in 3.8.65), nicht aus den Karten."""
-    ours = [e for e in page.errors if e != "Object" and "showModal" not in e]; told = [l[:260] for l in page.log if "ABGELEHNT" in l and re.search("map-engine|premium_map_engine|pme-", l)]; check(not ours and not told, f"{label}: keine Skriptfehler {ours[:3]} {told[:2]}")
+    ours = [e for e in page.errors if e.strip() != "Object" and "showModal" not in e]; told = [l[:260] for l in page.log if "ABGELEHNT" in l and re.search("map-engine|premium_map_engine|pme-", l)]; check(not ours and not told, f"{label}: keine Skriptfehler {ours[:3]} {told[:2]}")
     others = [l[:200] for l in page.log if "ABGELEHNT" in l]; others and print("     andere Meldungen:", others[:3])
 
 

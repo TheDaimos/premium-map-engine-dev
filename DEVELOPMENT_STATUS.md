@@ -1,4 +1,12 @@
-# Entwicklungsstand · 0.11.4-dev (Engine 0.10.1-dev) · 28.12.2026
+# Entwicklungsstand · 0.11.5-dev (Engine 0.10.2-dev) · 29.12.2026
+
+**Neu: sechs Gewitterformen** (`form` je Wolkengebiet), erster Nutzer GewitterRadar 4.14.49 DEV. Status REVIEW, Geräteprüfung offen.
+
+**Doppelter Stilwechsel, geklärt:** Die Anfrage nach einer Ringbeschriftung kommt vom Bildspeicher des bereits verworfenen Stils. Das Bild stimmt, es bleibt eine Meldung in der Konsole. Abfangen ginge nur über Interna von MapLibre; `celestial.py` lässt sie wie bei den Ortsschildern zu.
+
+---
+
+# Stand 0.11.4-dev (Engine 0.10.1-dev) · 28.12.2026
 
 **Neu: Export2Git, Diagnosearchitektur, Gestenmessung.** Bericht: [docs/ABNAHME_0.11.md](docs/ABNAHME_0.11.md) · Realtest: [docs/ANLEITUNG_3-FINGER-JOE.md](docs/ANLEITUNG_3-FINGER-JOE.md) · Rückfall `frozen/v0.10.2-dev`, Commit `cf081cf`.
 

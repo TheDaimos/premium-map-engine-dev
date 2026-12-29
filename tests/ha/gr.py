@@ -33,6 +33,11 @@ def strikes(n=160):
     for i in range(n):
         a, b = (35, 20) if i % 3 else (-60, -45); e, k = rnd.gauss(a, 12), rnd.gauss(b, 10)
         stand.call(f"/api/states/geo_location.lightning_strike_{i}", {"state": "1", "attributes": {"latitude": LAT + k / 111.2, "longitude": LON + e / (111.2 * math.cos(math.radians(LAT))), "source": "blitzortung"}})
+def spread():  # zwölf Gewitter verschiedener Stärke; Blitze ab Nummer 160
+    rnd = random.Random(11); i = 160; now = [(-150, 120, 3), (-60, 150, 22), (40, 130, 6), (130, 160, 14), (-170, 20, 9), (-70, 40, 2), (150, 60, 30), (-130, -90, 12), (-30, -110, 4), (70, -90, 18), (170, -60, 1), (20, -170, 7)]
+    for e0, k0, n in now:
+        for _ in range(n):
+            e, k = rnd.gauss(e0, 11), rnd.gauss(k0, 9); stand.call(f"/api/states/geo_location.lightning_strike_{i}", {"state": "1", "attributes": {"latitude": LAT + k / 111.2, "longitude": LON + e / (111.2 * math.cos(math.radians(LAT))), "source": "blitzortung"}}); i += 1
 def snap(page, name):
     if shots: shots.mkdir(parents=True, exist_ok=True); page.screenshot(path=shots / f"{name}.png")
 def open_(b, width=1280, height=1000, **ctx):
@@ -56,6 +61,13 @@ try:
         page = open_(b); s = status(page); check("nicht installiert" in s and page.evaluate("st().engine") == "own" and len(osm) > 0, f"1 Ohne PME: bisherige Karte, {s}"); snap(page, "01-ohne-pme")
         choose(page, "engine", "pme"); page.wait_for_timeout(1500); check("nicht installiert" in status(page) and page.evaluate("st().engine") == "own", f"1 Eingeschaltet ohne PME: {status(page)}"); page.context.close()
         stand.stop(); stand.unpack(next((ROOT / "dist").glob(f"{PME}-*.zip"))); stand.start(); stand.add(PME); strikes()
+        if "--zoomreihe" in sys.argv:  # dieselben Wolken von fern bis nah
+            spread(); page = open_(b, 412, 915, has_touch=True, is_mobile=True, device_scale_factor=2); choose(page, "engine", "pme"); running(page); page.evaluate("card()._setMapDisplayMode('fullscreen',{persist:false})"); page.wait_for_timeout(4000)
+            CL = "JSON.stringify([M.mapEngineView(card()).map.getDiagnostics().layers.clouds,M.mapEngineView(card()).map.listLayers().find(l=>l.id==='storms')])"
+            at = page.evaluate("()=>{const m=card()._mapHistory.at(-1);return [m.lon,m.lat]}"); print(at)
+            for pitch in (0, 60):
+                for z in (4.6, 5.4, 6.2, 7, 8, 9, 10, 11): page.evaluate("([z,p,c])=>raw().jumpTo({center:c,zoom:z,pitch:p,bearing:0})", [z, pitch, [10.6, 53.9] if z < 6.5 else at]); page.wait_for_timeout(7000); snap(page, f"z-{pitch}-{z}"); print("zoom", z, pitch, page.evaluate(CL)[:330])
+            sys.exit(bool(stand.failures))
         if "--wolken" in sys.argv:  # nur Bilder der Gewitterwolken im Handyformat
             page = open_(b, 412, 915, has_touch=True, is_mobile=True, device_scale_factor=2); choose(page, "engine", "pme"); running(page); page.evaluate("card()._setMapDisplayMode('fullscreen',{persist:false})"); page.wait_for_timeout(1500)
             for name, cam_ in (("fern", "zoom:5,pitch:0"), ("mitte", "zoom:6.2,pitch:0"), ("nah", "zoom:7.4,pitch:0"), ("geneigt", "zoom:6.2,pitch:58"), ("geneigt-nah", "zoom:7.2,pitch:62")): page.evaluate("()=>raw().jumpTo({center:[10.2,53.9],bearing:0,%s})" % cam_); page.wait_for_timeout(8000); snap(page, "w-" + name); print(name, page.evaluate("JSON.stringify(M.mapEngineView(card()).map.getDiagnostics().layers.storms)")[:200])
@@ -96,6 +108,11 @@ try:
         page.evaluate("()=>{const c=card();c._weatherRadarState().enabled=false;c.__weatherWind.config={...c.__weatherWind.config,visible:false};c.__weatherTemperature.config={...c.__weatherTemperature.config,visible:false}}"); page.wait_for_timeout(1800); ids = page.evaluate("M.mapEngineView(card()).map.listLayers().map(l=>l.id)"); check(set(ids) == {"lightning", "storms"}, f"7 Ausgeschaltete Ebenen verschwinden: {ids}")
         # Gewitterwolken: nur an gemeldeten Blitzen, als Illustration benannt
         page.evaluate("raw().jumpTo({center:[card()._home().lon,card()._home().lat],zoom:7,pitch:0,bearing:0})"); page.wait_for_timeout(9000); snap(page, "20-wolken-oben"); check(page.evaluate("/Illustration/.test(card()._map.attributionControl.getContainer().textContent)"), "7 Gewitterwolken als Illustration benannt"); page.evaluate("raw().jumpTo({pitch:58,zoom:7})"); page.wait_for_timeout(9000); snap(page, "21-wolken-geneigt"); page.evaluate("raw().jumpTo({pitch:0,zoom:5})"); page.wait_for_timeout(9000); snap(page, "22-wolken-fern"); page.wait_for_function("(() => { const e = M.mapEngineView(card()).map.getDiagnostics().layers.lightning.effect; return e.shown + e.atmospheric > 0; })()", timeout=90000); l = page.evaluate("M.mapEngineView(card()).map.getDiagnostics().layers.lightning"); check((l["activity"] or {}).get("level", 0) > 0 if isinstance(l["activity"], dict) else l["activity"], f"7 Blitze in den Wolken: {str(l)[:260]}"); print("     Wolken", page.evaluate("JSON.stringify(M.mapEngineView(card()).map.getDiagnostics().layers.storms||null)")[:300])
+        # Eine Wolke bleibt beim Zoomen dieselbe und wächst mit
+        KEY = "()=>M.mapEngineStorms(card()).map(c=>[c.id,c.form,c.bearing,Math.round(c.radiusKm)].join()).sort().join(';')"; before = page.evaluate(KEY); seen = []
+        for z in (5.2, 6, 6.8, 7.6, 8.4, 7, 5.6): page.evaluate("z=>raw().easeTo({zoom:z,duration:500})", z); page.wait_for_timeout(1900); seen.append(page.evaluate(KEY) == before)
+        check(before and all(seen), f"7 Wolken bleiben über sieben Zoomstufen dieselben {seen} {before[:150]}")
+        page.evaluate("c=>raw().jumpTo({zoom:11,center:c})", page.evaluate("()=>{const m=card()._mapHistory.at(-1);return [m.lon,m.lat]}")); page.wait_for_timeout(1500); near = page.evaluate("M.mapEngineView(card()).map.listLayers().find(l=>l.id==='storms')?.opacity"); page.evaluate("()=>raw().jumpTo({zoom:7})"); page.wait_for_timeout(2500); check(near == 0 and page.evaluate("M.mapEngineView(card()).map.listLayers().find(l=>l.id==='storms')?.opacity") == 1, f"7 Ganz nah ausgeblendet ({near}), danach wieder da")
         choose(page, "storms", "off"); page.wait_for_timeout(1500); check(not page.evaluate("M.mapEngineView(card()).map.hasLayer('storms')||/Illustration/.test(card()._map.attributionControl.getContainer().textContent)"), "7 Gewitterwolken aus"); choose(page, "storms", "on")
         for d in ("fast", "high", "auto"): choose(page, "detail", d); page.wait_for_timeout(900); print("     Darstellung", d, page.evaluate("raw().getPixelRatio()"))
         # Rückfall und Aus
