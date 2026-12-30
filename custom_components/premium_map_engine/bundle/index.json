@@ -1,6 +1,6 @@
 {
- "bytes": 4586586,
- "content": "17e4cbd22114075d37a9063a32baaa093d75214e8b606d1fb375dc4af7349e3d",
+ "bytes": 4588731,
+ "content": "c7d66d91cff66361b30f1fcf8dd7edb538a919e6a0c22ec7d792bcbfa4540e42",
  "integration": "0.11.8-dev",
  "modules": [
   "adapters@0.10.1-dev",
@@ -30,7 +30,7 @@
   "terrain@0.9.2-dev",
   "time-machine@0.9.2-dev"
  ],
- "objects": 129,
+ "objects": 130,
  "profiles": [
   "GR-DEV",
   "GR-EXPERIMENTAL",
@@ -43,7 +43,7 @@
   "WSP-STABLE"
  ],
  "schema": "pme.bundle.v1",
- "sha256": "52b4ad4a2ff5f57dc1ba4b3c6e233532e110cd2aebddae9ec2c4212f0a13f8a3",
+ "sha256": "884092fd4d54520ec063dd8052e21c72be4b94469c28b3adc829274ff9db4ab1",
  "suites": [
   "0.9.2-dev",
   "0.10.0-dev",

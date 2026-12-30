@@ -1,6 +1,7 @@
 // Radarkacheln mehrerer Quellen als eine Ebene. Jede Kachel holt options.load der Anwendung.
 // Anbieterfarben bleiben unverändert. Durchsichtige Bildpunkte sind KEINE Aussage „trocken“. Vertrag: docs/API.md
 import { addHalo, renderNoData } from './raster-field.js';
+import { farMode, tileIsFar } from '../core/far.js';
 
 const SIZE = 256, PAD = 14, KEEP = 160, PROTOCOL = 'pme-radar', MERC = 20037508.342789244, live = new Map(), registered = new WeakSet(), sums = new WeakMap();
 const wrap = (x, z) => ((x % 2 ** z) + 2 ** z) % 2 ** z;
@@ -135,6 +136,7 @@ export const createRadarTilesType = (maplibre) => ({ slot: 'field', mount({ map,
   const depthOf = (s, z) => s.plan?.zoom ?? Math.min(z, s.maxzoom ?? 18);
   /** Ausgabekachel: vorderste Quelle zuerst, jede nur in ihrem erlaubten Gebiet. */
   async function compose(z, x, y) {
+    if (farMode(map) === 'clear' && tileIsFar(map, z)) return bitmap(new ImageData(SIZE, SIZE)); // 0.10.5: jenseits der NDK-Grenze kein Radar, nichts geladen
     const pad = opts.mode === 'precise' ? 0 : PAD, W = SIZE + 2 * pad, n = W * W, out = new Uint8ClampedArray(n * 4), known = new Uint8Array(n), world = SIZE * 2 ** z, edge = (v, f) => Float64Array.from({ length: W + 1 }, (_, i) => f((v * SIZE - pad + i) / world));
     const lon = edge(x, (v) => v * 360 - 180), lat = edge(y, (v) => (Math.atan(Math.sinh(Math.PI * (1 - 2 * v))) * 180) / Math.PI);
     const lost = {};
@@ -160,11 +162,16 @@ export const createRadarTilesType = (maplibre) => ({ slot: 'field', mount({ map,
   }
   live.set(key, compose);
 
-  const spec = () => ({ type: 'raster', tiles: [`${PROTOCOL}://${key}/${version}/{z}/{x}/{y}`], tileSize: SIZE, maxzoom: Math.max(0, ...sources.map((s) => depthOf(s, 12))), attribution: [...new Set(sources.map((s) => s.attribution))].join(' | ') }), paint = () => { if (map.getLayer(id)) map.setPaintProperty(id, 'raster-opacity', 0.86 * opacity * dim); };
+  const farKey = () => (farMode(map) === 'clear' && (map.getPitch?.() ?? 0) > 55 ? `c${Math.floor(map.getZoom())}` : 'f');
+  let farAt = farKey();
+  const spec = () => ({ type: 'raster', tiles: [`${PROTOCOL}://${key}/${version}${farAt}/{z}/{x}/{y}`], tileSize: SIZE, maxzoom: Math.max(0, ...sources.map((s) => depthOf(s, 12))), attribution: [...new Set(sources.map((s) => s.attribution))].join(' | ') }), paint = () => { if (map.getLayer(id)) map.setPaintProperty(id, 'raster-opacity', 0.86 * opacity * dim); };
   let now = spec();
   const add = () => { map.addSource(id, now); map.addLayer({ id, type: 'raster', source: id, layout: { visibility: visible ? 'visible' : 'none' }, paint: { 'raster-fade-duration': 0, 'raster-resampling': 'nearest' } }, before); paint(); };
   const drop = () => { if (map.getLayer(id)) map.removeLayer(id); if (map.getSource(id)) map.removeSource(id); };
   add();
+  // NDK „clear“: Was jenseits der Grenze liegt, hängt von Zoom und Neigung ab. Ändert sich das, bekommen die Kacheln neue Adressen.
+  const onFar = () => { const k = farKey(); if (k === farAt || !map.getSource(id)) return; farAt = k; now = spec(); map.getSource(id).setTiles(now.tiles); };
+  for (const ev of ['pme:far', 'zoomend', 'pitchend']) map.on(ev, onFar);
   function pixel(s, X, Y) {
     for (let z = depthOf(s, 18); z >= 0; z--) {
       const x = X * 2 ** z, y = Y * 2 ** z, image = tiles().peek(tileUrl(s.template, z, wrap(Math.floor(x), z), Math.floor(y)));
@@ -200,6 +207,6 @@ export const createRadarTilesType = (maplibre) => ({ slot: 'field', mount({ map,
       if (old.maxzoom === now.maxzoom && old.attribution === now.attribution) map.getSource(id).setTiles(now.tiles); else { drop(); add(); }
     },
     stats: () => ({ loaded, failed, cached: tiles().size(), sources: sources.length }),
-    remove() { abort.abort(); live.delete(key); drop(); }, // der gemeinsame Vorrat bleibt für die nächste Ebene
+    remove() { abort.abort(); live.delete(key); for (const ev of ['pme:far', 'zoomend', 'pitchend']) map.off(ev, onFar); drop(); }, // der gemeinsame Vorrat bleibt für die nächste Ebene
   };
 } });

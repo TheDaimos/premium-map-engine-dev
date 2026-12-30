@@ -9,6 +9,7 @@ import { theme } from '../styles/themes.js';
 import { LAYER_TYPES } from '../layers/index.js';
 import { createPlaces } from '../layers/places.js';
 import { createHorizon } from '../layers/horizon.js';
+import { setFarMode } from './far.js';
 import { createWater } from '../layers/water.js';
 import { createObservation } from '../layers/observation.js';
 import { createCloudsLayerType } from '../layers/clouds.js';
@@ -40,7 +41,7 @@ export function createPremiumMap({ maplibre, container, moonImages = null, theme
   if (!maplibre?.Map) throw new Error('MapLibre GL fehlt');
   assertLngLat(center, 'center');
   validateDem(dem);
-  const state = { basemap: { ...BASEMAP }, dem, scene: { terrain: false, exaggeration: 1, shading: true, shadingStrength: 1, water: 0.85, ...CELESTIAL_DEFAULTS, ...scene }, radii: { storm: null, danger: null }, aura: null, lighting, sun: null, moon: null, place: null, themeId, base, geoBase, reference: [...center], radiusKm, ready: false, destroyed: false };
+  const state = { basemap: { ...BASEMAP }, dem, scene: { terrain: false, exaggeration: 1, shading: true, shadingStrength: 1, water: 0.85, far: 'clear', ...CELESTIAL_DEFAULTS, ...scene }, radii: { storm: null, danger: null }, aura: null, lighting, sun: null, moon: null, place: null, themeId, base, geoBase, reference: [...center], radiusKm, ready: false, destroyed: false };
   const listeners = new Map();
   const emit = (name, detail) => { for (const fn of listeners.get(name) ?? []) fn(detail); };
   const styleOf = () => buildStyle(state.themeId, { base: state.base, ...(state.geoBase ? { geoBase: state.geoBase } : {}), dem: state.dem });
@@ -103,7 +104,8 @@ export function createPremiumMap({ maplibre, container, moonImages = null, theme
 
   function applyLighting() {
     const l = light(), veil = l.veil, dark = theme(state.themeId).dark, night = Math.min(1, Math.max(0, (veil - 0.2) / 0.22));
-    fogAt = groundFog(map.getPitch?.() ?? 0); map.setSky?.(skyOf(state.themeId, l, map.getPitch?.() ?? 0));
+    const tilt = state.scene.far === 'clear' ? 0 : map.getPitch?.() ?? 0; // „clear“: Karte ohne Bodennebel bis zum Horizont
+    fogAt = groundFog(tilt); map.setSky?.(skyOf(state.themeId, l, tilt));
     if (map.getLayer('pme-night')) map.setPaintProperty('pme-night', 'background-opacity', veil * (dark ? 1 : 0.8));
     if (map.getLayer('built-lights')) map.setPaintProperty('built-lights', 'fill-opacity', night * 0.17);
     if (map.getLayer('terrain-shade')) { // Schummerung aus derselben Richtung wie Wolken und Schatten
@@ -131,7 +133,8 @@ export function createPremiumMap({ maplibre, container, moonImages = null, theme
   map.on('pitch', () => { if (state.ready && !state.destroyed) orderLabels(); });
   // 0.10.5: Nebel des Krieges. Nebel folgt der Neigung in 0,05er-Stufen; ferne Kacheln kommen gröber (MapLibre-LOD).
   let fogAt = null;
-  map.on('pitch', () => { if (state.ready && !state.destroyed && groundFog(map.getPitch()) !== fogAt) applyLighting(); });
+  setFarMode(map, state.scene.far);
+  map.on('pitch', () => { if (state.ready && !state.destroyed && groundFog(state.scene.far === 'clear' ? 0 : map.getPitch()) !== fogAt) applyLighting(); });
   // Jede neue Bildquelle (Radar, Satellit, Gelände) bekommt die gröbere Ferne einmal; MapLibre kennt keine Vorgabe für künftige Quellen.
   const lodDone = new Set();
   const lod = (e) => {
@@ -237,7 +240,9 @@ export function createPremiumMap({ maplibre, container, moonImages = null, theme
       if (!(next.exaggeration >= 1 && next.exaggeration <= 6)) throw new RangeError('Überhöhung nur von 1 bis 6');
       if (!(next.shadingStrength >= 0.3 && next.shadingStrength <= 2)) throw new RangeError('Schummerung nur von 0,3 bis 2');
       next.water = Math.min(1, Math.max(0, Number(next.water))); next.terrain = !!next.terrain; next.shading = !!next.shading; Object.assign(next, celestialOptions(next));
-      const shade = next.shadingStrength !== state.scene.shadingStrength; state.scene = next;
+      if (!['fog', 'clear'].includes(next.far)) throw new RangeError('far nur „fog“ oder „clear“');
+      const shade = next.shadingStrength !== state.scene.shadingStrength || next.far !== state.scene.far; state.scene = next;
+      setFarMode(map, next.far);
       whenReady(() => { applyScene(); if (shade) applyLighting(); });
     },
     /** Grenzen und Ortsnamen der Grundkarte: { country, state, district, labels }. Übersteht Stilwechsel. */

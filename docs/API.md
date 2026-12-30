@@ -133,6 +133,8 @@ map.setScene({ terrain: true, exaggeration: 1, water: 0.85 });
 ```
 Die Bibliothek enthält keine Höhendaten und ruft keine ab. Ohne `dem` bleibt die flache Karte mit Schummerung (`getCapabilities().terrain === false`). `shadingStrength` (0,3–2, Vorgabe 1) verstärkt die Schummerung, etwa für dunkle Stile. `exaggeration` über 1 bitte sichtbar kennzeichnen. Wasserglanz entsteht nur, wo die Grundkarte Wasser gezeichnet hat; er sagt nichts über Wellen, Wind oder Pegel. In „Gefahrenlage“ ist er zurückgenommen.
 
+**Nebel des Krieges (0.10.5):** `setScene({far})` mit `'clear'` (Vorgabe) oder `'fog'`. Ab 55° Neigung enden Wolken, Wind und Radar an der NDK-Grenze (weicher Übergang ab der 1,8-fachen, Ende bei der 2,4-fachen Entfernung zur Kartenmitte); bei `'clear'` bleibt die Karte bis zum Horizont klar, bei `'fog'` deckt Bodennebel die Ferne zu. Blitze, Warnflächen, Ortsnamen und die Karte bleiben immer. Grenze und Maß: `src/core/far.js`.
+
 ## Schalterblock
 `createEffectsPanel({ root, value, onChange, only? })` liefert Schalter für Bewegung, atmosphärische Blitze, Ereignisblitze, Vorhänge, Licht, Gelände, Wasser und Qualität. Den Zustand speichert die Anwendung. `setCapabilities(map.getCapabilities())` sperrt Nichtverfügbares mit Grund.
 

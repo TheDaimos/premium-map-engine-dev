@@ -1,5 +1,6 @@
 // Volumenwolken in einem eigenen, begrenzten Bild; ruhende Ansichten verfeinern sich und stehen dann still.
 // GRAFIK, KEINE MESSUNG: Form, Höhe, Dicke und Bewegung sind Gestaltung.
+import { FAR, farFade } from '../core/far.js';
 import { validateCloudAreas, cloudViewFactor, cloudZoomFactor, lowerTier, bufferSize, stepBudget, resolveLight, nightReadable, curtainImage, heightScale, bodyName, CLOUD_STYLES, CLOUD_TIERS } from './cloud-model.js';
 import { createPool, flatState, groundZ, guard, isWebGL2, reducedMotion, mercator, localMatrix, invert, shared, unshare } from '../fx/gl.js';
 import { activityOf } from '../fx/activity.js';
@@ -256,7 +257,7 @@ function mount({ map, id, before, data, options, context }) {
       if (behind) { x0 = y0 = -1; x1 = y1 = 1; }
       const rect = [Math.max(-1, x0), Math.max(-1, y0), Math.min(1, x1), Math.min(1, y1)];
       return { ...e, local, sun, depth: local[15], rect, pixels: Math.max(0, rect[2] - rect[0]) * Math.max(0, rect[3] - rect[1]) * width * height / 4 };
-    }).filter((e) => e && e.rect[2] > e.rect[0] && e.rect[3] > e.rect[1] && e.pixels > 4 && e.depth < FAR * middle(matrix)) // 0.10.5: Wolken tief im Dunst (Nebel des Krieges) werden nicht gerechnet
+    }).filter((e) => e && e.rect[2] > e.rect[0] && e.rect[3] > e.rect[1] && e.pixels > 4 && e.depth < FAR * middle(matrix)) // 0.10.5: Wolken jenseits der NDK-Grenze werden nicht gerechnet
       .sort((x, y) => y.pixels - x.pixels).slice(0, t.areas).sort((x, y) => y.depth - x.depth); // größte behalten, hinten zuerst
     if (flash) {
       // Nur beleuchtete Wolken und solche davor; alle übrigen blieben schwarz.
@@ -313,7 +314,7 @@ function mount({ map, id, before, data, options, context }) {
         gl.uniform4f(u.u_rainUv, (c.x - w) / (x1 - w), c.y, radius / (x1 - w), radius);
         gl.uniform2f(u.u_rainY, rain.north * RAD, rain.south * RAD);
       }
-      f1('u_opacity', view * style.alpha);
+      f1('u_opacity', view * style.alpha * farFade(e.depth / centre)); // 0.10.5: weich ausblenden vor der NDK-Grenze
       if (flash) {
         const v = new Float32Array(16);
         flash.lights.slice(0, 4).forEach((q, i) => { const fx = (q.x - c.x) / radius, fy = (q.y - c.y) / radius; v.set([fx * axis[0] + fy * axis[1], -fx * axis[1] + fy * axis[0], (q.z - e.ground) / radius, q.power], i * 4); });
@@ -408,5 +409,5 @@ function mount({ map, id, before, data, options, context }) {
     remove() { release(); if (map.getLayer(id)) map.removeLayer(id); },
   };
 }
-const FAR = 3.4; // Entfernung in Vielfachen der Kartenmitte; ab etwa 3 liegt eine Wolke schon im vollen Dunst (u_fog 0,42)
+
 export const createCloudsLayerType = () => ({ slot: 'atmosphere', mount });

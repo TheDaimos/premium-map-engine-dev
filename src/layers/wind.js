@@ -1,4 +1,5 @@
 // Wind: Pfeile für Messpunkte, Partikel nur für Vektorfelder.
+import { FAR, farMeter } from '../core/far.js';
 import { featureCollection } from '../core/geo.js';
 import { activityOf } from '../fx/activity.js';
 import { bind, geojson, setData } from './base.js';
@@ -82,7 +83,8 @@ export const windFlowLayer = {
       if (fade) { g.globalCompositeOperation = 'destination-in'; g.fillStyle = 'rgba(0,0,0,0.86)'; g.fillRect(0, 0, canvas.clientWidth, canvas.clientHeight); g.globalCompositeOperation = 'source-over'; }
       else g.clearRect(0, 0, canvas.clientWidth, canvas.clientHeight);
       g.lineWidth = 1; g.strokeStyle = options.color ?? (context?.dark === false ? 'rgba(30,70,110,0.55)' : 'rgba(190,232,255,0.55)'); g.beginPath();
-      for (const p of parts) { const seg = step(p, dt); if (seg) { g.moveTo(seg[0].x, seg[0].y); g.lineTo(seg[1].x, seg[1].y); } }
+      const far = farMeter(map); // 0.10.5: jenseits der NDK-Grenze kein Wind
+      for (const p of parts) { const seg = step(p, dt); if (seg && far(p.lon, p.lat) < FAR) { g.moveTo(seg[0].x, seg[0].y); g.lineTo(seg[1].x, seg[1].y); } }
       g.stroke();
     };
     const loop = (t) => {

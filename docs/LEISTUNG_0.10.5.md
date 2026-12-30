@@ -12,10 +12,11 @@ Gemessen im Browser (Chromium, Software-Grafik), mit der echten Engine. Ältere 
 | Wind bei Zoom 9 (Feld über Europa) | Teilchen-Berechnungen in 5 s, davon im Bild | 39 940, davon 5 | 39 404, davon 17 919 |
 | Geneigte Karte (76°) | Kartenkacheln der Vektorkarte | 186 | 184 (bewusst gleich, sonst fehlen Ortsnamen) |
 | Geneigte Karte | Bildquellen in der Ferne (Radar, Satellit, Gelände) | volle Auflösung | gröber (MapLibre-LOD 3 / 2,5) |
-| Geneigte Karte | Wolken tief im Dunst (> 3,4 × Entfernung zur Mitte) | gerechnet | nicht gerechnet |
+| Geneigte Karte (NDK, Variante D) | Wolken und Wind jenseits der 2,4-fachen Entfernung zur Mitte | gerechnet | nicht gerechnet |
+| Geneigte Karte (NDK, Variante D) | Radar-Downloads in der Vergleichsszene bei 80° | 34 | 31 |
 
 Wind: Gleich viel Rechenarbeit, aber fast die Hälfte statt 0,01 % davon ist zu sehen. Bisher war der Wind bei naher Ansicht praktisch unsichtbar. Der Rest liegt im Rand von 30 % je Seite, damit beim Verschieben sofort Teilchen da sind.
 
-Regel (D-72): vorbereitet wird der Ausschnitt plus 30 % Rand, animiert wird nur Sichtbares; Abbruch eines Downloads ist keine Datenaussage; bei geneigter Karte liegt die Ferne im Dunst.
+Regel (D-72): vorbereitet wird der Ausschnitt plus 30 % Rand, animiert wird nur Sichtbares; Abbruch eines Downloads ist keine Datenaussage; bei geneigter Karte enden Wetterdetails an der NDK-Grenze, die Karte bleibt klar (Variante D).
 
 Dazu in GewitterRadar 4.14.54: Mit aktiver Engine lädt die verdeckte Leaflet-Karte keine Radarkacheln mehr (bisher dieselben Kacheln ein zweites Mal), die Engine bekommt die Antwort ohne Wartezeit.
