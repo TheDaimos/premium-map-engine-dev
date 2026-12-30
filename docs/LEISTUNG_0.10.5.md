@@ -11,7 +11,7 @@ Gemessen im Browser (Chromium, Software-Grafik), mit der echten Engine. Ältere 
 | Wolken außerhalb des Bildes | Neu gezeichnete Bilder in 6 s | 43 | 4 |
 | Wind bei Zoom 9 (Feld über Europa) | Teilchen-Berechnungen in 5 s, davon im Bild | 39 940, davon 5 | 39 404, davon 17 919 |
 | Geneigte Karte (76°) | Kartenkacheln der Vektorkarte | 186 | 184 (bewusst gleich, sonst fehlen Ortsnamen) |
-| Geneigte Karte | Bildquellen in der Ferne (Radar, Satellit, Gelände) | volle Auflösung | gröber (MapLibre-LOD 3 / 2,5) |
+| Geneigte Karte | Bildquellen in der Ferne (Radar, Satellit) | volle Auflösung | gröber (MapLibre-LOD 3 / 2,5) |
 | Geneigte Karte (NDK, Variante D) | Wolken und Wind jenseits der 2,4-fachen Entfernung zur Mitte | gerechnet | nicht gerechnet |
 | Geneigte Karte (NDK, Variante D) | Radar-Downloads in der Vergleichsszene bei 80° | 34 | 31 |
 

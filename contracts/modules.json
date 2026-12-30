@@ -216,7 +216,7 @@
    "id": "render-core",
    "title": "PME Render Core",
    "kind": "core",
-   "version": "0.10.5-dev",
+   "version": "0.10.6-dev",
    "files": [
     "src/**"
    ],

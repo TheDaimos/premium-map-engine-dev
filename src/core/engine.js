@@ -135,15 +135,15 @@ export function createPremiumMap({ maplibre, container, moonImages = null, theme
   let fogAt = null;
   setFarMode(map, state.scene.far);
   map.on('pitch', () => { if (state.ready && !state.destroyed && groundFog(state.scene.far === 'clear' ? 0 : map.getPitch()) !== fogAt) applyLighting(); });
-  // Jede neue Bildquelle (Radar, Satellit, Gelände) bekommt die gröbere Ferne einmal; MapLibre kennt keine Vorgabe für künftige Quellen.
-  const lodDone = new Set();
+  // Jede neue Bildquelle (Radar, Satellit) bekommt die gröbere Ferne einmal; MapLibre kennt keine Vorgabe für künftige Quellen.
+  // Die Marke hängt am Quellobjekt: Nach Stilwechsel oder Kontextverlust entstehen neue Quellen und bekommen sie erneut.
+  // Ausgenommen: Vektorkarte (sonst fehlen bei 76° Ortsnamen im Vordergrund) und Höhendaten (sonst sitzen Orte im Gebirge bis 3 px daneben, CI TER8-02).
   const lod = (e) => {
     if (!map.setSourceTileLodParams || (e && e.sourceDataType !== 'metadata')) return;
     for (const id of Object.keys(map.style?.tileManagers ?? {})) {
-      if (lodDone.has(id)) continue;
-      lodDone.add(id);
-      // Nur Bildquellen: Bei Vektorkacheln verschwänden Ortsnamen im Vordergrund (geprüft bei 76° Neigung).
-      if (!['raster', 'raster-dem'].includes(map.getSource(id)?.type)) continue;
+      const src = map.getSource(id);
+      if (!src || src.__pmeLod || src.type !== 'raster') continue;
+      src.__pmeLod = true;
       try { map.setSourceTileLodParams(3, 2.5, id); } catch { /* Quelle schon wieder fort */ }
     }
   };

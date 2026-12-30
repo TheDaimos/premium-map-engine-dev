@@ -17,7 +17,7 @@ from .pool import VersionPool
 STATE_SCHEMA = 1
 POLICIES = ("manual", "notify", "auto")  # auto nur für nicht abgenommene DEV- und EXPERIMENTAL-Profile
 MAX_REVISIONS = 60
-MAX_HISTORY = 40
+MAX_HISTORY = 100  # 0.11.8: genug für den Erinnerungsschatz (zehn Stände) neben Revisionen, Abnahmen und Rückfällen
 ACCEPT_PHRASE = "ABGENOMMEN"
 EDITABLE = ("title", "suite", "features", "rendering", "views", "budgets", "consumers", "dataContracts", "resources", "modulesOff", "note", "channel")
 

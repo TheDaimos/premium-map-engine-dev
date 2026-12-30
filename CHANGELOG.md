@@ -1,5 +1,16 @@
 # Änderungen
 
+## 0.11.9-dev, Engine 0.10.6-dev – 2026-12-30
+
+**Erinnerungsschatz in der Verwaltung und Gelände wieder exakt** (Christian, 30.12.2026, 22:38).
+
+- Profile → Profil: neue Karte „Erinnerungsschatz“ mit den letzten zehn Ständen des Profils, je mit Zeitraum („seit …“ oder „von – bis“, Dauer). Ein Tipp auf „Zu diesem Stand“ schaltet zurück, „Unterschied zu jetzt“ zeigt die Änderungen in Worten. Neuer Knopf „Rückgängig“: zum zuletzt davor aktiven, lauffähigen Stand; ein zweiter Tipp schaltet wieder zurück. So lässt sich hin und her vergleichen und eingrenzen, seit wann ein Fehler auftritt. Offene Karten wechseln beim nächsten Öffnen, wie bisher. Jeder Stand bleibt eine unveränderliche Revision; gelöschte oder nicht lauffähige Stände sind benannt, aber nicht wählbar
+- Der Verlauf je Profil hält jetzt 100 statt 40 Einträge, damit zehn Stände auch neben Revisionen, Abnahmen und Rückfällen sicher hineinpassen
+- Behoben (CI zu 0.10.5): Die gröbere Ferne galt auch für die Höhendaten. Dadurch saßen Orte im Gebirge bis zu 2,8 px neben ihrem Bildpunkt (TER8-02), das Gelände kam nach Kontextverlust verändert zurück (PERF8-02), und die Wetterstation meldete „Höhendaten fehlen“. Jetzt nur noch Radar und Satellit; die Marke hängt an der Quelle, so bekommt sie nach Stilwechsel oder Kontextverlust auch eine neu angelegte Quelle
+- Neu `custom_components/premium_map_engine/frontend/panel/memory.js`, `tests/unit/memory.test.mjs`
+- Engine 0.10.5-dev bleibt als hochgeladener Stand erhalten (Verbund `0.10.5-dev`, Commit `509e458`)
+- Prüfungen: `tests/ha/live.py` prüft jetzt „Rückgängig“ und hin und her in echtem Home Assistant (neu, Bild `6b-erinnerungsschatz`); Versionsangaben der Engine in `live.py` und `wsp.py` auf 0.10.6-dev nachgezogen (in 0.11.8 vergessen, deshalb rot)
+
 ## 0.11.8-dev, Engine 0.10.5-dev – 2026-12-30
 
 **Radar lädt zuverlässig, Unsichtbares und Fernes jenseits der NDK-Grenze wird nicht mehr gerechnet**, nach Christians Befunden vom Telefon (GewitterRadar und Weather Station Premium, 30.12.2026).
@@ -10,7 +21,7 @@
 - Rand wie in GewitterRadar (Christian, 30.12.): sichtbarer Bereich plus 30 % ringsherum ist vorbereitet, animiert wird nur, was zu sehen ist. So ruckelt Drehen und Verschieben nicht, und die Daten stehen sofort bereit
 - Wolken: Die Eigenbewegung ruht, wenn kein Wolkengebiet im Ausschnitt plus 30 % Rand liegen kann (dazu Radius plus 60 km), und läuft nach dem Verschieben wieder an. Ein leeres Wolkenbild wird nicht mehr schrittweise verfeinert (gemessen: 4 statt 43 Bilder in 6 s, wenn alle Wolken außerhalb liegen). Bisher liefen leere Vollbild-Durchgänge weiter. Pro Bild wurden Wolken schon vorher auf den sichtbaren Ausschnitt beschnitten
 - Wind: Teilchen entstehen nur im sichtbaren Teil des Felds plus 30 % Rand je Seite und entstehen neu, wenn sie ihn verlassen. Bisher waren sie über das ganze Feld verteilt (etwa Europa); bei naher Ansicht wurde fast jedes unsichtbar berechnet und projiziert. Liegt das Feld ganz außerhalb, ruht die Schleife
-- Nebel des Krieges (NDK) bei geneigter Karte, Variante D nach Entscheidungsvorlage (Christian, 30.12.2026, 21:57): Ab 55° Neigung blenden Wolken und Wind ab der 1,8-fachen Entfernung zur Kartenmitte aus und enden bei der 2,4-fachen; Radarkacheln jenseits der Grenze (zwei Zoomstufen unter der Mitte) werden weder geladen noch gezeichnet. Die Karte bleibt bis zum Horizont klar. Wählbar `setScene({far:'fog'})`: Bodennebel deckt die Ferne zu (Variante B). Bildquellen (Radar, Satellit, Gelände) laden ferne Kacheln gröber (MapLibre-LOD 3 / 2,5); die Vektorkarte bleibt ausgenommen, sonst verschwanden bei 76° Ortsnamen im Vordergrund. Blitze, Warnflächen, Ortsnamen und die Karte bleiben immer. Neu `src/core/far.js`, `tests/unit/far.test.mjs`. Entscheidungsvorlage mit Bildern A–D bei Christian
+- Nebel des Krieges (NDK) bei geneigter Karte, Variante D nach Entscheidungsvorlage (Christian, 30.12.2026, 21:57): Ab 55° Neigung blenden Wolken und Wind ab der 1,8-fachen Entfernung zur Kartenmitte aus und enden bei der 2,4-fachen; Radarkacheln jenseits der Grenze (zwei Zoomstufen unter der Mitte) werden weder geladen noch gezeichnet. Die Karte bleibt bis zum Horizont klar. Wählbar `setScene({far:'fog'})`: Bodennebel deckt die Ferne zu (Variante B). Bildquellen (Radar, Satellit) laden ferne Kacheln gröber (MapLibre-LOD 3 / 2,5); ausgenommen bleiben die Vektorkarte (sonst verschwanden bei 76° Ortsnamen im Vordergrund) und die Höhendaten (sonst saßen Orte im Gebirge bis 3 px daneben, CI TER8-02). Blitze, Warnflächen, Ortsnamen und die Karte bleiben immer. Neu `src/core/far.js`, `tests/unit/far.test.mjs`. Entscheidungsvorlage mit Bildern A–D bei Christian
 - Unverändert geprüft: Animationen ruhen bei verstecktem Tab, verdeckter oder größenloser Karte (`activityOf`); Sterne nur bei sichtbarem Himmel; Blitzlicht nur während eines Ereignisses
 
 ## 0.11.7-dev, Engine 0.10.4-dev – 2026-12-29

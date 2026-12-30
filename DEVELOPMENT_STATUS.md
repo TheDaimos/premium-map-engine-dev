@@ -1,4 +1,10 @@
-# Entwicklungsstand · 0.11.8-dev (Engine 0.10.5-dev) · 30.12.2026
+# Entwicklungsstand · 0.11.9-dev (Engine 0.10.6-dev) · 30.12.2026
+
+**Neu: Erinnerungsschatz** (letzte zehn Stände je Profil, Rückgängig, hin und her) und Gelände wieder exakt. Status REVIEW. Darüber 0.11.8: Radar aus gemeinsamem Vorrat, Sichtbares plus 30 % Rand, Nebel des Krieges Variante D. Offen: Geräteprüfung; Leistung auf dem Telefon kann nur Christian beurteilen.
+
+---
+
+# Stand 0.11.8-dev (Engine 0.10.5-dev) · 30.12.2026
 
 **Radar lädt zuverlässig; Wolken und Wind rechnen nur, was zu sehen ist.** Auslöser: Christians Bilder aus GewitterRadar mit Engine (ab Zoom 7 schraffiert, DWD-Radar fehlt). Status REVIEW. Nachgestellt und behoben mit der echten Engine im Browser (`/tmp`-Stresstest, beschrieben in CHANGELOG). Neu `tests/unit/radar-store.test.mjs`. Offen: Geräteprüfung; Leistung auf dem Telefon kann nur Christian beurteilen.
 

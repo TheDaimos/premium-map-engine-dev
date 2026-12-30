@@ -3,7 +3,7 @@
  "family": "laboratory",
  "channel": "dev",
  "title": "Laboratory · Dev",
- "suite": "0.10.5-dev",
+ "suite": "0.10.6-dev",
  "features": [
   "atmosphere.clouds",
   "atmosphere.motion",

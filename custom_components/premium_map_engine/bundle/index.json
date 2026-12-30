@@ -1,7 +1,7 @@
 {
- "bytes": 4588731,
- "content": "c7d66d91cff66361b30f1fcf8dd7edb538a919e6a0c22ec7d792bcbfa4540e42",
- "integration": "0.11.8-dev",
+ "bytes": 4600928,
+ "content": "9cb1afc220fddfeb758746a6bfd5d8d6643d3fb7e6b98a04922f380d69fd585f",
+ "integration": "0.11.9-dev",
  "modules": [
   "adapters@0.10.1-dev",
   "adapters@0.9.2-dev",
@@ -24,13 +24,14 @@
   "render-core@0.10.3-dev",
   "render-core@0.10.4-dev",
   "render-core@0.10.5-dev",
+  "render-core@0.10.6-dev",
   "render-core@0.9.2-dev",
   "synoptic@0.9.2-dev",
   "synoptic@0.9.3-dev",
   "terrain@0.9.2-dev",
   "time-machine@0.9.2-dev"
  ],
- "objects": 130,
+ "objects": 132,
  "profiles": [
   "GR-DEV",
   "GR-EXPERIMENTAL",
@@ -43,7 +44,7 @@
   "WSP-STABLE"
  ],
  "schema": "pme.bundle.v1",
- "sha256": "884092fd4d54520ec063dd8052e21c72be4b94469c28b3adc829274ff9db4ab1",
+ "sha256": "4a87858a7cb867413e0cd67cd33fe55b5a239fbbb7d7f0365a03045e90af1d82",
  "suites": [
   "0.9.2-dev",
   "0.10.0-dev",
@@ -51,6 +52,7 @@
   "0.10.2-dev",
   "0.10.3-dev",
   "0.10.4-dev",
-  "0.10.5-dev"
+  "0.10.5-dev",
+  "0.10.6-dev"
  ]
 }
