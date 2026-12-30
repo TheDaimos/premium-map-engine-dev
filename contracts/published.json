@@ -5,6 +5,7 @@
   "adapters@0.9.2-dev": "e44f9e727c6d25db1a766492ede3f0192ab7825a4e5ec894cc19e802b8b4ee8a",
   "atmospheric@0.10.2-dev": "6a48880f7291b1e272ab0d00bc7263093a945921dedcda7feb49f8c8c6ab7016",
   "atmospheric@0.10.3-dev": "6dc8763ae931760b2f92e0e71c41378ea8f9beb89f5fc7019713d064c4e540cd",
+  "atmospheric@0.10.4-dev": "022a398a23b51aa11b00606288bd8f89826549c9a1dac0edaea1d747126fb2ee",
   "atmospheric@0.9.2-dev": "3b47d4ff60dfdf8f6ac5e0b545543fd896a24ae6424f1156e08777b1638d16b8",
   "celestial@0.9.2-dev": "5620ffb55aa2035269993fdb4d6453cd0c864b1c23a6acf296fb024b908999ba",
   "geo-offline@1.0.0": "b00054c390fb96b9c0fbd5670234051e9dda25cc9aae6c18d650db4d974261ce",
@@ -14,13 +15,16 @@
   "lightning@0.9.2-dev": "a27e51ab5383d47801d19139afa156bc8db595aeeabd3680890c9b9d4fa2ee76",
   "maplibre@6.6.0": "8497e6da71bff6644a02dfbd84f05c3dce2eabf2c5858b43f6d7eb3c4c03a8a0",
   "precipitation@0.9.2-dev": "591cb036c19f80df9edba73377e1b03bbaf78577067b01127d96eeba98d729c5",
+  "precipitation@0.9.3-dev": "91d5a2d534f14d19d99f089b304ec2e069513e32cdb11c4406c42d8cc554b1ed",
   "render-core@0.10.0-dev": "cafda19e32f5fe013b10b044e6a5d491ea3a23977ff04f21d12057c15ba9c5ac",
   "render-core@0.10.1-dev": "e45dbe3fda115ba5e597171f978116f852f713ec68f930056d9eca055ca0d70d",
   "render-core@0.10.2-dev": "4bbab3a6df33bed87bc007b6c71eb2e54feacdc5e70494c8c3dc1b06c1320489",
   "render-core@0.10.3-dev": "ca52ab73813f76c5517b618a6646bf6ac8a464468341986bd019e2e846c9f468",
   "render-core@0.10.4-dev": "136047471909bfbe0d40f6cd6eab1468dc3f83bb493eb3633e001501bebf7fc5",
+  "render-core@0.10.5-dev": "5d2e579b45a57bb2b16c4876383f9e15665c622066a4eb29b7a770ba7a28d471",
   "render-core@0.9.2-dev": "036e4a8f3a9bf49fc726fd23e3201c6537f62da2d70327ca5f487e6a4ff46e2d",
   "synoptic@0.9.2-dev": "d047ef98985a38e3e7d7a36ac04e8a60da13c7c0f130af83d68e72a8d383a805",
+  "synoptic@0.9.3-dev": "2856080c92856ad3f8b34765e86fedf48108364ea4ac7cdec801697bbd6636af",
   "terrain@0.9.2-dev": "b2e91513f91ef8561785850705db3e25c5c2733d5a14d34f1c4bbe7eed2339fe",
   "time-machine@0.9.2-dev": "88aad1134cdf4c47cf0db3d5adcad869e28cb080e5e26300f615fd1d313003b4"
  },
@@ -30,6 +34,7 @@
   "0.10.1-dev": "b6472ab8176dc7a902ecfa5b",
   "0.10.2-dev": "1cb62067f803f86dc6d221fb",
   "0.10.3-dev": "95b9a5b07a1b4c3c6bc9f979",
-  "0.10.4-dev": "911f860238d284a0000f9199"
+  "0.10.4-dev": "911f860238d284a0000f9199",
+  "0.10.5-dev": "01a55f4f399fa56515c0e5ef"
  }
 }

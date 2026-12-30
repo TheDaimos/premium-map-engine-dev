@@ -1,4 +1,4 @@
-# Übergabe und Fortsetzungsjournal · 0.11.7-dev
+# Übergabe und Fortsetzungsjournal · 0.11.8-dev
 
 1. `AGENTS.md` lesen, dann `DEVELOPMENT_STATUS.md`, `ROADMAP.md` und [Abnahmematrix](docs/ABNAHME_0.10.md), für die Plattform [docs/PLATTFORM.md](docs/PLATTFORM.md).
 2. Start: `python3 -m http.server 8080` → `/lab/` und `/lab/einbettung.html`. Parameter: `scenario` (A–V nach Namen, `w01`–`w20`, `x01`–`x20`, `y01`–`y12`, `z01`–`z14`), `theme`, `base=openfreemap`, `quality`, `still=1` (ruhiges Bild), `flash=0.05` (eingefrorener Blitz), `embed=1` (ohne Steuerung), `nogl=1` (Ersatzkarte), `nodem=1` (ohne Höhenquelle).
@@ -77,3 +77,4 @@ Sichtprüfung PME-01 auf VM109; Abnahme von 0.9.2-dev; Geräteprüfung mit Messw
 - Der Zoom im Original zählt um eins höher als in MapLibre (`clusterZoom`).
 - `docs/bilder/<Version>/` enthält die Aufnahmen je Version; ältere Ordner nicht überschreiben.
 | 29.12.2026 | Auftrag „in PME und GR einbauen“: Höhendaten auf Knopfdruck, Gelände in GR 4.14.51 (D-71). Weather Station baut es im eigenen Chat ein |
+| 30.12.2026 18:50 | Christian: Radar lädt mit der Engine kaum (GewitterRadar), mit Leaflet gut; Verdacht gemeinsamer Fehler. Bestätigt: Abbruch je neuem Plan, Vorrat je Ebene, Schraffur für Abgebrochenes. Auftrag „zentral in der PME“ und Prüfung auf unsichtbar Gerechnetes: 0.11.8-dev (D-72); GewitterRadar 4.14.54 lädt nicht mehr doppelt |

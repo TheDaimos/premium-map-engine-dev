@@ -48,7 +48,16 @@ function mount({ map, id, before, data, options, context }) {
     if (resting()) { wait = Math.min(60000, wait * 2); again = setTimeout(() => { slow = 1; run(); }, wait); } else if (!slow) wait = 2000;
     run();
   };
-  const animating = () => visible && opacity > 0 && !fixed() && profile().rate > 0 && areas.length > 0 && !resting() && activity.active();
+  // 0.10.5: Eigenbewegung nur, wenn wenigstens ein Wolkengebiet im Bild liegen kann. Bisher lief die Schleife auch,
+  // wenn alle Wolken außerhalb lagen, und rechnete leere Vollbild-Durchgänge. Rand wie in GewitterRadar: Ausschnitt plus
+  // 30 % je Seite, dazu Radius plus 60 km der Wolke; geneigte Karte zählt die Fläche bis zum Horizont.
+  const inView = () => {
+    const b = map.getBounds?.(); if (!b) return true;
+    const mx = (b.getEast() - b.getWest()) * 0.3, my = (b.getNorth() - b.getSouth()) * 0.3;
+    const w = b.getWest() - mx, e = b.getEast() + mx, s = b.getSouth() - my, n = b.getNorth() + my;
+    return areas.some(({ center: [lon, lat], radiusKm }) => { const dLat = (radiusKm + 60) / 111, dLon = dLat / Math.max(0.2, Math.cos((lat * Math.PI) / 180)); return lon + dLon >= w && lon - dLon <= e && lat + dLat >= s && lat - dLat <= n; });
+  };
+  const animating = () => visible && opacity > 0 && !fixed() && profile().rate > 0 && areas.length > 0 && !resting() && activity.active() && inView();
   const tick = (t) => {
     raf = 0;
     if (!animating()) return;
@@ -63,6 +72,8 @@ function mount({ map, id, before, data, options, context }) {
   const run = () => { if (!raf && animating()) { last = performance.now(); raf = requestAnimationFrame(tick); } };
   const stop = () => { cancelAnimationFrame(raf); raf = 0; };
   const unsubscribe = activity.subscribe((on) => (on ? run() : stop()));
+  const onSettle = () => run(); // nach dem Verschieben wieder anlaufen, falls Wolken ins Bild kamen
+  map.on('moveend', onSettle);
 
   function init() {
     const next = createPool(gl);
@@ -245,7 +256,7 @@ function mount({ map, id, before, data, options, context }) {
       if (behind) { x0 = y0 = -1; x1 = y1 = 1; }
       const rect = [Math.max(-1, x0), Math.max(-1, y0), Math.min(1, x1), Math.min(1, y1)];
       return { ...e, local, sun, depth: local[15], rect, pixels: Math.max(0, rect[2] - rect[0]) * Math.max(0, rect[3] - rect[1]) * width * height / 4 };
-    }).filter((e) => e && e.rect[2] > e.rect[0] && e.rect[3] > e.rect[1] && e.pixels > 4)
+    }).filter((e) => e && e.rect[2] > e.rect[0] && e.rect[3] > e.rect[1] && e.pixels > 4 && e.depth < FAR * middle(matrix)) // 0.10.5: Wolken tief im Dunst (Nebel des Krieges) werden nicht gerechnet
       .sort((x, y) => y.pixels - x.pixels).slice(0, t.areas).sort((x, y) => y.depth - x.depth); // größte behalten, hinten zuerst
     if (flash) {
       // Nur beleuchtete Wolken und solche davor; alle übrigen blieben schwarz.
@@ -336,7 +347,7 @@ function mount({ map, id, before, data, options, context }) {
     gl.useProgram(res.blit.p); gl.bindTexture(gl.TEXTURE_2D, res.target); gl.uniform1i(res.blit.u.u_image, 0); gl.uniform1i(res.blit.u.u_other, 1); gl.uniform1f(res.blit.u.u_mix, 0); gl.uniform1f(res.blit.u.u_blur, 0); gl.uniform1f(res.blit.u.u_gain, 0); gl.uniform1f(res.blit.u.u_opacity, 1);
     gl.drawArrays(gl.TRIANGLES, 0, 3);
     info = { ...info, marches: info.marches + 1, width, height, steps, areas: list.length };
-    if (frames < t.refine && !activity.moving) map.triggerRepaint();
+    if (frames < t.refine && !activity.moving && list.length) map.triggerRepaint(); // 0.10.5: ein leeres Bild wird nicht verfeinert
   }
 
   const custom = {
@@ -385,7 +396,7 @@ function mount({ map, id, before, data, options, context }) {
   };
   map.addLayer(custom, before);
   order(); run();
-  const release = () => { gone = true; clearTimeout(again); stop(); unsubscribe(); };
+  const release = () => { gone = true; clearTimeout(again); stop(); unsubscribe(); map.off('moveend', onSettle); };
   return {
     layerIds: [id], selectable: [],
     stats: () => ({ ...info, quality: opts.quality, level: level(), moveLevel: auto() ? governor.level : null, changes: governor.changes + rest.changes, measuredBy: timer?.source ?? null, animating: raf !== 0, motion: profile().label, resting: profile().rate > 0 && resting(), motionTime: now(), motionHash: [...moves].map(([k, m]) => `${k}:${motionHash(m.field)}`).join(), objects: (pool?.count ?? 0) + [...volumes.values()].filter((v) => v.texture).length, pending, refined: !visible || painted === version ? frames : 0, refineTarget: tier().refine }),
@@ -397,4 +408,5 @@ function mount({ map, id, before, data, options, context }) {
     remove() { release(); if (map.getLayer(id)) map.removeLayer(id); },
   };
 }
+const FAR = 3.4; // Entfernung in Vielfachen der Kartenmitte; ab etwa 3 liegt eine Wolke schon im vollen Dunst (u_fog 0,42)
 export const createCloudsLayerType = () => ({ slot: 'atmosphere', mount });

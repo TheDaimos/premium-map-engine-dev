@@ -208,3 +208,7 @@ Die Messung zeigt: Neue Finger kommen vollständig an, nur die Liste der auflieg
 
 ## D-71 · Höhendaten kommen auf Knopfdruck, nicht im Paket (29.12.2026)
 37 MB in jedem DRA-Update wären unnötig, die Daten ändern sich nicht. Die Integration lädt sie einmal aus einem festen Stand des eigenen öffentlichen Repositorys. Das ist kein Abruf bei einem Wetter- oder Kartenanbieter. Selbst abgelegte Daten haben Vorrang. Schattierung und 3D sind getrennt, weil 3D deutlich mehr Rechenleistung braucht; Höhen werden nicht überhöht. Ändert D-38 nur für den Betrieb, nicht für das Labor.
+
+## D-72 · Ein Kachelvorrat für alle Radarebenen; gerechnet wird nur Sichtbares (30.12.2026)
+Radarkacheln sind durch Adresse und Radarzeit eindeutig. Deshalb teilen alle Radarebenen einer Seite einen Vorrat, und ein Download gehört dem Vorrat, nicht der Ebene. So verliert eine Anwendung nichts, wenn sie je Antwort eine neue Ebene anlegt. Ein Abbruch ist keine Aussage über Daten und wird nie schraffiert. Christian (30.12.2026): Unsichtbare Bereiche dürfen nicht dauernd mitgerechnet werden; das gilt für Wolken, Gewitterwolken, Wind und alles Weitere, zentral in der Engine. Vorbereitet wird wie in GewitterRadar der Ausschnitt plus 30 % Rand, animiert nur Sichtbares. Bei geneigter Karte liegt die Ferne bewusst im Dunst („Nebel des Krieges“) und wird gröber oder gar nicht gerechnet; Ortsnamen und Vektorkarte bleiben davon ausgenommen.
+

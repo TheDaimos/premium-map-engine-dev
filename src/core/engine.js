@@ -2,7 +2,7 @@
 import { CONTRACT_VERSION } from './contract.js';
 import { LayerManager } from './layer-manager.js';
 import { assertLngLat, boundsOfRing, circleRing } from './geo.js';
-import { buildStyle, reliefOpacity, shadeAt, skyOf, validateDem } from '../styles/build-style.js';
+import { buildStyle, groundFog, reliefOpacity, shadeAt, skyOf, validateDem } from '../styles/build-style.js';
 import { CELESTIAL_DEFAULTS, celestialOptions, createCelestialEngine } from '../celestial/index.js';
 import { LIGHT_PROFILES, resolveLight, rgbOf, skyColors } from './lighting.js';
 import { theme } from '../styles/themes.js';
@@ -103,7 +103,7 @@ export function createPremiumMap({ maplibre, container, moonImages = null, theme
 
   function applyLighting() {
     const l = light(), veil = l.veil, dark = theme(state.themeId).dark, night = Math.min(1, Math.max(0, (veil - 0.2) / 0.22));
-    map.setSky?.(skyOf(state.themeId, l));
+    fogAt = groundFog(map.getPitch?.() ?? 0); map.setSky?.(skyOf(state.themeId, l, map.getPitch?.() ?? 0));
     if (map.getLayer('pme-night')) map.setPaintProperty('pme-night', 'background-opacity', veil * (dark ? 1 : 0.8));
     if (map.getLayer('built-lights')) map.setPaintProperty('built-lights', 'fill-opacity', night * 0.17);
     if (map.getLayer('terrain-shade')) { // Schummerung aus derselben Richtung wie Wolken und Schatten
@@ -129,6 +129,22 @@ export function createPremiumMap({ maplibre, container, moonImages = null, theme
     for (const { id } of map.getStyle().layers) if (/^(label-|pme-places)/.test(id)) map.moveLayer(id, before);
   }
   map.on('pitch', () => { if (state.ready && !state.destroyed) orderLabels(); });
+  // 0.10.5: Nebel des Krieges. Nebel folgt der Neigung in 0,05er-Stufen; ferne Kacheln kommen gröber (MapLibre-LOD).
+  let fogAt = null;
+  map.on('pitch', () => { if (state.ready && !state.destroyed && groundFog(map.getPitch()) !== fogAt) applyLighting(); });
+  // Jede neue Bildquelle (Radar, Satellit, Gelände) bekommt die gröbere Ferne einmal; MapLibre kennt keine Vorgabe für künftige Quellen.
+  const lodDone = new Set();
+  const lod = (e) => {
+    if (!map.setSourceTileLodParams || (e && e.sourceDataType !== 'metadata')) return;
+    for (const id of Object.keys(map.style?.tileManagers ?? {})) {
+      if (lodDone.has(id)) continue;
+      lodDone.add(id);
+      // Nur Bildquellen: Bei Vektorkacheln verschwänden Ortsnamen im Vordergrund (geprüft bei 76° Neigung).
+      if (!['raster', 'raster-dem'].includes(map.getSource(id)?.type)) continue;
+      try { map.setSourceTileLodParams(3, 2.5, id); } catch { /* Quelle schon wieder fort */ }
+    }
+  };
+  map.on('sourcedata', lod); map.once('load', () => lod());
 
   /** Ohne Höhenquelle bleibt die flache Karte – nichts wird ersetzt. */
   function applyScene() {

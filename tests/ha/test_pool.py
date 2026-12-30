@@ -46,7 +46,7 @@ def test_abort_keeps_old_state(pool, at):
     fresh.open()
     assert not fresh.suites and not fresh.missing
     fresh.import_bundle(ZIP)
-    assert len(fresh.suites) == 6 and not fresh.verify()["missing"]
+    assert len(fresh.suites) == 7 and not fresh.verify()["missing"]
 
 
 def test_rejects_manipulated(pool, tmp_path):
@@ -87,10 +87,10 @@ def test_cleanup_respects_references(pool):
         pool.cleanup({"0.9.2-dev"}, remove={"0.9.2-dev"}, dry_run=False)
     plan = pool.cleanup({"0.9.2-dev"}, remove={"0.10.0-dev"}, dry_run=True)
     assert plan["suites"] == ["0.10.0-dev"] and "render-core@0.10.0-dev" in plan["modules"] and "lightning@0.9.2-dev" not in plan["modules"]
-    assert len(pool.suites) == 6
+    assert len(pool.suites) == 7
     pool.cleanup({"0.9.2-dev"}, remove={"0.10.0-dev"}, dry_run=False)
     checked = pool.verify()
-    assert sorted(pool.suites) == ["0.10.1-dev", "0.10.2-dev", "0.10.3-dev", "0.10.4-dev", "0.9.2-dev"] and not checked["missing"] and not checked["damaged"]
+    assert sorted(pool.suites) == ["0.10.1-dev", "0.10.2-dev", "0.10.3-dev", "0.10.4-dev", "0.10.5-dev", "0.9.2-dev"] and not checked["missing"] and not checked["damaged"]
 
 
 def _damage(runtime, module, how):
@@ -137,13 +137,13 @@ async def test_missing_bundle_keeps_running(hass, entry, monkeypatch, tmp_path):
 
 async def test_delivery(hass, runtime, hass_client_no_auth):
     web = await hass_client_no_auth()
-    old, new = (runtime.pool.suites[s]["tree"] for s in ("0.9.2-dev", "0.10.4-dev"))
+    old, new = (runtime.pool.suites[s]["tree"] for s in ("0.9.2-dev", "0.10.5-dev"))
     texts = []
     for tree in (old, new):
         r = await web.get(f"/{DOMAIN}/t/{tree}/src/version.js")
         assert r.status == 200 and "immutable" in r.headers["Cache-Control"] and r.headers["Content-Type"].startswith("text/javascript")
         texts.append(await r.text())
-    assert "0.9.2-dev" in texts[0] and "0.10.4-dev" in texts[1], "zwei Versionen gleichzeitig"
+    assert "0.9.2-dev" in texts[0] and "0.10.5-dev" in texts[1], "zwei Versionen gleichzeitig"
     again = await web.get(f"/{DOMAIN}/t/{new}/src/version.js", headers={"If-None-Match": r.headers["ETag"]})
     assert again.status == 304
     for bad in ("../../../secrets.yaml", "..%2f..%2fsecrets.yaml", "src/../../x", "gibtesnicht.js"):

@@ -1,4 +1,10 @@
-# Entwicklungsstand · 0.11.7-dev (Engine 0.10.4-dev) · 29.12.2026
+# Entwicklungsstand · 0.11.8-dev (Engine 0.10.5-dev) · 30.12.2026
+
+**Radar lädt zuverlässig; Wolken und Wind rechnen nur, was zu sehen ist.** Auslöser: Christians Bilder aus GewitterRadar mit Engine (ab Zoom 7 schraffiert, DWD-Radar fehlt). Status REVIEW. Nachgestellt und behoben mit der echten Engine im Browser (`/tmp`-Stresstest, beschrieben in CHANGELOG). Neu `tests/unit/radar-store.test.mjs`. Offen: Geräteprüfung; Leistung auf dem Telefon kann nur Christian beurteilen.
+
+---
+
+# Stand 0.11.7-dev (Engine 0.10.4-dev) · 29.12.2026
 
 **Neu: Gelände für Anwendungen.** Höhendaten auf Knopfdruck, Schattierung und 3D, erster Nutzer GewitterRadar 4.14.51 DEV. Status REVIEW. Geprüft in echtem Home Assistant samt Download von GitHub (`gr.py --gelaende`, `test_terrain.py`). Offen: Leistung von 3D und Schattierung auf dem Telefon.
 

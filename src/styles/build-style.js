@@ -37,9 +37,12 @@ function boundaryLayers(t, src) {
 const anchor = (slot) => ({ id: anchorId(slot), type: 'background', layout: { visibility: 'none' } });
 
 /** Himmel der Karte als Rückfall; bei geneigter Karte zeichnet die Engine Himmel und Dunst selbst (horizon.js). */
-export function skyOf(themeId, light = resolveLight('day')) {
+/** Bodennebel je Neigung (0.10.5, „Nebel des Krieges“): Bis 55° wie bisher (1 = Nebel nur am Horizont), dann reicht er
+ *  bis 0,6 in den Boden hinein. Was man in der Ferne ohnehin nicht erkennt, liegt im Dunst statt scharf gerechnet. */
+export const groundFog = (pitch = 0) => Math.round((1 - 0.4 * Math.min(1, Math.max(0, (pitch - 55) / 25))) * 20) / 20;
+export function skyOf(themeId, light = resolveLight('day'), pitch = 0) {
   const { top, low } = skyColors(theme(themeId), light), h = hexOf(low);
-  return { 'sky-color': hexOf(top), 'horizon-color': h, 'fog-color': h, 'sky-horizon-blend': 0.38, 'horizon-fog-blend': 0.6, 'fog-ground-blend': 1, 'atmosphere-blend': 0 };
+  return { 'sky-color': hexOf(top), 'horizon-color': h, 'fog-color': h, 'sky-horizon-blend': 0.38, 'horizon-fog-blend': 0.6, 'fog-ground-blend': groundFog(pitch), 'atmosphere-blend': 0 };
 }
 
 /** PME bringt keine Höhenquelle mit und ruft keinen Dienst ab. */

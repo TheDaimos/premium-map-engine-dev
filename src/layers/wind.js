@@ -38,6 +38,7 @@ export const windArrowsLayer = {
   },
 };
 
+const MARGIN = 0.3; // Anteil der Ausschnittsbreite je Seite
 export const windFlowLayer = {
   slot: 'point',
   mount({ map, data, options, context }) {
@@ -50,7 +51,19 @@ export const windFlowLayer = {
     map.getCanvasContainer().appendChild(canvas);
     const g = canvas.getContext('2d');
     const reduced = globalThis.matchMedia?.('(prefers-reduced-motion: reduce)').matches === true;
-    const spawn = () => ({ lon: field.west + Math.random() * (field.east - field.west), lat: field.south + Math.random() * (field.north - field.south), age: Math.random() * 60 });
+    // 0.10.5: Teilchen nur im sichtbaren Teil des Felds plus Rand. Bisher verteilten sie sich über das ganze Feld (etwa Europa);
+    // bei naher Ansicht wurden fast alle unsichtbar berechnet und projiziert. Wer den Ausschnitt verlässt, entsteht neu.
+    // Rand wie in GewitterRadar: sichtbarer Bereich plus 30 % ringsherum, damit beim Verschieben sofort Teilchen da sind.
+    const view = () => {
+      const b = map.getBounds?.();
+      if (!b) return { w: field.west, e: field.east, s: field.south, n: field.north };
+      const dx = (b.getEast() - b.getWest()) * MARGIN, dy = (b.getNorth() - b.getSouth()) * MARGIN;
+      const w = Math.max(field.west, b.getWest() - dx), e = Math.min(field.east, b.getEast() + dx), s = Math.max(field.south, b.getSouth() - dy), n = Math.min(field.north, b.getNorth() + dy);
+      return e > w && n > s ? { w, e, s, n } : null;
+    };
+    let area = view();
+    const spawn = () => { const a = area ?? { w: field.west, e: field.east, s: field.south, n: field.north }; return { lon: a.w + Math.random() * (a.e - a.w), lat: a.s + Math.random() * (a.n - a.s), age: Math.random() * 60 }; };
+    const outside = (p) => area && (p.lon < area.w || p.lon > area.e || p.lat < area.s || p.lat > area.n);
     let parts = Array.from({ length: count }, spawn);
 
     const size = () => {
@@ -59,7 +72,7 @@ export const windFlowLayer = {
     };
     const step = (p, dt) => {
       const uv = sampleField(field, p.lon, p.lat);
-      if (!uv || ++p.age > 70) { Object.assign(p, spawn()); return null; }
+      if (!uv || ++p.age > 70 || outside(p)) { Object.assign(p, spawn()); return null; }
       const from = map.project([p.lon, p.lat]);
       p.lon += (uv[0] * dt) / (111320 * Math.cos((p.lat * Math.PI) / 180));
       p.lat += (uv[1] * dt) / 110540;
@@ -74,7 +87,7 @@ export const windFlowLayer = {
     };
     const loop = (t) => {
       raf = 0;
-      if (!visible || !activity.active()) return;
+      if (!visible || !activity.active() || !area) return; // Feld ganz außerhalb des Bildes: nichts zu zeichnen
       if (t - last > 33) { last = t; draw(420, true); }
       raf = requestAnimationFrame(loop);
     };
@@ -84,14 +97,15 @@ export const windFlowLayer = {
     const onResize = () => { size(); run(); };
     const unsubscribe = activity.subscribe((on) => (on ? run() : stop()));
     const onMove = () => { clear(); if (reduced) run(); };
-    map.on('resize', onResize); map.on('move', onMove);
+    const onSettle = () => { area = view(); parts = Array.from({ length: count }, spawn); run(); };
+    map.on('resize', onResize); map.on('move', onMove); map.on('moveend', onSettle);
     size(); run();
-    const remove = () => { stop(); map.off('resize', onResize); map.off('move', onMove); unsubscribe(); canvas.remove(); };
+    const remove = () => { stop(); map.off('resize', onResize); map.off('move', onMove); map.off('moveend', onSettle); unsubscribe(); canvas.remove(); };
     return {
       layerIds: [], selectable: [],
       setVisible(v) { visible = v; canvas.style.display = v ? '' : 'none'; v ? run() : stop(); },
       setOpacity(k) { canvas.style.opacity = String(k); },
-      update(next) { field = next; parts = Array.from({ length: count }, spawn); clear(); run(); },
+      update(next) { field = next; area = view(); parts = Array.from({ length: count }, spawn); clear(); run(); },
       detach: remove, remove,
     };
   },

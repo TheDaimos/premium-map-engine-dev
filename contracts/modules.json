@@ -71,7 +71,7 @@
    "id": "atmospheric",
    "title": "Atmospheric Engine",
    "kind": "engine",
-   "version": "0.10.3-dev",
+   "version": "0.10.4-dev",
    "files": [
     "src/layers/clouds.js",
     "src/layers/cloud-*.js",
@@ -95,7 +95,7 @@
    "id": "precipitation",
    "title": "Precipitation Engine",
    "kind": "engine",
-   "version": "0.9.2-dev",
+   "version": "0.9.3-dev",
    "files": [
     "src/layers/raster-field.js",
     "src/layers/radar-tiles.js"
@@ -112,7 +112,7 @@
    "id": "synoptic",
    "title": "Synoptic Engine",
    "kind": "engine",
-   "version": "0.9.2-dev",
+   "version": "0.9.3-dev",
    "files": [
     "src/synoptic/**",
     "src/layers/synoptic.js",
@@ -216,7 +216,7 @@
    "id": "render-core",
    "title": "PME Render Core",
    "kind": "core",
-   "version": "0.10.4-dev",
+   "version": "0.10.5-dev",
    "files": [
     "src/**"
    ],

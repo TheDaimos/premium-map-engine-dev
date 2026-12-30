@@ -85,7 +85,7 @@ try:
           for(const [id,version,profile] of [['gewitterradar','4.14.46','GR-DEV'],['weather_station_premium','3.8.65',undefined]]){const box=document.createElement('div');Object.assign(box.style,{position:'fixed',width:'420px',height:'300px',right:'0',top:links.length*310+'px',zIndex:99});document.body.append(box);
             const l=await pme.connectPme(host,{consumer:{id,version},instance:{id:'probe',kind:'card'},profile,required:['core.map'],dataContracts:{'pme.layers':[1]}});links.push(l);const c=await l.mount(box);out.push([l.status,l.profile.id,c.engine.PME_VERSION]);if(id==='weather_station_premium')l.setWeatherState('weather.stale','WeatherRouter');await l.refresh()}
           const o=await pmePanel.call('admin/overview');return [out,o.diagnosis.groups.filter(g=>g.level==='D').map(g=>[g.id,g.status,g.active])]}""")
-        check(both[0] == [["ready", "GR-DEV", "0.10.4-dev"], ["ready", "WSP-STABLE", "0.9.2-dev"]], f"GewitterRadar 4.14.46 und Weather Station 3.8.65 nachgestellt, zwei Engine-Fassungen zugleich: {both[0]}")
+        check(both[0] == [["ready", "GR-DEV", "0.10.5-dev"], ["ready", "WSP-STABLE", "0.9.2-dev"]], f"GewitterRadar 4.14.46 und Weather Station 3.8.65 nachgestellt, zwei Engine-Fassungen zugleich: {both[0]}")
         check(["gewitterradar", "pass", 1] in both[1] and ["weather_station_premium", "warn", 1] in both[1], f"Veraltete Wetterdaten der einen färben die andere nicht: {both[1]}")
         snap(page, "7b-zwei-anwendungen"); page.evaluate("async()=>{for(const l of links)await l.dispose()}")
         check(not errors, f"Keine Fehler in der Oberfläche: {errors[:3]}"); page.context.close()

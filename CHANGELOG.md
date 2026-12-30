@@ -1,5 +1,18 @@
 # Änderungen
 
+## 0.11.8-dev, Engine 0.10.5-dev – 2026-12-30
+
+**Radar lädt zuverlässig, Unsichtbares und tief im Dunst Liegendes wird nicht mehr gerechnet**, nach Christians Befunden vom Telefon (GewitterRadar und Weather Station Premium, 30.12.2026).
+
+- Radar (`precipitation` 0.9.3-dev): Ein neuer Kachelplan oder eine neue Radarebene brach bisher alle laufenden Downloads ab, jede Ebene hatte einen eigenen Vorrat, und abgebrochene Kacheln erschienen schraffiert. Anwendungen, die je Antwort eine neue Ebene anlegen oder bei jeder Kartenbewegung neu planen, luden dadurch ständig von vorn
+- Neu: ein gemeinsamer Kachelvorrat aller Radarebenen einer Seite (`createTileStore`, 160 Kacheln, Schlüssel ist die Kacheladresse mit Radarzeit). Downloads laufen weiter, solange jemand wartet oder sie begonnen haben; ein Abbruch löst nur den Wartenden. Höchstens 6 gleichzeitig, 15 s Zeitlimit, zwei Wiederholungen bei Netz- und Serverfehlern, keine bei 4xx. Ein veralteter Plan erzeugt keine Schraffur mehr
+- Messung mit echter Engine, GewitterRadar nachgestellt (12 Antworten in 8 s, Kacheln 1,2–2,8 s): bisher 72 Downloads für 6 Kacheln und kein Radar während der Bewegung, jetzt 6 Downloads und durchgehend Radar
+- Rand wie in GewitterRadar (Christian, 30.12.): sichtbarer Bereich plus 30 % ringsherum ist vorbereitet, animiert wird nur, was zu sehen ist. So ruckelt Drehen und Verschieben nicht, und die Daten stehen sofort bereit
+- Wolken: Die Eigenbewegung ruht, wenn kein Wolkengebiet im Ausschnitt plus 30 % Rand liegen kann (dazu Radius plus 60 km), und läuft nach dem Verschieben wieder an. Ein leeres Wolkenbild wird nicht mehr schrittweise verfeinert (gemessen: 4 statt 43 Bilder in 6 s, wenn alle Wolken außerhalb liegen). Bisher liefen leere Vollbild-Durchgänge weiter. Pro Bild wurden Wolken schon vorher auf den sichtbaren Ausschnitt beschnitten
+- Wind: Teilchen entstehen nur im sichtbaren Teil des Felds plus 30 % Rand je Seite und entstehen neu, wenn sie ihn verlassen. Bisher waren sie über das ganze Feld verteilt (etwa Europa); bei naher Ansicht wurde fast jedes unsichtbar berechnet und projiziert. Liegt das Feld ganz außerhalb, ruht die Schleife
+- Nebel des Krieges bei geneigter Karte (Christian, 30.12.): Ab 55° Neigung reicht der Bodennebel tiefer in die Ferne (`fog-ground-blend` 1 → 0,6 bei 80°, `groundFog`). Wolken, die ganz im Dunst liegen (mehr als das 3,4-Fache der Entfernung zur Kartenmitte), werden nicht mehr gerechnet. Bildquellen (Radar, Satellit, Gelände) laden ferne Kacheln gröber (MapLibre-LOD 3 / 2,5). Die Vektorkarte bleibt ausgenommen: Dort verschwanden bei 76° Ortsnamen im Vordergrund (nachgestellt, deshalb nicht übernommen)
+- Unverändert geprüft: Animationen ruhen bei verstecktem Tab, verdeckter oder größenloser Karte (`activityOf`); Sterne nur bei sichtbarem Himmel; Blitzlicht nur während eines Ereignisses
+
 ## 0.11.7-dev, Engine 0.10.4-dev – 2026-12-29
 
 **Gelände für die Anwendungen**, bisher nur im Labor (Auftrag Christian, 29.12.2026).
