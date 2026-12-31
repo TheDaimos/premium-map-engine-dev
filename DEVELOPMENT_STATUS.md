@@ -1,4 +1,10 @@
-# Entwicklungsstand · 0.11.9-dev (Engine 0.10.6-dev) · 30.12.2026
+# Entwicklungsstand · 0.11.10-dev (Engine 0.10.7-dev) · 31.12.2026
+
+**Behoben: DWD-Radar blieb leer**, weil der gemeinsame Kachelvorrat aus 0.10.5 die DWD-Kacheln ohne Radarzeit sortierte. Status REVIEW. Offen: Geräteprüfung durch Christian.
+
+---
+
+# Stand 0.11.9-dev (Engine 0.10.6-dev) · 30.12.2026
 
 **Neu: Erinnerungsschatz** (letzte zehn Stände je Profil, Rückgängig, hin und her) und Gelände wieder exakt. Status REVIEW. Darüber 0.11.8: Radar aus gemeinsamem Vorrat, Sichtbares plus 30 % Rand, Nebel des Krieges Variante D. Offen: Geräteprüfung; Leistung auf dem Telefon kann nur Christian beurteilen.
 

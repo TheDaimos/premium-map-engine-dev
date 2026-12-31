@@ -42,3 +42,14 @@ test('Vorrat ist begrenzt und behält die zuletzt benutzten', async () => {
   await store.get('x', load); quiet(store.get('z', load)); await tick();
   assert.equal(store.size(), 2); assert.equal(store.peek('x'), 'x'); assert.equal(store.peek('y'), null);
 });
+
+test('0.10.7: Bilder altern – nach MAX_AGE_MS wird neu geladen (DWD-Adressen enthalten keine Zeit)', async () => {
+  let now = 0; const calls = [];
+  const store = createTileStore({ parallel: 4, wait: async () => {}, decode: (r) => r, clock: () => now, maxAgeMs: 1000 });
+  const load = async (url) => { calls.push(url); return 'bild' + calls.length; };
+  assert.equal(await store.get('k', load, { url: 'https://dwd/x' }), 'bild1');
+  assert.deepEqual(calls, ['https://dwd/x'], 'geladen wird die Adresse, nicht der Schlüssel');
+  now = 900; assert.equal(await store.get('k', load, { url: 'https://dwd/x' }), 'bild1');
+  now = 1200; assert.equal(store.peek('k'), null, 'zu altes Bild gilt nicht mehr');
+  assert.equal(await store.get('k', load, { url: 'https://dwd/x' }), 'bild2');
+});

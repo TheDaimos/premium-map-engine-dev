@@ -12,12 +12,14 @@ const bitmap = (data, ...crop) => createImageBitmap(data, ...crop);
  * Gemeinsamer Kachelvorrat aller Radarebenen (0.10.5). Bisher hatte jede Ebene einen eigenen Vorrat, und ein neuer
  * Kachelplan brach alle laufenden Downloads ab. Anwendungen, die je Antwort eine neue Ebene anlegen oder den Plan
  * bei jeder Kartenbewegung erneuern, luden deshalb ständig von vorn, und abgebrochene Kacheln erschienen schraffiert.
- * Jetzt: ein Vorrat je Seite, Schlüssel ist die Kacheladresse (sie enthält die Radarzeit). Ein Download läuft weiter,
+ * Jetzt: ein Vorrat je Seite, Schlüssel ist Kacheladresse plus Radarzeit der Quelle (0.10.7: die DWD-Adressen enthalten keine Zeit;
+ * nur nach Adresse blieben alte oder leere Kacheln über neue Radarbilder hinweg stehen). Kein Bild ist älter als MAX_AGE_MS. Ein Download läuft weiter,
  * solange noch jemand darauf wartet oder er schon begonnen hat; Abbruch löst nur den Wartenden. Höchstens PARALLEL
  * gleichzeitig, Zeitlimit TIMEOUT_MS, zwei Wiederholungen bei Netz- und Serverfehlern (nicht bei 4xx).
  */
 const decodeTile = (r) => (typeof ImageBitmap !== 'undefined' && r instanceof ImageBitmap ? r : bitmap(r instanceof Blob ? r : new Blob([r])));
-export function createTileStore({ keep = KEEP, parallel = 6, timeoutMs = 15000, delays = [1500, 4000], wait = (ms) => new Promise((r) => setTimeout(r, ms)), decode = decodeTile } = {}) {
+export const MAX_AGE_MS = 5 * 60 * 1000;
+export function createTileStore({ keep = KEEP, parallel = 6, timeoutMs = 15000, delays = [1500, 4000], wait = (ms) => new Promise((r) => setTimeout(r, ms)), decode = decodeTile, maxAgeMs = MAX_AGE_MS, clock = () => Date.now() } = {}) {
   const store = new Map(), queue = [];
   let active = 0;
   const pump = () => {
@@ -33,7 +35,7 @@ export function createTileStore({ keep = KEEP, parallel = 6, timeoutMs = 15000, 
       if (!(await slot(e))) throw abortError();
       const ctrl = new AbortController(), timer = setTimeout(() => ctrl.abort(), timeoutMs);
       try {
-        const r = await load(key, { ...meta, signal: ctrl.signal });
+        const r = await load(meta.url ?? key, { ...meta, signal: ctrl.signal });
         return await decode(r);
       } catch (err) { if (n >= delays.length || !transient(err) || !e.users) throw err; }
       finally { clearTimeout(timer); active--; pump(); }
@@ -43,10 +45,11 @@ export function createTileStore({ keep = KEEP, parallel = 6, timeoutMs = 15000, 
   /** Bild der Kachel key; signal löst nur diesen Wartenden. Fehler: Ausnahme, Abbruch: AbortError. */
   function get(key, load, meta = {}, signal) {
     let e = store.get(key);
+    if (e?.image && clock() - e.at > maxAgeMs) { store.delete(key); e = undefined; } // zu alt: neu laden
     if (e?.image) { store.delete(key); store.set(key, e); return Promise.resolve(e.image); }
     if (!e) {
       e = { users: 1, image: null };
-      e.job = run(key, e, load, meta).then((image) => (e.image = image));
+      e.job = run(key, e, load, meta).then((image) => { e.at = clock(); return (e.image = image); });
       e.job.catch(() => { if (store.get(key) === e) store.delete(key); });
       store.set(key, e);
       while (store.size > keep) store.delete(store.keys().next().value);
@@ -60,7 +63,8 @@ export function createTileStore({ keep = KEEP, parallel = 6, timeoutMs = 15000, 
         (err) => { if (done) return; done = true; signal?.removeEventListener('abort', leave); e.users = Math.max(0, e.users - 1); reject(err); });
     });
   }
-  return { get, peek: (key) => store.get(key)?.image ?? null, size: () => store.size, active: () => active, queued: () => queue.length };
+  const fresh = (e) => e?.image && clock() - e.at <= maxAgeMs;
+  return { get, peek: (key) => (fresh(store.get(key)) ? store.get(key).image : null), size: () => store.size, active: () => active, queued: () => queue.length };
 }
 function abortError() { const e = new Error('aborted'); e.name = 'AbortError'; return e; }
 let shared = null;
@@ -125,11 +129,11 @@ export const createRadarTilesType = (maplibre) => ({ slot: 'field', mount({ map,
   }
   /** Kachel aus dem gemeinsamen Vorrat oder der Ladefunktion; null = fehlgeschlagen, AbortError = Plan veraltet (keine Schraffur). Außerhalb des Plans wird nichts angefragt. */
   function tile(s, z, x, y) {
-    const X = wrap(x, z), url = tileUrl(s.template, z, X, y);
+    const X = wrap(x, z), url = tileUrl(s.template, z, X, y), key = `${url}#${s.validAt ?? ''}`;
     if (y < 0 || y >= 2 ** z || (s.plan && !s.plan.tiles.some((t) => t[0] === X && t[1] === y))) return null;
     if (!opts.load) { failed++; emit?.('tiles', { source: s.id, loaded, failed, error: 'Ladefunktion (options.load) fehlt' }); return Promise.resolve(null); }
-    const had = tiles().peek(url);
-    return tiles().get(url, opts.load, { source: s.id, z, x: X, y }, abort.signal).then(
+    const had = tiles().peek(key);
+    return tiles().get(key, opts.load, { url, source: s.id, z, x: X, y, frame: s.validAt ?? null }, abort.signal).then(
       (image) => { if (!had) loaded++; return image; },
       (error) => { if (error?.name === 'AbortError') throw error; failed++; emit?.('tiles', { source: s.id, loaded, failed, error: String(error?.message ?? error) }); return null; });
   }
@@ -174,7 +178,7 @@ export const createRadarTilesType = (maplibre) => ({ slot: 'field', mount({ map,
   for (const ev of ['pme:far', 'zoomend', 'pitchend']) map.on(ev, onFar);
   function pixel(s, X, Y) {
     for (let z = depthOf(s, 18); z >= 0; z--) {
-      const x = X * 2 ** z, y = Y * 2 ** z, image = tiles().peek(tileUrl(s.template, z, wrap(Math.floor(x), z), Math.floor(y)));
+      const x = X * 2 ** z, y = Y * 2 ** z, image = tiles().peek(`${tileUrl(s.template, z, wrap(Math.floor(x), z), Math.floor(y))}#${s.validAt ?? ''}`);
       if (!image) continue;
       const g = new OffscreenCanvas(1, 1).getContext('2d'); g.drawImage(image, -Math.floor((x % 1) * image.width), -Math.floor((y % 1) * image.height));
       return g.getImageData(0, 0, 1, 1).data;

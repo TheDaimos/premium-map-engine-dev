@@ -1,4 +1,4 @@
-# Übergabe und Fortsetzungsjournal · 0.11.9-dev
+# Übergabe und Fortsetzungsjournal · 0.11.10-dev
 
 1. `AGENTS.md` lesen, dann `DEVELOPMENT_STATUS.md`, `ROADMAP.md` und [Abnahmematrix](docs/ABNAHME_0.10.md), für die Plattform [docs/PLATTFORM.md](docs/PLATTFORM.md).
 2. Start: `python3 -m http.server 8080` → `/lab/` und `/lab/einbettung.html`. Parameter: `scenario` (A–V nach Namen, `w01`–`w20`, `x01`–`x20`, `y01`–`y12`, `z01`–`z14`), `theme`, `base=openfreemap`, `quality`, `still=1` (ruhiges Bild), `flash=0.05` (eingefrorener Blitz), `embed=1` (ohne Steuerung), `nogl=1` (Ersatzkarte), `nodem=1` (ohne Höhenquelle).
@@ -80,3 +80,4 @@ Sichtprüfung PME-01 auf VM109; Abnahme von 0.9.2-dev; Geräteprüfung mit Messw
 | 30.12.2026 18:50 | Christian: Radar lädt mit der Engine kaum (GewitterRadar), mit Leaflet gut; Verdacht gemeinsamer Fehler. Bestätigt: Abbruch je neuem Plan, Vorrat je Ebene, Schraffur für Abgebrochenes. Auftrag „zentral in der PME“ und Prüfung auf unsichtbar Gerechnetes: 0.11.8-dev (D-72); GewitterRadar 4.14.54 lädt nicht mehr doppelt |
 | 30.12.2026 21:57 | Entscheidungsvorlage NDK: Christian wählt Variante D (Karte klar, Radar, Wolken, Wind enden bei 2,4×) |
 | 30.12.2026 22:38 | Christian: hochladen; Wunsch Rückgängig mit Erinnerungsschatz (letzte zehn Stände), hin und her, „seit wann tritt ein Fehler auf“. CI zu 0.10.5: Gelände durch LOD auf Höhendaten verschoben. 0.11.9-dev / Engine 0.10.6-dev |
+| 31.12.2026 01:29 | Christian: DWD-Radar anfangs da, später nur OPERA rund um Deutschland (WSP und GR). Ursache: Vorrat aus 0.10.5 nach Adresse ohne Radarzeit. 0.11.10-dev / Engine 0.10.7-dev, WSP 3.9.10 |

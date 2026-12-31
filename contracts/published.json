@@ -16,6 +16,7 @@
   "maplibre@6.6.0": "8497e6da71bff6644a02dfbd84f05c3dce2eabf2c5858b43f6d7eb3c4c03a8a0",
   "precipitation@0.9.2-dev": "591cb036c19f80df9edba73377e1b03bbaf78577067b01127d96eeba98d729c5",
   "precipitation@0.9.3-dev": "aa8a35247a9b1495811887d062a32ca53ede924cfdb11de0630d8fff13ee0eea",
+  "precipitation@0.9.4-dev": "c6cd37ce74c2ad7d7831bcc0c9b54d03949fbb10df5a1928cb79774b36d07fae",
   "render-core@0.10.0-dev": "cafda19e32f5fe013b10b044e6a5d491ea3a23977ff04f21d12057c15ba9c5ac",
   "render-core@0.10.1-dev": "e45dbe3fda115ba5e597171f978116f852f713ec68f930056d9eca055ca0d70d",
   "render-core@0.10.2-dev": "4bbab3a6df33bed87bc007b6c71eb2e54feacdc5e70494c8c3dc1b06c1320489",
@@ -23,6 +24,7 @@
   "render-core@0.10.4-dev": "136047471909bfbe0d40f6cd6eab1468dc3f83bb493eb3633e001501bebf7fc5",
   "render-core@0.10.5-dev": "7acfe69daf1c90bfdbf24d6b5acb996ab6ce23c4c4f5b0c5fc96fdf2bf2e0888",
   "render-core@0.10.6-dev": "31cf9fa9d0fc6fa6cf66887f1b532892c571b31119990bf8dd4bf2dab3b2ceb1",
+  "render-core@0.10.7-dev": "423a3fac1eefb45b351cce669fb4ec4ae18dba1f80b2a8ac5d99e651aa5de3aa",
   "render-core@0.9.2-dev": "036e4a8f3a9bf49fc726fd23e3201c6537f62da2d70327ca5f487e6a4ff46e2d",
   "synoptic@0.9.2-dev": "d047ef98985a38e3e7d7a36ac04e8a60da13c7c0f130af83d68e72a8d383a805",
   "synoptic@0.9.3-dev": "d3ffbf94359503db677579decd685efc58de44ca47ee20129e5cef872d517ffa",
@@ -37,6 +39,7 @@
   "0.10.3-dev": "95b9a5b07a1b4c3c6bc9f979",
   "0.10.4-dev": "911f860238d284a0000f9199",
   "0.10.5-dev": "1b7eeb0f00efbf18784ffe8f",
-  "0.10.6-dev": "b6044abeeccc75772f40ff1c"
+  "0.10.6-dev": "b6044abeeccc75772f40ff1c",
+  "0.10.7-dev": "f059edf32644253bcf25b0f6"
  }
 }

@@ -1,5 +1,14 @@
 # Änderungen
 
+## 0.11.10-dev, Engine 0.10.7-dev – 2026-12-31
+
+**Behoben: DWD-Radar blieb nach einiger Zeit leer** (Christian, 31.12.2026, 01:26, Bilder vom Telefon aus Weather Station Premium und GewitterRadar: anfangs Radar, später nur noch OPERA rund um Deutschland).
+
+- Ursache, eingeführt in 0.10.5: Der gemeinsame Kachelvorrat war nur nach der Kacheladresse sortiert, in der Annahme, die Adresse enthalte die Radarzeit. Die DWD-Adressen (WMS) enthalten keine Zeit. Dadurch blieben Kacheln über neue Radarbilder hinweg stehen, und eine leere oder unvollständige DWD-Antwort blieb leer
+- Jetzt: Schlüssel ist Adresse plus Radarzeit der Quelle (`validAt`), geladen wird weiterhin die Adresse; kein Bild ist älter als 5 Minuten (`MAX_AGE_MS`), auch bei Quellen ohne Zeitangabe. Die Ladefunktion der Anwendung bekommt die Radarzeit als `frame` mit
+- Nachgestellt im Browser mit echten DWD-Kacheln: neue Radarzeit bei gleicher Adresse lädt neu
+- Neu in `tests/unit/radar-store.test.mjs`: Altern der Bilder, Adresse statt Schlüssel beim Laden
+
 ## 0.11.9-dev, Engine 0.10.6-dev – 2026-12-30
 
 **Erinnerungsschatz in der Verwaltung und Gelände wieder exakt** (Christian, 30.12.2026, 22:38).

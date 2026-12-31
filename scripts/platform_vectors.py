@@ -13,7 +13,7 @@ def suite(i):
     for p in s["modules"]:
         m = mods[f"modules/{p['id']}@{p['version']}.json"]; p.update(requires=m["requires"], provides=m["provides"])
     return s
-old, new = suite("0.9.2-dev"), suite("0.10.6-dev"); seed = lambda i: json.loads(z.read(f"profiles/{i}.json"))
+old, new = suite("0.9.2-dev"), suite("0.10.7-dev"); seed = lambda i: json.loads(z.read(f"profiles/{i}.json"))
 stable, dev = (c.build_profile(seed(i), s, revision=1, created="2026-12-27T22:00:00Z", features=features) for i, s in (("GR-STABLE", old), ("GR-DEV", new)))
 def req(**k):
     base = {"schema": c.REQUEST_SCHEMA, "consumer": {"id": "gewitterradar", "version": "4.14.46"}, "instance": {"id": "a", "session": "s"}, "api": [1]}

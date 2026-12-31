@@ -66,7 +66,7 @@ async def test_load_serve_remove(hass, runtime, ask, hass_client_no_auth):
     assert dem["dataset"] == "dgm200-2026" and dem["tiles"] == ["{z}/{x}/{y}.webp"] and "BKG" in dem["attribution"]
     r = await client.get(f"/{DOMAIN}/terrain/{names[0]}")
     assert r.status == 200 and await r.read() == (DEM / names[0]).read_bytes()
-    suite = runtime.pool.suites["0.10.6-dev"]
+    suite = runtime.pool.suites["0.10.7-dev"]
     assert runtime._delivery(suite)["terrain"] == f"/{DOMAIN}/terrain/"
     await ask("admin/clear_cache")
     assert runtime.terrain._look() == "dgm200-2026", "Cache leeren lässt Höhendaten liegen"

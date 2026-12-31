@@ -5,7 +5,7 @@ import { REQUEST_SCHEMA } from './evaluate.js';
 import { guardTouches } from './touch-guard.js';
 import { BUILT_IN, createRegistry, embedding } from './diagnostics.js';
 
-export const CLIENT_VERSION = '0.11.9-dev';
+export const CLIENT_VERSION = '0.11.10-dev';
 const loaded = new Map(); // Baumadresse → Promise der Engine; jede Fassung hat eigene Module, eigenes MapLibre und eigenen Worker
 let contracts = null;
 export const loadContracts = () => (contracts ??= fetch(new URL('./contracts.json', import.meta.url)).then((r) => (r.ok ? r.json() : Promise.reject(new Error(`contracts ${r.status}`)))).catch(() => { contracts = null; return { codes: {}, features: {}, consumers: {}, diagnosis: null }; }));

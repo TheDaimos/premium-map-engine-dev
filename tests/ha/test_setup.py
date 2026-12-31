@@ -14,7 +14,7 @@ async def test_config_flow(hass):
     done = await hass.config_entries.flow.async_configure(flow["flow_id"], {})
     assert done["type"] == "create_entry"
     await hass.async_block_till_done(wait_background_tasks=True)
-    assert hass.data[DOMAIN].pool.suites.keys() == {"0.9.2-dev", "0.10.0-dev", "0.10.1-dev", "0.10.2-dev", "0.10.3-dev", "0.10.4-dev", "0.10.5-dev", "0.10.6-dev"}
+    assert hass.data[DOMAIN].pool.suites.keys() == {"0.9.2-dev", "0.10.0-dev", "0.10.1-dev", "0.10.2-dev", "0.10.3-dev", "0.10.4-dev", "0.10.5-dev", "0.10.6-dev", "0.10.7-dev"}
     again = await hass.config_entries.flow.async_init(DOMAIN, context={"source": "user"})
     assert again["type"] == "abort"
 
@@ -39,7 +39,7 @@ async def test_options_reload(hass, entry):
 
 async def test_unload_reload_repeatedly(hass, entry, ask, hass_client_no_auth):
     web = await hass_client_no_auth()
-    tree = hass.data[DOMAIN].pool.suites["0.10.6-dev"]["tree"]
+    tree = hass.data[DOMAIN].pool.suites["0.10.7-dev"]["tree"]
     for _ in range(3):
         assert await hass.config_entries.async_unload(entry.entry_id)
         assert entry.state is ConfigEntryState.NOT_LOADED and DOMAIN not in hass.data
